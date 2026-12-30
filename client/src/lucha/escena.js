@@ -49,7 +49,7 @@ export class LuchaScene extends Phaser.Scene {
   llega(m) { // ha llegado algo del servidor: si ha obligado a rebobinar, los muñecos se deslizan hasta su sitio
     const S = this.ses; S.llega(m, this.pid); this.orden = m.o; if (!this.lista || !S.s) return; if (!this.v.length) this.monta(); this.v.forEach((v, i) => v.toma(S.s.a[i], true));
   }
-  monta() { this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); this.X.colores(this.ses.s.a[0].c); }
+  monta() { this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); this.X.colores(this.ses.s.a[0].c); if (this.ses.s.a.some(f => f.c === 'tono')) this.X.creaNiebla(); }
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta();
     this.acc = Math.min(0.1, this.acc + ms / 1000);
