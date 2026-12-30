@@ -45,3 +45,23 @@ test('si se cae el anfitrión, otro lleva la sala y al volver la recupera con su
 test('cambiar de modo tras una pelea no obliga a prepararse otra vez', async () => {
   const r = await sala(3, 'bronca'); await r.H('a', 'start', 'azotea'); await r.H('a', 'lobby', 'modo'); assert.equal(r.step, 'modo'); assert.equal(r.pending().length, 0); assert.ok((await r.H('a', 'mode', 'lucha')).ok); assert.ok((await r.H('a', 'start', 'bar')).ok);
 });
+test('entrar en cualquier momento y modo deja sitio, cabro y partida', async () => {
+  for (const k of MENU) for (const cuando of ['votando', 'cargando', 'peleando', 'resultado']) {
+    const r = await sala(2, k); r.esperaCarga = true; if (cuando !== 'votando') await r.H('a', 'start', MODES[k].stages[0].id); if (cuando !== 'votando' && cuando !== 'cargando') { await r.H('a', 'cargado'); await r.H('b', 'cargado'); ticks(r, 300); } if (cuando === 'resultado') r.finish();
+    r.got.length = 0; const q = r.join('z', 'Z', 'z'), m = r.member('z'), t = `${k} ${cuando}`; assert.ok(q.pid && CHARACTERS[m.ch], t); assert.equal(new Set(r.members.map(x => x.ch)).size, 3, t); await r.H('z', 'say');
+    const suyos = r.got.filter(g => g[0] === 'z'); if (cuando !== 'votando') assert.equal(suyos.find(g => g[1] === 'level')[2].pid, q.pid, t); assert.equal(suyos.some(g => g[1] === 'result'), cuando === 'resultado', t);
+    if (cuando === 'votando') { await r.H('z', 'ready', true); assert.ok((await r.H('a', 'start', MODES[k].stages[0].id)).ok, t); }
+  }
+});
+test('irse antes de que empiece la pelea la vuelve a montar con los que quedan', async () => {
+  for (const k of ['lucha', 'bronca']) { const r = await sala(3, k); r.member('c').want = 10; await r.H('a', 'start', MODES[k].stages[0].id); ticks(r, 10); r.leave('b'); assert.equal(r.sim.orden.length, 2, k); ticks(r, 300); assert.ok(r.sim.time > 0, k); }
+  const r = await sala(2, 'lucha'); await r.H('a', 'start', 'bar'); r.leave('b'); assert.equal(r.state, 'lobby');
+});
+test('quien se cae suelta los botones, no pelea hasta volver y no se salta turnos; paga alguien que ha peleado', async () => {
+  const e = await sala(2, 'etapas'); await e.H('a', 'start', 'barrio'); ticks(e, 300); await e.H('b', 'in', [1, 1]); ticks(e, 5); const pb = e.member('b').pid; e.drop('b'); assert.equal(e.sim.players.get(pb).ult, 0);
+  const r = await sala(4, 'lucha'), p = k => r.member(k).pid; await r.H('a', 'start', 'bar'); ticks(r, 300); const pa = p('a'), pc = p('c'), pd = p('d'); r.leave('b'); ticks(r, 1); assert.equal(r.state, 'result'); assert.ok(r.result.rows.find(q => q.pid === r.result.paga).pos); assert.deepEqual(r.pareja().map(m => m.pid), [pa, pc]);
+  r.drop('c'); assert.deepEqual(r.pareja().map(m => m.pid), [pa, pd]);
+});
+test('una persona que entra en una sala llena quita a una máquina que no pelea', async () => {
+  const r = await sala(1); for (let i = 0; i < 4; i++) await r.H('a', 'bot', {}); await r.H('a', 'mode', 'lucha'); await r.H('a', 'start', 'bar'); ticks(r, 300); r.join('z', 'Z', 'z'); ticks(r, 5); assert.equal(r.state, 'playing'); assert.equal(r.size, 5);
+});
