@@ -134,3 +134,29 @@
 }
 @media (max-height: 460px) and (orientation: landscape) { .grupo .nom { top: 60%; } .grupo .franja .pj { bottom: 41%; height: 44%; } .golpes { display: none; } }
 @media (max-aspect-ratio: 9/10) and (max-height: 780px) { .modo .dibu.n5 img { flex: none; height: 58%; margin: 0 -5%; } }
+
+/* Repaso visual de la sala: cabros más grandes, selector de juego de lucha y carteles con más dibujo */
+.franja .pj { height: min(54%, 29vw); } .quita { background: var(--tinta); border-radius: 50%; width: 36px; height: 36px; font-size: 24px; display: grid; place-items: center; text-shadow: none; top: 20%; } .quita::after { content: ''; position: absolute; inset: -5px; }
+.franja::before { content: ''; position: absolute; left: 12%; right: 12%; bottom: 25.5%; height: 4%; border-radius: 50%; background: #17101f66; }
+.vacia::before { display: none; }
+.votos:empty { display: none; } .votos { justify-content: center; min-height: 0; }
+.dibu { background: linear-gradient(transparent 60%, #17101fd0), var(--f) 50% 60% / cover; } .dibu .n { position: absolute; top: max(6px, 14 * var(--u)); left: max(6px, 14 * var(--u)); background: var(--tinta); color: var(--cana); border-radius: max(5px, 10 * var(--u)); padding: max(3px, 6 * var(--u)) max(8px, 16 * var(--u)); font-size: max(12px, 25 * var(--u)); line-height: 1.1; }
+.cartel .inf { border-top: max(3px, 8 * var(--u)) solid var(--m); padding-bottom: max(9px, 22 * var(--u)); }
+.grande { display: none; margin: 0; }
+@media (min-aspect-ratio: 4/3) and (min-height: 461px) {
+  .carteles { top: calc(22.5% + var(--sa-t)); } .m-etapas .dibu img { height: 88%; margin: 0 -13%; }
+  .selector { grid-template: auto 1fr auto / minmax(0, 34%) minmax(0, 1fr); column-gap: max(14px, 40 * var(--u)); background: linear-gradient(104deg, transparent 37%, var(--tinta) 37.1%, var(--tinta) 37.7%, #17101fc4 37.8%), radial-gradient(circle, #17101f29 32%, transparent 34%) 0 0 / max(10px, 22 * var(--u)) max(10px, 22 * var(--u)), repeating-conic-gradient(from 0deg at 18% 62%, color-mix(in srgb, var(--k), #17101f 22%) 0 7.5deg, var(--k) 7.5deg 15deg); }
+  .selector > .rot { grid-area: 1 / 2; } .selector > .reja { grid-area: 2 / 2; width: 100%; min-width: 0; } .selector > .dato { grid-area: 3 / 2; width: 100%; min-width: 0; grid-template-columns: 1fr auto; } .dato > img { display: none; }
+  .grande { display: grid; grid-area: 1 / 1 / 4 / 2; position: relative; width: 100%; height: 100%; align-items: end; justify-items: center; }
+  .grande img { position: absolute; bottom: 13%; left: 50%; height: min(74%, 38vw); translate: -50% 0; transform-origin: 50% 100%; animation: entra .28s cubic-bezier(.2, 1.4, .5, 1) both, respira 1.6s .3s ease-in-out infinite alternate; filter: drop-shadow(3px 0 0 var(--papel)) drop-shadow(-3px 0 0 var(--papel)) drop-shadow(0 3px 0 var(--papel)) drop-shadow(0 -3px 0 var(--papel)); }
+  .grande::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 10.5%; height: 5%; border-radius: 50%; background: #17101f66; }
+  .grande b { position: relative; font-size: max(34px, 112 * var(--u)); line-height: 1; text-shadow: 0 max(3px, 7 * var(--u)) 0 var(--tinta); -webkit-text-stroke: max(4px, 10 * var(--u)) var(--tinta); paint-order: stroke fill; white-space: nowrap; }
+}
+@keyframes entra { from { transform: translateX(-60%) rotate(-6deg); opacity: 0; } }
+@media (max-aspect-ratio: 9/10) { .franja .pj { height: 178%; } .franja::before { display: none; } .quita { top: 50%; } .cartel .inf { border-top: 0; border-left: 5px solid var(--m); } .lugar { font-size: 12.5px; } .lugar button { width: 30px; } .lugar span { padding: 0 2px; } }
+@media (max-height: 460px) and (orientation: landscape) { .quita { top: 26%; } .franja .pj { height: 50%; bottom: 31%; } .franja::before { bottom: 29%; } }
+.modo .alto { z-index: 3; } .modo .alto .rot { pointer-events: none; }
+@media (min-aspect-ratio: 9/10) { .dibu img { flex: none; } .dibu.n3 img { margin: 0 -5%; height: 88%; } .m-etapas .dibu img { height: 78%; margin: 0 -5.5%; } }
+@media (max-aspect-ratio: 9/10) { .lugar span { white-space: normal; line-height: 1.1; } }
+@media (max-height: 460px) and (orientation: landscape) { .franja::before { display: none; } }
+@media (max-aspect-ratio: 9/10) and (min-height: 781px) { .modo:has(.nota:not(:empty)) .carteles { bottom: calc(196px + var(--sa-b)); } }
