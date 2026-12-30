@@ -7,6 +7,7 @@ export const ENCARGOS = {
   megafonos: { titulo: '¡CALLA LOS MEGÁFONOS!', txt: 'Megáfonos', corto: 'Romper los megáfonos', pide: z => z.reto.xs.length },
   camion: { titulo: '¡CARGA EL CAMIÓN!', txt: 'Bultos', corto: 'Cargar el camión', pide: (z, n) => 4 + n * 2 },
   marea: { titulo: '¡QUE SUBE LA MAREA!', txt: 'Olas aguantadas', corto: 'Aguantar la marea', pide: () => 4 },
+  empuja: { titulo: '¡EMPUJAD EL VAGÓN!', txt: 'Empujón', corto: 'Empujar el vagón averiado', pide: () => 10 },
   baile: { titulo: '¡CONCURSO DE BAILE!', txt: 'Pasos', corto: 'Ganar el concurso de baile', pide: (z, n) => 9 + n * 4 },
 };
 export const pide = (s, z) => ENCARGOS[z.reto.k].pide(z, Math.max(1, s.a.length));
@@ -18,7 +19,14 @@ export const BAILE = { compas: 130, n: 7 };
 export function doradas(s) { const t = s.rj - s.rq, v = Math.max(0, ent(t / BAILE.compas)), q = Math.max(1, Math.min(4, s.a.filter(p => p.hp > 0).length)), L = []; for (let i = 0; i < q; i++) { let x = (v * 3 + i * 2 + (v >> 1)) % BAILE.n; while (L.includes(x)) x = (x + 1) % BAILE.n; L.push(x); } return { v, q: t < 0 ? 0 : t % BAILE.compas, L }; }
 export const baldosaDe = (z, x) => Math.floor((x / 100 - z.x0) / ((z.x1 - z.x0) / BAILE.n));
 
+// El vagón averiado: avanza si alguien empuja por detrás, más rápido cuantos más; quien se ponga delante lo frena, y si nadie empuja se va hacia atrás
+export const VAGON = { largo: 170 };
+export const vagon = (s, z) => { const x = z.reto.a * 100 + s.rq; return { x, d: x + VAGON.largo * 100, frena: s.en.filter(e => e.z && e.hp > 0 && e.y < 3000 && !['vuela', 'tirado', 'muere'].includes(e.e) && e.x > x + VAGON.largo * 100 - 2500 && e.x < x + VAGON.largo * 100 + 6500), empuja: s.a.filter(p => p.hp > 0 && p.gr && p.y < 400 && ['anda', 'corre', 'dash'].includes(p.e) && p.b & 2 && p.x > x - 5000 && p.x < x + 1500) }; };
 const RETO = {
+  empuja: {
+    empieza() {},
+    paso(s, z, M) { const V = vagon(s, z), n = V.empuja.length, L = (z.reto.b - z.reto.a) * 100, N = s.a.filter(p => p.hp > 0).length || 1, v = n ? Math.max(20, (N < 2 ? 95 : ent(75 * Math.sqrt(n / N))) - V.frena.length * 30) : -15; for (const p of V.empuja) p.x = Math.min(p.x, V.x - 1300); s.rq = Math.max(ent(s.rt * L / 10), Math.min(L, s.rq + v)); /* lo ganado no se pierde */ const u = ent(s.rq * 10 / L); if (u > s.rt) M.ev({ t: 'empuja', n: u, x: V.x, y: 0 }); s.rt = Math.max(s.rt, u); },
+  },
   megafonos: {
     empieza(s, z, M) { for (const [i, [x, y]] of z.reto.xs.entries()) M.nace(s, 'megafono', x, y, i % 2 ? 1 : -1, 1); },
     paso(s, z, M) { // cada uno grita por turnos: la onda se salta, y avisa hinchándose
@@ -62,6 +70,7 @@ export function ayuda(s, z, f) {
   switch (z.reto.k) {
     case 'camion': { if (f.ob) return { x: z.reto.x * 100, ya: 1 }; const c = s.cs.filter(c => c.e === 1 && !s.a.some(p => p !== f && Math.abs(p.x - c.x) < Math.abs(f.x - c.x))).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0]; return c ? { x: c.x, coge: 1 } : null; }
     case 'marea': { const { t } = marea(s); if (t < MAREA.avisa - 20 || t > MAREA.baja) return null; const L = ahora(s).filter(q => q.k === 'sombrilla' && q.x0 > z.x0 && q.x1 < z.x1).sort((a, b) => Math.abs((a.x0 + a.x1) * 50 - f.x) - Math.abs((b.x0 + b.x1) * 50 - f.x)), q = L[(f.pid - 1) % L.length] || L[0]; return q ? { x: (q.x0 + q.x1) * 50, y: q.y * 100, ya: 1 } : null; }
+    case 'empuja': { const V = vagon(s, z), solo = s.a.filter(p => p.hp > 0).length < 2; if (solo && V.frena.length) return null; return { x: V.x - 1500, empuja: 1, ya: !solo && s.a.filter(p => p.hp > 0).sort((a, b) => Math.abs(a.x - V.x) - Math.abs(b.x - V.x)).slice(0, Math.ceil(s.a.length / 2)).includes(f) }; }
     case 'baile': { const { L } = doradas(s), i = L[(f.pid - 1) % L.length], w = (z.x1 - z.x0) / BAILE.n; return { x: (z.x0 + (i + 0.5) * w) * 100, ya: 1, baila: 1 }; }
     default: return null;
   }

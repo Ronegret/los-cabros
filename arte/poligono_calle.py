@@ -27,7 +27,7 @@ def after():
     s+=caja(1010,560,290,380,'#241a34',4)+forma(elipse(1155,720,84,84,22),'#b9c4cf',3.6,s=''.join(lin(1070,y,1240,y,1.8,op=.6) for y in range(640,810,22))+''.join(lin(x,636,x,806,1.8,op=.6) for x in range(1072,1240,22))+pol(rec(1100,664,40,22),'#fff')+pol(rec(1162,708,22,22),'#ff9ad0')+pol(rec(1118,752,22,22),'#8fdcff'))+txt(1155,900,'PROHIBIDO DORMIR',34,'#fff06a')
     for x in(440,970):s+=caja(x-6,900,12,100,'#d9b24a',2.6)+forma(elipse(x,896,11,11,9),'#d9b24a',2.4)
     return w,s+zoc(w)
-CONT=[('#b8472e','#8f3420','HAPAG-CABRÓN'),('#2f7a8a','#235c69','MAR DE COPAS'),('#c08a2e','#96691f','FRÁGIL (COMO TÚ)'),('#4f7a45','#3b5e33','EL VEGANO E HIJOS'),('#6a5a9a','#4f4278','DEVUELTO DOS VECES')]
+CONT=[('#b8472e','#8f3420','CABRÓN E HIJOS'),('#2f7a8a','#235c69','MAR DE COPAS'),('#c08a2e','#96691f','FRÁGIL (COMO TÚ)'),('#4f7a45','#3b5e33','EL VEGANO E HIJOS'),('#6a5a9a','#4f4278','DEVUELTO DOS VECES')]
 def cont(x,y,w,h,i,t=1):
     c,c2,n=CONT[i%5];return chapa_(x,y,w,h,c,c2,24)+caja(x,y,w,14,c2,3)+caja(x,y+h-14,w,14,c2,3)+''.join(caja(x+q,y,14,h,c2,3) for q in(0,w-14))+(txt(x+w/2,y+h*.62,n,min(h*.3,w/len(n)*1.75),'#fff0d4',bw=4) if t else '')
 def contenedores():

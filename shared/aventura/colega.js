@@ -1,6 +1,6 @@
 // El compañero de la máquina: sigue a la persona más cercana y pelea a su lado. También recorre la etapa entera en las pruebas (solo = va él delante).
 import { BTN } from '../config.js';
-import { ahora, baldosa, LUZ } from './decorado.js';
+import { ahora, baldosa, tren, LUZ } from './decorado.js';
 import { ayuda } from './retos.js';
 import { etapa, ENEMIGOS, vivo, zona, TIRO_E, prensa, PRENSA } from './motor.js';
 export const mente = (n = 1) => ({ r: n * 7919 % 2147483647 || 1, k: 0, b: 0 });
@@ -10,11 +10,11 @@ export function piensaCabro(s, pid, m, solo = false) {
   const caido = s.a.find(p => p.e === 'ko' && p !== f && Math.abs(p.x - f.x) < 50000), otros = s.a.filter(p => p !== f && vivo(p)), lejos = otros.reduce((a, p) => (p.x > a ? p.x : a), 0) - f.x > 80000, guia = solo ? null : otros.sort((x, y) => (lejos ? y.x - x.x : Math.abs(x.x - f.x) - Math.abs(y.x - f.x)))[0]; // si alguien se ha adelantado mucho, se va con él: si no, la máquina se queda siguiendo a la máquina
   const L = s.en.filter(e => e.hp > 0 && !ENEMIGOS[e.k].quieto && Math.abs(e.x - f.x) < (e.z ? 90000 : 30000) && Math.abs(e.y - f.y) < (e.z ? 22000 : 9000) && (!guia || e.z || Math.abs(e.x - guia.x) < 42000)).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x)), e = L[0], hueco = d => !P.some(q => q.x0 * 100 <= f.x + d * 3400 && q.x1 * 100 >= f.x + d * 3400 && Math.abs(q.y * 100 - f.y) < 800);
   // Peligro cerca: rodar o saltar
-  const onda = s.pr.find(p => !p.p && TIRO_E[p.k].suelo && Math.abs(p.x - f.x) < 7600 && Math.sign(f.x - p.x) === Math.sign(p.vx)), viene = s.en.find(q => q.e === 'ataca' && q.k === 'patinete' && Math.abs(q.x - f.x) < 9000) || s.en.find(q => ((q.e === 'embiste' || q.e === 'licua') && q.t > 38 || q.k === 'sandia' && q.e === 'ataca' && (f.x - q.x) * q.f > 0) && Math.abs(q.x - f.x) < 13000), cae = s.pr.find(p => !p.p && p.k === 'cartel' && Math.abs(p.x - f.x) < 4200);
+  const onda = s.pr.find(p => !p.p && TIRO_E[p.k].suelo && Math.abs(p.x - f.x) < 7600 && Math.sign(f.x - p.x) === Math.sign(p.vx)), viene = s.en.find(q => q.e === 'ataca' && q.k === 'patinete' && Math.abs(q.x - f.x) < 9000) || s.en.find(q => ((q.e === 'embiste' || q.e === 'licua') && q.t > 38 || ['sandia', 'maleta', 'mochila'].includes(q.k) && q.e === 'ataca' && (f.x - q.x) * q.f > 0) && Math.abs(q.x - f.x) < 13000), cae = s.pr.find(p => !p.p && p.k === 'cartel' && Math.abs(p.x - f.x) < 4200);
   const pez = s.pr.find(p => !p.p && p.k === 'pez' && Math.abs(p.x - f.x) < 13000 && Math.sign(f.x - p.x) === Math.sign(p.vx)), bomba = s.en.find(q => q.k === 'bombona' && q.e === 'avisa' && q.hp > 0 && Math.abs(q.x - f.x) < 9500 && Math.abs(q.y - f.y) < 8000), frio = s.en.find(q => q.e === 'helada' && q.t < 102 && (f.x - q.x) * q.f > 0 && Math.abs(q.x - f.x) < 24000);
   if (pez && f.gr && f.e !== 'golpe') return BTN.D;
   // La costa y la feria: lo que va alto, agachado; lo que va bajo, de un salto; del cangrejo y del calambre se sale andando o saltando
-  const tiro = s.pr.find(p => !p.p && ['plato', 'lazo', 'disco'].includes(p.k) && Math.abs(p.x - f.x) < 10500 && Math.sign(f.x - p.x) === Math.sign(p.vx) && Math.abs(p.y - f.y) < 11000), cava = s.en.find(q => q.hp > 0 && (q.e === 'sale' || q.e === 'bajo' && q.t > 20) && Math.abs(q.x - f.x) < 4600), bum = s.en.find(q => q.hp > 0 && (q.k === 'altavoz' && (q.e === 'ataca' ? q.t < 60 && q.t % 26 > 12 || q.t < 2 : q.e === 'avisa' && q.t > 32) && Math.abs(q.x - f.x) < 10500 || q.e === 'coletazo' && (q.t > 32 && q.t < 46 || q.t > 66 && q.t < 80) && Math.abs(q.x - f.x) < 19000)), traga = s.en.find(q => q.e === 'aspira' && (f.x - q.x) * q.f > 0), J = s.en.find(q => q.e === 'pista' && q.t > 40);
+  const tiro = s.pr.find(p => !p.p && ['plato', 'lazo', 'disco', 'multa', 'nota'].includes(p.k) && Math.abs(p.x - f.x) < 10500 && Math.sign(f.x - p.x) === Math.sign(p.vx) && Math.abs(p.y - f.y) < 11000), cava = s.en.find(q => q.hp > 0 && (q.e === 'sale' || q.e === 'bajo' && q.t > 20) && Math.abs(q.x - f.x) < 4600), bum = s.en.find(q => q.hp > 0 && (q.k === 'altavoz' && (q.e === 'ataca' ? q.t < 60 && q.t % 26 > 12 || q.t < 2 : q.e === 'avisa' && q.t > 32) && Math.abs(q.x - f.x) < 10500 || q.e === 'coletazo' && (q.t > 32 && q.t < 46 || q.t > 66 && q.t < 80) && Math.abs(q.x - f.x) < 19000)), traga = s.en.find(q => q.e === 'aspira' && (f.x - q.x) * q.f > 0), J = s.en.find(q => q.e === 'pista' && q.t > 40);
   if (f.gr && f.e !== 'golpe') {
     if (tiro) { if (tiro.y - f.y > 5000) return BTN.D; pulsa(BTN.JUMP); return b; }
     if (cava) { hacia(f.x - cava.x || 1); return b; } if (bum) { pulsa(BTN.JUMP); return b | (s.n % 5 ? BTN.JUMP : 0); }
@@ -22,6 +22,11 @@ export function piensaCabro(s, pid, m, solo = false) {
     const L = J ? { t: J.t - 40, x: zona(s)?.x0, n: 7, w: (zona(s)?.x1 - zona(s)?.x0) / 7 } : E.luces.map(l => ({ ...l, t: s.rj })).find(l => f.x / 100 > l.x && f.x / 100 < l.x + l.n * l.w && Math.abs(f.y / 100 - l.y) < 4);
     if (L && baldosa(L.t, Math.floor((f.x / 100 - L.x) / L.w)) === 1 && L.t % LUZ.turno > LUZ.pega - 12) { pulsa(BTN.JUMP); return b | BTN.JUMP; }
   } else if (!f.gr && bum) return b | BTN.JUMP;
+  // El metro: del tren se salta (y se acaba en el techo); de lo que cuelga, agachado
+  const via = E.hayTren && E.pisos.find(q => q.k === 'tren' && f.x > q.mv.a * 100 - 1500 && f.x < q.mv.b * 100 + 1500), T = via && tren(s, via);
+  if (T && f.y < 7800 && (T.on || T.avisa && T.t > T.sale - 14)) { const q = T.on ? P[E.pisos.indexOf(via)] : null, r = q ? (f.x - (T.d > 0 ? q.ox + 420 : q.ox) * 100) * T.d : (f.x - (T.d > 0 ? via.mv.a : via.mv.b) * 100) * T.d + (T.sale - T.t) * 1400; if (r > -1000 && r < 21000) { if (!f.gr) return b | BTN.JUMP; if (f.e !== 'golpe') { pulsa(BTN.JUMP); return b | BTN.JUMP & (s.n % 5 ? -1 : 0); } } }
+  const bajo = s.en.find(q => q.e === 'cuelga' && q.t > 34 && (f.x - q.x) * q.f > -3000 && Math.abs(q.x - f.x) < 17000); if (bajo && f.gr) return BTN.D;
+  if (f.gr && E.vigas.some(q => q.x * 100 - f.x > -1700 && q.x * 100 - f.x < 5200) && f.y < 2000) return BTN.D;
   if (bomba && bomba.t > 14 && f.gr) { hacia(f.x - bomba.x || 1); pulsa(BTN.DASH); return b; }
   if (frio && f.gr) { hacia(frio.x - f.x); pulsa(Math.abs(frio.x - f.x) < 9000 ? BTN.JUMP : BTN.DASH); return b; }
   if ((onda || viene) && f.gr && f.e !== 'golpe') { pulsa(BTN.JUMP); return b | BTN.JUMP & (s.n % 4 ? 0 : -1); }
@@ -30,7 +35,7 @@ export function piensaCabro(s, pid, m, solo = false) {
   const Zr = zona(s), A = Zr?.reto && s.ze < 0 && !(caido && !e) ? ayuda(s, Zr, f) : null, cercano = e && Math.abs(e.x - f.x) < 9000, poste = Zr?.reto && s.en.filter(q => ENEMIGOS[q.k].poste && q.hp > 0).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x))[0];
   if (A && (A.ya || !cercano)) { // el encargo de la zona
     const d = A.x - f.x; if (f.ob && Zr.reto.k === 'camion') { hacia(d); return b; } if (Math.abs(d) > 1200) { hacia(d); if (A.y && Math.abs(d) < 12000 && f.gr) pulsa(BTN.JUMP); return b; }
-    if (A.coge) { pulsa(BTN.ATK); return b; } if (A.y) { return f.vy > 0 ? b | BTN.JUMP : b; } if (A.baila && !cercano) { pulsa(BTN.BURLA); return b; } if (A.baila) { if (Math.sign(e.x - f.x) !== f.f) hacia(e.x - f.x); pulsa(BTN.ATK); return b; }
+    if (A.empuja) return b | BTN.R; if (A.coge) { pulsa(BTN.ATK); return b; } if (A.y) { return f.vy > 0 ? b | BTN.JUMP : b; } if (A.baila && !cercano) { pulsa(BTN.BURLA); return b; } if (A.baila) { if (Math.sign(e.x - f.x) !== f.f) hacia(e.x - f.x); pulsa(BTN.ATK); return b; }
   } else if (poste && !cercano) { const d = poste.x - f.x; if (Math.abs(d) > 4200) hacia(d); else if (Math.sign(d) !== f.f && Math.abs(d) > 300) hacia(d); if (poste.y > f.y + 4000) { if (Math.abs(d) < 9000 && (f.gr || f.vy < 100)) pulsa(BTN.JUMP); return b | (f.vy > 0 ? BTN.JUMP : 0); } if (Math.abs(d) < 5200) pulsa(BTN.ATK); return b; }
   if (caido && !e) { if (Math.abs(caido.x - f.x) > 2500) hacia(caido.x - f.x); }
   else if (e) {

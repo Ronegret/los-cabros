@@ -22,9 +22,9 @@ export const FRASES = {
 };
 const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign, lim = (v, a, b) => (v < a ? a : v > b ? b : v);
 const SUELO = ['tirado', 'levanta', 'ko', 'vuela'];
-const libre = (s, e, p, N) => s.en.filter(q => q !== e && q.o === e.o && ['avisa', 'ataca', 'bajo', 'sale'].includes(q.e)).length < N.juntos && !SUELO.includes(p.e);
+export const libre = (s, e, p, N) => s.en.filter(q => q !== e && q.o === e.o && ['avisa', 'ataca', 'bajo', 'sale'].includes(q.e)).length < N.juntos && !SUELO.includes(p.e);
 // Lo que comparten los de a pie: acercarse hasta su distancia, avisar y recuperarse. Devuelve verdadero si ya está todo dicho en este tic
-function anda(s, e, p, D, M, N, lejos, alcance, cerca = 0) {
+export function anda(s, e, p, D, M, N, lejos, alcance, cerca = 0) {
   const dx = p.x - e.x, ad = Math.abs(dx), d = sg(dx) || 1;
   if (e.e === 'entra') { e.vx = c2(D.vel * 1.5) * e.f; if (e.t > 40) M.pasa(e, 'anda'); return true; }
   if (e.e === 'recoge') { e.vx = ent(e.vx * 0.86); if (e.t >= D.recoge) M.pasa(e, 'anda'); return true; }
@@ -32,11 +32,11 @@ function anda(s, e, p, D, M, N, lejos, alcance, cerca = 0) {
   e.f = d; let v = ad > lejos + 1200 ? d : ad < lejos - 2600 ? -d : 0; if (v && e.gr && !M.suelo(s, e.x + v * 2600, e.y)) v = 0; e.vx = c2(D.vel * (v === d ? 1 : 0.7)) * v;
   if (e.t > 26 + e.id % 5 * 9 && Math.abs(p.y - e.y) < 6000 && e.gr && ad < alcance && ad > cerca && libre(s, e, p, N)) { M.pasa(e, 'avisa'); e.vx = 0; e.n = 0; M.ev({ t: 'avisa', e: e.id, k: e.k }); } return true;
 }
-const grita = (e, M) => M.ev({ t: 'grita', e: e.id, k: e.k });
-const cerco = (e, Z) => { if (Z) e.x = lim(e.x, Z.x0 * 100 + 4000, Z.x1 * 100 - 4000); };
+export const grita = (e, M) => M.ev({ t: 'grita', e: e.id, k: e.k });
+export const cerco = (e, Z) => { if (Z) e.x = lim(e.x, Z.x0 * 100 + 4000, Z.x1 * 100 - 4000); };
 
 // ---------- Jefes: lo que comparten ----------
-function jefe(s, e, p, D, M, N, refuerzo, elige) {
+export function jefe(s, e, p, D, M, N, refuerzo, elige) {
   const dx = p.x - e.x, ad = Math.abs(dx), d = sg(dx) || 1, rabia = e.hp < e.mx / 2, va = k => { M.pasa(e, k); e.n = 0; e.vx = 0; M.ev({ t: 'jefe', e: e.id, k }); };
   if (e.e === 'anda' && (!e.u && e.hp < e.mx * 0.66 || e.u === 1 && e.hp < e.mx * 0.33)) { e.u++; va(refuerzo); return true; }
   switch (e.e) {
@@ -46,8 +46,8 @@ function jefe(s, e, p, D, M, N, refuerzo, elige) {
     default: return false;
   }
 }
-const llama = (s, e, M, L) => { const Z = M.zona(s); e.vx = 0; e.inv = 2; if (e.t === 50) for (let i = 0; i < L.length + Math.max(0, s.a.length - 2); i++) M.nace(s, L[i % L.length], i % 2 ? Z.x1 + 40 : Z.x0 - 40, 0, i % 2 ? -1 : 1); if (e.t > 84) M.pasa(e, 'anda'); };
-const cansa = (e, M, n) => { M.pasa(e, 'cansado'); e.st = n; e.vx = 0; };
+export const llama = (s, e, M, L) => { const Z = M.zona(s); e.vx = 0; e.inv = 2; if (e.t === 50) for (let i = 0; i < L.length + Math.max(0, s.a.length - 2); i++) M.nace(s, L[i % L.length], i % 2 ? Z.x1 + 40 : Z.x0 - 40, 0, i % 2 ? -1 : 1); if (e.t > 84) M.pasa(e, 'anda'); };
+export const cansa = (e, M, n) => { M.pasa(e, 'cansado'); e.st = n; e.vx = 0; };
 
 export const NUEVOS = {
   // Se entierra, persigue por debajo de la arena y sale justo donde estabas
