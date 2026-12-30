@@ -33,21 +33,26 @@ export const cuerpoDe = c => (CABROS[c] ? c : PRESTA[c] || 'rodrigo');
 export const provisional = c => !CABROS[c];
 
 const uni = h => { let x = h.em || 0, y = h.vy ?? h.vyg ?? x * 0.5; if (y < 0) x *= 0.45; const l = Math.sqrt(x * x + y * y) || 1; return [x / l, y / l]; };
-const pon = g => { for (const h of [...g.gs, ...(g.tiro ? [g.tiro] : [])]) h.u = uni(h); return g; };
+const vuelan = g => (g.tiro ? g.tiro.varios || [g.tiro] : []), pon = g => { for (const h of [...g.gs, ...vuelan(g)]) h.u = uni(h); return g; };
+// Proyectil de un golpe; quien saca uno al azar guarda cuál en p.v
+export const tiroDe = p => { const T = LUCHADOR[p.c].golpes[p.m].tiro; return T.varios ? T.varios[p.v] : T; };
+// Con cuatro peleando, unos rinden más y otros menos que en el duelo: daño y peso retocados, medidos en 240 peleas de la máquina
+const RETOQUE = { polonio: { d: 0.78, peso: 1.02 }, tono: { d: 1.2, peso: 1.04 }, vegano: { d: 1.08, peso: 0.98 }, luis: { d: 1.04, peso: 0.97 }, jano: { d: 1.1, peso: 0.99 }, peter: { d: 1.04 }, sammy: { d: 1.08, peso: 0.98 } };
 function golpes(c) {
-  const G = {}; for (const [k, g] of Object.entries(CABROS[c].golpes)) G[k] = { ...g, k, gs: g.gs.map(h => ({ ...h })), tiro: g.tiro && { ...g.tiro } };
+  const G = {}; for (const [k, g] of Object.entries(CABROS[c].golpes)) G[k] = { ...g, k, gs: g.gs.map(h => ({ ...h })), tiro: g.tiro && { ...g.tiro, ...(g.tiro.varios && { varios: g.tiro.varios.map(t => ({ ...t })) }) } };
   // Más ágil que el duelo: con tanta gente, los parones del golpe y la recogida se acortan
-  for (const g of Object.values(G)) { if (g.k !== 'trago' && g.k !== 'super') g.r = Math.max(5, Math.round(g.r * 0.7)); for (const h of [...g.gs, ...(g.tiro ? [g.tiro] : [])]) h.p = Math.max(2, Math.round(h.p * 0.6)); }
+  for (const g of Object.values(G)) { if (g.k !== 'trago' && g.k !== 'super') g.r = Math.max(5, Math.round(g.r * 0.7)); for (const h of [...g.gs, ...vuelan(g)]) h.p = Math.max(2, Math.round((h.p || 0) * 0.6)); }
   // Golpe cargado: se mantiene en el tic `para` mientras sigan apretados los botones
   Object.assign(G.cab, { i: G.cab.i + 5, mov: [[7, 3], [12, 0]], para: 6 }); G.cab.gs[0].t += 5; G.pies.para = 5; G.mano2.para = 7; for (const k of ['cab', 'pies', 'mano2']) for (const h of G[k].gs) h.peso = 3;
   // El especial hacia arriba es la vuelta al tejado: sube siempre, en el suelo y en el aire
   Object.assign(G.eb, { sube: 15.4, fin: undefined, mov: undefined });
   G.arroja = { k: 'arroja', i: 6, a: 2, r: 9, or: 5, clip: 'dosmanos', gs: [], suelto: 1 }; // tirar lo que se lleva, en el suelo o en el aire
+  if (RETOQUE[c]) for (const g of Object.values(G)) for (const h of [...g.gs, ...vuelan(g)]) if (h.d) h.d = Math.round(h.d * RETOQUE[c].d);
   for (const k in G) pon(G[k]); return G;
 }
 const BASE = Object.fromEntries(Object.keys(CABROS).map(c => [c, golpes(c)]));
 export const LUCHADOR = Object.fromEntries(CHARACTERS.map(q => {
-  const k = cuerpoDe(q.id), C = CABROS[k], propio = k === q.id, v = propio ? 1 : q.speed, p = propio ? C.peso : Math.round(Math.pow(q.hp / 110, 0.4) * 100) / 100;
+  const k = cuerpoDe(q.id), C = CABROS[k], propio = k === q.id, v = propio ? 1 : q.speed, p = propio ? RETOQUE[q.id]?.peso || C.peso : Math.round(Math.pow(q.hp / 110, 0.4) * 100) / 100;
   return [q.id, { ...C, id: q.id, cuerpo: k, anda: C.anda * v, corre: C.corre * v * 0.8, salto: C.salto * 1.12 * (propio ? 1 : q.jump), peso: p, golpes: BASE[k] }];
 }));
 // Lo que cae del cielo y lo a menudo que sale. Las bebidas y el bocata se toman al pasar; el resto se recoge con Golpe y se tira.

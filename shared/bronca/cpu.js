@@ -25,7 +25,8 @@ export function piensa(s, i, m, nivel = 2) {
   const r = s.a[m.obj]; if (!r) return sal(0);
   const dx = r.x - f.x, d = Math.abs(dx) / 100, dy = (r.y - f.y) / 100, hacia = dx > 0 ? BTN.R : BTN.L, fuera = hacia ^ 3;
   if (f.e === 'golpe') {
-    if (f.t === 1) m.sigue = azar(m) < L.combo; const g = LUCHADOR[f.c].golpes[f.m];
+    const g = LUCHADOR[f.c].golpes[f.m]; if (f.t === 1) { m.sigue = azar(m) < L.combo; if (g.carga) m.car = azar(m) < 0.5 ? Math.floor(azar(m) * g.carga.max) : 0; }
+    if (g.carga && f.t <= g.i && f.cg < m.car) return sal(BTN.SPEC);
     if (g.para && f.t === g.para - 1 || f.ca) return sal(f.ca < m.ca && f.t < g.para ? BTN.ATK | BTN.PATADA | (m.ult & 15) : 0);
     if (f.co === 1 && m.sigue && !(m.ult & (BTN.ATK | BTN.PATADA | BTN.SPEC | BTN.JUMP))) {
       const q = azar(m); if (f.m === 'lanza') return toca(BTN.JUMP | hacia); if (!f.g) return toca(q < 0.3 ? BTN.D | BTN.ATK : q < 0.6 ? BTN.PATADA : BTN.ATK);
