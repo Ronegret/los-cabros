@@ -21,6 +21,8 @@ const LIBRES = new Set(['quieto', 'anda', 'corre', 'cubre']), AZUL = [0x1c4bff, 
 const COSA = { jarra: ['sammy_jarra', 34], chupito: ['luis_chupito', 26], petaca: ['rodrigo_petaca', 32], platano: ['cosa_platano', 28, 1], barril: ['cosa_barril', 50], vino: ['cosa_vino', 44], sorpresa: ['cosa_sorpresa', 46], botella: ['cosa_botella', 38, 1], taburete: ['cosa_taburete', 50], jamon: ['cosa_jamon', 40, 1], bocata: ['cosa_bocata', 24] };
 const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPER LISTO!', '#8dff7a'], bocata: ['¡LA CUENTA BAJA 20 €!', '#8dff7a'], chupito: ['¡ACELERADO!', '#c8e4ff', '¡MÁS FUERTE!', '#ffb27a', '¡MÁS FUERTE!', '#ffb27a', '¡QUÉ MAREO!', '#d8a8ff'] };
 
+// Rótulos que salen en mitad de un golpe: se dibujan todos al montar la pelea
+const AVISOS = [['¡BIEN CAÍDO!', '#8fdcff'], ['¡PARADO!', '#8fdcff'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡CUBIERTO!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡AGARRE!', '#ffe08a'], ['¡PILLADO!', '#ff8a6a'], ['¡PUÑO PARA TIRARLO!', '#fff6e0'], ['¡RESBALÓN!', '#ffe04a'], ['¡SORPRESA!', '#ffd45a']];
 export class BroncaScene extends LuchaScene {
   constructor() { super('bronca'); }
   preload() {
@@ -37,15 +39,16 @@ export class BroncaScene extends LuchaScene {
     for (const id of this.elenco) this.textures.get(`r_${id}`)[ANIM[id] ? 'lucha' : 'busto'] = 1; this.telita();
     this.bar = new Azotea(this); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5;
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0, letras: new Map(), golpes: { m: new Map(), u: 0 } }); this.cuentaGolpes(0);
-    input.pelea = true; input.weapon = 1; play('arena'); this.calienta(); this.cameras.main.setVisible(false);
+    input.pelea = true; input.weapon = 1; play('arena'); this.calienta(); for (const [s, c] of AVISOS) this.letrero(s, c); this.cameras.main.setVisible(false);
     const enc = () => this.encuadra(); this.enc = null; this.scale.on('resize', enc); this.events.once('shutdown', () => { this.scale.off('resize', enc); this.dead = true; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true; if (window.__ARENA__) { window.__mide ||= medidor(this.game) || 1; }
   }
   // Los letreros se dibujan una vez y se reutilizan: crear texto en mitad de un golpe para la imagen un instante
   letra(x, y, s, c, px = 22) { const k = `${s}|${c}`, L = this.letras.get(k) || this.letras.set(k, []).get(k); let t = L.find(q => !q.visible); if (!t) { t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: px, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 2 }).setOrigin(0.5).setDepth(36); L.push(t); } this.tweens.killTweensOf(t); return t.setVisible(true).setAlpha(1).setPosition(x, y); }
+  letrero(s, c) { return this.letra(0, 0, s, c).setVisible(false); }
   rotulo(x, y, s, c) { const n = this.leer || 1, t = this.letra(x, y, s, c).setScale(1.4 * n); this.tweens.add({ targets: t, scale: n, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 520, duration: 260, onComplete: () => t.setVisible(false) }); }
   cuentaGolpes(n, col) {
     const U = this.X.ui, W = U.scale.width, H = U.scale.height, u = W > H ? U.u * 0.55 : W / 80, C = this.golpes; if (C.u !== u) { C.m.forEach(t => t.destroy()); C.m.clear(); C.u = u; }
-    const da = (s, px, c1, c2) => C.m.get(s + c2) || C.m.set(s + c2, U.txt(0, 0, s, px, c1, c2)).get(s + c2); if (!n) { for (let i = 2; i < 10; i++) da(String(i), u * 11, '#fff8d0', '#ffb21e').setVisible(false); da('GOLPES', u * 3.6, '#fff', '#ffe0b0').setVisible(false); return; }
+    const da = (s, px, c1, c2) => C.m.get(s + c2) || C.m.set(s + c2, U.txt(0, 0, s, px, c1, c2)).get(s + c2); if (!n) { for (let i = 2; i < 10; i++) da(String(i), u * 11, '#fff8d0', '#ffb21e').setVisible(false); for (const s of ['GOLPES', 'GOLPE']) da(s, u * 3.6, '#fff', '#ffe0b0').setVisible(false); return; }
     const x = W * (W > H ? 0.09 : 0.16), y = H * (W > H ? 0.15 : 0.2); C.m.forEach(t => t.setVisible(false)); const a = da(String(n), u * 11, '#fff8d0', '#ffb21e'), L = [a.setPosition(x, y), da(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4)], pal = n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : ''; if (pal) L.push(da(pal, u * 3.4, '#ffffff', hex(col[1])).setPosition(x, y + u * 11.6));
     U.tweens.killTweensOf(a); L.forEach(t => t.setVisible(true)); a.setScale(1.5).setAngle(-6); U.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); C.t?.remove(); C.t = U.time.delayedCall(1100, () => L.forEach(t => t.setVisible(false)));
   }

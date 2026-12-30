@@ -4,7 +4,7 @@ import { BTN } from '../config.js';
 import { LUCHADOR, ESCENARIOS, VIDAS, TIEMPO, FUERZA, EURO, COSAS } from './datos.js';
 import { ACTOS } from '../super.js';
 
-const GRAV = 56, BUF = 10, KI = 10000, GUARDIA = 100, FOTO = 62, FOTITO = 16, CAIDA = -1500, COLGADO = 9400;
+const GRAV = 56, BUF = 10, KI = 10000, GUARDIA = 100, FOTO = 42, FOTITO = 16, CAIDA = -1500, COLGADO = 9400;
 const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a ? a : v > b ? b : v);
 const QUIETO = new Set(['quieto', 'anda', 'corre', 'cubre']), MUERTO = new Set(['ko', 'fuera']), DIRS = BTN.L | BTN.R;
 export const vivo = f => !MUERTO.has(f.e);
