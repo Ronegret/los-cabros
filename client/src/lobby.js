@@ -1,5 +1,7 @@
 // Lobby del grupo. Paso 1: se reúne la pandilla, cada cual elige cabro y se prepara. Paso 2: se vota la modalidad y el Host arranca.
 // Aquí solo va la estructura; toda la apariencia está en lobby.css.
+import { abiertas } from '../../shared/aventura/sala.js';
+import { NIVELES } from '../../shared/aventura/dificultad.js';
 import { PELEA } from '../../shared/pelea/index.js';
 import { CHARACTERS, MAX_PLAYERS, UNLOCKS } from '../../shared/config.js';
 import { MODES } from '../../shared/modes.js';
@@ -13,6 +15,7 @@ const CARTEL = {
   duelo: { who: [['migue', 'attack'], ['sammy', 'attack']], tag: 'Uno contra uno', txt: 'Combos, bloqueo y golpe final', n: '2 a 5, por turnos' },
   bronca: { who: [['rodrigo', 'attack'], ['charles', 'special']], tag: 'La arena rehecha', txt: 'Sube la cuenta, tira de todo y échalos del tejado', n: '2 a 5' },
   lucha: { who: [['rodrigo', 'attack'], ['charles', 'attack']], tag: 'Rodrigo contra Charles', txt: 'La pelea rehecha desde cero', n: '2, los demás miran' },
+  etapas: { who: [['rodrigo', 'run1'], ['charles', 'special'], ['tono', 'idle']], tag: 'Todos juntos', txt: 'Cruzad la ciudad y rescatad a los vuestros', n: '1 a 5' },
   aventura: { who: [['vegano', 'jump'], ['luis', 'win'], ['isa', 'special']], tag: 'Todos juntos', txt: '9 niveles, 3 jefes y 7 cabros por desbloquear', n: '1 a 5' },
 };
 const MAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>';
@@ -26,7 +29,7 @@ export function lobby(ui, r, pid, local) {
   const me = r.members.find(m => m.pid === pid); if (!me) return;
   const entra = ui.view !== 'lobby'; if (entra) { ui.layer(); ui.game(false); ui.vistos = new Set(); ui.listos = new Set(); ui.frases = {}; ui.eligiendo = false; }
   ui.view = 'lobby'; ui.r = r; ui.pid = pid; const host = r.host === pid, vota = r.step === 'modo' && (host || me.ready); if (vota) ui.eligiendo = false;
-  ui.stage[r.mode] ??= MODES[r.mode].versus ? MODES[r.mode].stages[0].id : LEVELS[r.progress.unlocked].id;
+  ui.stage[r.mode] ??= MODES[r.mode].versus || MODES[r.mode].etapas ? MODES[r.mode].stages[0].id : LEVELS[r.progress.unlocked].id;
   const html = vota ? modo(ui, r, me, host, local) : grupo(ui, r, me, host, local);
   if (entra || ui.htmlSala !== html) {
     const f = document.activeElement?.dataset?.foco, y = ui.q('.carteles')?.scrollTop;
@@ -41,12 +44,12 @@ export function lobby(ui, r, pid, local) {
     else if (d.abre !== undefined) { ui.eligiendo = !ui.eligiendo; ui.para = +d.abre && +d.abre !== pid ? +d.abre : null; otra(); }
     else if (d.voto) ui.act('vote', d.voto);
     else if (d.mapa) { const L = lugares(r, d.modo); ui.stage[d.modo] = L[(L.findIndex(q => q.id === ui.stage[d.modo]) + +d.mapa + L.length) % L.length].id; if (r.mode !== d.modo) ui.act('vote', d.modo); otra(); }
-    else if (d.quitar) ui.act('bot', { del: +d.quitar }); else if (d.echar) echar(ui, +d.echar); else if (d.dif) ui.act('bot', { level: r.botLevel % 3 + 1 });
+    else if (d.quitar) ui.act('bot', { del: +d.quitar }); else if (d.echar) echar(ui, +d.echar); else if (d.dureza) { const K = Object.keys(NIVELES); ui.act('dif', K[(K.indexOf(r.dif) + 1) % K.length]); } else if (d.dif) ui.act('bot', { level: r.botLevel % 3 + 1 });
     else if (d.a === 'listo') ui.act('ready', !me.ready); else if (d.a === 'grupo') ui.act('step', 'grupo'); else if (d.a === 'modo') ui.act('step', 'modo'); else if (d.a === 'cambiar') ui.act('ready', false);
     else if (d.a === 'empezar') ui.act('empezar', ui.stage[r.mode]); else if (d.a === 'sonido') { b.innerHTML = toggleSound() ? I.son : I.mudo; ui.htmlSala = ''; } else if (d.a) ui.act(d.a);
   };
 }
-const lugares = (r, id) => (MODES[id].versus ? MODES[id].stages : LEVELS.filter(l => levelIndex(l.id) <= r.progress.unlocked).map(l => ({ id: l.id, name: `${l.id} ${l.name}` })));
+const lugares = (r, id) => (MODES[id].etapas ? MODES[id].stages.filter(e => abiertas(r.progress).includes(e.id)) : MODES[id].versus ? MODES[id].stages : LEVELS.filter(l => levelIndex(l.id) <= r.progress.unlocked).map(l => ({ id: l.id, name: `${l.id} ${l.name}` })));
 function echar(ui, id) {
   const m = ui.r.members.find(q => q.pid === id); if (!m) return;
   ui.layer(`<h2 class="cx">¿Sacar a ${esc(m.name)}?</h2><p>Su sitio queda libre. Podrá volver a entrar con el código.</p><div class="acc"><button class="btn pri" data-k="si">Sacar de la sala</button><button class="btn" data-k="no">Cancelar</button></div>`, k => { ui.layer(); if (k === 'si') ui.act('kick', id); });
@@ -91,7 +94,7 @@ function modo(ui, r, me, host, local) {
     return `<article class="cartel m-${m.id} ${r.mode === m.id ? 'on' : ''}"><button class="tapa" data-voto="${m.id}" data-foco="v${m.id}" aria-pressed="${r.votes[me.pid] === m.id}" aria-label="${solo ? 'Jugar' : 'Votar'} ${m.name}"></button>
       <div class="dibu">${k.who.map(([w, p]) => `<img src="${pose(w, p)}" alt="">`).join('')}</div>
       <div class="inf">${titulo(m.id) ? `<img class="tit" src="${titulo(m.id)}" alt="${m.name}">` : `<b class="an tit">${m.name}</b>`}<b class="an sub">${k.tag}</b><p>${k.txt}</p>
-      ${host ? `<div class="lugar"><button data-mapa="-1" data-modo="${m.id}" data-foco="a${m.id}" aria-label="Anterior">${FLE(-1)}</button><span>${st.name}</span><button data-mapa="1" data-modo="${m.id}" data-foco="s${m.id}" aria-label="Siguiente">${FLE(1)}</button></div>` : ''}
+      ${host ? `<div class="lugar"><button data-mapa="-1" data-modo="${m.id}" data-foco="a${m.id}" aria-label="Anterior">${FLE(-1)}</button><span>${st.name}</span><button data-mapa="1" data-modo="${m.id}" data-foco="s${m.id}" aria-label="Siguiente">${FLE(1)}</button></div>` : ''}${host && m.etapas ? `<button class="est no dureza" data-dureza="1" data-foco="dureza" aria-label="Dificultad: cambiar">Dificultad: ${NIVELES[r.dif].nombre}</button>` : ''}
       <div class="votos">${v.map(q => `<i style="--k:${col(q)}"><img src="${face(CHARACTERS[q.ch].id)}" alt="${nom(q)}"></i>`).join('') || (solo ? '' : '<em>Sin votos</em>')}<span class="n">${k.n}</span></div></div></article>`; };
   const nota = sin ? 'Hace falta un rival. Vuelve a la sala e invita a alguien o añade una máquina.' : faltan.length ? `Esperando a ${faltan.map(nom).join(', ')}` : cambia.length ? `Cabros por desbloquear: ${cambia.map(m => `${nom(m)} jugará con ${CHARACTERS[m.ch].name}`).join(', ')}` : solo ? '' : host ? 'Gana la más votada. Si hay empate, decides tú' : `Gana la más votada. Empieza ${nom(jefe)}`;
   return `<div class="sala modo m-${r.mode}"><header class="alto">${rot('a-que-jugamos', '¿A qué jugamos?')}</header><main class="carteles">${Object.values(MODES).map(carta).join('')}</main>

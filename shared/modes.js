@@ -6,6 +6,8 @@ import { LuchaSim } from './lucha/red.js';
 import { LISTOS as LUCHAN } from './lucha/golpes.js';
 import { BroncaSim } from './bronca/red.js';
 import { LUCHADOR as BRONCAN } from './bronca/datos.js';
+import { EtapaSim } from './aventura/red.js';
+import { ETAPAS, CABROS as ANDAN } from './aventura/motor.js';
 import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './duel.js';
 
 // Registro de modos. Para añadir otro estilo de juego basta con una subclase de Sim y una entrada aquí.
@@ -17,4 +19,6 @@ export const MODES = {
   bronca: { id: 'bronca', name: 'Arena nueva', tag: 'Todos contra todos', desc: 'Sube la cuenta de los demás y mándalos a la calle. De 2 a 5 cabros, 3 vidas y cosas que tirar.', versus: true, stages: [{ id: 'azotea', name: 'La azotea del bar' }], make: (s, o) => new BroncaSim(s, o), pelean: BRONCAN, rules: RULES.arena, music: 'arena' },
   duelo: { id: 'duelo', name: 'Duelo', tag: 'Uno contra uno', desc: 'Combos, bloqueos y súper. Al mejor de 3 rondas; si sois más, quien gana se queda.', versus: true, stages: DUELOS, level: id => ({ ...stageLevel(id), bounds: DuelSim.prototype.bounds() }), make: (s, o) => new DuelSim(s, o), think: duelThink, rules: RULES.duelo, music: 'duelo' },
   aventura: { id: 'aventura', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Tres mundos con jefe final. Cada nivel superado desbloquea un personaje.', versus: false, stages: LEVELS, level: id => LEVELS[levelIndex(id)], make: (s, o) => new Sim(s, o), rules: RULES.aventura },
+  // Aventura nueva: motor propio (shared/aventura), con compañeros de la máquina
+  etapas: { id: 'etapas', name: 'Aventura nueva', tag: 'Cooperativo por etapas', desc: 'Oleadas, plataformas y jefe final. Al ganar se suma un cabro.', versus: false, etapas: true, stages: ETAPAS.map(e => ({ id: e.id, name: e.nombre })), make: (s, o) => new EtapaSim(s, o), pelean: ANDAN, rules: RULES.aventura },
 };

@@ -2,6 +2,8 @@ import { BTN, TICK, SNAP_EVERY, MAX_PLAYERS, CHARACTERS, WEAPONS, STARTERS, UNLO
 import { LEVELS, levelIndex } from './levels.js';
 import { newStats } from './sim.js';
 import { MODES } from './modes.js';
+import { jugables, apunta, lee, abiertas, siguiente } from './aventura/sala.js';
+import { NIVELES } from './aventura/dificultad.js';
 
 const PRESENTA = Math.round(2.6 * TICK); // presentación antes de una pelea
 const GRACE = 45 * TICK; // tiempo para reconectar antes de perder el sitio
@@ -11,14 +13,14 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').
 // send(memberId, evento, datos) entrega; store.save(code|null, data) guarda y devuelve el código de partida.
 export class Room {
   constructor(code, send, store) {
-    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'arena', botLevel: 2, wins: {}, step: 'grupo', votes: {}, wait: 0 });
-    this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {} };
+    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'arena', botLevel: 2, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0 });
+    this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {}, etapas: {} };
   }
   get size() { return this.members.length; }
   member(id) { return this.members.find(m => m.id === id); }
   get humans() { return this.members.filter(m => !m.bot); }
   // Personajes disponibles: todos en pelea y mientras se reúne el grupo; en la aventura, los iniciales y los ganados
-  chars() { const P = this.step !== 'grupo' && MODES[this.mode].pelean; if (P) return CHARACTERS.map((_, i) => i).filter(i => P[CHARACTERS[i].id]); return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
+  chars() { if (this.step !== 'grupo' && MODES[this.mode].etapas) return jugables(this.progress); const P = this.step !== 'grupo' && MODES[this.mode].pelean; if (P) return CHARACTERS.map((_, i) => i).filter(i => P[CHARACTERS[i].id]); return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
   freeChar() { const used = this.members.map(m => m.ch); return this.chars().find(i => !used.includes(i)); }
   // Cada persona conserva el personaje que pidió (want); si el modo no lo permite, juega con otro libre y lo recupera después
   fit() {
@@ -79,7 +81,7 @@ export class Room {
 
   sync() {
     this.broadcast('room', {
-      code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: this.chars(), botLevel: this.botLevel, wins: this.wins, step: this.step, votes: this.votes, wait: Math.ceil(this.wait / TICK * 1000),
+      code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: this.chars(), botLevel: this.botLevel, dif: this.dif, wins: this.wins, step: this.step, votes: this.votes, wait: Math.ceil(this.wait / TICK * 1000),
       members: this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, ready: !!m.bot || m.pid === this.host || !!m.ready })),
     });
   }
@@ -117,9 +119,11 @@ export class Room {
         const wait = this.state === 'lobby' ? this.pending() : [];
         if (wait.length) return { error: `Falta que se prepare ${wait.map(q => q.name).join(', ')}.` };
         if (M.versus && this.size < 2) return { error: 'Hace falta al menos un rival. Invita a alguien o añade a la máquina.' };
-        if (!M.versus && levelIndex(id) > this.progress.unlocked) return { error: 'Ese nivel sigue bloqueado.' };
+        if (!M.versus && !M.etapas && levelIndex(id) > this.progress.unlocked) return { error: 'Ese nivel sigue bloqueado.' };
+        if (M.etapas && !this.libre && !abiertas(this.progress).includes(id)) return { error: 'Primero hay que superar la etapa anterior.' };
         this.start(id); return { ok: true };
       }
+      case 'dif': { if (!isHost || !NIVELES[data]) return { error: 'Solo el Host cambia la dificultad.' }; this.dif = data; this.sync(); return { ok: true }; }
       case 'mode': {
         if (!isHost) return { error: 'Solo el Host cambia el modo.' };
         if (this.state !== 'lobby' || !Object.hasOwn(MODES, data)) return { error: 'Modo no válido.' };
@@ -169,9 +173,9 @@ export class Room {
   start(id) {
     const M = MODES[this.mode];
     this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = M.versus ? PRESENTA : 0;
-    if (!M.versus) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
+    if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit();
-    this.sim = M.make(id, M.versus ? {} : { weapons: this.progress.weapons });
+    this.sim = M.make(id, M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
     this.sim.nivel = this.botLevel; for (const m of this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
     // La vida de los enemigos depende de cuántos sois
     if (!M.versus) for (const e of this.sim.enemies.splice(0)) this.sim.spawn(e.k, e.x, e.y);
@@ -197,6 +201,7 @@ export class Room {
     this.progress.weapons = [...new Set([0, 1, ...(Array.isArray(p.weapons) ? p.weapons : [])])].filter(w => WEAPONS[w]);
     for (const k in this.progress.totals) this.progress.totals[k] = n(p.totals?.[k], 1e9);
     this.progress.clears = Object.fromEntries(LEVELS.filter(l => p.clears?.[l.id]).map(l => [l.id, n(p.clears[l.id], 1e6)]));
+    this.progress.etapas = lee(p.etapas, n);
     this.saveCode = code; this.savedAt = data.savedAt || null;
   }
 
@@ -221,8 +226,15 @@ export class Room {
     this.sync(); this.broadcast('result', this.result);
   }
 
+  // Fin de una etapa de la aventura nueva
+  finishEtapa() {
+    const L = this.sim.filas(), time = Math.round(this.sim.time), rows = this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, bot: !!m.bot, ...newStats(), ...L.find(q => q.pid === m.pid) }));
+    for (const r of rows) if (!r.bot) for (const k in this.progress.totals) this.progress.totals[k] += Math.round(r[k] || 0);
+    const g = apunta(this.progress, this.levelId, time); this.dirty = true; this.state = 'result'; this.result = { mode: this.mode, ...g, level: this.levelId, time, rows, awards: awards(rows), next: siguiente(this.levelId) };
+    this.sync(); this.broadcast('result', this.result);
+  }
   finish() {
-    if (MODES[this.mode].versus) { this.finishVersus(); return; }
+    if (MODES[this.mode].versus) { this.finishVersus(); return; } if (MODES[this.mode].etapas) { this.finishEtapa(); return; }
     const had = this.chars();
     const i = levelIndex(this.levelId), sim = this.sim, time = Math.round(sim.time);
     const rows = this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, ...(sim.players.get(m.pid)?.stats || newStats()) }));

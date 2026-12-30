@@ -1,6 +1,6 @@
 // Datos de la arena: escenario, fuerza de los golpes y lo que cambia respecto al duelo. Los golpes salen de shared/lucha/golpes.js:
 // un cabro que tenga allí los suyos entra aquí solo. Distancias en px; el motor las pasa a centésimas.
-import { CABROS } from '../lucha/golpes.js';
+import { LISTOS as CABROS } from '../lucha/golpes.js'; // solo los que ya tienen sus dibujos
 import { CHARACTERS } from '../config.js';
 import { COSAS as DUELO } from '../cosas.js';
 
