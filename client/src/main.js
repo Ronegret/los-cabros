@@ -15,16 +15,17 @@ import { unlock, play, sfx } from './audio.js';
 import { input } from './input.js';
 import { Fluidez } from './fluidez.js';
 import { llenaMovil, despierta } from './ayuda.js';
+import { Cuadro } from './lucha/cuadro.js';
 import { entrada } from './lucha/entrada.js';
 
 const Phaser = window.Phaser, params = new URLSearchParams(location.search);
-let net = null, ses = null, pid = 0, room = null, result = null;
+let net = null, ses = null, pid = 0, room = null, result = null, cuadro = null;
 await loadManifest();
 await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
 
 // El lienzo se dibuja a la densidad real de la pantalla (hasta x2) y se escala por CSS. Si el aparato no llega, baja sola
 // Modos con motor propio: su pantalla y su sesión online
-const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa] };
+const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaScene, Sesion], torneo: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa] };
 const PELEAS = ['juego', ...new Set(Object.values(NUEVOS).map(q => q[0]))], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
@@ -49,20 +50,27 @@ function home(msg) {
   if (!game.scene.isActive('menu')) scene('menu');
   ui.offline(false); if (window.__DUELO__) { entrada(ui, duelo); return; } if (window.__ARENA__) { entradaArena(ui, arena); return; } if (window.__ETAPA__) { entraEtapa(ui, etapa); return; } ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
 }
+// Prepara la escena para una pelea. En un torneo se hace una vez por duelo, detrás del cuadro
+function pelea(n, l) {
+  const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
+  if (ses) ses.escena = g; scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); return g;
+}
 function wire(n) {
   net = window.__red = n;
   n.on('room', r => { const was = room?.state, jefe = room?.host; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
   n.on('level', l => {
     if (l.pid) pid = l.pid; // al entrar con la partida empezada llega antes que la respuesta de la sala
-    result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();
-    input.fiesta = l.fiesta || 0; const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
-    ses && (ses.escena = g); scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses });
+    result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); cuadro?.quita(); cuadro = MODES[l.mode].torneo ? new Cuadro(ui) : null; if (!cuadro) ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();
+    input.fiesta = l.fiesta || 0; const g = pelea(n, l);
     // La pelea no empieza hasta que todos la tienen en pantalla
     const S = ses, listo = () => { if (net !== n || ses !== S) return; if (g && !(g.lista && g.ses === S)) { setTimeout(listo, 60); return; } n.emit('cargado'); }; listo(); ui.espera(true);
   });
-  n.on('l', m => { if (!ses || !m) return; ui.espera(false); const g = ses.escena; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
+  n.on('l', m => { if (!ses || !m) return; ui.espera(false);
+    // Torneo: cada pelea del cuadro empieza de cero, y mientras se ve el cuadro no hay nada que pintar
+    if (cuadro) { if (m.t) { cuadro.pon(m.t, room, pid); if (m.t.j !== ses.j && m.t.j < m.t.p.length) { if (ses.j !== undefined) pelea(n, { id: room.level, mode: 'torneo' }); ses.j = m.t.j; } } if (m.j !== undefined && ses.j === undefined) n.emit('in', 'E'); if (!m.o || m.j !== ses.j) return; }
+    const g = ses.escena; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
   n.on('s', s => { ui.espera(false); const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
-  n.on('result', r => { result = r; play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
+  n.on('result', r => { result = r; cuadro?.quita(); play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
 }
 async function enter(Kind, ev, data) {
@@ -74,8 +82,8 @@ async function enter(Kind, ev, data) {
   return true;
 }
 // Página de prueba del duelo nuevo: sin lobby, de la elección a la pelea
-async function duelo(ch, level, donde = 'bar', par = false) {
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', par ? 'parejas' : 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !par; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
+async function duelo(ch, level, donde = 'bar', forma = 0) {
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', ['lucha', 'parejas', 'torneo'][forma]); await n.ask('char', ch); for (let k = forma === 2 ? 3 : 1; k--;) await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !forma; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la arena nueva: tu cabro, los rivales y a pelear
 async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0) { // eq: equipo de cada uno, tú el primero. fiesta: las tres pruebas en vez de la pelea
@@ -104,8 +112,9 @@ async function act(a, d) {
     case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
     case 'aprender': { await net.ask('mode', 'lucha'); await net.ask('doble', false); if (room.members.length < 2) await net.ask('bot', {}); net.escuela = true; const r = await net.ask('start', d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
+    case 'doble': { const r = await net.ask(a, d); if (r?.error) { ui.note(r.error); return; } if (d === 'torneo') while (room.members.length < 4 && !(await net.ask('bot', {}))?.error); return; } // el torneo se completa con la máquina
     case 'empezar': net.escuela = false; // sin interrupción: sigue abajo
-    case 'lobby': case 'mode': case 'dif': case 'reparto': case 'doble': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
+    case 'lobby': case 'mode': case 'dif': case 'reparto': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
   }
 }
 

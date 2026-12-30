@@ -87,3 +87,10 @@ test('la fiesta se elige en la arena, sin equipos, y no se cuela en los otros mo
   const r = await sala(5, 'bronca'); assert.ok((await r.H('a', 'reparto', 'fiesta')).ok); await r.H('a', 'start', 'azotea'); ticks(r, 5 * TICK); assert.ok(r.sim.s.fi); assert.equal(r.eqs, null); assert.ok(!r.sim.s.eqs);
   const z = await sala(3, 'lucha'); await z.H('a', 'reparto', 'fiesta'); await z.H('a', 'start', 'bar'); assert.equal(z.fiesta, 0); assert.ok(!z.sim.o.fiesta);
 });
+
+test('el torneo se elige en el duelo: hacen falta tres, todos entran en el cuadro y no mueve los turnos', async () => {
+  const d = await sala(2, 'lucha'); await d.H('a', 'doble', 'torneo'); assert.ok((await d.H('a', 'start', 'bar')).error); 
+  const r = await sala(4, 'lucha'); await r.H('a', 'doble', 'torneo'); assert.ok(r.members.every(m => LISTOS[CHARACTERS[m.ch].id])); const T = [...r.turno]; assert.ok((await r.H('a', 'start', 'bar')).ok); ticks(r, 60);
+  assert.equal(r.sim.partidos.length, 3); assert.equal(r.got.filter(q => q[1] === 'level').at(-1)[2].mode, 'torneo'); r.sim.done = true; ticks(r, 1); assert.equal(r.state, 'result'); assert.equal(r.result.mode, 'torneo'); assert.deepEqual(r.turno, T); assert.equal(r.result.sigue, undefined);
+  await r.H('a', 'lobby', 'modo'); await r.H('a', 'doble', false); assert.equal(new Set(r.members.map(m => m.ch)).size, 4);
+});

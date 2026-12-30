@@ -45,7 +45,7 @@ export function pintaDuelo(mk, s) {
     const p = s.p.find(q => q.id === id), j = mk.querySelector(`[data-j="${id}"]`); if (!p || !j) continue;
     const hp = p.hp / p.mx, d = mk.querySelector(`[data-l="${id}"]`), k = mk.querySelector(`[data-k2="${id}"]`);
     x(j.querySelector('.pierde'), (p.u.sub || p.hp) / p.mx); x(j.querySelector('.birra'), hp); j.querySelector('.espuma').style.left = `${hp * 100}%`; j.classList.toggle('poca', hp < 0.25);
-    if (d.v !== p.u.wins) { d.v = p.u.wins; d.querySelector('.rondas').innerHTML = chapas(p.u.wins, 2); }
+    if (d.v !== p.u.wins) { d.v = p.u.wins; d.querySelector('.rondas').innerHTML = chapas(p.u.wins, v.m || 2); }
     x(k.firstChild, p.m[13] / KI_MAX); k.classList.toggle('lleno', p.m[13] >= 99.5); trago(d.querySelector('.trg'), { ch: +d.dataset.ch }, p);
   }
 }
@@ -96,7 +96,7 @@ export function final(R, host) {
   const D = datos(R), g = D.gana, c = g && cid(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid), rt = m => dibujada(cid(m)) || cara(cid(m));
   const eq = D.eq, tit = eq !== null ? `<h1 class="eqt" style="color:${EQ[eq]}">Gana el equipo ${EQN[eq].toLowerCase()}</h1>` : c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>', otro = g && !g.bot && g.name !== CHARACTERS[g.ch].name;
   return marco({
-    color: eq !== null ? EQ[eq] : c ? COLOR[c] : '#7a4a9a', izq: `${tit}${c ? heroe(c) : ''}<div class="placa">${eq !== null ? `<p>${R.rows.filter(q => q.eq === eq).map(q => esc(mote(q))).join(', ').replace(/, ([^,]*)$/, ' y $1')}</p>` : otro ? `<b>${esc(g.name)}</b>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}${R.sigue ? `<p>Ahora: ${R.sigue.map(esc).join(' contra ')}</p>` : ''}</div>`,
+    color: eq !== null ? EQ[eq] : c ? COLOR[c] : '#7a4a9a', izq: `${tit}${c ? heroe(c) : ''}<div class="placa">${eq !== null ? `<p>${R.rows.filter(q => q.eq === eq).map(q => esc(mote(q))).join(', ').replace(/, ([^,]*)$/, ' y $1')}</p>` : otro ? `<b>${esc(g.name)}</b>` : ''}${g && MODES[R.mode].torneo ? '<p class="campeon">Campeón del torneo</p>' : premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}${R.sigue ? `<p>Ahora: ${R.sigue.map(esc).join(' contra ')}</p>` : ''}</div>`,
     donde: esc(D.sub), filas: D.filas.map(m => ({ cara: rt(m), nombre: nom(m), txt: linea(m), eu: `${Math.round(m.paga || 0)} €`, paga: m === D.paga, color: COLOR[cid(m)] })), total: D.total, sello: D.paga ? `PAGA ${eq !== null ? `EL ${EQN[1 - eq]}` : esc(nom(D.paga)).toUpperCase()}` : '', pagador: D.paga && D.paga !== g ? rt(D.paga) : '',
     botones: host ? `<button class="btn pri gor" data-k="otra">${R.sigue ? 'Siguiente duelo' : 'Revancha'}</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([!window.__DEMO__ && ['foto', 'Guardar foto'], ['lobby', 'Volver a la sala']])}` : `<span class="nota">El anfitrión decide qué viene ahora</span>${window.__DEMO__ ? '' : '<button class="btn" data-k="foto">Guardar foto</button>'}`,
   });
