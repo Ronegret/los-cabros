@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { crea, entra, paso, copia, empaca, desempaca, CABROS, ETAPAS, ENEMIGOS } from '../shared/aventura/motor.js';
 import { EtapaSim, SesionEtapa } from '../shared/aventura/red.js';
 import { mente, piensaCabro } from '../shared/aventura/colega.js';
-import { BTN } from '../shared/config.js';
+import { BTN, CHARACTERS } from '../shared/config.js';
+import { Room } from '../shared/room.js';
 
 const nueva = (...c) => { const s = crea('barrio', 5); c.forEach((k, i) => entra(s, i + 1, k)); s.fase = 'juega'; s.log = []; return s; };
 const run = (s, n, ...b) => { for (let i = 0; i < n; i++) paso(s, s.a.map((_, j) => (typeof b[j] === 'function' ? b[j](i) : b[j] || 0)), s.log); };
@@ -31,4 +32,13 @@ test('online con retraso: el navegador responde al instante y no se separa del s
   const S = new EtapaSim('barrio', { semilla: 3 }); S.addPlayer(1, 0, 'rodrigo'); S.addPlayer(2, 1, 'charles'); const red = []; let t = 0, salto = 0; const C = [1, 2].map(pid => { const c = new SesionEtapa({ manda: d => red.push([t + 4 + t % 3, () => S.input(pid, d)]), suceso: () => {} }); c.pid = pid; c.m = mente(pid); return c; });
   for (t = 0; t < 60 * 60; t++) { for (const q of red.filter(q => q[0] <= t)) q[1](); for (let i = red.length - 1; i >= 0; i--) if (red[i][0] <= t) red.splice(i, 1); S.step(); if (t % 2 === 0) { const p = S.paquete(); if (p) { const j = JSON.stringify(p); C.forEach(c => red.push([t + 4, () => { const a = c.s?.a.find(q => q.pid === c.pid)?.x; c.llega(JSON.parse(j), c.pid); const b = c.s.a.find(q => q.pid === c.pid).x; if (a !== undefined && Math.abs(a - b) > 1500 && t > 300) salto++; }])); } } for (const c of C) if (c.s) c.tic(piensaCabro(c.s, c.pid, c.m, c.pid === 1)); }
   console.log('correcciones de más de 15 px en un minuto', salto, 'pendientes', C.map(c => c.pend.length), 'x', S.s.a.map(p => p.x / 100 | 0)); assert.ok(salto < 40); assert.ok(C.every(c => c.pend.length < 25));
+});
+test('en la sala: el compañero de la máquina entra, al acabar se une Toño y solo guarda el Host', async () => {
+  const visto = {}, caja = [], abre = () => new Room('X', (id, ev, d) => { (visto[id] ??= {})[ev] = d; }, { save: async (c, d) => { caja.push(JSON.parse(JSON.stringify(d))); return c || 'COD'; } }), r = abre(), tono = CHARACTERS.findIndex(c => c.id === 'tono');
+  for (const k of ['a', 'b']) r.join(k, k, k); await r.handle('b', 'ready', true); assert.ok((await r.handle('a', 'mode', 'etapas')).ok); assert.ok(!r.chars().includes(tono)); assert.equal(r.chars().length, 5); await r.handle('a', 'bot', true);
+  assert.ok((await r.handle('b', 'start', 'barrio')).error); assert.ok((await r.handle('a', 'start', 'barrio')).ok); assert.equal(r.sim.s.a.length, r.members.length);
+  for (let i = 0; i < 200; i++) r.tick(); assert.ok(visto.b.l); Object.assign(r.sim.s, { fase: 'fin', ft: 550 }); for (let i = 0; i < 40; i++) r.tick();
+  assert.equal(r.state, 'result'); assert.deepEqual(visto.b.result.unlocked, [tono]); assert.ok(visto.b.result.record); assert.ok(r.chars().includes(tono));
+  assert.ok((await r.handle('b', 'save')).error); assert.equal(caja.length, 0); assert.ok((await r.handle('a', 'save')).ok); assert.equal(caja.length, 1);
+  const o = abre(); o.restore('COD', caja[0]); o.join('z', 'z', 'z'); await o.handle('z', 'mode', 'etapas'); assert.ok(o.chars().includes(tono)); assert.ok(o.progress.etapas.barrio > 0);
 });

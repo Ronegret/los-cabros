@@ -9,6 +9,7 @@ export class EtapaSim {
   addPlayer(pid, ch, c, bot) { if (this.players.has(pid)) return; const f = entra(this.s, pid, c); this.players.set(pid, { id: pid, ch, bot: bot ? mente(pid * 13) : null, ack: 0, queue: [], ult: 0 }); if (this.s.n > 200) { f.y = 20000; f.gr = 0; f.e = 'salto'; } }
   removePlayer(pid) { this.players.delete(pid); this.s.a = this.s.a.filter(p => p.pid !== pid); }
   spawn() {}
+  ev() {}
   // d: [número del primero, botones, botones...]. Se repiten los últimos por si se pierde un envío
   input(pid, d) { const p = this.players.get(pid); if (!p || p.bot || !Array.isArray(d) || !Number.isInteger(d[0])) return; for (let i = 1; i < Math.min(d.length, 12); i++) { const n = d[0] + i - 1, u = p.queue.length ? p.queue.at(-1)[0] : p.ack; if (n > u && p.queue.length < 24 && Number.isInteger(d[i])) p.queue.push([n, d[i] & BOTONES]); } }
   step() {

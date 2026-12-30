@@ -12,6 +12,7 @@ const CARTEL = {
   arena: { who: [['charles', 'special'], ['jano', 'special']], tag: 'Todos contra todos', txt: 'Sube el daño y échalos del mapa', n: '2 a 5' },
   duelo: { who: [['migue', 'attack'], ['sammy', 'attack']], tag: 'Uno contra uno', txt: 'Combos, bloqueo y golpe final', n: '2 a 5, por turnos' },
   lucha: { who: [['rodrigo', 'attack'], ['charles', 'attack']], tag: 'Rodrigo contra Charles', txt: 'La pelea rehecha desde cero', n: '2, los demás miran' },
+  etapas: { who: [['rodrigo', 'run1'], ['charles', 'special'], ['tono', 'idle']], tag: 'Todos juntos', txt: 'Cruzad el barrio y rescatad a Toño', n: '1 a 5' },
   aventura: { who: [['vegano', 'jump'], ['luis', 'win'], ['isa', 'special']], tag: 'Todos juntos', txt: '9 niveles, 3 jefes y 7 cabros por desbloquear', n: '1 a 5' },
 };
 const MAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>';
@@ -25,7 +26,7 @@ export function lobby(ui, r, pid, local) {
   const me = r.members.find(m => m.pid === pid); if (!me) return;
   const entra = ui.view !== 'lobby'; if (entra) { ui.layer(); ui.game(false); ui.vistos = new Set(); ui.listos = new Set(); ui.frases = {}; ui.eligiendo = false; }
   ui.view = 'lobby'; ui.r = r; ui.pid = pid; const host = r.host === pid, vota = r.step === 'modo' && (host || me.ready); if (vota) ui.eligiendo = false;
-  ui.stage[r.mode] ??= MODES[r.mode].versus ? MODES[r.mode].stages[0].id : LEVELS[r.progress.unlocked].id;
+  ui.stage[r.mode] ??= MODES[r.mode].versus || MODES[r.mode].etapas ? MODES[r.mode].stages[0].id : LEVELS[r.progress.unlocked].id;
   const html = vota ? modo(ui, r, me, host, local) : grupo(ui, r, me, host, local);
   if (entra || ui.htmlSala !== html) {
     const f = document.activeElement?.dataset?.foco, y = ui.q('.carteles')?.scrollTop;
@@ -45,7 +46,7 @@ export function lobby(ui, r, pid, local) {
     else if (d.a === 'empezar') ui.act('empezar', ui.stage[r.mode]); else if (d.a === 'sonido') { b.innerHTML = toggleSound() ? I.son : I.mudo; ui.htmlSala = ''; } else if (d.a) ui.act(d.a);
   };
 }
-const lugares = (r, id) => (MODES[id].versus ? MODES[id].stages : LEVELS.filter(l => levelIndex(l.id) <= r.progress.unlocked).map(l => ({ id: l.id, name: `${l.id} ${l.name}` })));
+const lugares = (r, id) => (MODES[id].versus || MODES[id].etapas ? MODES[id].stages : LEVELS.filter(l => levelIndex(l.id) <= r.progress.unlocked).map(l => ({ id: l.id, name: `${l.id} ${l.name}` })));
 function echar(ui, id) {
   const m = ui.r.members.find(q => q.pid === id); if (!m) return;
   ui.layer(`<h2 class="cx">¿Sacar a ${esc(m.name)}?</h2><p>Su sitio queda libre. Podrá volver a entrar con el código.</p><div class="acc"><button class="btn pri" data-k="si">Sacar de la sala</button><button class="btn" data-k="no">Cancelar</button></div>`, k => { ui.layer(); if (k === 'si') ui.act('kick', id); });

@@ -4,6 +4,8 @@ import { Sim } from './sim.js';
 import { ArenaSim, STAGES as ARENAS, arenaLevel, think as arenaThink } from './arena.js';
 import { LuchaSim } from './lucha/red.js';
 import { CABROS as LUCHAN } from './lucha/golpes.js';
+import { EtapaSim } from './aventura/red.js';
+import { ETAPAS, CABROS as ANDAN } from './aventura/motor.js';
 import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './duel.js';
 
 // Registro de modos. Para añadir otro estilo de juego basta con una subclase de Sim y una entrada aquí.
@@ -13,4 +15,6 @@ export const MODES = {
   lucha: { id: 'lucha', name: 'Duelo nuevo', tag: 'Uno contra uno', desc: 'Combos, guardia, agarres y súper. Al mejor de 3 rondas.', versus: true, stages: [{ id: 'bar', name: 'El bar de los jamones' }], make: (s, o) => new LuchaSim(s, o), pelean: LUCHAN, rules: RULES.duelo, music: 'duelo' },
   duelo: { id: 'duelo', name: 'Duelo', tag: 'Uno contra uno', desc: 'Combos, bloqueos y súper. Al mejor de 3 rondas; si sois más, quien gana se queda.', versus: true, stages: DUELOS, level: id => ({ ...stageLevel(id), bounds: DuelSim.prototype.bounds() }), make: (s, o) => new DuelSim(s, o), think: duelThink, rules: RULES.duelo, music: 'duelo' },
   aventura: { id: 'aventura', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Tres mundos con jefe final. Cada nivel superado desbloquea un personaje.', versus: false, stages: LEVELS, level: id => LEVELS[levelIndex(id)], make: (s, o) => new Sim(s, o), rules: RULES.aventura },
+  // Aventura nueva: motor propio (shared/aventura), con compañeros de la máquina
+  etapas: { id: 'etapas', name: 'Aventura nueva', tag: 'Cooperativo por etapas', desc: 'Oleadas, plataformas y jefe final. Al ganar se suma un cabro.', versus: false, etapas: true, stages: ETAPAS.map(e => ({ id: e.id, name: e.nombre })), make: (s, o) => new EtapaSim(s, o), pelean: ANDAN, rules: RULES.aventura },
 };
