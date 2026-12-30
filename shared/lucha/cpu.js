@@ -9,32 +9,36 @@ export function piensa(s, i, m, nivel = 2) {
   if (m.cola.length) { if (f.e === 'dano' || f.e === 'vuela' || f.e === 'mareo') m.cola.length = 0; else return sal(m.cola.shift()); }
   const toca = (b, n = 3, tras = 1) => { m.cola = [...Array(n - 1).fill(b), ...Array(tras).fill(0)]; return sal(b); };
   if (s.fase !== 'lucha' || s.acto) return sal(0);
+  // De pie o agachado según venga el golpe, si lo ha leído bien
+  const G = r.m && CABROS[r.c].golpes[r.m], cubre = () => sal(G && f.y === 0 && (m.lee ? G.gs[0]?.bajo : r.y === 0 && !G.gs[0]?.alto && m.vio.length % 2) ? fuera | BTN.D : fuera);
   if (f.e === 'tirado') return sal(f.t > 14 && azar(m) < 0.1 ? fuera : 0);
-  if (f.e === 'guarda') { if (f.ki >= 5000 && azar(m) < 0.012 * nivel) return toca(fuera | BTN.SPEC); if (azar(m) < 0.02 * nivel) return toca(fuera | BTN.DASH); return sal(fuera); }
+  if (f.e === 'guarda') { if (f.ki >= 5000 && azar(m) < 0.012 * nivel) return toca(fuera | BTN.SPEC); if (azar(m) < 0.02 * nivel) return toca(fuera | BTN.DASH); return cubre(); }
   // Sigue el combo si ha tocado; a veces se conforma
   if (f.e === 'golpe') {
     if (f.t === 1) m.sigue = azar(m) < L.combo ? 1 : 0;
     if (f.co === 1 && m.sigue && !(m.ult & (BTN.ATK | BTN.SPEC | BTN.JUMP))) {
-      if (f.m === 'lanza') return toca(BTN.JUMP); if (f.y > 0) return toca(BTN.ATK);
+      if (f.m === 'lanza') return toca(BTN.JUMP); if (f.y > 0) return toca(azar(m) < 0.4 ? BTN.PATADA : BTN.ATK);
       if (f.ki >= 10000 && (f.m === 'g3' || f.m === 'g2')) return toca(BTN.U | BTN.SPEC);
-      if (f.m === 'g2') { const q = azar(m); return toca(q < 0.45 ? BTN.U | BTN.ATK : q < 0.7 ? hacia | BTN.SPEC : BTN.ATK); } if (f.m === 'g3' || f.m === 'abajo') return toca(hacia | BTN.SPEC); if (f.m === 'g1') return toca(BTN.ATK);
+      if (f.m === 'g2') { const q = azar(m); return toca(q < 0.45 ? BTN.U | BTN.ATK : q < 0.7 ? hacia | BTN.SPEC : BTN.ATK); } if (['g3', 'p3', 'abajo', 'cab'].includes(f.m)) return toca(hacia | BTN.SPEC); if (f.m === 'g1' || f.m === 'p1') return toca(azar(m) < 0.5 ? BTN.ATK : BTN.PATADA); if (f.m === 'p2') return toca(azar(m) < 0.5 ? BTN.U | BTN.ATK : BTN.PATADA); if (f.m === 'b1' || f.m === 'b2') return toca(BTN.D | BTN.PATADA);
     }
-    if (f.co === 2 && f.m === 'g1' && m.sigue && !m.ult) return toca(azar(m) < 0.5 ? BTN.D | BTN.ATK : BTN.ATK); return sal(0);
+    if (f.co === 2 && (f.m === 'g1' || f.m === 'p1') && m.sigue && !m.ult) return toca(azar(m) < 0.5 ? BTN.D | BTN.PATADA : BTN.ATK); return sal(0);
   }
   // Defensa: reacciona a lo que ve tras un retraso
   const peligro = (r.e === 'golpe' && r.m !== 'burla' && r.m !== 'trago' && d < 150) || s.pr.some(p => p.p !== i && p.on && Math.abs(p.x - f.x) < 15000) || s.pausa > 0;
-  const firma = r.e + (r.m || '') + (peligro ? 1 : 0); if (firma !== m.vio) { m.vio = firma; m.cub = peligro && azar(m) < L.cubre ? 1 : 0; m.desde = s.n; }
-  if (peligro && m.cub && s.n - (m.desde || 0) > L.ve / 2 && (f.y === 0 || f.e === 'salto')) return sal(fuera);
-  if (f.y > 0) { if (d < 70 && Math.abs(f.y - r.y) < 7000 && f.vy < 300 && !m.ult) return toca(azar(m) < 0.25 && f.vy < 0 ? BTN.SPEC : BTN.ATK); return sal(m.ult & 3 ? m.ult & 3 : hacia); }
-  if (r.y > 3000 && d < 80 && r.vy < 200 && r.e === 'salto' && azar(m) < L.anti * 0.12) return toca(azar(m) < 0.5 ? BTN.U | BTN.ATK : fuera | BTN.SPEC);
+  const firma = r.e + (r.m || '') + (peligro ? 1 : 0); if (firma !== m.vio) { m.vio = firma; m.cub = peligro && azar(m) < L.cubre ? 1 : 0; m.lee = azar(m) < L.cubre ? 1 : 0; m.desde = s.n; }
+  if (peligro && m.cub && s.n - (m.desde || 0) > L.ve / 2 && (f.y === 0 || f.e === 'salto')) { if (f.y === 0 && s.pr.some(p => p.p !== i && p.on) && d > 90 && azar(m) < 0.03 * nivel) return toca(hacia | BTN.D | BTN.DASH); return cubre(); }
+  if (f.y > 0) { if (d < 70 && Math.abs(f.y - r.y) < 7000 && (r.e === 'vuela' || f.vy < 100 && f.y < 9000) && !(m.ult & (BTN.ATK | BTN.PATADA | BTN.SPEC)) && azar(m) < L.combo * 0.35) return toca((q => (q < 0.2 && f.vy < 0 ? BTN.SPEC : q < 0.4 ? BTN.D | BTN.PATADA : q < 0.65 ? BTN.PATADA : BTN.ATK))(azar(m))); return sal(m.ult & 3 ? m.ult & 3 : hacia); }
+  if (r.y > 3000 && d < 80 && r.vy < 200 && r.e === 'salto' && azar(m) < L.anti * 0.12) return toca((q => (q < 0.4 ? BTN.U | BTN.ATK : q < 0.7 ? BTN.U | BTN.PATADA : fuera | BTN.SPEC))(azar(m)));
+  if (f.e === 'corre') { if (d > 95) return sal(hacia); const q = azar(m); return toca(q < 0.4 ? hacia | BTN.PATADA : q < 0.75 ? hacia | BTN.ATK : q < 0.9 ? BTN.D | BTN.DASH : hacia | BTN.JUMP); }
   if (--m.esp > 0) return sal(m.anda || 0);
   m.esp = 5 + Math.floor(azar(m) * 16); const q = azar(m), va = azar(m) < L.ataca; m.anda = 0;
   if (r.e === 'mareo' && d < 90) return toca(BTN.ATK);
-  if (d > 220) { if (q < 0.05 && f.tn > 0) return toca(BTN.D | BTN.SPEC); if (q < 0.08) return toca(BTN.BURLA); if (q < 0.32 && !f.sin) return toca(BTN.SPEC); if (q < 0.6) return toca(hacia | BTN.DASH, 3, 12); if (q < 0.7) return toca(hacia | BTN.JUMP, 3, 1); m.anda = hacia; return sal(hacia); }
-  if (d > 78) { if (va && q < 0.16) return toca(hacia | BTN.SPEC); if (q < 0.26) return toca(BTN.SPEC); if (q < 0.42) return toca(hacia | BTN.JUMP); if (q < 0.55) return toca(hacia | BTN.DASH, 3, 4); if (q < 0.68) { m.anda = fuera; return sal(fuera); } m.anda = hacia; return sal(hacia); }
+  if (d > 220) { if (q < 0.05 && f.tn > 0) return toca(BTN.D | BTN.SPEC); if (q < 0.08) return toca(BTN.BURLA); if (q < 0.32 && !f.sin) return toca(BTN.SPEC); if (q < 0.6) { m.cola = Array(18).fill(hacia); return sal(hacia | BTN.DASH); } if (q < 0.7) return toca(hacia | BTN.JUMP, 3, 1); m.anda = hacia; return sal(hacia); }
+  if (d > 78) { if (va && q < 0.16) return toca(hacia | BTN.SPEC); if (q < 0.26) return toca(BTN.SPEC); if (q < 0.42) return toca(hacia | BTN.JUMP); if (q < 0.5) return toca(hacia | BTN.DASH, 3, 4); if (q < 0.56) return toca(hacia | BTN.ATK | BTN.PATADA); if (q < 0.6) return toca(BTN.D | BTN.DASH); if (q < 0.68) { m.anda = fuera; return sal(fuera); } m.anda = hacia; return sal(hacia); }
   if (!va) { m.anda = q < 0.5 ? fuera : 0; return sal(m.anda); }
   if (d < 50 && (r.e === 'guarda' || r.e === 'cubre' || r.e === 'quieto') && q < 0.22) return toca(hacia | BTN.ATK);
   if (f.ki >= 10000 && q > 0.93) return toca(BTN.U | BTN.SPEC);
-  return toca(q < 0.75 ? BTN.ATK : q < 0.9 ? BTN.D | BTN.ATK : hacia | BTN.SPEC);
+  if (r.e === 'guarda' || r.e === 'cubre') return toca(q < 0.35 ? fuera | BTN.ATK | BTN.PATADA : r.b & BTN.D ? BTN.ATK : BTN.D | BTN.PATADA); // abre la guardia por donde no se cubre
+  return toca(q < 0.42 ? BTN.ATK : q < 0.62 ? BTN.PATADA : q < 0.7 ? BTN.D | BTN.ATK : q < 0.8 ? BTN.D | BTN.PATADA : q < 0.88 ? BTN.ATK | BTN.PATADA : hacia | BTN.SPEC);
 }
 export const puede = id => !!CABROS[id];

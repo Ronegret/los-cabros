@@ -43,8 +43,9 @@ export class Vista {
     if (s.fase === 'intro' && s.ronda === 1 && f.e === 'quieto' && s.ft < 104) { this.pon('burla', s.ft / 104); return; }
     switch (f.e) {
       case 'anda': if (f.vx * f.f < 0 && this.alerta(s, f, r)) { this.pon('cubre', 1); break; } this.paso += d * (f.vx * f.f < 0 ? -1 : 1) / 74; this.pon('anda', this.paso); break;
-      case 'cubre': this.pon('cubrebajo', 0); break;
-      case 'dash': this.paso += d / 118; this.pon('dash', this.paso); break;
+      case 'cubre': if (this.viene(s, f, r)) this.pon('cubrebajo', 0); else this.pon('agachado', f.t / 5); break;
+      case 'corre': case 'dash': this.paso += d / 118; this.pon('dash', this.paso); break;
+      case 'rueda': this.pon('rueda', f.t / 28); break;
       case 'atras': this.pon('atras', f.t / 18); break;
       case 'salto': if (f.sa && f.t < 20) this.pon('doble', f.t / 20); else if (f.da && f.t < 11) this.pon('impulso', f.t / 11); else this.pon('salto', 0.5 - f.vy / 2700); break;
       case 'aterriza': this.pon('aterriza', f.t / Math.max(4, f.st)); break;
@@ -61,5 +62,6 @@ export class Vista {
     }
   }
   // Si viene un golpe y se está yendo hacia atrás, sube los brazos antes de que llegue
-  alerta(s, f, r) { return !!(f.b & (f.f > 0 ? 1 : 2)) && ((r.e === 'golpe' && !['trago', 'burla'].includes(r.m) && Math.abs(r.x - f.x) < 14000) || s.pr.some(p => p.p !== f.i && p.on && Math.abs(p.x - f.x) < 14000)); }
+  alerta(s, f, r) { return !!(f.b & (f.f > 0 ? 1 : 2)) && this.viene(s, f, r); }
+  viene(s, f, r) { return (r.e === 'golpe' && !['trago', 'burla'].includes(r.m) && Math.abs(r.x - f.x) < 14000) || s.pr.some(p => p.p !== f.i && p.on && Math.abs(p.x - f.x) < 14000); }
 }

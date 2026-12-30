@@ -8,10 +8,11 @@ const DIBU = {
   salto: T('M12 20V5M5.500 11 12 4.500 18.500 11'), golpe: T('M12 2.500l2.200 5.300 5.300-2.300-2.300 5.300L22 13l-5 1.800 1.300 5.200-5-2.600L10 22l-1.300-5.200L3 17l2.700-4.500L2 8.500l5.500.2L7.500 3.500z'),
   poder: T('M13.500 2.500 5 13.500h6l-1.500 8 9-12h-6z'), esquiva: T('M5 6l6 6-6 6M12.500 6l6 6-6 6'), super: T('M12 2.500l2.900 6.200 6.600.8-4.900 4.600 1.300 6.700L12 17.500l-5.900 3.300 1.300-6.700L2.500 9.500l6.600-.8z'),
   colega: T('M2.5 20c0-4.500 2.500-7 6-7s6 2.500 6 7M5.200 7.500a3.300 3.300 0 1 0 6.600 0 3.300 3.300 0 1 0-6.600 0M19 7v7M15.500 10.500h7'),
+  patada: T('M4 3.500l6 6.500 2.500 5 8.500.5v5h-9.500L7 14.500 3 9'), sello: T('M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5M5.300 5.300l3.200 3.200M15.500 15.500l3.200 3.200M18.700 5.300l-3.200 3.200M8.500 15.500l-3.200 3.200'),
   trago: T('M5 5h11l-1.200 15H6.200zM16 8.500h3.500v6h-4M5.500 10h10'), cubre: T('M12 2.500 20 5.500v6c0 5-3.400 8.400-8 10-4.600-1.600-8-5-8-10v-6z'), burla: T('M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 9v.2M16 9v.2M7.500 13.500h9c-.6 3-2.300 4.500-4.500 4.500s-3.900-1.500-4.500-4.500z'), arma: T('M4 9h14l-4-4M20 15H6l4 4'),
 };
-const BOTON = [['salto', 'Salto'], ['golpe', 'Golpe'], ['poder', 'Especial'], ['esquiva', 'Esquiva'], ['super', 'Súper'], ['trago', 'Trago'], ['cubre', 'Cubre'], ['burla', 'Burla'], ['arma', 'Arma'], ['colega', 'Colega']];
-const FIJO = { salto: BTN.JUMP, golpe: BTN.ATK, poder: BTN.SPEC, esquiva: BTN.DASH, cubre: BTN.D, colega: BTN.COLEGA };
+const BOTON = [['salto', 'Salto'], ['golpe', 'Golpe'], ['poder', 'Especial'], ['esquiva', 'Esquiva'], ['super', 'Súper'], ['trago', 'Trago'], ['cubre', 'Cubre'], ['burla', 'Burla'], ['arma', 'Arma'], ['colega', 'Colega'], ['patada', 'Patada'], ['sello', 'Único']];
+const FIJO = { salto: BTN.JUMP, golpe: BTN.ATK, poder: BTN.SPEC, esquiva: BTN.DASH, cubre: BTN.D, colega: BTN.COLEGA, patada: BTN.PATADA, sello: BTN.ATK | BTN.PATADA };
 export const htmlTactil = () => `<div class="tactil" aria-hidden="true"><div id="palanca"><i></i></div>${BOTON.map(([k, n]) => `<div class="tb b-${k}" data-tb="${k}">${DIBU[k]}<span>${n}</span></div>`).join('')}</div>`;
 
 export function setupTactil(capa) {
@@ -44,7 +45,8 @@ export function setupTactil(capa) {
   // Solo se enseñan los botones que ahora sirven para algo
   const col = capa.querySelector('.b-colega'), cuenta = col.querySelector('span'); let ultimo = ''; const ver = () => {
     const as = input.colega || 0, t = as > 0 ? `${as} s` : 'Colega'; if (cuenta.textContent !== t) { cuenta.textContent = t; col.classList.toggle('gastado', as > 0); }
-    const m = input.yo, c = ['tactil', capa.classList.contains('si') ? 'si' : '', input.modo === 'duelo' ? 'duelo' : '', input.pelea ? 'pelea' : '', input.pelea && superListo(m) ? 'con-super' : '', input.pelea && m?.tn > 0 ? 'con-trago' : '', input.weapons.some(w => w > 1) ? 'con-arma' : '', ajustes.botones].filter(Boolean).join(' ');
+    for (const [q, a, b] of [['golpe', 'Golpe', 'Puño'], ['esquiva', 'Esquiva', 'Corre'], ['cubre', 'Cubre', 'Abajo']]) { const e = capa.querySelector(`.b-${q} span`), n = input.sinColega ? b : a; if (e.textContent !== n) e.textContent = n; }
+    const m = input.yo, c = ['tactil', capa.classList.contains('si') ? 'si' : '', input.modo === 'duelo' ? 'duelo' : '', input.sinColega ? 'lucha' : '', input.pelea ? 'pelea' : '', input.pelea && superListo(m) ? 'con-super' : '', input.pelea && m?.tn > 0 ? 'con-trago' : '', input.weapons.some(w => w > 1) ? 'con-arma' : '', ajustes.botones].filter(Boolean).join(' ');
     if (c !== ultimo || capa.className !== c) capa.className = ultimo = c;
   };
   return { ver, suelta: todo };

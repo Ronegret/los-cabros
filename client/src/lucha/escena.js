@@ -13,9 +13,9 @@ import { Bar, ANCHO, preload as cargaBar } from './bar.js';
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
 const nombre = c => CHARACTERS.find(q => q.id === c).name;
-const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40] };
+const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30] };
 // Rastro de tinta de cada golpe con peso: giro, largo, alto sobre los pies y avance
-const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], agarre: [-0.8, 110, 60, 16] };
+const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
 
 export class LuchaScene extends Phaser.Scene {
   constructor() { super('lucha'); }
@@ -65,8 +65,8 @@ export class LuchaScene extends Phaser.Scene {
     s.a.forEach((f, i) => { const v = this.v[i], g = f.e === 'golpe' && CABROS[f.c].golpes[f.m];
       if (g && g.i && f.t === g.i && f.hs <= 0) { const R = RASTRO[f.sin && g.clip === 'pesazo' ? 'directo' : g.clip]; if (R) this.X.arco(f.x / 100 + f.f * R[3], -f.y / 100 - R[2], R[0] * f.f, R[1] * 0.62, f.f, PODERES[f.c].c); }
       if (g?.clip === 'balanceo' && f.t === 16) this.X.arco(f.x / 100 + f.f * 36, -f.y / 100 - 70, -1.1 * f.f, 105, f.f, PODERES[f.c].c);
-      if ((f.e === 'dash' || (f.e === 'vuela' && Math.abs(f.vx) > 700) || (g && g.mov && f.m === 'ea')) && s.n % 4 === 0 && !calma) this.X.eco(this.eco(v), PODERES[f.c].c[0], 130);
-      if (f.e === 'dash' && f.t % 9 === 2) this.X.humo(f.x / 100 - f.f * 18, -4, 20, 0xe8d8cc);
+      if ((f.e === 'dash' || f.e === 'rueda' || (g && ['hombro', 'desliza'].includes(f.m)) || (f.e === 'vuela' && Math.abs(f.vx) > 700) || (g && g.mov && f.m === 'ea')) && s.n % 4 === 0 && !calma) this.X.eco(this.eco(v), PODERES[f.c].c[0], 130);
+      if ((f.e === 'dash' || f.e === 'corre' || (f.m === 'desliza' && f.t < 20)) && f.t % 9 === 2) this.X.humo(f.x / 100 - f.f * 18, -4, 20, 0xe8d8cc);
     });
   }
   eco(v) { return { x: v.x, y: v.y, im: v.im }; }
@@ -87,6 +87,7 @@ export class LuchaScene extends Phaser.Scene {
       case 'suelta': X.onda(x, y, 60, 220, 1, [0xff9a2e, 0xffe08a, 0xffffff]); this.rotulo(x, y - 60, '¡SUELTA!', '#fff6e0'); sfx('block'); break;
       case 'salto': v.sq = -0.1; if (e.n === 1) { X.humo(x, -4, 20, 0xe8d8cc); sfx('jump'); } else if (e.n === 2) { X.onda(x, y, 40, 220, 0.35, [0xb8a898, 0xffffff, 0xffffff]); sfx('jump2', 1.1); } else { X.humo(x, -4, 34, 0xe8d8cc); sfx('vuela'); } break;
       case 'dash': X.humo(x, y - 4, 26, 0xe8d8cc); sfx('dash', az(0.95, 1.1), 0.6); break;
+      case 'rueda': X.humo(x, -4, 30, 0xe8d8cc); sfx('dash', az(0.8, 0.9), 0.5); break;
       case 'posa': v.sq = 0.09; X.humo(x, -3, 16, 0xe8d8cc); break;
       case 'planta': v.sq = 0.12; X.grieta(x, 0, 120, col); sfx('slam', 1.05); this.sacude(6); break;
       case 'cae': v.sq = 0.1; X.humo(x - 18, -4, 34, 0xe8d8cc); X.humo(x + 18, -4, 34, 0xe8d8cc); sfx('slam', 1.25, 0.6); this.sacude(3); break;
@@ -113,7 +114,7 @@ export class LuchaScene extends Phaser.Scene {
     const X = this.X, r = this.v[e.q], v = this.v[e.p], f = e.f, col = PODERES[v.id].c, n = Math.min(3, e.u ? 3 : e.g); r.luz = 0.045 + n * 0.012; r.bajo = -y < 42; r.sq = -0.05; X.e = col;
     this.chispa(x, y, f, n, col); this.bar.sacude([0.08, 0.2, 0.5, 0.9][n], x);
     sfx('hit', az(0.92, 1.1) - n * 0.09); if (n > 1) sfx('slam', az(1.05, 1.2), 0.55); if (n > 2) sfx('boom', 1.15, 0.6);
-    this.sacude(1.5 + n * 3.2); this.golpeZ = Math.max(this.golpeZ, n * 0.017); if (e.c) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.l) this.rotulo(x, y - 70, '¡ARRIBA!', '#8dff7a');
+    this.sacude(1.5 + n * 3.2); this.golpeZ = Math.max(this.golpeZ, n * 0.017); if (e.c) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.v) this.rotulo(x, y - 64, e.v === 1 ? '¡POR ABAJO!' : '¡POR ARRIBA!', '#8fdcff'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.l) this.rotulo(x, y - 70, '¡ARRIBA!', '#8dff7a');
     if (e.n > 1) X.ui.combo(e.n, col, e.p ? -1 : 1); if (e.q === this.ses.lado) vibra(25 + n * 20, 0.3 + n * 0.2); else if (e.p === this.ses.lado) vibra(10 + n * 8, 0.15 + n * 0.1);
   }
   // Impacto claro y corto: la estrella dice dónde, las chispas hacia dónde y el tamaño cuánto. No tapa a los luchadores
@@ -144,10 +145,10 @@ export class LuchaScene extends Phaser.Scene {
 
   // ---------- Proyectiles ----------
   dibujaTiros(s, k, dt) {
-    const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const [t, h] = TIRO[p.k], x = p.x / 100, y = -p.y / 100; if (!o) { o = { i: this.X.obj(t, x, y, h), x, y, n: s.n }; o.i.setDepth(21); this.tiros.set(p.id, o); }
+    const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const [t, h] = TIRO[p.k], x = p.x / 100, y = -p.y / 100; if (!o) { o = { i: this.X.obj(t, x, y, h), x, y, n: s.n, k: p.k, d: Math.sign(p.vx) }; o.i.setDepth(21); this.tiros.set(p.id, o); }
       const q = p.q || p.hs ? 0 : k - 1; o.i.setPosition(x + p.vx / 100 * q, p.q ? -14 : y + -p.vy / 100 * q).setDepth(p.q ? 18 : 21); if (p.k === 'pausa') o.i.setScale(h / o.i.height * (1 + Math.sin(this.now * 18) * 0.08)); else if (!p.q) o.i.rotation += p.vx / 100 * dt * 1.6; else o.i.rotation = 0;
       if (p.on && !calma && s.n - (o.e || 0) > 2) { o.e = s.n; const col = PODERES[p.c].c, g = this.add.image(o.i.x, o.i.y, o.i.texture.key).setScale(o.i.scaleX).setRotation(o.i.rotation).setTintFill(col[1]).setAlpha(0.5).setDepth(19); this.tweens.add({ targets: g, alpha: 0, duration: 160, onComplete: () => g.destroy() }); } }
-    for (const [id, o] of this.tiros) if (!hay.has(id)) { o.i.destroy(); this.tiros.delete(id); }
+    for (const [id, o] of this.tiros) if (!hay.has(id)) { if (o.k === 'lata') { sfx('drink', 1.4, 0.6); this.X.rompeLata(o.i.x, o.i.y, o.d, 0); } o.i.destroy(); this.tiros.delete(id); }
   }
 
   // ---------- Cámara ----------

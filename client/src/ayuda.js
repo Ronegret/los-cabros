@@ -4,7 +4,7 @@ import { pad } from './mandos.js';
 import { store } from './net.js';
 
 const NOMBRE = { teclado: 'Teclado', mando: 'Mando', tactil: 'Móvil' };
-const LUCHA = [['mover', 'Moverse. Hacia atrás te cubres'], ['salto', 'Saltar. Otra vez en el aire: doble salto'], ['golpe', 'Golpear. Repite para encadenar; con arriba lanzas, con abajo barres y pegado al rival agarras'], ['poder', 'Especial. Cambia con adelante, con atrás y en el aire'], ['esquiva', 'Carrera. Hacia atrás esquivas; cubriéndote, apartas al rival'], ['super', 'Súper, con el Ki lleno'], ['trago', 'Echar un trago, una vez por ronda'], ['cubre', 'Agacharse y cubrirse'], ['burla', 'Burlarse: da Ki, pero te quedas vendido']];
+const LUCHA = [['mover', 'Moverse. Hacia atrás te cubres de pie'], ['salto', 'Saltar. Otra vez en el aire: doble salto'], ['golpe', 'Puños. Repite para encadenar. Arriba lanza, abajo pega agachado y pegado al rival agarra'], ['patada', 'Patadas. Se mezclan con los puños. Arriba, alta; abajo, a los tobillos; en el aire y abajo, en picado'], ['sello', 'Golpe único: cabezazo. Con adelante, a dos pies; con atrás, a dos manos'], ['poder', 'Especial. Cambia con adelante, con atrás y en el aire'], ['esquiva', 'Correr: mantén adelante. Corriendo, puño da con el hombro y patada se desliza. Con abajo, rodar. Hacia atrás, esquivar'], ['super', 'Súper, con el Ki lleno'], ['trago', 'Echar un trago, una vez por ronda'], ['cubre', 'Agacharse y cubrirse. Los golpes de arriba se paran de pie y los bajos, agachado'], ['burla', 'Burlarse: da Ki, pero te quedas vendido']];
 const filas = modo => { if (modo === 'duelo' && input.sinColega) return LUCHA; const V = modo !== 'aventura'; return [
   ['mover', 'Moverse'], ['salto', 'Saltar. Otra vez en el aire: doble salto; sigue pulsando para volar'], ['golpe', V ? 'Golpear' : 'Golpear o disparar'],
   ['poder', V ? 'Golpe especial. Mantén para cargarlo y suelta' : 'Especial, gasta Ki. Mantén para cargarlo y suelta'], ['esquiva', 'Esquivar'],
@@ -17,12 +17,13 @@ export function ayuda(modo, c) {
 }
 
 // Las dos primeras peleas con cada control se recuerdan los botones durante la cuenta atrás
+const nom = q => q.split('+').map(k => tecla(k)).join(' + ');
 export function chuleta(ui) {
   if (!ui.versus || input.control === 'tactil') return; const k = `visto-${input.control}`, n = store.get(k) || 0; if (n >= 2) return; store.set(k, n + 1);
-  const d = document.createElement('div'); d.className = 'chuleta'; d.innerHTML = [['mover', 'Mover'], ['salto', 'Saltar'], ['golpe', 'Golpe'], ['poder', 'Especial'], ['esquiva', 'Esquivar'], ['super', 'Súper'], ['trago', 'Trago'], ...(ui.mode === 'duelo' ? [['cubre', 'Cubrirse'], ...(input.sinColega ? [] : [['colega', 'Compañero']])] : [])].map(([q, t]) => `<span><kbd data-ctl="${q}">${tecla(q)}</kbd>${t}</span>`).join('');
+  const d = document.createElement('div'); d.className = 'chuleta'; d.innerHTML = [['mover', 'Mover'], ['salto', 'Saltar'], ...(input.sinColega ? [['golpe', 'Puño'], ['patada', 'Patada'], ['sello', 'Golpe único'], ['poder', 'Especial'], ['esquiva', 'Correr'], ['cubre+esquiva', 'Rodar']] : [['golpe', 'Golpe'], ['poder', 'Especial'], ['esquiva', 'Esquivar']]), ['super', 'Súper'], ['trago', 'Trago'], ...(ui.mode === 'duelo' ? [['cubre', input.sinColega ? 'Agacharse' : 'Cubrirse'], ...(input.sinColega ? [] : [['colega', 'Compañero']])] : [])].map(([q, t]) => `<span><kbd data-ctl="${q}">${nom(q)}</kbd>${t}</span>`).join('');
   ui.hudEl.append(d); setTimeout(() => d.remove(), 9000);
 }
-alCambiar(() => { for (const k of document.querySelectorAll('.chuleta [data-ctl]')) k.textContent = tecla(k.dataset.ctl); });
+alCambiar(() => { for (const k of document.querySelectorAll('.chuleta [data-ctl]')) k.textContent = nom(k.dataset.ctl); });
 
 // ---------- Pantalla completa y giro ----------
 const raiz = document.documentElement;

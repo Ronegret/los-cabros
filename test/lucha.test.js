@@ -18,6 +18,22 @@ test('atrás y abajo cubren; el agarre rompe la cobertura', () => {
   for (const b of [BTN.R, BTN.D]) { const s = lista(); run(s, 10, i => (i < 3 ? BTN.ATK : 0), b); assert.equal(son(s, 'cubre').length, 1); assert.equal(s.a[1].hp, CABROS.charles.vida); }
   const s = lista('rodrigo', 'charles', 42); run(s, 40, i => (i < 3 ? BTN.R | BTN.ATK : 0), BTN.D); assert.equal(son(s, 'da')[0]?.a, 1);
 });
+test('patadas: encadenan con el puño, bajas agachado y en picado en el aire', () => {
+  let s = lista(); run(s, 60, toca(BTN.PATADA)); assert.deepEqual(son(s, 'golpe').map(e => e.k).slice(0, 3), ['p1', 'p2', 'p3']); assert.deepEqual(son(s, 'da').map(e => e.n), [1, 2, 3]);
+  s = lista(); run(s, 40, i => (i < 3 ? BTN.ATK : i > 7 && i < 11 ? BTN.PATADA : 0)); assert.deepEqual(son(s, 'golpe').map(e => e.k), ['g1', 'p1']); assert.equal(son(s, 'da').length, 2);
+  s = lista(); run(s, 40, i => BTN.D | toca(BTN.PATADA)(i)); assert.deepEqual(son(s, 'golpe').map(e => e.k).slice(0, 2), ['b2', 'abajo']); assert.equal(s.a[1].e, 'vuela');
+  s = lista('rodrigo', 'charles', 90); run(s, 70, i => (i < 3 ? BTN.JUMP | BTN.R : i > 16 && i < 20 ? BTN.D | BTN.PATADA : BTN.R)); assert.ok(son(s, 'golpe').some(e => e.k === 'k2')); assert.ok(son(s, 'da').length);
+});
+test('los golpes bajos pasan bajo la guardia de pie y los de arriba, sobre la agachada', () => {
+  for (const [b, g, entra] of [[BTN.D | BTN.PATADA, BTN.R, 1], [BTN.D | BTN.PATADA, BTN.D, 0], [BTN.L | BTN.ATK | BTN.PATADA, BTN.D, 1], [BTN.L | BTN.ATK | BTN.PATADA, BTN.R, 0]]) { const s = lista('rodrigo', 'charles', 58); run(s, 24, i => (i < 3 ? b : 0), g); assert.equal(son(s, 'da').length, entra, `${b} ${g}`); assert.equal(son(s, 'cubre').length, 1 - entra); }
+});
+test('rodar pasa por debajo del golpe y sale al otro lado', () => { const s = lista(); run(s, 34, i => (i < 3 ? BTN.D | BTN.DASH : 0), i => (i < 3 ? BTN.ATK : 0)); assert.equal(son(s, 'da').length, 0); assert.ok(s.a[0].x > s.a[1].x); });
+test('correr se mantiene con adelante; corriendo, hombro o deslizada', () => { for (const [b, k] of [[BTN.ATK, 'hombro'], [BTN.PATADA, 'desliza']]) { const s = lista('rodrigo', 'charles', 420); run(s, 30, i => BTN.R | (i < 3 ? BTN.DASH : 0)); assert.equal(s.a[0].e, 'corre'); run(s, 50, i => BTN.R | (s.a[1].x - s.a[0].x < 9000 && i % 6 < 3 ? b : 0)); assert.ok(son(s, 'golpe').some(e => e.k === k), k); assert.ok(son(s, 'da').length, k); } });
+test('puño y patada a la vez, aunque uno llegue un pelo tarde: cabeza, dos pies y dos manos', () => {
+  for (const [d, k] of [[0, 'cab'], [BTN.R, 'pies'], [BTN.L, 'mano2']]) for (const tarde of [0, 2]) for (const [x, y] of [[BTN.ATK, BTN.PATADA], [BTN.PATADA, BTN.ATK]]) { const s = lista('rodrigo', 'charles', 58); run(s, 30, i => d | (i < 6 ? x : 0) | (i >= tarde && i < 6 ? y : 0)); assert.equal(son(s, 'golpe').at(-1).k, k); }
+  const s = lista('rodrigo', 'charles', 400); run(s, 60, i => (i < 3 ? BTN.R | BTN.ATK | BTN.PATADA : 0)); assert.equal(s.a[0].e, 'tirado');
+});
+test('la lata sale después de beber y cuando no tiene la pesa', () => { const s = lista('rodrigo', 'charles', 200); run(s, 70, i => (i < 3 ? BTN.D | BTN.SPEC : i > 24 && i < 28 ? BTN.SPEC : 0)); assert.ok(son(s, 'tira').some(e => e.k === 'lata')); assert.equal(son(s, 'da').length, 1); s.a[0].sin = 1; run(s, 40, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'golpe').at(-1).k, 'lata'); });
 test('súper: foto fija, acto con daño y todos libres al acabar', () => { const s = lista(); s.a[0].ki = 10000; run(s, 400, i => (i < 3 ? BTN.U | BTN.SPEC : 0)); assert.equal(son(s, 'acto').length, 1); assert.equal(son(s, 'finacto').length, 1); assert.ok(s.a[1].hp <= CABROS.charles.vida - 300); assert.equal(s.a[0].e, 'quieto'); });
 test('la pesa sale, golpea, se queda en el suelo y se recoge', () => { const s = lista('rodrigo', 'charles', 220); run(s, 70, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'da').length, 1); assert.equal(s.a[0].sin, 1); run(s, 300); assert.equal(s.a[0].sin, 0); });
 test('ningún golpe se queda sin dibujo y todos acaban', () => { for (const c in CABROS) for (const [k, g] of Object.entries(CABROS[c].golpes)) { assert.ok(g.clip, k); const s = lista(c, 'rodrigo', 300); Object.assign(s.a[0], { e: 'golpe', m: k, t: 0, y: g.aire ? 9000 : 0 }); run(s, 160); assert.notEqual(s.a[0].e, 'golpe', `${c} ${k}`); } });

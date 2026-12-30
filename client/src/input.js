@@ -3,7 +3,7 @@ import { BTN, KI_MAX } from '../../shared/config.js';
 import { sondea, pad, vibraPad } from './mandos.js';
 import { store } from './net.js';
 
-const KEYS = { KeyA: BTN.L, ArrowLeft: BTN.L, KeyD: BTN.R, ArrowRight: BTN.R, KeyW: BTN.U, ArrowUp: BTN.U, KeyS: BTN.D, ArrowDown: BTN.D, Space: BTN.JUMP, KeyJ: BTN.ATK, KeyX: BTN.ATK, KeyK: BTN.DASH, KeyU: BTN.COLEGA, KeyL: BTN.SPEC, KeyC: BTN.SPEC, ShiftLeft: BTN.DASH, ShiftRight: BTN.DASH };
+const KEYS = { KeyA: BTN.L, ArrowLeft: BTN.L, KeyD: BTN.R, ArrowRight: BTN.R, KeyW: BTN.U, ArrowUp: BTN.U, KeyS: BTN.D, ArrowDown: BTN.D, Space: BTN.JUMP, KeyJ: BTN.ATK, KeyX: BTN.ATK, KeyK: BTN.DASH, KeyU: BTN.COLEGA, KeyH: BTN.ATK | BTN.PATADA, KeyL: BTN.SPEC, KeyC: BTN.SPEC, ShiftLeft: BTN.DASH, ShiftRight: BTN.DASH };
 const PIDE = { KeyI: 'super', KeyV: 'super', KeyO: 'trago', KeyB: 'trago' };
 // yo: el muñeco propio tal y como lo predice el cliente. control: con qué se está jugando ahora mismo
 export const input = { btn: 0, tap: 0, weapon: 1, active: false, onSay: null, onPause: null, onSinKi: null, weapons: [0, 1], yo: null, control: 'teclado' };
@@ -15,9 +15,9 @@ export const alCambiar = f => oyentes.push(f);
 export function usa(c) { if (input.control === c) return; input.control = c; document.body.dataset.control = c; for (const f of oyentes) f(c); }
 
 // Nombre de cada acción con el control que se está usando
-const TECLAS = { mover: 'A D', salto: 'Espacio', golpe: 'J', poder: 'L', esquiva: 'K', super: 'I', trago: 'O', cubre: 'S', arma: 'Q E', burla: 'T', colega: 'U', pausa: 'Esc', apunta: 'W' };
-const DEDO = { mover: 'Palanca', salto: 'SALTO', golpe: 'GOLPE', poder: 'ESPECIAL', esquiva: 'ESQUIVA', super: 'SÚPER', trago: 'TRAGO', cubre: 'CUBRE', arma: 'ARMA', burla: 'BURLA', colega: 'COLEGA', pausa: 'Pausa', apunta: 'Palanca arriba' };
-export const tecla = (k, c = input.control) => (c === 'tactil' ? DEDO[k] : c === 'mando' ? pad.tecla(k) || { mover: 'Palanca', apunta: 'Palanca arriba' }[k] : TECLAS[k]);
+const TECLAS = { mover: 'A D', salto: 'Espacio', golpe: 'J', poder: 'L', esquiva: 'K', super: 'I', trago: 'O', cubre: 'S', arma: 'Q E', burla: 'T', colega: 'U', patada: 'U', sello: 'H', pausa: 'Esc', apunta: 'W' };
+const DEDO = { mover: 'Palanca', salto: 'SALTO', golpe: 'GOLPE', poder: 'ESPECIAL', esquiva: 'ESQUIVA', super: 'SÚPER', trago: 'TRAGO', cubre: 'CUBRE', arma: 'ARMA', burla: 'BURLA', colega: 'COLEGA', patada: 'PATADA', sello: 'ÚNICO', pausa: 'Pausa', apunta: 'Palanca arriba' };
+export const tecla = (k, c = input.control) => (c === 'tactil' ? (input.sinColega && { golpe: 'PUÑO', esquiva: 'CORRE', cubre: 'ABAJO' }[k]) || DEDO[k] : c === 'mando' ? pad.tecla(k) || { mover: 'Palanca', apunta: 'Palanca arriba' }[k] : TECLAS[k]);
 
 export const ajustes = { vibra: true, botones: 'normal', ...store.get('ajustes') };
 export function ajusta(k, v) { ajustes[k] = v; store.set('ajustes', ajustes); }
@@ -63,7 +63,7 @@ export function setupInput() {
   addEventListener('keydown', e => {
     if (typing() || !input.active || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape') { if (!e.repeat) input.onPause?.(); return; }
-    const k = KEYS[e.code]; if (k || PIDE[e.code]) { usa('teclado'); e.preventDefault(); }
+    const k = e.code === 'KeyH' && !input.sinColega ? 0 : KEYS[e.code]; if (k || PIDE[e.code]) { usa('teclado'); e.preventDefault(); }
     if (e.repeat) return;
     if (k) { abajo.add(e.code); input.tap |= k & ~3; if (k & 3) lado = k; }
     if (PIDE[e.code]) pideGesto(PIDE[e.code]);

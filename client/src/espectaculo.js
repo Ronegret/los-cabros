@@ -8,7 +8,7 @@ const parte = s => { const p = s.split(' '); if (p.length < 2 || s.length < 9) r
 export const ALTO = 100; // alto de un cabro en unidades del mundo
 
 // c: energía propia [oscuro, medio, claro]. s: la del súper. tiro: objeto del poder. mot: objeto que llena el fondo.
-const HOJAS = [['expl', 256, 256, 4, 4, 3], ['llama', 160, 224, 6, 2, 3], ['humo', 192, 192, 4, 2, 2]];
+const HOJAS = [['expl', 256, 256, 4, 4, 3], ['llama', 160, 224, 6, 2, 3], ['humo', 192, 192, 4, 2, 2], ['salpica', 256, 256, 4, 2, 3]];
 // Cada forma son planchas planas: t = tinta, a = borde, b = medio, c = centro
 const FORMAS = { haz: 'tabc', arco: 'tabc', estrella: 'tabc', onda: 'tab', destello: 'tab', grieta: 'tab', chispa: 'a' }, TINTA = 0x240f08;
 export const PODERES = {
@@ -64,7 +64,7 @@ export const PODERES = {
 };
 
 const OBJETOS = {
-  rodrigo: ['rodrigo_pesa', 'rodrigo_pesa_rojo', 'rodrigo_petaca'],
+  rodrigo: ['rodrigo_lata', 'rodrigo_lata_rota', 'rodrigo_pesa', 'rodrigo_pesa_rojo', 'rodrigo_petaca'],
   charles: ['charles_lata', 'charles_mando', 'charles_pausa'],
   migue: ['migue_notas', 'migue_sombrero'],
   polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_ventanas'],
@@ -83,7 +83,7 @@ export const hay = () => has('poderes/fx/luz.webp');
 // Texturas de ayuda y, por cada cabro de la partida, su retrato y sus objetos
 export function preload(scene, ids = TODOS) {
   if (!hay()) return; const L = scene.load, si = (k, f) => scene.textures.exists(k) || f();
-  for (const n of ['luz', 'rayos', 'veloz', 'trama', ...Object.entries(FORMAS).flatMap(([k, q]) => [...q].map(c => k + '_' + c)), ...HOJAS.flatMap(h => [...'tabc'].slice(0, h[5] + 1).map(c => h[0] + '_' + c))]) si('e_' + n, () => L.image('e_' + n, ruta(`fx/${n}.webp`)));
+  for (const n of ['luz', 'niebla_t', 'niebla_a', 'niebla_b', 'rayos', 'veloz', 'trama', ...Object.entries(FORMAS).flatMap(([k, q]) => [...q].map(c => k + '_' + c)), ...HOJAS.flatMap(h => [...'tabc'].slice(0, h[5] + 1).map(c => h[0] + '_' + c))]) si('e_' + n, () => L.image('e_' + n, ruta(`fx/${n}.webp`)));
   for (const i of ids) { si('r_' + i, () => L.image('r_' + i, ruta(`cara/${i}.webp`))); for (const k of OBJETOS[i]) si('o_' + k, () => L.image('o_' + k, ruta(`obj/${k}.webp`))); }
 }
 
@@ -118,7 +118,7 @@ export class Espectaculo {
     this.g = g; this.o = o; this.n = 0; this.auras = new Set(); if (!g.scene.get('espectaculo')) g.scene.add('espectaculo', Capa, true); this.ui = g.scene.get('espectaculo'); g.scene.bringToTop('espectaculo');
     for (const [n, w, h, c, f, p] of HOJAS) for (const z of [...'tabc'].slice(0, p + 1)) {
       const k = `e_${n}_${z}`, t = g.textures.get(k); if (!t.has(0)) for (let i = 0; i < c * f; i++) t.add(i, 0, i % c * w, Math.floor(i / c) * h, w, h);
-      if (!g.anims.exists(k)) g.anims.create({ key: k, frames: [...Array(c * f)].map((_, i) => ({ key: k, frame: i })), frameRate: n === 'expl' ? 30 : n === 'llama' ? 16 : 12, repeat: n === 'llama' ? -1 : 0 });
+      if (!g.anims.exists(k)) g.anims.create({ key: k, frames: [...Array(c * f)].map((_, i) => ({ key: k, frame: i })), frameRate: n === 'expl' ? 30 : n === 'salpica' ? 20 : n === 'llama' ? 16 : 12, repeat: n === 'llama' ? -1 : 0 });
     }
     this.colores('rodrigo'); g.events.on('update', this.paso, this); g.events.once('shutdown', () => g.events.off('update', this.paso, this));
   }
@@ -166,6 +166,27 @@ export class Espectaculo {
   ecos(f, ms, n, vida) { for (let i = 0; i < n; i++) this.g.time.delayedCall(ms * i / n, () => this.eco(f, this.e[i % 2], vida)); }
   aura(f, col, ms, k = 1) { if (this.tam) k *= 0.72; const s0 = this.dibujo('llama', f.x, f.y, col, 18, Math.floor(az(0, 11)), .97); s0.q = k * .95; const S = [s0], l = this.im('luz', f.x, f.y, col[1], 17.9).setAlpha(.6), A = { f, S, l, t: 0, k }; this.auras.add(A); if (ms) this.g.time.delayedCall(ms, () => this.apaga(A)); return A; }
   apaga(A) { if (!this.auras.delete(A)) return; this.g.tweens.add({ targets: [...A.S, A.l], alpha: 0, duration: 180, onComplete: () => [...A.S, A.l].forEach(s => s.destroy()) }); }
+
+  // ---- la lata de Rodrigo ----
+  // Cerveza que salta al dar. d: hacia dónde sale (1 derecha, -1 izquierda)
+  salpica(x, y, d, r = 70) { const e = this.dibujo('salpica', x - d * r * .1, y, [0xe88c14, 0xffcd46, 0xfffaeb], 36).setScale(r / 100 * d, r / 100); e.list.forEach(s => s.setOrigin(.42, .57)); e.last.once('animationcomplete', () => e.destroy()); }
+  // La lata llega: salpica, se aplasta y cae rebotando hasta el suelo (y de los pies)
+  rompeLata(x, y, d, suelo = y + 62) { this.salpica(x, y, d); this.estrella(x, y, 62, [0xe88c14, 0xffcd46, 0xfffaeb]); const o = this.obj('rodrigo_lata_rota', x, y, 24), h0 = suelo - 10 - y; this.cuenta(900, q => { const t = q * .9, h = t < .25 ? h0 * (1 - (t / .25) ** 2) : t < .6 ? 26 * (1 - ((t - .425) / .175) ** 2) : 0; o.setPosition(x - d * 80 * Math.min(t, .7), suelo - 10 - h).setAngle(-d * 600 * Math.min(t, .6)).setAlpha(q > .8 ? (1 - q) * 5 : 1); }).then(() => o.destroy()); }
+  // Vuelo completo. En la pelea la posición la manda el motor: usar obj('rodrigo_lata', x, y, 30) y, al dar, rompeLata
+  async tiraLata(a, b, ms = 260) { const x0 = a.x + a.face * 34, y0 = a.y - 66, x1 = b.x - a.face * 14, y1 = b.y - 62, o = this.obj('rodrigo_lata', x0, y0, 30); let u = 0; await this.cuenta(ms, q => { o.setPosition(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q - Math.sin(q * PI) * 22).setAngle(a.face * 900 * q); if (q - u > .16) { u = q; const g = this.g.add.circle(o.x, o.y, 3.2, 0xffcd46).setStrokeStyle(1.6, TINTA).setDepth(31); this.g.tweens.add({ targets: g, y: g.y + 34, scale: .3, duration: 300, ease: 'Quad.in', onComplete: () => g.destroy() }); } }); o.destroy(); this.rompeLata(x1, y1, a.face, b.y); }
+
+  // ---- el humo de Toño ----
+  // Una calada: bolas de humo que suben desde la boca
+  calada(f, n = 3) { for (let i = 0; i < n; i++) this.g.time.delayedCall(i * 110, () => this.humo(f.x + f.face * (20 + i * 9), f.y - 80 - i * 5, 12 + i * 5, 0xe6e2da)); }
+  // El humo apaga el escenario. Va detrás de los luchadores y del marcador; Toño queda en sombra con la brasa encendida. boca: desplazamiento desde los pies
+  tinieblas(f, on = true, boca = [14, -78]) {
+    const g = this.g; if (!on) { const T = this.ti; this.ti = null; if (T) { T.e.remove(); f.im?.clearTint(); g.tweens.add({ targets: T.o, alpha: 0, duration: 320, onComplete: () => T.o.forEach(z => z.destroy()) }); } return; } if (this.ti) return; const y0 = f.y;
+    const v = g.cameras.main.worldView, b = g.add.rectangle(v.centerX, v.centerY, v.width * 3, v.height * 3, 0x0c1418).setDepth(16.2).setAlpha(0), l = this.im('luz', f.x, f.y, 0xff7a20, 21), p = g.add.circle(f.x, f.y, 2.6, 0xffb040).setStrokeStyle(1.4, TINTA).setDepth(21.1); g.tweens.add({ targets: b, alpha: .8, duration: 260 });
+    // Dos bancos de humo a ras de suelo, a distinta velocidad
+    const N = [[16.3, .62, -26, 14, 0x24313a, 0x34444d], [16.35, .46, 4, -26, 0x31414b, 0x4a5c66]].flatMap(([p, k, dy, vel, ca, cb]) => ['t', 'a', 'b'].map(z => Object.assign(g.add.tileSprite(v.centerX, f.y + dy, v.width * 1.6 / k, 400, 'e_niebla_' + z).setOrigin(.5, .25).setDepth(p).setTint(z === 't' ? TINTA : z === 'a' ? ca : cb).setAlpha(0), { k, dy, vel }))), su = g.add.rectangle(v.centerX, y0 + 60, v.width * 3, v.height * 2, 0x31414b).setOrigin(.5, 0).setDepth(16.34).setAlpha(0); let t = 0;
+    const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; const w = g.cameras.main.worldView, x = f.x + f.face * boca[0], y = f.y + boca[1], k = 1 + Math.sin(t * 5) * .25; b.setPosition(w.centerX, w.centerY); f.im?.setTint(0x5a6c78); l.setPosition(x, y).setScale(.22 * k); p.setPosition(x, y); su.setX(w.centerX).setAlpha(Math.min(1, t / .2)); for (const s of N) { s.tilePositionX = t * s.vel / s.k; s.setPosition(w.centerX, y0 + s.dy + (1 - Math.min(1, t / .35)) * 60 + Math.sin(t * 1.3 + s.k * 9) * 3).setScale(s.k).setAlpha(Math.min(1, t / .2)); } } });
+    this.ti = { e, o: [b, l, p, su, ...N] };
+  }
 
   // ---- impacto: nivel 0 toque, 1 golpe, 2 fuerte, 3 remate ----
   golpe(x, y, d, n = 1, col = this.e) {

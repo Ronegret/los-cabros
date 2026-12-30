@@ -11,7 +11,8 @@
 .b-super { --t: 68; --x: 172; --y: 0; background: radial-gradient(circle at 40% 30%, #fff0a0, #ffc02e 50%, #e07a0c); color: #2c0c12; border-color: #fff6e2; animation: super-listo .6s infinite alternate; } .b-super svg { filter: none; } .b-super span { text-shadow: none; }
 .b-trago { --t: 52; --x: 142; --y: 78; } .b-cubre { --t: 58; --x: 62; --y: 160; } .b-burla { --t: 46; --x: 4; --y: 162; } .b-arma { --t: 50; --x: 64; --y: 160; }
 .b-colega { --t: 54; --x: 134; --y: 142; background: #0f4d5ca6; } .b-colega.gastado { opacity: .45; }
-.b-super, .b-trago, .b-cubre, .b-arma, .b-colega { display: none; } .con-super .b-super, .con-trago .b-trago, .duelo :is(.b-cubre, .b-colega), .con-arma .b-arma { display: grid; }
+.b-patada { --t: 66; --x: 140; --y: 72; background: #0f4d5ca6; } .b-sello { --t: 54; --x: 120; --y: 144; background: #5c1f6ea6; } .tactil.lucha .b-trago { --x: 208; --y: 74; }
+.b-super, .b-trago, .b-cubre, .b-arma, .b-colega, .b-patada, .b-sello { display: none; } .lucha :is(.b-patada, .b-sello) { display: grid; } .con-super .b-super, .con-trago .b-trago, .duelo :is(.b-cubre, .b-colega), .con-arma .b-arma { display: grid; }
 @keyframes super-listo { to { box-shadow: 0 0 20px 6px #ffc02ecc; } }
 
 /* Marcador cuando los botones ocupan la parte de abajo */
@@ -35,5 +36,5 @@ body.nav { cursor: none; } body.nav button { cursor: none; }
 
 /* En la partida esta capa está vacía: no debe comerse los toques, el ratón ni el botón de pausa */
 .pantalla:empty { pointer-events: none !important; }
-[data-modo=lucha] .tb.b-colega { display: none; } /* el duelo nuevo aún no tiene compañero */
-[data-modo=lucha] .chuleta { top: auto; bottom: calc(26px + 5vh); }
+[data-modo=lucha] .tb.b-colega { display: none; } /* en el duelo nuevo ese botón es la patada */
+[data-modo=lucha] .chuleta { gap: 6px 12px; font-size: 14.5px; top: auto; bottom: calc(26px + 5vh); }
