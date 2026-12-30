@@ -1,4 +1,4 @@
-import { TICK, SNAP_EVERY, MAX_PLAYERS, CHARACTERS, WEAPONS, STARTERS, UNLOCKS } from './config.js';
+import { BTN, TICK, SNAP_EVERY, MAX_PLAYERS, CHARACTERS, WEAPONS, STARTERS, UNLOCKS } from './config.js';
 import { LEVELS, levelIndex } from './levels.js';
 import { newStats } from './sim.js';
 import { MODES } from './modes.js';
@@ -178,7 +178,7 @@ export class Room {
   }
   think() {
     const M = MODES[this.mode];
-    for (const m of this.members) if (m.bot) { const p = this.sim.players.get(m.pid); if (p) { m.seq = (m.seq || 0) + 1; const [b, w] = M.think(this.sim, p, this.botLevel); this.sim.input(m.pid, [[Math.max(m.seq, p.ack + 1), b, w]]); } }
+    for (const m of this.members) if (m.bot) { const p = this.sim.players.get(m.pid); if (p) { m.seq = (m.seq || 0) + 1; let [b, w] = M.think(this.sim, p, this.botLevel); b = cargar(this.sim, p, b, this.botLevel); this.sim.input(m.pid, [[Math.max(m.seq, p.ack + 1), b, w]]); } }
   }
 
   async save(isHost) {
@@ -232,6 +232,13 @@ export class Room {
     this.result = { mode: this.mode, unlocked: got, level: this.levelId, time, record: !best || time < best, rows, awards: awards(rows), next: LEVELS[i + 1]?.id || null };
     this.sync(); this.broadcast('result', this.result);
   }
+}
+
+// La máquina también carga: al ir a soltar el especial decide a veces mantenerlo un rato
+export function cargar(sim, p, b, level) {
+  if (p.keep > 0) { p.keep = p.stun > 0 ? 0 : p.keep - 1; return p.keep ? b & ~(BTN.DASH | BTN.ATK) | BTN.SPEC : b & ~BTN.SPEC; }
+  if ((b & BTN.SPEC) && !(b & BTN.U) && !(p.pb & BTN.SPEC) && p.gr && sim.rng() < [0, 0.2, 0.4, 0.5][level]) p.keep = Math.round(20 + sim.rng() * 50);
+  return b;
 }
 
 // Premios absurdos de fin de nivel

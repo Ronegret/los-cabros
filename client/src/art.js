@@ -1,4 +1,5 @@
 import { tex, INK, S } from './pen.js';
+import { ESTILO } from './cabros/index.js';
 
 export const PAL = [
   { sky: ['#0f1b2e', '#27395a', '#a8566a', '#f0a45c'], far: '#1c2a45', mid: '#24304a', wall: ['#8e4a3f', '#c98f5a', '#5f6f86', '#a86a72'], top: '#c9bfa8', dirt: '#6d5a5c', dirt2: '#57474d', rim: '#efe6cf', accent: '#1f7a4d', light: '#ffd98a' },
@@ -11,6 +12,12 @@ const s_alias = (scene, k, from) => { if (!scene.textures.exists(k)) { const src
 
 export function buildArt(scene) {
   const T = (k, w, h, f, s) => tex(scene, k, w, h, f, s);
+  // --- Gestos sobre la cabeza ---
+  T('x_g_furia', 44, 44, p => p.l('M8 17 Q18 18 17 7 M27 7 Q26 18 37 17 M8 28 Q18 27 17 38 M27 38 Q26 27 37 28', INK, 9).l('M8 17 Q18 18 17 7 M27 7 Q26 18 37 17 M8 28 Q18 27 17 38 M27 38 Q26 27 37 28', '#ff3b30', 5), 2);
+  T('x_g_susto', 40, 44, p => p.d('M12 4 Q22 18 21 25 Q20 33 12 33 Q4 33 3 25 Q3 18 12 4Z', '#8fdcff', 2.8).d('M30 14 Q37 24 36 29 Q35 35 30 35 Q24 35 24 29 Q24 24 30 14Z', '#8fdcff', 2.6).l('M8 22 q0 5 4 6', '#fff', 2.4), 2);
+  T('x_g_risa', 60, 34, p => p.t('JA JA', 30, 17, 21, '#ffc62e'), 2);
+  T('x_g_mareo', 60, 28, p => { for (const [x, y] of [[11, 16], [30, 9], [49, 16]]) p.d(`M${x} ${y - 8} l2.600 5.400 l6 .6 l-4.500 4 l1.300 6 l-5.400 -3 l-5.400 3 l1.300 -6 l-4.500 -4 l6 -.6Z`, '#ffd84a', 2); }, 2);
+  for (const id in ESTILO) ESTILO[id].arte(T);
   // --- Armas y proyectiles ---
   T('w_bate', 18, 60, p => { p.d('M6 4 h6 l1 14 q4 14 2 30 q-6 8 -12 0 q-2 -16 2 -30Z', p.grad(0, 0, 18, 0, '#d99a52', '#f2c07a', '#b9743a'), 2.8).r(5, 2, 8, 13, 2, '#2a2028', 2).l('M6 40 h6 M9 34 v12', '#8f8f9a', 2); });
   T('w_botella', 16, 36, p => p.d('M5.5 3 h5 v9 q3.5 3 3.5 7 v11 q0 3 -3 3 h-6 q-3 0 -3 -3 v-11 q0 -4 3.5 -7Z', '#2f8f5a', 2.6).r(3, 20, 10, 8, 1, '#fff6e0', 1.4).a(0.6, q => q.l('M5 14 v5', '#c8ffd8', 1.6)));

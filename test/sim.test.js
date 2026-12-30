@@ -73,7 +73,7 @@ test('los 12 especiales hacen algo y gastan Ki', () => {
   assert.equal(CHARACTERS.length, 12);
   CHARACTERS.forEach((c, ch) => {
     const s = new Sim('1-1', { rng: seeded(5) }); s.addPlayer(1, ch); s.enemies = []; const p = run(s, 60); p.hp -= 30; const hp = p.hp;
-    const e = s.spawn('jubilado', p.x + 70, p.y); e.hp = e.mx = 500; run(s, 1, BTN.SPEC); assert.ok(p.ki < 100, c.id); run(s, 80);
+    const e = s.spawn('jubilado', p.x + 70, p.y); e.hp = e.mx = 500; run(s, 1, BTN.SPEC); run(s, 2); assert.ok(p.ki < 100, c.id); run(s, 80);
     assert.ok(e.hp < 500 || p.hp > hp, `${c.id} no hace daño`);
   });
 });

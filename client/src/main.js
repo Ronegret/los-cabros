@@ -31,7 +31,7 @@ function home(msg) {
   ui.offline(false); ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
 }
 function wire(n) {
-  net = n;
+  net = window.__red = n;
   n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu', 'juego'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
   n.on('level', l => { result = null; ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); scene('juego', 'menu', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room }); });
   n.on('s', s => { const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });

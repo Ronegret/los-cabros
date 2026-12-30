@@ -8,6 +8,7 @@ export const KI_MAX = 100;
 
 export const BTN = { L: 1, R: 2, U: 4, D: 8, JUMP: 16, ATK: 32, DASH: 64, SPEC: 128 };
 export const SPEC_CD = 0.8;
+export const CARGA_MIN = 0.2; // segundos manteniendo el especial antes de que empiece a cargar
 // Reglas que cambian de un modo a otro. Viajan al cliente porque afectan a la predicción del movimiento.
 export const RULES = {
   aventura: { kiRegen: 0, block: false, hyper: false },
@@ -22,7 +23,7 @@ export const PHYS = {
   coyote: 0.09, buffer: 0.11, dashSpeed: 720, dashTime: 0.17, dashCd: 0.55,
   w: 34, h: 74,
 };
-export const COST = { doubleJump: 5, dash: 8 };
+export const COST = { doubleJump: 5, dash: 8, impulso: 4 };
 
 // Los puños no gastan Ki: sin energía siempre queda algo con lo que defenderse.
 export const WEAPONS = [

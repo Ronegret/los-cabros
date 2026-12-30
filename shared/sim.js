@@ -3,6 +3,7 @@ import { LEVELS, levelIndex } from './levels.js';
 import { stepPlayer, newPlayer, moveBody, MOVE_KEYS } from './physics.js';
 import { stepBoss } from './bosses.js';
 import { special, hyper, slam, rush } from './specials.js';
+import { CABROS } from './cabros/index.js';
 
 const G = 1700, WAKE = 1050, VIEW = 1700;
 const r1 = v => Math.round(v * 10) / 10;
@@ -117,8 +118,8 @@ export class Sim {
     const out = stepPlayer(p, btn, w, this.weapons, this.level.solids, b, this.rules);
     if (out.jump || out.dash || out.bounce) this.ev(out.dash ? 'dash' : out.bounce ? 'bounce' : 'jump', { p: p.id, x: r1(p.x), y: r1(p.y), n: out.jump });
     if (out.fire >= 0) this.fire(p, out.fire, btn);
-    if (out.spec) { this.ev('spec', { p: p.id, h: out.hyper ? 1 : 0, x: r1(p.x), y: r1(p.y) }); if (out.hyper) hyper(this, p, btn); else special(this, p, btn); }
-    if (out.slam) slam(this, p);
+    if (out.spec) { p.fz = out.lv; this.ev('spec', { p: p.id, h: out.hyper ? 1 : 0, lv: Math.round(out.lv * 100) / 100, x: r1(p.x), y: r1(p.y) }); if (out.hyper) hyper(this, p, btn); else if (out.lv > 0) CABROS[CHARACTERS[p.ch].id].lanza(this, p, btn, out.lv); else special(this, p, btn); }
+    if (out.slam) { const cab = CABROS[CHARACTERS[p.ch].id]; if (p.fz > 0 && cab.cae) cab.cae(this, p, p.fz); else slam(this, p); }
     if (p.rush > 0) rush(this, p);
     if (p.gr && !p.one && this.level.solids.some(s => s.k !== 'pinchos' && !s.one && p.y === s.y && p.x > s.x + 40 && p.x < s.x + s.w - 40)
       && !this.level.solids.some(s => s.hazard && Math.abs(p.x - s.x - s.w / 2) < s.w / 2 + 60)) { p.sx = p.x; p.sy = p.y; }
@@ -276,7 +277,7 @@ for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg
     return true;
   }
   revive(p, at) {
-    Object.assign(p, { st: 0, hp: Math.round(p.mx * 0.7), ki: Math.max(p.ki, 60), x: at.x, y: at.y - 4, vx: 0, vy: 0, stun: 0, dash: 0, inv: 2.2, sx: at.sx ?? at.x, sy: at.sy ?? at.y });
+    Object.assign(p, { st: 0, hp: Math.round(p.mx * 0.7), ki: Math.max(p.ki, 60), x: at.x, y: at.y - 4, vx: 0, vy: 0, stun: 0, dash: 0, chg: 0, imp: 0, flt: 0, inv: 2.2, sx: at.sx ?? at.x, sy: at.sy ?? at.y });
     this.ev('up', { p: p.id, x: r1(p.x), y: r1(p.y) });
   }
 
@@ -465,7 +466,7 @@ for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg
       n: this.tick,
       p: [...this.players.values()].map(p => ({ id: p.id, m: MOVE_KEYS.map(k => Math.round(+p[k] * 1000) / 1000), f: p.fx.map(v => Math.round(v * 1000) / 1000), hp: p.hp, mx: p.mx, s: p.st, i: p.inv > 0 ? 1 : 0, a: p.ack, b: p.st ? Math.max(0, Math.ceil((p.back - this.tick) / TICK)) : 0 })),
       e: this.enemies.filter(near).map(e => ({ id: e.id, k: e.k, x: r1(e.x), y: r1(e.y), f: e.f, s: e.s, t: Math.round(e.t * 100) / 100, hp: Math.max(0, e.hp), mx: e.mx, h: e.hurt > 0 ? 1 : 0, v: Math.round(e.vx), ...(e.lv !== undefined && { lv: e.lv }) })),
-      s: this.shots.filter(near).map(s => ({ id: s.id, k: s.k, x: r1(s.x), y: r1(s.y), vx: Math.round(s.vx), vy: Math.round(s.vy), o: s.own ? 1 : 0, r: s.r, ...(s.w && { w: Math.round(s.w) }), ...(s.wait > 0 && { q: 1 }), ...(s.zone && { z: s.r }) })),
+      s: this.shots.filter(near).map(s => ({ id: s.id, k: s.k, x: r1(s.x), y: r1(s.y), vx: Math.round(s.vx), vy: Math.round(s.vy), o: s.own ? 1 : 0, r: s.r, ...(s.w && { w: Math.round(s.w) }), ...(s.e && { e: Math.round(s.e * 100) / 100 }), ...(s.wait > 0 && { q: 1 }), ...(s.zone && { z: s.r }) })),
       d: this.drops.map(d => ({ id: d.id, k: d.k, x: r1(d.x), y: r1(d.y), l: Math.round(d.life) })),
       tk: this.taken.reduce((a, v, i) => (v ? (a[i >> 4] = (a[i >> 4] || 0) | (1 << (i & 15))) : 0, a), Array(Math.ceil(this.taken.length / 16)).fill(0)),
       w: this.weapons, c: this.chapas, k: this.check, l: this.locked ? 1 : 0, z: this.endAt ? Math.max(0, Math.ceil((this.endAt - this.tick) / TICK)) : -1,

@@ -67,3 +67,13 @@ input.txt { width: 100%; min-height: 48px; border: var(--linea); border-radius: 
 @media (prefers-reduced-motion: reduce) { .hyper.go, .big.go { animation-duration: 1s; } * { transition: none !important; } .bar.llena i { animation: none; } }
 
 .pantalla { position: absolute; inset: 0; isolation: isolate; } .encima { position: absolute; inset: 0; pointer-events: none !important; } .encima > * { pointer-events: auto; }
+
+/* Los retratos del marcador reaccionan a lo que pasa */
+[data-g=furia]{animation:g-furia .12s linear 6;filter:saturate(1.7) contrast(1.15)}
+[data-g=susto]{animation:g-furia .09s linear 8;filter:saturate(.5) brightness(1.15) hue-rotate(-12deg)}
+[data-g=risa]{animation:g-risa .22s ease-in-out 4}
+[data-g=mareo]{animation:g-mareo .5s ease-in-out 2}
+@keyframes g-furia{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+@keyframes g-risa{50%{transform:translateY(-5px) rotate(-5deg) scale(1.08)}}
+@keyframes g-mareo{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){[data-g]{animation:none!important}}

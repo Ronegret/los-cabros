@@ -1,0 +1,14 @@
+// Movimiento y poder cargado de cada cabro, un archivo por personaje. El contrato está en GUIA.md
+import rodrigo from './rodrigo.js';
+import charles from './charles.js';
+import migue from './migue.js';
+import polonio from './polonio.js';
+import tono from './tono.js';
+import vegano from './vegano.js';
+import carreno from './carreno.js';
+import luis from './luis.js';
+import isa from './isa.js';
+import jano from './jano.js';
+import peter from './peter.js';
+import sammy from './sammy.js';
+export const CABROS = { rodrigo, charles, migue, polonio, tono, vegano, carreno, luis, isa, jano, peter, sammy };

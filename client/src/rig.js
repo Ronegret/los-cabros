@@ -19,11 +19,14 @@ export class Rig {
     this.box = scene.add.container(0, 0, this.parts); this.base = scale;
     this.ph = Math.random() * 6; this.sq = 0; this.atk = 9; this.atkDur = 0.3; this.atkW = 1; this.blend = {}; this.tilt = 0;
   }
+  salto() { this.sq = -0.25; }
   attack(w, up) { this.atk = 0; this.atkW = w; this.atkUp = up; this.atkDur = w === 1 ? 0.3 : w === 3 ? 0.4 : 0.26; }
   tint(c) { if (this.lastTint === c) return; this.lastTint = c; for (const p of this.parts) { if (c) p.setTintFill(c); else if ([this.bT, this.bS, this.bU, this.bF].includes(p)) p.setTint(0xb9b4c6); else p.clearTint(); } }
 
   // o: {vx, vy, ground, face, weapon, dash, stun, dead, drunk, sit, arm, dt, t}
   pose(o) {
+    this.piso = o.ground && Math.abs(o.vx) > 40 && Math.floor(this.ph / Math.PI) !== Math.floor((this.ph + o.dt * 15) / Math.PI);
+    if (o.chg >= 0) this.sq = 0.1 + Math.sin(o.t * 40) * 0.03 * o.chg;
     const { dt } = o, sp = Math.abs(o.vx) / 310;
     this.ph += dt * (o.ground ? 4 + sp * 13 : 5); this.atk += dt; this.sq = lerp(this.sq, 0, Math.min(1, dt * 11));
     const s = Math.sin(this.ph), c = Math.cos(this.ph), run = o.ground && sp > 0.08, amp = Math.min(1, sp * 1.1);

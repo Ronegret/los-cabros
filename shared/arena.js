@@ -1,3 +1,4 @@
+import { CABROS } from './cabros/index.js';
 import { BTN, DT, T, TICK, KI_MAX, RULES, WEAPONS, CHARACTERS } from './config.js';
 import { Sim } from './sim.js';
 
@@ -105,7 +106,7 @@ export class ArenaSim extends Sim {
   }
   placeUp(p) {
     const s = this.level.spawns[p.slot % this.level.spawns.length];
-    Object.assign(p, { x: s.x, y: Math.min(s.y, F * T) - 9 * T, vx: 0, vy: 0, gr: 0, one: false, belt: 0, jmp: 1, stun: 0, dash: 0, dcd: 0, sd: 0, cd: 0, slam: 0, rush: 0, cut: 0, buf: 0, coy: 0, drop: 0, ki: ARENA.backKi, w: 1, by: 0, combo: 0, face: s.x > this.level.width / 2 ? -1 : 1 });
+    Object.assign(p, { x: s.x, y: Math.min(s.y, F * T) - 9 * T, vx: 0, vy: 0, gr: 0, one: false, belt: 0, jmp: 1, stun: 0, dash: 0, dcd: 0, sd: 0, cd: 0, slam: 0, chg: 0, imp: 0, flt: 0, rush: 0, cut: 0, buf: 0, coy: 0, drop: 0, ki: ARENA.backKi, w: 1, by: 0, combo: 0, face: s.x > this.level.width / 2 ? -1 : 1 });
   }
 
   // La lista de armas desbloqueadas de la base es de equipo; aquí cada uno lleva la suya
@@ -140,7 +141,7 @@ export class ArenaSim extends Sim {
     const v = Math.min(A.maxV, base * m * lift), vx = kx / base * v / lift, vy = ky / base * v;
     q.combo = q.stun > 0 ? q.combo + 1 : 0;
     const stun = Math.min(A.stunMax, A.stun0 + v * A.stunK) * Math.max(0.35, 1 - A.combo * q.combo);
-    Object.assign(q, { vx, vy, stun, inv: q.combo >= A.escape ? 0.5 : A.gap, gr: 0, coy: 0, buf: 0, dash: 0, slam: 0, rush: 0, cut: 0 });
+    Object.assign(q, { vx, vy, stun, inv: q.combo >= A.escape ? 0.5 : A.gap, gr: 0, coy: 0, buf: 0, dash: 0, slam: 0, chg: 0, imp: 0, flt: 0, rush: 0, cut: 0 });
     if (v > A.launch) { q.jmp = Math.min(q.jmp, 1); q.dcd = 0; q.ki = Math.max(q.ki, A.launchKi); }
     this.ev('hurt', { p: q.id, d: Math.max(1, Math.round(q.pct) - Math.round(before)), x: r1(q.x), y: r1(q.y - 60) });
     if (v > 900) this.ev('lanza', { p: q.id, x: r1(q.x), y: r1(q.y - 37), vx: Math.round(vx), vy: Math.round(vy) });
@@ -290,6 +291,7 @@ function comeBack(sim, p, b, tap, main) {
   if (p.jmp < 2 && p.ki >= 5) return low > 34 || (far > 330 && low > -60) ? move | tap(BTN.JUMP) : move;
   if (!b.trust) return move;
   if ((k.k === 'taladro' || k.k === 'panzazo' || k.k === 'bachata') && p.sd <= 0 && p.ki >= k.ki && low > (k.k === 'bachata' ? -30 : 20)) return move | tap(BTN.SPEC);
+  if (p.jmp >= 2 && p.imp < CABROS[CHARACTERS[p.ch].id].vuelo.n && p.ki >= 4 && p.vy > 60 && (low > 0 || far > 200)) return move | tap(BTN.JUMP);
   if (p.dcd <= 0 && p.ki >= 8 && far > 20 && low > -40) return move | tap(BTN.DASH);
   if (p.sd <= 0 && p.ki >= k.ki && low > 0) return move | tap(BTN.SPEC);
   return move;

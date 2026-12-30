@@ -89,7 +89,7 @@ export class DuelSim extends Sim {
       const p = this.players.get(id), f = i ? -1 : 1;
       Object.assign(p, {
         st: 0, hp: p.mx, sub: p.mx, ki: DUELO.kiInicio, x: CENTRO - f * 190, y: SUELO, vx: 0, vy: 0, gr: 1, face: f, jmp: 0, coy: 0, buf: 0, dash: 0, dcd: 0, drop: 0,
-        cd: 0, stun: DUELO.cuenta, cut: 0, one: false, belt: 0, sd: 0, slam: 0, blk: 0, rush: 0, fx: [0, 0, 0, 0], inv: 0, combo: 0, chain: 0, spike: 0, dealt: 0,
+        cd: 0, stun: DUELO.cuenta, cut: 0, one: false, belt: 0, sd: 0, slam: 0, chg: 0, imp: 0, flt: 0, blk: 0, rush: 0, fx: [0, 0, 0, 0], inv: 0, combo: 0, chain: 0, spike: 0, dealt: 0,
       });
     });
     this.ev('round', { n: this.round, a: this.a, b: this.b });
