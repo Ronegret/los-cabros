@@ -88,3 +88,4 @@
 @media (prefers-reduced-motion: reduce) { .sala *, .presenta, .presenta *, .victoria *, .impacto.go { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .conf { display: none; } .presenta { animation: none; } }
 
 .golpes { display: block; font-style: normal; margin-top: 4px; opacity: .92; line-height: 1.7; } .golpes kbd { font: 700 .8em/1.4 inherit; font-family: inherit; background: #fff6e0; color: #1a1420; border-radius: 5px; padding: 1px 6px; margin-right: 5px; } .golpes span { white-space: nowrap; margin-right: 10px; }
+.m-lucha { --m: #12805a; --r: #0b5c40; --mt: var(--papel); }

@@ -50,15 +50,16 @@ async function buffer(f) {
   if (!bufs.has(f)) bufs.set(f, bytes(assets.url(f)).then(b => ac.decodeAudioData(b)).catch(() => null));
   return bufs.get(f);
 }
-function sample(b, out, vol, loop) {
-  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol;
+function sample(b, out, vol, loop, tono = 1) {
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = tono; g.gain.value = vol;
   if (loop) { s.loop = true; if (loop > 1 && b.duration > loop + 0.1) { s.loopStart = 0.1; s.loopEnd = 0.1 + loop; } }
   s.connect(g).connect(out); s.start(); return { s, g };
 }
 let loops = null; const getLoops = () => (loops ??= bytes(assets.url('music/loops.json')).then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => ({})));
-export function sfx(n) {
+// tono: 1 normal, menos es más grave. vol: volumen
+export function sfx(n, tono = 1, vol = 0.8) {
   if (!ac || !sound.on || ac.state !== 'running') return;
-  const f = `sfx/${n === 'jump2' ? 'jump' : n}.mp3`; if (has(f)) buffer(f).then(b => (b ? sample(b, master, 0.8) : SFX[n]?.())); else SFX[n]?.();
+  const f = `sfx/${n === 'jump2' ? 'jump' : n}.mp3`; if (has(f)) buffer(f).then(b => (b ? sample(b, master, vol, 0, tono) : SFX[n]?.())); else SFX[n]?.();
 }
 let track = null;
 

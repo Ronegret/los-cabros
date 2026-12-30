@@ -1,4 +1,6 @@
 import { GameScene, MenuScene } from './game.js';
+import { LuchaScene } from './lucha/escena.js';
+import { Sesion } from '../../shared/lucha/red.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
 import { MODES } from '../../shared/modes.js';
@@ -8,7 +10,7 @@ import { Fluidez } from './fluidez.js';
 import { llenaMovil, despierta } from './ayuda.js';
 
 const Phaser = window.Phaser, params = new URLSearchParams(location.search);
-let net = null, pid = 0, room = null, result = null;
+let net = null, ses = null, pid = 0, room = null, result = null;
 await loadManifest();
 await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
 
@@ -20,27 +22,28 @@ const game = new Phaser.Game({
 });
 // El tamaño en pantalla se escribe siempre a mano: Phaser no lo toca cuando la densidad es 1 y dejaba el lienzo más grande que la ventana
 const resize = () => {
-  const a = dpr(), g = game.scene.getScene('juego'); fluidez.pantalla(window.devicePixelRatio || 1); if (g?.zoomNow) g.zoomNow *= dpr() / a;
+  const a = dpr(), g = game.scene.getScene('juego'), l = game.scene.getScene('lucha'); fluidez.pantalla(window.devicePixelRatio || 1); if (g?.zoomNow) g.zoomNow *= dpr() / a; if (l?.cam) l.cam.z *= dpr() / a;
   game.scale.setZoom(1 / dpr()); game.scale.resize(Math.round(innerWidth * dpr()), Math.round(innerHeight * dpr())); Object.assign(game.canvas.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
 };
-fluidez.alCambiar = k => { resize(); const g = game.scene.getScene('juego'); if (g?.zoomNow) g.zoomNow *= k; }; game.events.on('poststep', (_, ms) => { if (game.scene.isActive('juego') && !document.hidden) fluidez.mide(ms); }); window.__fluidez = fluidez;
+fluidez.alCambiar = k => { resize(); const g = game.scene.getScene('juego'); if (g?.zoomNow) g.zoomNow *= k; }; game.events.on('poststep', (_, ms) => { if ((game.scene.isActive('juego') || game.scene.isActive('lucha')) && !document.hidden) fluidez.mide(ms); }); window.__fluidez = fluidez;
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passive: true });
-game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false);
+game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false); game.scene.add('lucha', LuchaScene, false);
 
 const ui = new UI(document.getElementById('ui'), act);
-const scene = (on, off, d) => { game.scene.stop(off); game.scene.start(on, d); };
-const inGame = () => game.scene.isActive('juego') || game.scene.getScene('juego')?.sys.settings.status === Phaser.Scenes.LOADING;
+const PELEAS = ['juego', 'lucha'], scene = (on, d) => { for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
+const inGame = () => PELEAS.some(k => game.scene.isActive(k) || game.scene.getScene(k)?.sys.settings.status === Phaser.Scenes.LOADING);
 
 function home(msg) {
   net?.close(); net = null; room = null; result = null; play('menu'); despierta(false);
-  if (!game.scene.isActive('menu')) scene('menu', 'juego');
+  if (!game.scene.isActive('menu')) scene('menu');
   ui.offline(false); ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
 }
 function wire(n) {
   net = window.__red = n;
-  n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu', 'juego'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
-  n.on('level', l => { result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); fluidez.nueva(); scene('juego', 'menu', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room }); });
+  n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
+  n.on('level', l => { result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); fluidez.nueva(); const g = game.scene.getScene('lucha'), nueva = l.mode === 'lucha'; ses = nueva ? new Sesion({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g) g.v = []; scene(nueva ? 'lucha' : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); });
+  n.on('l', m => { const g = game.scene.getScene('lucha'); if (!ses) return; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
   n.on('s', s => { const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
   n.on('result', r => { result = r; play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });

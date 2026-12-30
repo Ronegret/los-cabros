@@ -62,7 +62,7 @@ function elige(s, f, r, ev, or = 0, tras = null) { // or: orden del golpe que se
   if (f.bE > 0) {
     if (suelo && (f.b & BTN.U) && f.ki >= KI && or < 6) { f.bE = 0; f.ki = 0; golpe(s, f, 'super', ev); s.pausa = FOTO; ev.push({ t: 'cine', p: f.i }); return true; }
     if (suelo && (f.b & BTN.D) && !or && f.tn > 0) { f.bE = 0; return golpe(s, f, 'trago', ev); }
-    let m = !suelo ? 'eA' : adel(f) ? 'ea' : atras(f) || f.b & BTN.U ? 'eb' : 'e'; if (m === 'e' && f.sin) m = G.sin ? 'sin' : 'ea';
+    let m = !suelo ? 'eA' : adel(f) ? 'ea' : atras(f) || f.b & BTN.U ? 'eb' : 'e'; if (f.sin && G.sin) m = suelo ? 'sin' : 'a3'; // sin la pesa, a puños
     if (m === 'e' && s.pr.some(p => p.p === f.i)) m = 'ea';
     if (vale(m)) { f.bE = 0; return golpe(s, f, m, ev); }
   }

@@ -8,7 +8,7 @@ export class Online extends Bus {
   constructor() {
     super(); this.local = false; this.seat = null;
     this.s = window.io({ transports: ['websocket', 'polling'] });
-    for (const e of ['room', 'level', 's', 'result', 'frase', 'fuera']) this.s.on(e, d => this.fire(e, d));
+    for (const e of ['room', 'level', 's', 'l', 'result', 'frase', 'fuera']) this.s.on(e, d => this.fire(e, d));
     this.s.on('disconnect', () => { if (!this.closed) this.fire('lost'); });
     this.s.on('connect', async () => {
       if (!this.seat) return;

@@ -15,3 +15,10 @@ def LIMPIA(v, w):
     x, y, z = v.T; m = w['manoC'] + w['manoL']
     return [('manos', (m > .8) & (z < 1.28), lambda c: ~es_piel(c) & ~oscuro(c) | es_azul(c), es_piel),
             ('axilas', (w['cabeza'] < .1) & (z > 1.3) & (z < 2.1) & (abs(y) > .36) & (m < .1), lambda c: c.max(-1) < .19, lambda c: (c[..., 0] > c[..., 2] * 1.5) & (c.max(-1) > .35))]
+def VINETA(d, cara, cosa):  # sudadera marrón, camiseta gris, vaqueros y botas
+    import numpy as np, cv2; from comic import hexa
+    H, a, r, w = cara.shape, d['alb'], d['rep'], d['zon']; z, y = r[..., 2], np.abs(r[..., 1]); m = cv2.GaussianBlur(a, (0, 0), 2.5); cal, l = m[..., 0] - m[..., 2], m.max(-1)
+    cab, bra, pie = w[..., 0] > .5, w[..., 1] > .5, w[..., 2] > .5; k = np.full(H, 1); k[(cal < .15) & ~bra & (r[..., 0] > .1) & (y < .30) & (z > 1.24)] = 6
+    k[bra & (z < 1.335)] = 2; k[bra & (z < 1.40) & (l > .66)] = 2; k[(z < 1.24) & ~bra & (cal < .06)] = 3; k[(z < .235) & pie] = 4; k[cab] = np.where((l > .62) & (cal > .16), 2, 5)[cab]; k[cab & (z < 2.56) & (cal > .2) & (l < .62) & (y > .23)] = 1; k[cosa] = 7; k[cara] = 2
+    par = [('ffffff', 'ffffff'), ('b8763a', '8a5226'), ('f0b592', 'c88a6e'), ('4a6f9e', '304c74'), ('5a4334', '3a2a20'), ('5b3a26', '3c2517'), ('b9bcc0', '8d9096'), ('ffffff', 'a89a9a')]
+    P = np.array([hexa(q) for q, _ in par], 'f4'); S = np.array([hexa(b) / hexa(q) for q, b in par], 'f4'); c = P[k]; return np.where((cosa | cara)[..., None], a, c), S[k], k

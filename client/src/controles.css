@@ -35,3 +35,5 @@ body.nav { cursor: none; } body.nav button { cursor: none; }
 
 /* En la partida esta capa está vacía: no debe comerse los toques, el ratón ni el botón de pausa */
 .pantalla:empty { pointer-events: none !important; }
+[data-modo=lucha] .tb.b-colega { display: none; } /* el duelo nuevo aún no tiene compañero */
+[data-modo=lucha] .chuleta { top: auto; bottom: calc(26px + 5vh); }

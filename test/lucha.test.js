@@ -5,6 +5,8 @@ import { LuchaSim, Sesion } from '../shared/lucha/red.js';
 import { mente, piensa } from '../shared/lucha/cpu.js';
 import { CABROS } from '../shared/lucha/golpes.js';
 import { BTN } from '../shared/config.js';
+import { Room } from '../shared/room.js';
+import { MODES } from '../shared/modes.js';
 
 const lista = (a = 'rodrigo', b = 'charles', dx = 50) => { const s = crea(a, b); for (let i = 0; i < 152; i++) paso(s, 0, 0); s.a[0].x = -dx * 50; s.a[1].x = dx * 50; s.log = []; return s; };
 const run = (s, n, b0 = 0, b1 = 0) => { for (let i = 0; i < n; i++) paso(s, typeof b0 === 'function' ? b0(i) : b0, typeof b1 === 'function' ? b1(i) : b1, s.log); };
@@ -33,4 +35,11 @@ test('online con retraso y saltos: los dos navegadores acaban igual que el servi
     for (const c of C) if (c.s) c.tic(piensa(c.s, c.lado, c.m, 2)); if (C[0].s && t > 200) lento = Math.max(lento, C[0].s.n - C[0].conf.n);
   }
   for (const c of C) { assert.equal(c.fallos || 0, 0, 'huellas'); assert.ok(c.margen > 0.5, `margen ${c.margen}`); } console.log('predicción máx', lento, 'rebobinado máx', C.map(c => c.peor), 'margen', C.map(c => c.margen.toFixed(1)));
+});
+test('en la sala: el modo reparte a los dos que pelean, los demás miran y sale un resultado', async () => {
+  const visto = {}, r = new Room('X', (id, ev, d) => { (visto[id] ??= {})[ev] = d; if (ev === 'l') visto[id].n = (visto[id].n || 0) + 1; }, {});
+  for (const k of ['a', 'b', 'c']) r.join(k, k, k); for (const k of ['b', 'c']) await r.handle(k, 'ready', true);
+  assert.ok((await r.handle('a', 'mode', 'lucha')).ok); assert.equal(new Set(r.members.map(m => m.ch)).size, 3); assert.ok((await r.handle('a', 'start', MODES.lucha.stages[0].id)).ok);
+  assert.deepEqual(r.sim.orden, [1, 2]); for (let i = 0; i < 400; i++) r.tick(); assert.ok(visto.c.n > 50); assert.ok(!visto.a.s); await r.handle('c', 'in', [500, 32, 32]);
+  r.leave('b'); r.tick(); assert.equal(r.state, 'result'); assert.equal(visto.c.result.winner, 1);
 });

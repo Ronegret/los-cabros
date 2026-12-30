@@ -18,14 +18,15 @@ export class Room {
   member(id) { return this.members.find(m => m.id === id); }
   get humans() { return this.members.filter(m => !m.bot); }
   // Personajes disponibles: todos en pelea y mientras se reúne el grupo; en la aventura, los iniciales y los ganados
-  chars() { return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
+  chars() { const P = this.step !== 'grupo' && MODES[this.mode].pelean; if (P) return CHARACTERS.map((_, i) => i).filter(i => P[CHARACTERS[i].id]); return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
   freeChar() { const used = this.members.map(m => m.ch); return this.chars().find(i => !used.includes(i)); }
   // Cada persona conserva el personaje que pidió (want); si el modo no lo permite, juega con otro libre y lo recupera después
   fit() {
     const ok = this.chars(), used = new Set(), give = (m, c) => { m.ch = c; used.add(c); };
     const rest = this.humans.filter(m => (ok.includes(m.want) && !used.has(m.want) ? (give(m, m.want), false) : true));
-    for (const m of rest) give(m, ok.find(c => !used.has(c)));
-    for (const m of this.members) if (m.bot) give(m, used.has(m.ch) ? CHARACTERS.findIndex((_, c) => !used.has(c) && !this.members.some(q => q.bot && q !== m && q.ch === c)) : m.ch);
+    const libre = () => ok.find(c => !used.has(c)) ?? CHARACTERS.findIndex((_, c) => !used.has(c)); // si sois más que cabros, los demás miran
+    for (const m of rest) give(m, libre());
+    for (const m of this.members) if (m.bot) give(m, MODES[this.mode].pelean && !ok.includes(m.ch) ? libre() : used.has(m.ch) ? CHARACTERS.findIndex((_, c) => !used.has(c) && !this.members.some(q => q.bot && q !== m && q.ch === c)) : m.ch);
   }
   // Manda la modalidad más votada; en un empate decide el Host
   count() {
@@ -45,7 +46,7 @@ export class Room {
     const m = { id, pid: this.nextPid++, name: clean(name, 14) || CHARACTERS[ch].name, token, ch, want: ch, on: true, left: 0, ready: false };
     this.members.push(m);
     this.host ??= m.pid;
-    if (this.sim) this.sim.addPlayer(m.pid, ch);
+    if (this.sim) this.sim.addPlayer(m.pid, ch, CHARACTERS[ch].id);
     this.sync();
     if (this.sim) this.send(id, 'level', { id: this.levelId, state: this.state, mode: this.mode });
     return { code: this.code, pid: m.pid, token };
@@ -171,13 +172,13 @@ export class Room {
     if (!M.versus) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit();
     this.sim = M.make(id, M.versus ? {} : { weapons: this.progress.weapons });
-    for (const m of this.members) this.sim.addPlayer(m.pid, m.ch);
+    this.sim.nivel = this.botLevel; for (const m of this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
     // La vida de los enemigos depende de cuántos sois
     if (!M.versus) for (const e of this.sim.enemies.splice(0)) this.sim.spawn(e.k, e.x, e.y);
     this.sync(); this.broadcast('level', { id: this.levelId, state: this.state, mode: this.mode });
   }
   think() {
-    const M = MODES[this.mode];
+    const M = MODES[this.mode]; if (!M.think) return; // la lucha piensa dentro de su propio motor
     for (const m of this.members) if (m.bot) { const p = this.sim.players.get(m.pid); if (p) { m.seq = (m.seq || 0) + 1; let [b, w] = M.think(this.sim, p, this.botLevel); b = cargar(this.sim, p, b, this.botLevel); this.sim.input(m.pid, [[Math.max(m.seq, p.ack + 1), b, w]]); } }
   }
 
@@ -206,7 +207,8 @@ export class Room {
     if (this.wait > 0) { this.wait--; return; }
     this.think();
     this.sim.step();
-    if (this.ticks % SNAP_EVERY === 0) this.broadcast('s', this.sim.snapshot());
+    if (this.sim.paquete) { if (this.ticks % 2 === 0 || this.sim.done) { const m = this.sim.paquete(); if (m) this.broadcast('l', m); } }
+    else if (this.ticks % SNAP_EVERY === 0) this.broadcast('s', this.sim.snapshot());
     if (this.sim.done) this.finish();
   }
 
