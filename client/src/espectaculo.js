@@ -150,9 +150,10 @@ export class Espectaculo {
     return this.cuenta(ms, q => { const sale = Math.min(1, q * ms / 90), fin = Math.min(1, (1 - q) * ms / 160), z = (1 + Math.sin(q * ms / 21) * .09) * fin; for (const i of P) { i.tilePositionX -= i.v; i.setScale(d * sale, i.q * z); } l[0].setScale(alto / 62 * z); l[1].setScale(alto / 190 * z).setRotation(q * 9); l[2].setPosition(x + d * largo * sale, y).setScale(alto / 210 * z).setRotation(-q * 14); }).then(() => [...P, ...l].forEach(i => i.destroy()));
   }
   columna(x, y, alto, ancho, ms, col = this.e) {
-    if (alto > 300) alto = 720;
+    if (alto > 180) alto = 720; // Hasta fuera de la pantalla: el corte de arriba no se ve
+    const pie = [-1, 0, 1].map(d => Object.assign(this.dibujo('llama', x + d * ancho * .36, y + 9 + (d ? 0 : 4), col, 31, Math.floor(az(0, 11)), .97), { d })); // Llamas en la base, que tapan el corte del suelo
     const P = this.chorro(x, y + 6, alto, ancho, col, -PI / 2), b = this.im('luz', x, y, col[1], 17.5).setAlpha(.5);
-    this.cuenta(ms, q => { const s = Math.min(1, q * ms / 110), f = Math.min(1, (1 - q) * ms / 260); for (const i of P) { i.tilePositionX -= i.v; i.setScale(s, i.q * f * (1 + Math.sin(q * ms / 24) * .1)); } b.setScale(ancho / 34 * f, ancho / 120 * f); }).then(() => [...P, b].forEach(i => i.destroy()));
+    this.cuenta(ms, q => { const s = Math.min(1, q * ms / 110), f = Math.min(1, (1 - q) * ms / 260); for (const i of P) { i.tilePositionX -= i.v; i.setScale(s, i.q * f * (1 + Math.sin(q * ms / 24) * .1)); } b.setScale(ancho / 34 * f, ancho / 120 * f); for (const l of pie) l.setScale(ancho / 150 * f * (l.d || 1), ancho / 190 * s * f); }).then(() => [...P, ...pie, b].forEach(i => i.destroy()));
   }
   rayo(x0, y0, x1, y1, w = 4, col = this.e) {
     const G = this.g.add.graphics().setDepth(33), traza = () => { const n = 9, p = [], nx = y1 - y0, ny = x0 - x1, L = Math.hypot(nx, ny) || 1; for (let i = 0; i <= n; i++) { const q = i / n, z = i % n ? az(-.13, .13) * L : 0; p.push({ x: x0 + (x1 - x0) * q + nx / L * z, y: y0 + (y1 - y0) * q + ny / L * z }); } G.clear(); for (const [k, c, a] of [[3.4, TINTA, 1], [2.3, col[1], 1], [.9, 0xffffff, 1]]) G.lineStyle(w * k, c, a).strokePoints(p); }; traza(); this.luz(x1, y1, col[1], 60, 180); let n = 0; const e = this.g.time.addEvent({ delay: 38, repeat: 3, callback: () => { if (++n > 3) { G.destroy(); } else traza(); } }); return e;

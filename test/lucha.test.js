@@ -15,10 +15,10 @@ const son = (s, t) => s.log.filter(e => e.t === t), toca = b => i => (i % 8 < 4 
 test('la cadena de tres golpes entra y manda contra la pared', () => { const s = lista(); run(s, 60, toca(BTN.ATK)); assert.deepEqual(son(s, 'da').map(e => e.n), [1, 2, 3]); assert.equal(s.a[1].e, 'vuela'); });
 test('lanzar, subir detrás y combo aéreo con rebote en el suelo', () => { const s = lista(); run(s, 14, BTN.U | BTN.ATK); run(s, 90, toca(BTN.ATK)); assert.ok(s.a[0].max >= 4, `combo ${s.a[0].max}`); assert.ok(son(s, 'rebota').length); });
 test('atrás y abajo cubren; el agarre rompe la cobertura', () => {
-  for (const b of [BTN.R, BTN.D]) { const s = lista(); run(s, 10, i => (i < 3 ? BTN.ATK : 0), b); assert.equal(son(s, 'cubre').length, 1); assert.equal(s.a[1].hp, 1100); }
+  for (const b of [BTN.R, BTN.D]) { const s = lista(); run(s, 10, i => (i < 3 ? BTN.ATK : 0), b); assert.equal(son(s, 'cubre').length, 1); assert.equal(s.a[1].hp, CABROS.charles.vida); }
   const s = lista('rodrigo', 'charles', 42); run(s, 40, i => (i < 3 ? BTN.R | BTN.ATK : 0), BTN.D); assert.equal(son(s, 'da')[0]?.a, 1);
 });
-test('súper: foto fija, acto con daño y todos libres al acabar', () => { const s = lista(); s.a[0].ki = 10000; run(s, 400, i => (i < 3 ? BTN.U | BTN.SPEC : 0)); assert.equal(son(s, 'acto').length, 1); assert.equal(son(s, 'finacto').length, 1); assert.ok(s.a[1].hp <= 1100 - 300); assert.equal(s.a[0].e, 'quieto'); });
+test('súper: foto fija, acto con daño y todos libres al acabar', () => { const s = lista(); s.a[0].ki = 10000; run(s, 400, i => (i < 3 ? BTN.U | BTN.SPEC : 0)); assert.equal(son(s, 'acto').length, 1); assert.equal(son(s, 'finacto').length, 1); assert.ok(s.a[1].hp <= CABROS.charles.vida - 300); assert.equal(s.a[0].e, 'quieto'); });
 test('la pesa sale, golpea, se queda en el suelo y se recoge', () => { const s = lista('rodrigo', 'charles', 220); run(s, 70, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'da').length, 1); assert.equal(s.a[0].sin, 1); run(s, 300); assert.equal(s.a[0].sin, 0); });
 test('ningún golpe se queda sin dibujo y todos acaban', () => { for (const c in CABROS) for (const [k, g] of Object.entries(CABROS[c].golpes)) { assert.ok(g.clip, k); const s = lista(c, 'rodrigo', 300); Object.assign(s.a[0], { e: 'golpe', m: k, t: 0, y: g.aire ? 9000 : 0 }); run(s, 160); assert.notEqual(s.a[0].e, 'golpe', `${c} ${k}`); } });
 test('cuarenta combates de la máquina: siempre acaban y nadie queda bloqueado', () => {

@@ -63,8 +63,8 @@ export class LuchaScene extends Phaser.Scene {
   // Rastros que dependen del momento exacto del golpe
   mira(s) {
     s.a.forEach((f, i) => { const v = this.v[i], g = f.e === 'golpe' && CABROS[f.c].golpes[f.m];
-      if (g && g.i && f.t === g.i && f.hs <= 0) { const R = RASTRO[f.sin && g.clip === 'pesazo' ? 'directo' : g.clip]; if (R) this.X.arco(f.x / 100 + f.f * R[3], -f.y / 100 - R[2], R[0] * f.f, R[1], f.f, PODERES[f.c].c); }
-      if (g?.clip === 'balanceo' && f.t === 16) this.X.arco(f.x / 100 + f.f * 36, -f.y / 100 - 70, -1.1 * f.f, 170, f.f, PODERES[f.c].c);
+      if (g && g.i && f.t === g.i && f.hs <= 0) { const R = RASTRO[f.sin && g.clip === 'pesazo' ? 'directo' : g.clip]; if (R) this.X.arco(f.x / 100 + f.f * R[3], -f.y / 100 - R[2], R[0] * f.f, R[1] * 0.62, f.f, PODERES[f.c].c); }
+      if (g?.clip === 'balanceo' && f.t === 16) this.X.arco(f.x / 100 + f.f * 36, -f.y / 100 - 70, -1.1 * f.f, 105, f.f, PODERES[f.c].c);
       if ((f.e === 'dash' || (f.e === 'vuela' && Math.abs(f.vx) > 700) || (g && g.mov && f.m === 'ea')) && s.n % 4 === 0 && !calma) this.X.eco(this.eco(v), PODERES[f.c].c[0], 130);
       if (f.e === 'dash' && f.t % 9 === 2) this.X.humo(f.x / 100 - f.f * 18, -4, 20, 0xe8d8cc);
     });
@@ -129,14 +129,14 @@ export class LuchaScene extends Phaser.Scene {
   empiezaCine(v) {
     const X = this.X; this.cine?.fin(); X.colores(v.id); const A = X.aura(v, X.s, 0, 1.5); X.destello(v.x, v.y - 58, 420, X.s); X.gris(true); sfx('hyper'); this.sacude(7);
     const o = { v, t: 0, k: 0, paso: dt => { o.t += dt; const s = this.ses.s, f = s.a[v.i], vivo = o.ya || s.acto || (f.e === 'golpe' && f.m === 'super'); o.k = o.ya ? Math.max(0, o.k - dt * 5) : Math.min(1, o.t / 0.14); if (!o.ya && o.t > 0.25 && !vivo) o.fin(); if (!o.ya && !s.pausa && o.t > 0.5) X.gris(false); if (o.t > 7) o.fin(); },
-      fin: () => { X.gris(false); X.apaga(A); X.fondo(false); X.enActo = false; X.e = X.c; o.ya = true; this.sueltaDobles(); if (this.cine === o) this.cine = null; } };
+      fin: () => { X.gris(false); X.auras.forEach(q => X.apaga(q)); X.fondo(false); X.enActo = false; if (!o.va) X.e = X.c; o.ya = true; this.sueltaDobles(); if (this.cine === o) this.cine = null; } };
     this.cine = o; X.t(260).then(() => { if (!this.dead && this.cine === o) X.ui.retrato(v.id, X.s, v.i ? -1 : 1); });
   }
   async acto(a, b, n0) {
-    const X = this.X; if (this.cine?.v !== a) this.empiezaCine(a); const o = this.cine; o.ya = true; X.gris(false); X.colores(a.id); X.e = X.s; X.enActo = true; X.n = n0 || 0; X.auras.forEach(q => X.apaga(q)); X.fondo(true); this.bar.animo = 5; X.ui.blanco(160, 0xffffff, 0.7);
+    const X = this.X; if (this.cine?.v !== a) this.empiezaCine(a); const o = this.cine; o.ya = o.va = true; X.gris(false); X.colores(a.id); X.e = X.s; X.enActo = true; X.n = n0 || 0; X.auras.forEach(q => X.apaga(q)); X.fondo(true); this.bar.animo = 5; X.ui.blanco(160, 0xffffff, 0.7);
     a.suelto = b.suelto = true; a.y = b.y = 0; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; b.clip('dano', 9e5); let fin = false; const d = a.face;
     try { await PODERES[a.id].acto(X, a, b, n => { if (this.dead || fin) return; X.n++; b.luz = 0.06; b.clip('dano', 420); sfx(n === 3 ? 'boom' : 'hit', az(0.9, 1.1)); if (n === 3) { fin = true; sfx('slam'); } this.sacude(n === 3 ? 14 : 5); this.chispa(b.x + az(-10, 10), b.y - 38 - Math.random() * 28, d, n, X.s); X.ui.combo(X.n, X.s, a.i ? -1 : 1); if (n !== 3) b.x += d * 3; }); }
-    catch (err) { if (!this.dead) console.warn('acto', err); } finally { if (!this.dead && this.cine === o) o.fin(); }
+    catch (err) { if (!this.dead) console.warn('acto', err); } finally { o.va = false; if (!this.dead) { X.e = X.c; if (this.cine === o) o.fin(); } }
   }
   // El motor ya ha dado el remate: cada muñeco vuelve a su sitio deslizándose
   sueltaDobles() { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
