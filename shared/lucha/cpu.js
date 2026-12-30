@@ -12,13 +12,14 @@ export function piensa(s, i, m, nivel = 2) {
   if (s.fase !== 'lucha' || s.acto) return sal(0);
   // De pie o agachado según venga el golpe, si lo ha leído bien
   const G = r.m && CABROS[r.c].golpes[r.m], cubre = () => sal(G && f.y === 0 && (m.lee ? G.gs[0]?.bajo : r.y === 0 && !G.gs[0]?.alto && m.vio.length % 2) ? fuera | BTN.D : fuera);
+  if ((f.e === 'dano' || f.e === 'vuela') && f.cx === 4 && f.ki >= 5000 && m.quita !== s.n - f.t) { m.quita = s.n - f.t; if (azar(m) < 0.1 * nivel) return toca(BTN.ATK | BTN.PATADA); }
   if (f.e === 'tirado') return sal(f.t > 14 && azar(m) < 0.1 ? fuera : 0);
   if (f.e === 'guarda') { if (f.ki >= 5000 && azar(m) < 0.012 * nivel) return toca(fuera | BTN.SPEC); if (azar(m) < 0.02 * nivel) return toca(fuera | BTN.DASH); return cubre(); }
   // Sigue el combo si ha tocado; a veces se conforma
   if (f.e === 'golpe') {
     if (f.t === 1) m.sigue = azar(m) < L.combo ? 1 : 0;
     if (f.co === 1 && m.sigue && !(m.ult & (BTN.ATK | BTN.SPEC | BTN.JUMP))) {
-      if (f.m === 'lanza') return toca(BTN.JUMP); if (f.y > 0) return toca(azar(m) < 0.4 ? BTN.PATADA : BTN.ATK);
+      if (f.m === 'lanza') return toca(BTN.JUMP); if (!f.en && f.y === 0 && ['g2', 'p2', 'g3'].includes(f.m) && azar(m) < 0.12 * nivel) { m.cola = [0, 0, 0, 0, 0, 0, BTN.ATK, 0]; return sal(hacia | BTN.DASH); } if (f.y > 0) return toca(azar(m) < 0.4 ? BTN.PATADA : BTN.ATK);
       if (f.ki >= 10000 && (f.m === 'g3' || f.m === 'g2')) return toca(BTN.U | BTN.SPEC);
       if (f.m === 'g2') { const q = azar(m); return toca(q < 0.45 ? BTN.U | BTN.ATK : q < 0.7 ? hacia | BTN.SPEC : BTN.ATK); } if (['g3', 'p3', 'abajo', 'cab'].includes(f.m)) return toca(hacia | BTN.SPEC); if (f.m === 'g1' || f.m === 'p1') return toca(azar(m) < 0.5 ? BTN.ATK : BTN.PATADA); if (f.m === 'p2') return toca(azar(m) < 0.5 ? BTN.U | BTN.ATK : BTN.PATADA); if (f.m === 'b1' || f.m === 'b2') return toca(BTN.D | BTN.PATADA);
     }
