@@ -15479,7 +15479,14 @@ var LuchaScene = class extends Phaser4.Scene {
     play("duelo");
     this.calienta();
     this.cameras.main.setVisible(false);
+    const encuadra = () => {
+      if (this.dead || !this.v.length || !this.ses?.s) return;
+      this.cam.z = 0;
+      this.camara(this.ses.s, 0);
+    };
+    this.scale.on("resize", encuadra);
     this.events.once("shutdown", () => {
+      this.scale.off("resize", encuadra);
       this.dead = true;
       this.lista = false;
       this.ses = null;
@@ -16181,8 +16188,8 @@ var LuchaScene = class extends Phaser4.Scene {
   }
   // ---------- Cámara ----------
   camara(s, dt) {
-    const c = this.cameras.main, W2 = c.width, H = c.height, alto3 = H > W2 * 1.1, dedo2 = input.control === "tactil", [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena ? 60 : Math.max(-a.y, -b.y, 0), suelo2 = alto3 ? 0.62 : dedo2 ? 0.76 : 0.83;
-    let z = Math.min(W2 / Math.max(alto3 ? 390 : 620, d + 230), H / (alto3 ? 340 : dedo2 ? 350 : 410) * 410 / (410 + Math.max(0, sube - 60) * 0.75));
+    const c = this.cameras.main, W2 = c.width, H = c.height, alto3 = H > W2 * 1.1, dedo2 = input.control === "tactil", [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena || s.acto ? 60 : Math.max(-a.y, -b.y, 0), suelo2 = alto3 ? 0.62 : dedo2 ? 0.76 : 0.83;
+    let z = Math.min(W2 / Math.max(alto3 ? 390 : 620, d + 230), H / (alto3 ? 340 : dedo2 ? 350 : 410) * 410 / (410 + Math.max(0, sube - 60) * 0.75)) * (s.acto && !s.acto.c && !calma6 ? 1.32 : 1);
     const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4));
     this.cam.z = this.cam.z ? lerp6(this.cam.z, z, q) : z;
     z = this.cam.z;
