@@ -1,7 +1,7 @@
 # Calle, fachadas, plataformas y mobiliario de la aventura, con las mismas herramientas de tinta que el bar. 3 px por unidad del mundo.
 import pathlib
 _s=(pathlib.Path(__file__).resolve().parent/'bar.py').read_text();exec(_s[:_s.index("BOT=[")])
-K=3;C={};R=np.random.default_rng(5)
+K=3;C={};R=np.random.default_rng(5);RV=np.random.default_rng(8)
 def svg(n,w,h,s):C[n]=(int(w),int(h),f'<svg xmlns="http://www.w3.org/2000/svg" style="display:block" width="{int(w)}" height="{int(h)}">{s}</svg>')
 def txt(x,y,s,t,c,b=INK,g=0,bw=0,an='middle'):return f'<text x="{x}" y="{y}" font-family="Anton" font-size="{t}" text-anchor="{an}" fill="{c}" stroke="{b}" stroke-width="{bw or t*.13}" stroke-linejoin="round" paint-order="stroke" transform="rotate({g} {x} {y})">{s}</text>'
 def halo(x,y,r,c='#ffcf7a',a=.5):CID[0]+=1;return f'<radialGradient id="h{CID[0]}"><stop offset="0" stop-color="{c}" stop-opacity="{a}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient><circle cx="{x}" cy="{y}" r="{r}" fill="url(#h{CID[0]})"/>'
@@ -17,6 +17,8 @@ def ventana(x,y,w,h,luz=0,marco='#6d4638',cort=None,gato=0):
     c=LUZ if luz else OSC;s=pol(rec(x,y,w,h*.5),LUZ if luz else OSC2)+(pol(rec(x,y+h*.6,w,h*.4),LUZ2,.6) if luz else '')
     if not luz:s+=pol([(x+w*.15,y),(x+w*.4,y),(x+w*.1,y+h),(x-w*.15,y+h)],'#8f95b8',.28)
     if cort:s+=pol([(x,y),(x+w*.34,y),(x+w*.2,y+h*.6),(x+w*.16,y+h),(x,y+h)],cort)+pol([(x+w,y),(x+w*.66,y),(x+w*.8,y+h*.6),(x+w*.84,y+h),(x+w,y+h)],cort)+lin(x+w*.34,y,x+w*.17,y+h,2,cu=.05)+lin(x+w*.66,y,x+w*.83,y+h,2,cu=-.05)
+    if luz and RV.random()<.45: # un vecino asomado, a contraluz
+        q=x+w*RV.uniform(.36,.64);k=w/130;c_='#9a5a2c';s+=pol(cr([(q-34*k,y+h+4),(q-32*k,y+h-34*k),(q-12*k,y+h-50*k),(q+12*k,y+h-50*k),(q+32*k,y+h-34*k),(q+34*k,y+h+4)],6,True),c_)+pol(elipse(q,y+h-68*k,17*k,20*k),c_)+(pol(elipse(q+4*k,y+h-84*k,20*k,11*k),c_) if RV.random()<.5 else '')
     if gato:s+=forma(elipse(x+w*.55,y+h*.84,w*.2,h*.2),'#241a22',0)+forma([(x+w*.42,y+h*.62),(x+w*.42,y+h*.46),(x+w*.5,y+h*.54),(x+w*.58,y+h*.54),(x+w*.66,y+h*.46),(x+w*.66,y+h*.64),(x+w*.54,y+h*.72)],'#241a22',0)
     o=caja(x-9,y-9,w+18,h+18,marco,3.4)+caja(x,y,w,h,c,2.8,s=clip(rec(x,y,w,h),s))+lin(x+w/2,y,x+w/2,y+h,4.6,'#4a2f28')+lin(x,y+h*.42,x+w,y+h*.42,4,'#4a2f28')
     return (halo(x+w/2,y+h/2,w*1.5,a=.3) if luz else '')+o

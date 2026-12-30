@@ -39,6 +39,11 @@ C={'mapa_fondo':(W,H,f'<svg xmlns="http://www.w3.org/2000/svg" style="display:bl
 EDIFICIOS=[[('casa_portal',-150,.17),('casa_carnes',30,.15),('casa_bar',-80,.2)],[('casa_nave',-170,.17),('casa_after',20,.16),('casa_fabrica',-120,.2)],[('casa_hotel',-170,.19),('casa_heladeria',10,.16),('casa_chiringuito',-90,.17),('palmera',120,.26)],[('casa_bruja',-190,.15),('casa_noria',-120,.24),('casa_taquilla',20,.15)],[('casa_anden',-170,.16),('casa_boca',-110,.21)],[('casa_banco',-170,.17),('casa_torre',-110,.24)]]
 def monta(I):
     im=I['mapa_fondo'].convert('RGBA')
+    # luz de cada lugar sobre la ciudad, bruma en el horizonte y esquinas más oscuras
+    yy,xx=np.mgrid[:im.height,:im.width].astype(np.float32);F=np.asarray(im).astype(np.float32)[...,:3];n=.72+.16*np.exp(-((yy-330)/120)**2);L=np.zeros_like(F)
+    for i,((x,y),c) in enumerate(zip(P,((255,176,84),(120,190,255),(255,220,150),(255,110,220),(140,255,190),(255,130,120)))):L+=np.exp(-(((xx-x)/330)**2+((yy-y-10)/170)**2))[...,None]*np.array(c,np.float32)/255*(1 if i<len(EDIFICIOS) and EDIFICIOS[i] else .12)
+    n=n-.26*np.clip(np.hypot((xx-960)/1100,(yy-560)/700)-.55,0,1);n=np.where((yy<230)&(F.min(2)>150),1,n);F=F*(n[...,None]+L*.24)+L*12+np.exp(-((yy-345)/60)**2)[...,None]*np.array([70,34,60],np.float32)*.55
+    im=Image.fromarray(F.clip(0,255).astype(np.uint8)).convert('RGBA')
     for (x,y),L in zip(P,EDIFICIOS):
         for n,dx,k in L:
             F=SAL/f'{n}.webp'

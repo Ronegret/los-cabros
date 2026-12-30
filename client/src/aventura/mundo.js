@@ -10,7 +10,7 @@ const S = 1 / 3, ATRAS = -7; // 3 px de dibujo por unidad; la acera empieza un p
 const MARGEN = { andamio170: 6, andamio130: 6, toldo: 11, balcon: 6, tejado420: 16, tejado380: 16, caja1: 6.7, caja2: 6.7, cinta: 10, camion: 6.7, sombrilla: 6.7, pergola: 6.7, barca: 6.7, boya: 6.7, tramp: 6.7, carpa: 6.7, gondola: 6.7, pasarela: 6.7 };
 const ANCHO = { barca: 150, boya: 90, gondola: 120, tren: 420, vagon: 300, peldano: 46 }; // lo que mide el dibujo de lo que se mueve
 const dibujo = q => q.k + (['andamio', 'tejado'].includes(q.k) ? q.x1 - q.x0 : q.k === 'caja' ? 1 + (Math.round(q.x0 / 10) & 1) : '');
-export function piezas(E) { const M = MUNDOS[E.mundo], P = E.pisos.filter(q => q.k !== 'suelo'); return [...new Set([M.suelo, M.borde, M.lejos, ...P.map(dibujo), ...P.flatMap(q => ({ balcon: ['baranda'], tejado: ['chimenea'] })[q.k] || []), ...(E.prensas.length ? ['guia'] : []), ...(E.vigas.length ? ['viga'] : []), ...(P.some(q => q.mv?.b) ? ['portal5'] : []), ...(P.some(q => q.k === 'peldano') ? ['mecanica'] : []), ...E.cosas.map(c => c.k), ...E.casas.map(c => `casa_${c.k}`)])]; }
+export function piezas(E) { const M = MUNDOS[E.mundo], P = E.pisos.filter(q => q.k !== 'suelo'); return [...new Set([M.suelo, M.borde, M.lejos, ...(M.frente ? [M.frente] : []), ...P.map(dibujo), ...P.flatMap(q => ({ balcon: ['baranda'], tejado: ['chimenea'] })[q.k] || []), ...(E.prensas.length ? ['guia'] : []), ...(E.vigas.length ? ['viga'] : []), ...(P.some(q => q.mv?.b) ? ['portal5'] : []), ...(P.some(q => q.k === 'peldano') ? ['mecanica'] : []), ...E.cosas.map(c => c.k), ...E.casas.map(c => `casa_${c.k}`)])]; }
 export function preload(g, E) {
   const L = (k, f) => g.textures.exists(k) || g.load.image(k, assets.url(f)); L('av_cosas', 'aventura/cosas.webp'); const H = MUNDOS[E.mundo].hoja; if (H) L(`av_${H}`, `aventura/${H}.webp`); L(`av_cielo_${E.mundo}`, MUNDOS[E.mundo].cielo);
   for (const p of piezas(E)) L(`av_${p}`, `aventura/${p}.webp`); for (const p of ['idle', 'win']) L(`p_${E.libera}_${p}`, `characters/${E.libera}/${p}.webp`);
@@ -19,6 +19,7 @@ export class Mundo {
   constructor(g, E) {
     this.g = g; this.E = E; this.t = 0; const M = this.M = MUNDOS[E.mundo]; g.barril = M.barril; hojas(g); const im = (k, x, y, d) => g.add.image(x, y, `av_${k}`).setOrigin(0, 0).setScale(S).setDepth(d);
     this.cielo = [0, 1].map(i => g.add.image(0, 0, `av_cielo_${E.mundo}`).setOrigin(0.5, 0.79).setDepth(-30).setFlipX(!!i)); this.lejos = [0, 1, 2].map(() => im(M.lejos, 0, ATRAS - 150 - 92, -25).setScale(S * 1.25)); this.niebla = g.add.rectangle(0, 0, 10, 10, M.niebla).setOrigin(0.5, 0).setDepth(-24);
+    this.frente = M.frente ? [0, 1, 2].map(() => im(M.frente, 0, 0, 29).setScale(S * 1.3)) : []; // siluetas por delante de la calzada, nunca por encima de los pies
     this.casas = E.casas.map(c => { const T = g.textures.get(`av_casa_${c.k}`).source[0], alto = c.k === 'tejas' ? 226 : c.k === 'tejas2' ? 206 : 0; return im(`casa_${c.k}`, c.x - 10 + (['plaza', 'camara', 'terraza', 'escenario', 'cocheras'].includes(c.k) ? -383 : 0), ATRAS - (T.height - 4) * S, -20).setTint(M.casas); }); // un punto más oscuras para que resalten los que pelean
     this.muelles = []; for (const q of E.pisos) if (q.k === 'suelo') this.calle(q); else if (!q.mv) this.piso(q, im);
     this.moviles = E.pisos.flatMap((q, i) => (q.mv ? [{ i, q, im: im(q.k, 0, 0, -6).setScale((q.x1 - q.x0) / ANCHO[q.k] * S, S).setFlipX(q.mv.lx < 0), palo: q.k === 'gondola' && q.mv.ax < 100 ? g.add.rectangle(0, 0, 13, 500, 0x6a5a9a).setOrigin(0.5, 0).setStrokeStyle(2.4, 0x1c0d10).setDepth(-6.1) : null }] : [])); if (this.moviles.some(m => m.q.mv.ax > 100)) { this.B = g.add.graphics().setDepth(-6.2); const q = this.moviles.find(m => m.q.mv.ax > 100).q, cx = (q.x0 + q.x1) / 2, cy = 24 - q.y; g.add.rectangle(cx, cy, 26, 420, 0x5a34a0).setOrigin(0.5, 0).setStrokeStyle(3, 0x1c0d10).setDepth(-6.3); g.add.circle(cx, cy, 21, 0xd81c7a).setStrokeStyle(3, 0x1c0d10).setDepth(-6.15); g.add.circle(cx, cy, 9, 0xffcd46).setStrokeStyle(2.4, 0x1c0d10).setDepth(-6.14); }
@@ -35,6 +36,7 @@ export class Mundo {
     for (const q of E.vigas) im('viga', q.x - 21.7, -q.y - 992 * S, 15.6);
     const X = E.pisos.filter(q => q.mv?.b), V = new Map(X.map(q => [q.mv.a, q])); this.vias = [...V.values()].map(q => { const { a, b } = q.mv, P = [a, b].map(x => { im('portal5', x - 55, ATRAS - 553 * S, -5.5); return g.add.circle(x, -156, 9, 0x3a2028).setStrokeStyle(3, 0x1c0d10).setDepth(-5.4); }); return { q, P, s: q.k === 'tren' && g.add.rectangle(a, -1, b - a, 9, 0xffcd46).setOrigin(0, 0).setDepth(-4.9).setAlpha(0) }; });
     { const q = E.pisos.find(q => q.k === 'peldano'); if (q) im('mecanica', q.x0 - 17, -q.y - 880 * S, -8.2); }
+    if (E.mundo === 'metro') { const z = E.zonas.find(q => q.jefe); g.add.rectangle(z.x0 - 30, -236, z.x1 - z.x0 + 60, 7, 0xffcd46).setOrigin(0, 0.5).setStrokeStyle(2.4, 0x1c0d10).setDepth(-9); } // la barra de la que se cuelga el Revisor
     this.montaReto();
     this.luz = g.add.image(0, ATRAS + 44, 'e_luz').setTint(M.luz).setBlendMode('ADD').setAlpha(0.3).setDepth(-3); // luz cálida en la acera, bajo los que pelean
   }
@@ -69,6 +71,7 @@ export class Mundo {
   paso(s, dt, cam) { // cam: { x, y, w, h } de lo que se ve
     this.t += dt; const { x, y, w, h } = cam, k = Math.max(w * 1.25 / 1920, h * 0.95 / 1080), W = 1920 * k, px = -((x * 0.06) % (W * 2)); this.cielo.forEach((c, i) => { let q = px + i * W; if (q < -W) q += W * 2; if (q > W) q -= W * 2; c.setScale(k).setPosition(x + q, ATRAS - 130 + (y + 60) * 0.85); });
     const D = 2400 * S * 1.25, ox = x * 0.55, n = Math.floor((x - ox - w / 2) / D); this.lejos.forEach((l, i) => l.setPosition(ox + (n + i) * D, -258 + (y + 90) * 0.35)); this.niebla.setPosition(x, -27 + (y + 90) * 0.35).setSize(w + 40, 200);
+    if (this.frente.length) { const F = 2400 * S * 1.3, o = -x * 0.35, m = Math.floor((x - o - w / 2) / F); this.frente.forEach((l, i) => l.setPosition(o + (m + i) * F, Math.min(40, Math.max(-6, y + h / 2 - 62)))); }
     this.luz.setPosition(x, ATRAS + 44).setDisplaySize(w * 0.95, 170);
     for (const c of this.casas) c.setVisible(c.x < x + w / 2 + 20 && c.x + c.displayWidth > x - w / 2 - 20);
     for (const c of this.chapas) { const ve = !(s.cg[Math.floor(c.i / 30)] & (1 << (c.i % 30))); c.setVisible(ve); if (ve) { const f = Math.floor(this.t * 9 + c.i * 0.6) % 6, n = ['chapa1', 'chapa2', 'chapa3', 'chapa3', 'chapa2', 'chapa1'][f]; if (c.frame.name !== n) pon(c, n); c.y = c.by + Math.sin(this.t * 3 + c.i * 0.5) * 2; } }

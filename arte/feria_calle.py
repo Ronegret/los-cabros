@@ -98,7 +98,7 @@ def cab():
     for P in([(110,310),(80,380),(120,420)],[(140,326),(130,400),(90,440)],[(250,326),(300,380),(280,440)],[(286,306),(350,340),(360,400)]):s+=lin(*P[0],*P[1],17)+lin(*P[1],*P[2],15)+lin(*P[0],*P[1],10,'#fff0f6')+lin(*P[1],*P[2],8,'#fff0f6')
     svg('caballito',420,590,s+forma(elipse(200,570,130,18,20),'#8a5ad0',4))
 cab()
-svg('vallaf',620,330,''.join(caja(x,40,22,286,'#8a5ad0',3.6)+forma(elipse(x+11,34,17,17,12),AM,3) for x in(6,300,592))+caja(6,100,608,22,'#d8c8f0',3.4)+caja(6,250,608,22,'#d8c8f0',3.4)+''.join(caja(x,122,10,128,'#d8c8f0',2.4) for x in range(60,590,44))+caja(150,140,320,90,'#1c0d10',4)+txt(310,180,'ESTATURA MÍNIMA:',30,'#fff')+txt(310,218,'DOS CUERNOS',34,AM))
+svg('vallaf',620,330,''.join(caja(x,40,22,286,'#8a5ad0',3.6)+forma(elipse(x+11,34,17,17,12),AM,3) for x in(6,300,592))+caja(6,100,608,22,'#d8c8f0',3.4)+caja(6,250,608,22,'#d8c8f0',3.4)+''.join(caja(x,122,10,128,'#d8c8f0',2.4) for x in range(60,590,44))+caja(150,140,320,90,'#1c0d10',4)+txt(310,180,'ESTATURA MÍNIMA:',30,'#fff')+txt(310,218,'DOS CERVEZAS',34,AM))
 # ---------- Horizonte y cielo ----------
 def lejos_():
     w,h=2400,560;r=np.random.default_rng(8);s=''

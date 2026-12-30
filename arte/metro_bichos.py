@@ -84,7 +84,7 @@ def torno(): # el retén del Revisor: torniquete de cuerpo entero
     s=p('M-44 -132 H44 V-118 H-44Z','#ffcd46',2.2)+''.join(p(f'M{x} -132 l12 0 l-10 14 h-12z','#1c1626',0) for x in(-30,-6,18))+p('M-44 -132 H44 V-118 H-44Z',w=2.2)+p('M-44 0 H44 V10 H-44Z','#59687a',2.2)
     for x in(-42,34):s+=p(f'M{x} -118 h8 v118 h-8z','#8f9cb0',2)+p(f'M{x+1.6} -116 v114',w=1.6,c='#dfe6f0')
     for y in range(-104,-4,17):s+=p(f'M-34 {y} H34',w=6.4)+p(f'M-34 {y} H34',w=3.4,c='#b9c8dc')
-    return s+p('M-3.4 -118 h7 v118 h-7z','#59687a',1.8)+p('M-22 -74 H22 V-46 H-22Z','#e23a4a',2)+'<text x="0" y="-54" font-family="Anton" font-size="15" text-anchor="middle" fill="#fff">SIN BILLETE</text>'.replace('15','9.6')
+    return s+p('M-3.4 -118 h7 v118 h-7z','#59687a',1.8)+p('M-22 -74 H22 V-46 H-22Z','#e23a4a',2)+'<text x="0" y="-54" font-family="Anton" font-size="9.6" text-anchor="middle" fill="#fff">SIN BILLETE</text>'
 Z['torno']=((-50,-138,100,152),torno())
 def averiado(): # 170 de largo: la parte de atrás está en x=0
     d='M4 -14 V-88 Q5 -100 18 -100 H150 Q164 -98 166 -84 L168 -14Z';s=''.join(e(x,-8,10,10,'#2b2632',2)+e(x,-8,4,4,'#b9b4c4',1.4) for x in(26,50,122,146))+p(d,'#e23a4a',2.4)+tapa(d,p('M0 -10 H172 V-32 H0Z','#a81c30',0)+p('M0 -44 H172 V-37 H0Z','#fff0d4',0)+p('M4 -100 V-10 H16 V-100Z','#a81c30',0))+p(d,w=2.4)
@@ -103,7 +103,6 @@ def rev(pi,br,cara,pico=(60,-60,0,0),gi=0,est=1,ex='',gorra=(-2,-7,-3)):
     # cuerpo de barril: chaqueta con botones, placa y rollo de billetes
     d='M-27 -30 Q-36 -58 -24 -82 Q-16 -92 4 -92 Q26 -91 32 -80 Q42 -56 32 -30 Q4 -18 -27 -30Z';o+=p(d,U1,2.2)+tapa(d,p('M-42 -14 V-96 H-14 Q-24 -56 -14 -14Z',U2,0)+p('M-42 -40 H46 V-33 H-42Z','#1c1626',0))+p(d,w=2.2)+p('M-6 -91 L6 -70 L20 -91Z','#fff',1.9)+p('M3 -82 h7 l3 26 -6.4 7 -6.6 -7z','#e23a4a',1.8)
     o+=''.join(e(x,y,2.6,2.6,'#ffcd46',1.2) for x,y in((8,-46),(8,-36),(-13,-62),(-13,-50)))+p('M20 -72 l3 -6 3 6 6 .6 -4.600 4 1.500 6 -5.900 -3.200 -5.900 3.200 1.500 -6 -4.600 -4z','#ffcd46',1.5)+p('M-2 -40 h18 v9 h-18z','#ffcd46',1.6)+p('M-33 -80 L-17 -88 M35 -78 L24 -88',w=6.4)+p('M-33 -80 L-17 -88 M35 -78 L24 -88',w=3,c='#ffcd46')
-    o+=p('M-24 -36 q-9 4 -8 14 q8 5 13 -3z','#fff6e2',1.7)+p('M-31 -22 q-3 10 5 16 l5 -2 q-5 -6 -2 -13z','#fff6e2',1.6)+p('M-29 -15 h6',w=1.2)
     # cabeza cuadrada con bigotón
     d='M-17 -104 Q-18 -128 6 -129 Q29 -128 29 -106 L28 -96 Q22 -86 6 -86 Q-14 -87 -17 -104Z';o+=p(d,P,2.1)+tapa(d,p('M-22 -80 V-134 Q-8 -112 -6 -80Z',S,0)+e(0,-100,5,3,'#f08a7a',0))+p(d,w=2.1)+e(-16,-106,4,5.4,S,1.7)+cara
     x,y,a=gorra;o+=g(p('M-20 -121 Q-24 -146 -4 -150 L22 -150 Q36 -146 32 -121Z',U1,2.1)+p('M-20 -121 Q-24 -146 -4 -150 L-2 -150 Q-14 -140 -10 -121Z',U2,0)+p('M-21 -125 H33 V-116 H-21Z','#e23a4a',1.9)+p('M4 -118 Q30 -121 44 -111 Q36 -106 28 -109 Q18 -113 5 -112Z','#1c1626',2)+e(9,-137,7,7,'#ffcd46',1.7)+'<text x="9" y="-133" font-family="Anton" font-size="10.500" text-anchor="middle" fill="#1c0d10">M</text>',f'translate({x} {y}) rotate({a} 6 -120)')
