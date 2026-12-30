@@ -10,7 +10,7 @@ import { finalEtapa } from '../marcador.js';
 export const cara = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
 const nom = id => CHARACTERS.find(c => c.id === id).name, T = k => `<kbd>${tecla(k)}</kbd>`;
 const PISTA = {
-  mover: () => `${T('mover')} te mueves. ${T('salto')} saltas y, otra vez en el aire, doble salto`, golpe: () => `${T('golpe')} puño y ${T('patada')} patada. Junto a un barril o un taburete, ${T('golpe')} lo coge y lo tira`,
+  mover: () => `${T('mover')} te mueves. ${T('salto')} saltas y, otra vez en el aire, doble salto`, golpe: () => `${tecla('golpe') === tecla('patada') ? `${T('golpe')} pega, y si repites encadena puños y patadas` : `${T('golpe')} puño y ${T('patada')} patada`}. Junto a un barril o un taburete, ${T('golpe')} lo coge y lo tira`,
   salto: () => `Zanjas a la vista: ${T('salto')} y otra vez en el aire. Los andamios se suben saltando desde abajo`, poder: () => `${T('poder')} especial, gasta Ki. ${T('cubre')} justo antes del golpe y se lo devuelves`, super: () => `Con el Ki lleno, ${T('super')} suelta el súper. A Don Promesas pégale cuando se quede sin aliento`,
   bombona: () => 'Las bombonas explotan. Dales antes de que se pongan rojas y revientan encima de los malos', portero: () => `El portero para los golpes de frente. Pégale por detrás, con ${T('sello')}, o cuando falle el puñetazo`,
   prensa: () => 'Espera a que caiga la prensa y pasa corriendo. Las flechas dicen hacia dónde tira la cinta', frio: () => `Si Frigotrón saca pescado, agáchate con ${T('cubre')}. Si sopla frío, salta o ponte detrás`,
@@ -23,6 +23,10 @@ const PISTA = {
   maleta: () => `La maleta suelta pasa, da la vuelta y vuelve. Sáltala con ${T('salto')}. Si la señora ve asiento, salta encima: apártate`, mecanica: () => 'La escalera mecánica te sube sola. Arriba hay premio',
   musico: () => 'El músico cura a los suyos mientras toca. Ve a por él el primero', tren: () => `Si las luces se ponen rojas, sal de la vía. El tren también se lleva a los malos. Con ${T('salto')} dos veces te subes al techo`,
   vagon: () => `Salta de vagón en vagón. Bajo las señales amarillas, agáchate con ${T('cubre')}`, empuja: () => 'Poneos detrás del vagón y andad hacia delante para empujarlo. Mientras unos empujan, que otro quite a los malos de en medio',
+  moneda: () => 'Las monedas dan tres botes y se cansan. Déjalas pasar y dales después', datafono: () => `El datáfono dispara el recibo a la cara. Agáchate con ${T('cubre')} y ve a por él mientras cambia el papel`,
+  laser: () => 'Los láseres parpadean antes de encenderse. Pasa cuando se apaguen, o tira a los malos contra ellos', hucha: () => 'La hucha salta y suelta calderilla al caer. Apártate, dale cuando se siente y suelta un dineral',
+  corbata: () => `El asesor se tapa con el maletín y tarda en girarse. Pégale por detrás o con ${T('sello')}`, ascensor: () => 'Los ascensores suben y bajan. Espera a que el siguiente baje y salta',
+  peso: () => 'Con mucho peso, el montacargas no sube. Los grandes pesan por tres: échalos por los lados de un buen golpe', dolorosa: () => `La cuenta alta se pasa agachado con ${T('cubre')}; la baja, saltando. Si grita «¡a escote!», todos al círculo y se queda tonta`,
   revisor: () => `Si el Revisor se cuelga de la barra, agáchate con ${T('cubre')}. El silbato se salta. Cánsalo en la vía y que se lo lleve el tren`,
 };
 export class Marca {

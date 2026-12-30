@@ -32,4 +32,10 @@ monta('frente4',[globos(110),vallaf(300,420),premio(960),premio(1110),palomitas(
 def maletas(x):return P_(cr(rec(x-44,130,88,140),12,True))+P_(rec(x-24,84,7,50))+P_(rec(x+17,84,7,50))+P_(rec(x-24,80,48,9))+P_(cr(rec(x+58,176,96,94),10,True))+f'<path d="M{x+86} 178 q0 -22 20 -22 t20 22" fill="none" stroke="{INK}" stroke-width="8"/>'
 def banco(x):return P_(rec(x,128,300,16))+P_(rec(x,154,300,14))+P_(rec(x-6,190,312,18))+''.join(P_(rec(q,120,12,150)) for q in(x+20,x+144,x+268))
 def torno(x):return P_(cr(rec(x-26,96,52,180),8,True))+lin(x+20,150,x+110,150,11)+lin(x+20,150,x+76,214,11)
+def monton(x):return ''.join(O(x+(i-(3-j)/2)*52,A-16-j*26,30,15) for j in range(4) for i in range(4-j))
+def planta(x):return P_([(x-40,A),(x-50,170),(x+50,170),(x+40,A)])+mata(x,.62)
+def poste(x):return P_(rec(x-6,90,12,170))+O(x,84,14)+O(x,A,34,14)
+def cinta(a,b):return poste(a)+poste(b)+f'<path d="M{a} 106 Q{(a+b)/2} 176 {b} 106" fill="none" stroke="{INK}" stroke-width="14"/>'
+def oficinista(x):return P_(rec(x-64,120,128,16))+P_(rec(x-6,136,12,120))+P_(rec(x-34,56,68,48))+P_(rec(x-8,100,16,22))+O(x,A,50,14)
+monta('frente6',[cinta(60,250),monton(520),planta(860),oficinista(1180),cinta(1420,1610),oficinista(1900),monton(2200)],'#1a0f24','#d89a50')
 monta('frente5',[bolardo(90),maletas(420),banco(760),bidon(1230),torno(1480),torno(1610),cono(1900,120),maletas(2120)],'#0d1120','#6a86b8')

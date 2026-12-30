@@ -2,7 +2,7 @@
 // Todo sale de s.rj, un reloj que no corre mientras el juego está parado por un súper: así se calcula igual en el servidor y en el navegador.
 import { etapa } from './etapas.js';
 
-const ent = Math.trunc, DOS_PI = Math.PI * 2;
+const ent = Math.trunc, sg = Math.sign, DOS_PI = Math.PI * 2;
 export const REBOTA = new Set(['toldo', 'sombrilla', 'tramp']);
 let memo = {};
 // Los pisos donde están ahora mismo. Se guarda el último cálculo porque se pregunta muchas veces por tic
@@ -44,6 +44,14 @@ export function trenes(s, M) {
     if (s.fase === 'juega') for (const p of s.a) if (M.vivo(p) && p.inv <= 0 && p.e !== 'tirado' && coge(p) && M.recibe(s, p, { d: 150, sale: 1, fijo: 1 }, d, p.x, p.y + 4500) === 1) { p.vy = 1180; p.vx = 420 * d; p.gr = 0; p.inv = 40; }
     for (const e of s.en) if (e.hp > 0 && e.e !== 'muere' && e.inv <= 0 && coge(e)) { if (!M.jefe(e)) { M.sacude(s, e, 300, d, 0); continue; } e.hp = Math.max(1, e.hp - 260); e.inv = 60; M.pasa(e, 'mareo'); e.st = 200; e.vx = 0; M.ev({ t: 'atropella', e: e.id, x: e.x, y: e.y + 6000 }); }
   });
+}
+// Láseres de la cámara acorazada: parpadean, se encienden un rato y se apagan. Fríen a quien los cruza, sea quien sea
+export const LASER = { ciclo: 240, avisa: 116, on: 156, alto: 200 };
+export const laser = (s, q) => { const t = (s.rj + q.fase) % LASER.ciclo; return { t, avisa: t >= LASER.avisa && t < LASER.on, on: t >= LASER.on }; };
+export function laseres(s, M) {
+  for (const q of etapa(s.et).laseres) { const { t, on } = laser(s, q), X = q.x * 100, da = o => Math.abs(o.x - X) < 1700 && o.y < LASER.alto * 100; if (t === LASER.on) M.ev({ t: 'laser', x: X, y: 0, k: q.fase }); if (!on) continue;
+    if (s.fase === 'juega') for (const p of s.a) if (M.vivo(p) && p.inv <= 0 && p.e !== 'tirado' && da(p)) { M.recibe(s, p, { d: 85, sale: 1, fijo: 1 }, sg(p.x - X) || (p.vx > 0 ? -1 : 1), p.x, p.y + 5000); M.ev({ t: 'frie', x: X, y: p.y + 5000, k: p.pid }); }
+    for (const e of s.en) if (e.hp > 0 && e.e !== 'muere' && e.inv <= 0 && !M.jefe(e) && !M.quieto(e) && da(e)) { M.sacude(s, e, 170, sg(e.vx) || sg(e.x - X) || 1, 0); M.ev({ t: 'frie', x: X, y: e.y + 4000, k: 100 + e.id }); } }
 }
 // Señales que cuelgan del techo: agachado se pasa por debajo
 export function vigas(s, M) { for (const q of etapa(s.et).vigas) for (const p of s.a) if (M.vivo(p) && p.inv <= 0 && p.e !== 'tirado' && Math.abs(p.x - q.x * 100) < 1300) { const B = M.cuerpo(p); if (B[3] > q.y * 100 && B[2] < q.y * 100 + 4000) { M.recibe(s, p, { d: 60, fijo: 1 }, -1, p.x, q.y * 100); M.ev({ t: 'coscorron', p: p.pid, x: p.x, y: q.y * 100 }); } } }

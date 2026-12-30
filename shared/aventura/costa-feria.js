@@ -41,7 +41,7 @@ export function jefe(s, e, p, D, M, N, refuerzo, elige) {
   if (e.e === 'anda' && (!e.u && e.hp < e.mx * 0.66 || e.u === 1 && e.hp < e.mx * 0.33)) { e.u++; va(refuerzo); return true; }
   switch (e.e) {
     case 'entra': e.vx = 0; e.f = -1; e.inv = 2; if (e.t > 130) M.pasa(e, 'anda'); return true;
-    case 'anda': e.f = d; e.vx = ad > 14000 ? c2(D.vel) * d : ad < 6500 ? -c2(D.vel * 0.7) * d : 0; if (e.t > (rabia ? 32 : 58)) { const L = elige(ad, rabia); let k = L[M.azar(s, L.length)]; if (k === e.ul) k = L[(L.indexOf(k) + 1) % L.length]; e.ul = k; va(k); } return true;
+    case 'anda': e.f = d; e.vx = ad > 14000 ? c2(D.vel) * d : ad < 6500 ? -c2(D.vel * 0.7) * d : 0; if (e.t > (rabia ? 32 : 58) - Math.min(22, 7 * (s.a.length - 1))) { const L = elige(ad, rabia); let k = L[M.azar(s, L.length)]; if (k === e.ul) k = L[(L.indexOf(k) + 1) % L.length]; e.ul = k; va(k); } return true;
     case 'cansado': e.vx = 0; if (e.t >= e.st * N.respiro) { M.pasa(e, 'anda'); e.st = 0; e.gu = D.dura; } return true;
     default: return false;
   }

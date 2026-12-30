@@ -4,7 +4,7 @@ from PIL import Image
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'client', 'assets')
 abre = lambda f: Image.open(os.path.join(A, f)).convert('RGBA')
 ETAPAS = {'barrio': ('backgrounds/azotea.jpg', '', ['tejas', 'bar', 'kebab']), 'poligono': ('aventura/cielo2.webp', '2', ['nave', 'fabrica', 'camara']),
-          'paseo': ('aventura/cielo3.webp', '3', ['hotel', 'chiringuito', 'heladeria']), 'feria': ('aventura/cielo4.webp', '4', ['tombola', 'noria', 'tiro']), 'metro': ('aventura/cielo5.webp', '5', ['maquinas', 'boca', 'tornos'])}
+          'paseo': ('aventura/cielo3.webp', '3', ['hotel', 'chiringuito', 'heladeria']), 'feria': ('aventura/cielo4.webp', '4', ['tombola', 'noria', 'tiro']), 'metro': ('aventura/cielo5.webp', '5', ['maquinas', 'boca', 'tornos']), 'torre': ('aventura/cielo6.webp', '6', ['atico', 'banco', 'torre'])}
 W, H, S = 1100, 720, 610
 def ancho(i, w): return i.resize((w, max(1, round(i.height * w / i.width))), Image.LANCZOS)
 for n, (cielo, k, casas) in ETAPAS.items():

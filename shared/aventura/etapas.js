@@ -1,7 +1,7 @@
 // Etapas de la aventura. Medidas en px desde el principio de la calle; las alturas van hacia arriba y la acera está en 0.
 // Pisos: 'suelo' es la calle (los huecos son zanjas); los demás se atraviesan saltando desde abajo y se dejan con abajo + salto.
 class Obra {
-  constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], chorros: [], luces: [], vigas: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], tirables: [], casas: [], cosas: [], salida: 160 }); }
+  constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], chorros: [], luces: [], vigas: [], laseres: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], tirables: [], casas: [], cosas: [], salida: 160 }); }
   calle(...t) { for (const [a, b] of t) this.pisos.push({ k: 'suelo', x0: a, x1: b, y: 0 }); return this; }
   piso(k, x, w, y) { this.pisos.push({ k, x0: x, x1: x + w, y }); return this; }
   cinta(x, w, y, v) { this.pisos.push({ k: 'cinta', x0: x, x1: x + w, y, v }); return this; } // v: lo que arrastra, en centésimas de px por tic
@@ -13,6 +13,7 @@ class Obra {
   vagon(a, b, n, vel = 3.2, w = 300) { const per = Math.round((b - a + w) / vel); for (let i = 0; i < n; i++) this.pisos.push({ k: 'vagon', x0: a - w, x1: a, y: 14, mv: { lx: b - a + w, ly: 0, per, fase: Math.round(per * i / n), a, b } }); return this; }
   mecanica(x, y, lx, ly, n = 6, per = 260) { for (let i = 0; i < n; i++) this.pisos.push({ k: 'peldano', x0: x, x1: x + 46, y, mv: { lx, ly, per, fase: Math.round(per * i / n) } }); return this; }
   viga(...l) { for (const [x, y = 86] of l) this.vigas.push({ x, y }); return this; }
+  laser(...l) { for (const [x, fase = 0] of l) this.laseres.push({ x, fase }); return this; } // cortinas de láser que se encienden y se apagan
   chorro(...l) { for (const [x, y, alto, fase] of l) this.chorros.push({ x, y, alto, fase }); return this; }
   luz(x, n, w = 90, y = 0) { this.luces.push({ x, n, w, y }); return this; } // pista de baile: n baldosas que se encienden por turnos
   prensa(...l) { for (const [x, y, fase] of l) this.prensas.push({ x, y, fase }); return this; }
@@ -139,5 +140,28 @@ export const ETAPAS = [
     .punto(7160).i('semilla', 7210).i('burger', 7260).cartel(7180, 'revisor').jefe('revisor', 7330, 8080).tren(7330, 8080, { per: 900, fase: 500, dir: -1 })
     .casa(['boca', 20], ['tornos', 560], ['maquinas', 1080], ['quiosco', 1560], ['plano', 2060], ['anden', 2640], ['parado', 3140], ['quiosco', 3780], ['tunel', 4180], ['tunel', 4700], ['maquinas', 5300], ['anden', 5760], ['tornos', 6260], ['parado', 6720], ['cocheras', 7700])
     .cosa('relojp', 300, 1500, 2680, 4020, 5500, 7150).cosa('banco', 460, 1330, 3540, 5380, 6060).cosa('vending', 700, 2060, 3940, 6500).cosa('conos', 1690, 4110, 6560),
+  new Obra('torre', 'La cuenta, por favor', 'Isa se quedó a pagar la ronda de todos. Está en la última planta del banco, y La Dolorosa no perdona ni el pan.', 8130)
+    .es({ mundo: 'torre', musica: 'select', libera: 'isa', fin: '¡Cuenta saldada!', limpia: '¡PLANTA LIBRE!', hoyo: '¡AL PATIO!' })
+    .tira(['botella', 480], ['taburete', 840], ['barril', 1240], ['vino', 1520], ['sorpresa', 2330, 150], ['barril', 2900], ['jamon', 3180], ['taburete', 4380], ['barril', 5330], ['botella', 5760], ['platano', 6160], ['barril', 6460], ['bocata', 6900], ['taburete', 7130])
+    .calle([-400, 1700], [1850, 3350], [4270, 8700])
+    // El vestíbulo: calderilla y el primer recibo
+    .ch(400, 40, 5).cartel(560, 'moneda').e('moneda', 760, 980).e('barril', 880).i('burger', 1010).cartel(1000, 'datafono').e('datafono', 1130)
+    .zona(1180, 1680, [['moneda', 1], ['moneda', 0], ['datafono', 1]], [['dron', 0.5], ['moneda', 0], ['datafono', 1]])
+    // La cámara acorazada: láseres y la primera hucha
+    .ch(1715, 90, 4, 32, 40).cartel(1900, 'laser').laser([2060, 0]).ch(2080, 40, 4).laser([2250, 80], [2440, 160]).piso('lingotes', 2280, 150, 150).ch(2295, 190, 4, 38).cartel(2380, 'hucha').e('hucha', 2590).e('barril', 2160, 2700).i('chupito', 2360, 150).punto(2690)
+    .zona(2760, 3330, [['corbata', 1], ['moneda', 0], ['moneda', 0.4]], [['datafono', 1], ['dron', 0.4], ['moneda', 0], ['datafono', 0]]).cartel(2730, 'corbata')
+    // El hueco de los ascensores
+    .cartel(3300, 'ascensor').mueve('ascensor', 3400, 120, 70, 0, 56, 260).mueve('ascensor', 3590, 120, 110, 0, 86, 300, 150).mueve('ascensor', 3780, 120, 120, 0, 96, 280, 40).mueve('ascensor', 3970, 120, 90, 0, 66, 240, 120).mueve('ascensor', 4140, 110, 50, 0, 44, 220, 60).ch(3420, 200, 3, 36).ch(3610, 250, 3, 36).ch(3800, 270, 3, 36).ch(3990, 220, 3, 36).e('dron', [3860, 330])
+    .punto(4300).i('burger', 4330).i('cerveza', 4400)
+    // El montacargas
+    .cartel(4400, 'peso').zona(4500, 5200, [['moneda', 0.3], ['datafono', 0.7], ['moneda', 0.5]], [['hucha', 0.6], ['moneda', 0.35], ['corbata', 0.5]], [['datafono', 0.3], ['dron', 0.6], ['moneda', 0.7]]).reto('peso')
+    // Las oficinas: mesas altas, láseres y asesores
+    .ch(5250, 40, 5).piso('altillo', 5420, 380, 150).ch(5450, 190, 9).i('semilla', 5760, 150).e('dron', [5600, 330]).e('datafono', 5500).e('corbata', 5700).laser([5880, 0], [6040, 120]).e('moneda', 5960, 6000).i('agua', 6070).punto(6100)
+    .zona(6160, 6880, [['hucha', 1], ['moneda', 0], ['moneda', 1]], [['corbata', 0], ['dron', 0.3], ['dron', 0.7], ['moneda', 1]], [['datafono', 1], ['datafono', 0], ['moneda', 0.5], ['corbata', 1]]).laser([6520, 40])
+    .cartel(6930, 'aupa').ch(6910, 368, 4).e('barril', 7060)
+    // El ático
+    .punto(7160).i('semilla', 7210).i('burger', 7260).cartel(7180, 'dolorosa').jefe('dolorosa', 7330, 8080)
+    .casa(['banco', 20], ['hall', 560], ['cajeros', 1080], ['boveda', 1590], ['boveda', 2010], ['cajeros', 2440], ['hall', 2920], ['hueco', 3360], ['hueco', 3840], ['montacargas', 4470], ['oficina', 5250], ['reunion', 5790], ['cafe', 6250], ['oficina', 6760], ['atico', 7700])
+    .cosa('ficus', 300, 1100, 1640, 2700, 5230, 6120, 7130).cosa('catenaria', 460, 1360, 3060, 6700).cosa('fotocopia', 5380, 6340).cosa('fuente', 2820, 5860, 6980),
 ];
 export const etapa = id => ETAPAS.find(e => e.id === id);
