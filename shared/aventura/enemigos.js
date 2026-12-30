@@ -1,10 +1,11 @@
 // Enemigos de la aventura. Todos avisan antes de pegar (estado «avisa»): d daño, sale empujón hacia arriba, alc alcance del golpe.
 // Alturas y medidas en px; velocidades en px por tic (60 por segundo).
 import { nivel } from './dificultad.js';
+import { NUEVOS, FICHAS, FRASES } from './costa-feria.js';
 
 export const ENEMIGOS = {
   barril: { nombre: 'Barril', vida: 1, an: 20, al: 50, peso: 9, quieto: 1, suelta: ['burger', 'chapas', 'cerveza', 'chapas'] },
-  croqueta: { nombre: 'Croqueta zombi', vida: 130, an: 20, al: 48, peso: 1, vel: 1.55, d: 70, avisa: 27, ataca: 18, recoge: 34, chapas: 2 },
+  croqueta: { nombre: 'Croqueta zombi', vida: 130, an: 20, al: 48, peso: 1, vel: 1.55, d: 70, avisa: 27, ataca: 18, recoge: 34, chapas: 2, salta: 1 },
   paloma: { nombre: 'Paloma kamikaze', vida: 62, an: 20, al: 34, peso: 0.8, vel: 2.3, vuela: 1, d: 75, avisa: 30, ataca: 46, recoge: 40, chapas: 2 },
   patinete: { nombre: 'Patinete loco', vida: 170, an: 24, al: 82, peso: 1.25, vel: 2.1, d: 115, avisa: 44, ataca: 66, recoge: 62, chapas: 3 },
   jamon: { nombre: 'Jamón de bellota', vida: 520, an: 32, al: 104, peso: 1.6, vel: 0.95, d: 150, avisa: 46, ataca: 44, recoge: 66, dura: 170, chapas: 6, grande: 1 },
@@ -14,14 +15,16 @@ export const ENEMIGOS = {
   portero: { nombre: 'Portero de after', vida: 430, an: 26, al: 112, peso: 1.7, vel: 1.05, d: 135, avisa: 34, ataca: 24, recoge: 70, dura: 210, guardia: 1, chapas: 6, grande: 1 },
   promesas: { nombre: 'DON PROMESAS', sub: 'Candidato a todo, culpable de nada', vida: 3300, an: 28, al: 142, peso: 2.4, vel: 2, d: 120, dura: 420, jefe: 1, grande: 1, chapas: 0, pega: [['embiste', 40, 999]], ko: '¡DIMITE!' },
   frigotron: { nombre: 'FRIGOTRÓN', sub: 'Consumo G, mala leche A+++', vida: 3700, an: 36, al: 150, peso: 3, vel: 1.5, d: 130, dura: 460, jefe: 1, grande: 1, chapas: 0, pega: [['punetazo', 34, 48], ['salton', 40, 999]], ko: '¡DESENCHUFADO!' },
+  ...FICHAS,
 };
-export const LEMAS = { frigotron: ['¡Cierra la puerta!', '¡Se rompe la cadena de frío!', '¡Caduca hoy!', '¡Consumir preferentemente!', '¿Garantía? ¡Ja!'], promesas: ['¡Bajaré los impuestos!', '¡Wifi en las playas!', '¡Puentes de cinco días!', '¡Cañas a un euro!', '¡Yo no conozco a ese señor!'] };
+export const LEMAS = { ...FRASES, frigotron: ['¡Cierra la puerta!', '¡Se rompe la cadena de frío!', '¡Caduca hoy!', '¡Consumir preferentemente!', '¿Garantía? ¡Ja!'], promesas: ['¡Bajaré los impuestos!', '¡Wifi en las playas!', '¡Puentes de cinco días!', '¡Cañas a un euro!', '¡Yo no conozco a ese señor!'] };
 const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign;
 
 // M: herramientas del motor { azar, pasa, tira, cerca, suelo, ev }
 export function piensa(s, e, M) {
   const D = ENEMIGOS[e.k], N = nivel(s), aviso = ent(D.avisa * N.aviso); if (D.quieto) return; let p = s.a.find(q => q.pid === e.o && q.hp > 0 && q.e !== 'ko'); if (!p || (e.e === 'anda' && s.n % 60 === e.id % 60)) { p = M.cerca(s, e.x); e.o = p ? p.pid : 0; }
   if (!p) { e.vx = 0; if (!['anda', 'entra'].includes(e.e)) M.pasa(e, 'anda'); return; }
+  if (NUEVOS[e.k]) { NUEVOS[e.k](s, e, p, D, M, N, aviso); return; }
   if (D.jefe) { (e.k === 'frigotron' ? frigotron : promesas)(s, e, p, D, M, N); return; }
   const dx = p.x - e.x, ad = Math.abs(dx), dy = p.y - e.y, d = sg(dx) || 1, libre = () => s.en.filter(q => q !== e && q.o === e.o && (q.e === 'avisa' || q.e === 'ataca')).length < N.juntos && !['tirado', 'levanta', 'ko', 'vuela'].includes(p.e);
   if (D.vuela) {
@@ -39,7 +42,7 @@ export function piensa(s, e, M) {
       if (v && e.gr && !M.suelo(s, e.x + v * 2600, e.y)) v = 0; e.vx = c2(D.vel * (v === d || e.k === 'rata' ? 1 : 0.7)) * v; // no se tiran a las zanjas
       if (e.t > 26 + e.id % 5 * 9 && Math.abs(dy) < 6000 && e.gr && libre()) { if (e.k === 'patinete' ? ad > 9000 && ad < 36000 : e.k === 'rata' ? ad > 7000 && ad < 30000 : e.k === 'bombona' ? ad < 7600 : ad < lejos + 2200) { M.pasa(e, 'avisa'); e.vx = 0; M.ev({ t: 'avisa', e: e.id, k: e.k }); } } break;
     }
-    case 'avisa': e.vx = e.k === 'patinete' ? -40 * e.f : e.k === 'bombona' ? 70 * d : 0; if (e.t < aviso - 10 && e.k !== 'portero') e.f = d; if (e.t >= aviso) { M.pasa(e, 'ataca'); e.n = 0; if (e.k === 'croqueta') { e.vx = 560 * e.f; e.vy = 430; e.gr = 0; } if (e.k === 'portero') e.vx = 760 * e.f; if (e.k === 'rata') { const t = 40; M.tira(s, e, 'llave', e.f * 2000, 4600, Math.max(-900, Math.min(900, ent((dx - e.f * 2000) / t))), ent((p.y + 4200 - e.y - 4600) / t + 17 * t / 2)); } if (e.k === 'bombona') { M.boom(s, e, 0); return; } if (e.k === 'jamon') { e.vx = Math.max(-520, Math.min(520, ent(dx / 30))); e.vy = 900; e.gr = 0; } M.ev({ t: 'grita', e: e.id, k: e.k }); } break;
+    case 'avisa': e.vx = e.k === 'patinete' ? -40 * e.f : e.k === 'bombona' ? 70 * d : 0; if (e.t < aviso - 10 && e.k !== 'portero') e.f = d; if (e.t >= aviso) { M.pasa(e, 'ataca'); e.n = 0; if (D.salta) { e.vx = 560 * e.f; e.vy = e.k === 'gamba' ? 560 : 430; e.gr = 0; } if (e.k === 'portero') e.vx = 760 * e.f; if (e.k === 'rata') { const t = 40; M.tira(s, e, 'llave', e.f * 2000, 4600, Math.max(-900, Math.min(900, ent((dx - e.f * 2000) / t))), ent((p.y + 4200 - e.y - 4600) / t + 17 * t / 2)); } if (e.k === 'bombona') { M.boom(s, e, 0); return; } if (e.k === 'jamon') { e.vx = Math.max(-520, Math.min(520, ent(dx / 30))); e.vy = 900; e.gr = 0; } M.ev({ t: 'grita', e: e.id, k: e.k }); } break;
     case 'ataca':
       if (e.k === 'patinete') { e.vx = 860 * e.f; if (e.t >= D.ataca || (e.gr && !M.suelo(s, e.x + e.f * 2400, e.y))) { e.vx = 200 * e.f; M.pasa(e, 'recoge'); } }
       else if (e.k === 'jamon') { if (e.gr && e.t > 4) { e.vx = 0; for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 3200, 1400, q * 430, 0); M.ev({ t: 'planta', x: e.x, y: e.y, g: 2 }); M.pasa(e, 'recoge'); } }

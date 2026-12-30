@@ -7,7 +7,7 @@ export const NIVELES = {
 };
 export const PREDETERMINADO = 'normal';
 // Retoque propio de cada etapa, encima del nivel elegido
-export const POR_ETAPA = { barrio: { vida: 1, dano: 1 }, poligono: { vida: 1, dano: 1 } };
+export const POR_ETAPA = { barrio: { vida: 1, dano: 1 }, poligono: { vida: 1, dano: 1 }, paseo: { vida: 1, dano: 1 }, feria: { vida: 1.05, dano: 1.05 } };
 export const AYUDA = { jugador: 0.4, jugadorJefe: 0.7 }; // vida que gana un enemigo por cada cabro de más
 export const nivel = s => NIVELES[s.df] || NIVELES[PREDETERMINADO];
 export const ajuste = (s, k) => nivel(s)[k] * (POR_ETAPA[s.et]?.[k] ?? 1);

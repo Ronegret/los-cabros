@@ -53,7 +53,7 @@ export class EtapaScene extends Phaser.Scene {
     const k = this.acc / TIC, s = S.s, G = this.G.clear(); if (!s.a.length) return;
     for (const p of s.a) { const v = this.v.get(p.pid); if (!v) continue; v.dibuja(s, p, k, dt); v.im.setDepth(p.pid === this.pid ? 21 : 20 + v.i * 0.1); if (p.e === 'ko') this.levanta(G, v, p); if (s.a.length > 1 && p.pid === this.pid && p.e !== 'ko') { const y = v.y - 118 + Math.sin(this.now * 4) * 2; G.fillStyle(0x1c0d10).fillTriangle(v.x - 8, y - 7, v.x + 8, y - 7, v.x, y + 6).fillStyle(PODERES[p.c].c[1]).fillTriangle(v.x - 5, y - 5, v.x + 5, y - 5, v.x, y + 2.6); } }
     for (const e of s.en) this.bs.get(e.id)?.dibuja(s, e, k, dt, G);
-    this.dibujaTiros(s, k, dt, G); this.dibujaObjetos(s, k); this.dibujaCosas(s, k, dt); this.camara(s, dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marca.pinta(s, this.room().members); this.ui.manos.ver(); }
+    this.dibujaTiros(s, k, dt, G); this.dibujaObjetos(s, k); this.dibujaCosas(s, k, dt); this.mundo.k = k; this.camara(s, dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marca.pinta(s, this.room().members); this.ui.manos.ver(); }
   }
   levanta(G, v, p) { const q = 1 - p.rev / 480; G.lineStyle(7, 0x1c0d10).strokeCircle(v.x, v.y - 44, 15); G.lineStyle(4, 0xffcd46).beginPath().arc(v.x, v.y - 44, 15, -1.57, -1.57 + 6.283 * lim(q, 0, 1)).strokePath(); }
   mando(s) { const f = s.a.find(p => p.pid === this.pid), G = f?.e === 'golpe'; input.yo = f && { ki: f.ki / 100, tn: f.tn, gr: f.gr && !G, stun: s.fase !== 'juega' || s.pausa || !['quieto', 'anda', 'corre', 'dash', 'cubre', 'salto', 'golpe'].includes(f.e) || (G && !f.co) || (!f.gr) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, fx: [0, 0, 0, 0, 0, 0] }; }
@@ -65,7 +65,7 @@ export class EtapaScene extends Phaser.Scene {
       if ((f.e === 'dash' || f.e === 'rueda' || (g && ['hombro', 'desliza', 'ea'].includes(f.m))) && s.n % 4 === 0 && !calma) this.X.eco(v, c[0], 130);
       if (f.gr && (f.e === 'dash' || f.e === 'corre') && f.t % 9 === 2) this.X.humo(v.x - f.f * 18, v.y - 4, 20, 0xe8d8cc);
     }
-    for (const e of s.en) if (e.k === 'patinete' && e.e === 'ataca' && s.n % 5 === 0) this.X.humo(e.x / 100 - e.f * 26, -e.y / 100 - 5, 22, 0xd8ccc0);
+    for (const e of s.en) if (e.e === 'bajo' && s.n % 6 === 0) this.X.humo(e.x / 100 - e.f * 14, -e.y / 100 - 3, 18, 0xe8c47a); else if ((e.k === 'patinete' || e.k === 'sandia') && e.e === 'ataca' && s.n % 5 === 0) this.X.humo(e.x / 100 - e.f * 26, -e.y / 100 - 5, 22, 0xd8ccc0);
   }
 
   // ---------- Sucesos ----------
@@ -95,19 +95,26 @@ export class EtapaScene extends Phaser.Scene {
       case 'planta': if (v) v.sq = 0.12; if (!cerca) break; X.grieta(x, y, e.g === 2 ? 190 : 120, v ? col : ORO); X.humo(x - 24, y - 4, 40, 0xe8d8cc); X.humo(x + 24, y - 4, 40, 0xe8d8cc); sfx('slam', e.g === 2 ? 0.85 : 1.05); this.sacude(e.g === 2 ? 10 : 6); break;
       case 'cae': v.sq = 0.1; X.humo(x - 18, y - 4, 34, 0xe8d8cc); X.humo(x + 18, y - 4, 34, 0xe8d8cc); sfx('slam', 1.25, 0.6); this.sacude(3); break;
       case 'caeE': if (cerca) { X.humo(x, y - 4, 30 + e.g * 14, 0xe8d8cc); sfx('slam', 1.35 - e.g * 0.25, 0.4 + e.g * 0.15); if (e.g) this.sacude(5); } break;
-      case 'toldo': sfx('bounce'); X.onda(x, y, 60, 240, 0.3, ORO); v.sq = -0.2; break;
-      case 'zanja': X.humo(x, 40, 60, 0x9a8f8c); this.rotulo(lim(x, this.cam.x - 200, this.cam.x + 200), -40, this.E.hoyo, '#ff8a6a'); sfx('down'); if (yo) { this.ui.hurt(); this.sacude(8); } break;
-      case 'zanjaE': this.rotulo(x, -30, this.E.hoyo, '#8dff7a'); X.humo(x, 30, 60, 0x9a8f8c); sfx('down', 1.4); break;
+      case 'toldo': sfx('bounce'); this.mundo.bota(x, y); X.onda(x, y, 60, 240, 0.3, ORO); v.sq = -0.2; break;
+      case 'zanja': this.hoyo(x); this.rotulo(lim(x, this.cam.x - 200, this.cam.x + 200), -40, this.E.hoyo, '#ff8a6a'); sfx('down'); if (yo) { this.ui.hurt(); this.sacude(8); } break;
+      case 'zanjaE': this.rotulo(x, -30, this.E.hoyo, '#8dff7a'); this.hoyo(x); sfx('down', 1.4); break;
       case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
       case 'tira': sfx('throw'); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
       case 'clava': X.humo(x, y - 4, 26, 0xe8d8cc); sfx('slam', 1.4, 0.45); break;
       case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.5); break;
       case 'devuelve': X.golpe(x, y, v.face, 1, AZUL); this.rotulo(x, y - 40, '¡DEVUELTO!', '#8fdcff'); sfx('parry', 1.1); break;
+      case 'surge': if (cerca) { X.grieta(x, y, 110, ORO); for (const q of [-22, 0, 22]) X.humo(x + q, y - 8, 34, 0xe8c47a); sfx('slam', 1.3, 0.6); this.sacude(4); } break;
+      case 'bum': if (cerca) { X.onda(x, y, b?.jefe ? 260 : 106, 300, 0.8, [0xff3a9a, 0x2ad8ff, 0xffffff]); sfx('slam', 0.55, 0.6); this.sacude(b?.jefe ? 7 : 4); } break;
+      case 'scratch': sfx('swing', 1.7, 0.5); sfx('throw', 1.2, 0.4); break;
+      case 'coletazo': X.arco(x, y - 14, 0, 176, e.f || 1, [0xe07a0c, 0xffcd46, 0xfff6c8]); X.onda(x, y - 8, 170, 280, 0.16, ORO); X.humo(x - 90, y - 4, 40, 0xe8d8cc); X.humo(x + 90, y - 4, 40, 0xe8d8cc); sfx('swing', 0.5); this.sacude(6); break;
+      case 'traga': this.ui.big('¡SE ATRAGANTA!', 1000); X.golpe(x, y - 90, 1, 2, ORO); sfx('crash'); sfx('parry', 0.8); this.sacude(8); break;
+      case 'chorro': if (cerca) { X.humo(x - 16, y - 6, 26, 0xd8f6ff); X.humo(x + 16, y - 6, 26, 0xd8f6ff); sfx('water', 1.1, lim(0.6 - Math.abs(x - this.cam.x) / 900, 0.1, 0.5)); } break;
+      case 'pista': if (Math.abs(x - this.cam.x) < 520) sfx('beam', 1.9, 0.3); break;
       case 'silba': if (cerca) sfx('rocket', 1.5, 0.35); break;
-      case 'estalla': if (!cerca) break; if (e.k === 'cartel') { X.grieta(x, y, 110, ORO); X.humo(x, y - 6, 44, 0xe8d8cc); this.rompe('cartel', x, y - 20, 1); sfx('crash', 1.1, 0.6); this.sacude(5); } else if (e.k === 'cubito') { this.rompe('esquirla', x, y - 6, 3); sfx('hit', 1.8, 0.35); } else { X.humo(x, y - 4, e.k === 'regalo' ? 26 : 18, e.k === 'regalo' ? 0xdfe6cc : 0xffffff); sfx('hit', 1.6, 0.3); } break;
+      case 'estalla': if (!cerca) break; if (e.k === 'cartel') { X.grieta(x, y, 110, ORO); X.humo(x, y - 6, 44, 0xe8d8cc); this.rompe('cartel', x, y - 20, 1); sfx('crash', 1.1, 0.6); this.sacude(5); } else if (e.k === 'alioli') { X.salpica(x, y - 4, 1, 40, [0xe0a01c, 0xffd83a, 0xfff6b8]); sfx('hit', 0.7, 0.45); } else if (e.k === 'cubito') { this.rompe('esquirla', x, y - 6, 3); sfx('hit', 1.8, 0.35); } else { X.humo(x, y - 4, e.k === 'regalo' ? 26 : 18, e.k === 'regalo' ? 0xdfe6cc : 0xffffff); sfx('hit', 1.6, 0.3); } break;
       case 'avisa': if (cerca) sfx(e.k === 'patinete' || e.k === 'bombona' ? 'rage' : 'swing', e.k === 'patinete' || e.k === 'bombona' ? 1.8 : 0.6, 0.35); break;
-      case 'grita': if (cerca) sfx({ patinete: 'rocket', jamon: 'jump', rata: 'throw', portero: 'swing', paloma: 'dash', croqueta: 'jump' }[e.k] || 'swing', { jamon: 0.6, portero: 0.6, croqueta: 1.4 }[e.k] || 1, 0.4); break;
-      case 'jefe': if (['grito', 'carteles', 'asesores', 'embiste', 'salton', 'helada', 'pez', 'pedido'].includes(e.k)) { const o = [...this.bs.values()].find(q => q.jefe), L = o && LEMAS[o.k]; if (o) this.bocadillo(o, { asesores: '¡Asesores, a mí!', pedido: '¡Reparto a domicilio!', pez: '¡Pescado fresco!' }[e.k] || L[this.lema++ % L.length]); if (e.k === 'pez') this.rotulo(this.cam.x, -150, '¡AGÁCHATE!', '#8fdcff'); sfx('weapon', 0.8); } break;
+      case 'grita': if (cerca) sfx({ patinete: 'rocket', jamon: 'jump', rata: 'throw', portero: 'swing', paloma: 'dash', croqueta: 'jump', gamba: 'jump', cangrejo: 'dash', pulpo: 'throw', medusa: 'beam', sandia: 'rocket', churro: 'throw', forzudo: 'swing' }[e.k] || 'swing', { jamon: 0.6, portero: 0.6, croqueta: 1.4, gamba: 1.5, medusa: 1.8, sandia: 0.7, forzudo: 0.5 }[e.k] || 1, 0.4); break;
+      case 'jefe': if (['grito', 'carteles', 'asesores', 'embiste', 'salton', 'helada', 'pez', 'pedido', 'alioli', 'aspira', 'pisoton', 'ronda', 'discos', 'graves', 'pista', 'licua', 'publico'].includes(e.k)) { const o = [...this.bs.values()].find(q => q.jefe), L = o && LEMAS[o.k]; if (o) this.bocadillo(o, { asesores: '¡Asesores, a mí!', pedido: '¡Reparto a domicilio!', pez: '¡Pescado fresco!', ronda: '¡Camarero!', aspira: '¡Eso me lo como!', alioli: '¡Más alioli!', publico: '¡Que suba el público!', pista: '¡Todo el mundo a la pista!', licua: '¡Modo turbo!', graves: '¡Que suenen los graves!' }[e.k] || L[this.lema++ % L.length]); const av = { pez: '¡AGÁCHATE!', aspira: '¡TÍRALE ALGO!', coletazo: '¡SALTA!' }[e.k]; if (av) this.rotulo(this.cam.x, -150, av, '#8fdcff'); sfx('weapon', 0.8); } break;
       case 'megafono': X.onda(x, y, 150, 420, 1, ORO); sfx('beam', 1.3, 0.6); this.sacude(5); break;
       case 'jefeko': X.ui.blanco(260, 0xffffff, 0.9); this.golpeZ = 0.3; this.sacude(18); sfx('ko'); sfx('boom'); vibra(250, 1); this.ui.big(ENEMIGOS[b?.k]?.ko || '¡K.O.!', 1700); this.foco = { b, t: 0 }; break;
       case 'muere': { const o = this.bs.get(e.e), h = ENEMIGOS[e.k].al; X.explota(x, y - h * 0.4, 34 + h * 0.2, ORO); if (e.k === 'croqueta') this.migas(x, y - 20); sfx('die', az(0.9, 1.15) * (h > 90 ? 0.7 : 1), 0.7); if (o) o.som.setVisible(false); break; }
@@ -147,6 +154,7 @@ export class EtapaScene extends Phaser.Scene {
   }
   cine(v, yo) { const X = this.X, P = PODERES[v.id]; X.colores(v.id); X.aura(v, P.s, 1500, 1.4); X.destello(v.x, v.y - 58, 380, P.s); sfx('hyper'); this.sacude(7); this.foco = { v, t: 0, d: 0.75 }; if (yo || this.ses.s.a.length < 2) X.ui.retrato(v.id, P.s, 1); else this.rotulo(v.x, v.y - 120, P.n, hex(P.s[1])); }
   coge(e, x, y, v, yo) { const X = this.X; if (e.k === 'chapa') { X.onda(x, y - 10, 20, 180, 1, ORO); sfx('chapa', 1, yo ? 0.6 : 0.25); return; } const O = OBJETOS[e.k]; X.destello(x, y - 14, 120, ORO); sfx(e.k === 'semilla' ? 'seed' : e.k === 'agua' ? 'water' : O.trago ? 'drink' : 'eat'); this.rotulo(x, y - 60, (e.n ? COPAS[e.n].nombre : O.txt || O.nombre).toUpperCase(), e.k === 'agua' ? '#8fdcff' : '#fff0a0'); }
+  hoyo(x) { if (this.mundo.M.agua) { for (const q of [-18, 0, 18]) this.X.humo(x + q, 14, 44, 0xd8f6ff); this.X.salpica(x, 10, 1, 70, [0x2f9ccc, 0x8fdcff, 0xffffff]); sfx('water', 0.8, 0.7); } else this.X.humo(x, 34, 60, 0x9a8f8c); }
   rompe(n, x, y, N) { for (let i = 0; i < N; i++) { const o = cosa(this, i % 3 === 2 && n === 'duela1' ? 'duela2' : n, x, y, 26), vx = az(-190, 190), vy = az(-330, -120), w = az(-9, 9); this.X.cuenta(760, q => { const t = q * 0.76; o.setPosition(x + vx * t, y + vy * t + 520 * t * t).setRotation(w * t).setAlpha(q > 0.7 ? (1 - q) / 0.3 : 1); }).then(() => o.destroy()); } }
   migas(x, y) { for (let i = 0; i < 9; i++) { const vx = az(-170, 170), vy = az(-260, -60), o = this.add.image(x, y, 's_miga').setTint([0xd98a2e, 0xfff3d2, 0xb5661d][i % 3]).setScale(az(0.09, 0.2)).setDepth(26); this.X.cuenta(620, q => { const t = q * 0.62; o.setPosition(x + vx * t, y + vy * t + 480 * t * t).setAlpha(1 - q); }).then(() => o.destroy()); } }
   rotulo(x, y, s, c) { const t = this.add.text(x, y, s, { fontFamily: 'Anton', fontSize: 20, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 3 }).setOrigin(0.5).setDepth(36).setScale(1.5); this.tweens.add({ targets: t, scale: 1, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 620, duration: 260, onComplete: () => t.destroy() }); }
@@ -159,7 +167,9 @@ export class EtapaScene extends Phaser.Scene {
   dibujaTiros(s, k, dt, G) {
     const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const mio = TIRO[p.k], x = p.x / 100, y = -p.y / 100, w = p.k === 'cartel' && p.w > 0; if (!o) { o = { i: mio ? this.X.obj(mio[0], x, y, mio[1]) : cosa(this, p.k, x, y, 21), k: p.k, d: Math.sign(p.vx) || 1, n: s.n }; this.tiros.set(p.id, o); }
       const q = p.q || p.hs || w ? 0 : k - 1; o.i.setPosition(x + p.vx / 100 * q, p.q ? y - 14 : y - p.vy / 100 * q).setVisible(!w);
-      if (p.k === 'onda') { o.i.setScale(o.d / 5 * (1 + Math.sin(this.now * 30) * 0.06), 1 / 5 * (1 + Math.sin(this.now * 24) * 0.14)).setY(y + 13); if (s.n % 4 === 0 && o.e !== s.n) { o.e = s.n; this.X.humo(x - o.d * 12, y + 10, 15, 0xe8d8cc); } }
+      if (p.k === 'charco') { o.n0 ??= this.now; const a = Math.min(1, (this.now - o.n0) / 0.12); o.i.setPosition(x, y + 3).setScale(a * 1.15 / 5, a / 5).setDepth(16.2); }
+      else if (p.k === 'plato') o.i.setRotation(Math.sin(this.now * 20) * 0.22); else if (p.k === 'lazo' || p.k === 'disco' || p.k === 'alioli') o.i.rotation += dt * (p.k === 'alioli' ? 7 : 16) * (Math.sign(p.vx) || 1);
+      else if (p.k === 'onda') { o.i.setScale(o.d / 5 * (1 + Math.sin(this.now * 30) * 0.06), 1 / 5 * (1 + Math.sin(this.now * 24) * 0.14)).setY(y + 13); if (s.n % 4 === 0 && o.e !== s.n) { o.e = s.n; this.X.humo(x - o.d * 12, y + 10, 15, 0xe8d8cc); } }
       else if (p.k === 'cartel') { const t = lim(1 - y / -340, 0.25, 1); G.fillStyle(0xb3223a, 0.25 + 0.35 * t).fillEllipse(x, -1, 62 * t, 14 * t); G.lineStyle(2.4, 0xffcd46, 0.9).strokeEllipse(x, -1, 62, 14); }
       else if (p.k === 'papel' || p.k === 'llave' || p.k === 'cubito') o.i.rotation += dt * (p.k === 'papel' ? 9 : 13) * (Math.sign(p.vx) || 1); else if (p.k === 'pez') o.i.setFlipX(p.vx < 0).setRotation(Math.sin(this.now * 26) * 0.12); else if (p.k === 'pausa') o.i.setScale(mio[1] / o.i.height * (1 + Math.sin(this.now * 18) * 0.08)); else if (mio && !p.q) o.i.rotation += p.vx / 100 * dt * 1.6; else if (mio) o.i.rotation = 0;
       if (mio && p.on && !calma && s.n - (o.e || 0) > 2) { o.e = s.n; const c = PODERES[p.c].c, g = this.add.image(o.i.x, o.i.y, o.i.texture.key).setScale(o.i.scaleX).setRotation(o.i.rotation).setTintFill(c[1]).setAlpha(0.5).setDepth(19); this.tweens.add({ targets: g, alpha: 0, duration: 160, onComplete: () => g.destroy() }); } }
