@@ -1,6 +1,6 @@
 // Datos de la arena: escenario, fuerza de los golpes y lo que cambia respecto al duelo. Los golpes salen de shared/lucha/golpes.js:
 // un cabro que tenga allí los suyos entra aquí solo. Distancias en px; el motor las pasa a centésimas.
-import { LISTOS as CABROS } from '../lucha/golpes.js'; // solo los que ya tienen sus dibujos
+import { LISTOS as CABROS } from '../lucha/golpes.js';
 import { CHARACTERS } from '../config.js';
 import { COSAS as DUELO } from '../cosas.js';
 
@@ -23,11 +23,13 @@ const uni = h => { let x = h.em || 0, y = h.vy ?? h.vyg ?? x * 0.5; if (y < 0) x
 const pon = g => { for (const h of [...g.gs, ...(g.tiro ? [g.tiro] : [])]) h.u = uni(h); return g; };
 function golpes(c) {
   const G = {}; for (const [k, g] of Object.entries(CABROS[c].golpes)) G[k] = { ...g, k, gs: g.gs.map(h => ({ ...h })), tiro: g.tiro && { ...g.tiro } };
+  // Más ágil que el duelo: con tanta gente, los parones del golpe y la recogida se acortan
+  for (const g of Object.values(G)) { if (g.k !== 'trago' && g.k !== 'super') g.r = Math.max(5, Math.round(g.r * 0.7)); for (const h of [...g.gs, ...(g.tiro ? [g.tiro] : [])]) h.p = Math.max(2, Math.round(h.p * 0.6)); }
   // Golpe cargado: se mantiene en el tic `para` mientras sigan apretados los botones
   Object.assign(G.cab, { i: G.cab.i + 5, mov: [[7, 3], [12, 0]], para: 6 }); G.cab.gs[0].t += 5; G.pies.para = 5; G.mano2.para = 7; for (const k of ['cab', 'pies', 'mano2']) for (const h of G[k].gs) h.peso = 3;
   // El especial hacia arriba es la vuelta al tejado: sube siempre, en el suelo y en el aire
   Object.assign(G.eb, { sube: 15.4, fin: undefined, mov: undefined });
-  G.arroja = { k: 'arroja', i: 7, a: 2, r: 13, or: 5, clip: 'dosmanos', gs: [], suelto: 1 }; // tirar lo que se lleva, en el suelo o en el aire
+  G.arroja = { k: 'arroja', i: 6, a: 2, r: 9, or: 5, clip: 'dosmanos', gs: [], suelto: 1 }; // tirar lo que se lleva, en el suelo o en el aire
   for (const k in G) pon(G[k]); return G;
 }
 const BASE = Object.fromEntries(Object.keys(CABROS).map(c => [c, golpes(c)]));

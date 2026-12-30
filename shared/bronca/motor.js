@@ -4,10 +4,11 @@ import { BTN } from '../config.js';
 import { LUCHADOR, ESCENARIOS, VIDAS, TIEMPO, FUERZA, EURO, COSAS } from './datos.js';
 import { ACTOS } from '../super.js';
 
-const GRAV = 56, BUF = 8, KI = 10000, GUARDIA = 100, FOTO = 62, CAIDA = -1500, COLGADO = 9400;
+const GRAV = 56, BUF = 10, KI = 10000, GUARDIA = 100, FOTO = 62, FOTITO = 16, CAIDA = -1500, COLGADO = 9400;
 const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a ? a : v > b ? b : v);
 const QUIETO = new Set(['quieto', 'anda', 'corre', 'cubre']), MUERTO = new Set(['ko', 'fuera']), DIRS = BTN.L | BTN.R;
 export const vivo = f => !MUERTO.has(f.e);
+export const enActo = (s, f) => !!s.acto && (s.acto.p === f.i || s.acto.q === f.i);
 
 const nuevo = (i, c, x) => ({ i, c, x: x * 100, y: 0, vx: 0, vy: 0, f: x > 0 ? -1 : 1, e: 'quieto', t: 0, m: null, g: 1, pc: 0, vi: VIDAS, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, re: 0, le: 0, li: 0, ba: 0, gi: 0, co: 0, ca: 0, cx: 0, inv: 0, ar: 0, tn: 1, rap: 0, fue: 0, sin: 0, di: 0, de: -1, dt: 0, by: -1, bt: 0, dtot: 0, pag: 0, kos: 0, cai: 0, beb: 0, max: 0, sal: 0, su: 0, de2: -1, lo: 0 });
 export function crea(ids, esc = 'azotea', sem = 1) { const S = ESCENARIOS[esc].salen; return { n: 0, esc, az: (sem | 0) || 1, fase: 'intro', ft: 0, reloj: TIEMPO, gana: -1, pausa: 0, lenta: 0, acto: null, a: ids.map((c, i) => nuevo(i, c, S[i % S.length])), pr: [], ob: [], sig: 540, pid: 1 }; }
@@ -25,14 +26,14 @@ export const cubierto = f => (f.e === 'cubre' && f.t > 1) || f.e === 'guarda';
 export function paso(s, B, ev = []) {
   s.n++; s.a.forEach((f, i) => lee(f, B[i] || 0));
   if (s.fase === 'fin') { s.ft++; return ev; }
-  if (s.acto) { acto(s, ev); return ev; }
+  if (s.acto) { acto(s, ev); if (s.a.length < 3) return ev; } // de tres en adelante el súper es cosa de dos: el resto sigue peleando
   if (s.pausa > 0) { s.pausa--; return ev; }
   if (s.lenta > 0) { s.lenta--; if (s.lenta % 3) return ev; }
   s.ft++;
   if (s.fase === 'intro' && s.ft >= 100) { s.fase = 'lucha'; s.ft = 0; ev.push({ t: 'ya' }); }
-  for (const f of s.a) { if (f.hs > 0) { if (--f.hs === 0 && f.e === 'vuela') guia(f); continue; } mueve(s, f, ev); }
+  for (const f of s.a) { if (enActo(s, f)) continue; if (f.hs > 0) { if (--f.hs === 0 && f.e === 'vuela') guia(f); continue; } mueve(s, f, ev); }
   tiros(s, ev); cosas(s, ev); separa(s);
-  for (const f of s.a) if (f.e === 'golpe' && f.hs <= 0) pega(s, f, ev);
+  for (const f of s.a) if (f.e === 'golpe' && f.hs <= 0 && !enActo(s, f)) pega(s, f, ev);
   for (const f of s.a) if (vivo(f) && f.e !== 'baja') sale(s, f, ev);
   if (s.fase === 'lucha') {
     const q = s.a.filter(f => f.vi > 0); if (q.length < 2) acaba(s, q.length ? q[0].i : -1, ev);
@@ -63,7 +64,7 @@ function elige(s, f, ev, or = 0, tras = null) {
   }
   const G = cab(f).golpes, suelo = !!f.g, d = dir(f), vale = m => G[m] && G[m].or > or && k !== m, k = tras;
   if (f.bE > 0) {
-    if (suelo && f.b & BTN.U && f.ki >= KI && or < 6) { f.bE = 0; f.ki = 0; if (d) f.f = d; golpe(s, f, 'super', ev); s.pausa = FOTO; ev.push({ t: 'cine', p: f.i }); return true; }
+    if (suelo && f.b & BTN.U && f.ki >= KI && or < 6 && !s.acto && !s.a.some(q => q.e === 'golpe' && q.m === 'super')) { f.bE = 0; f.ki = 0; if (d) f.f = d; golpe(s, f, 'super', ev); s.pausa = s.a.length > 2 ? FOTITO : FOTO; ev.push({ t: 'cine', p: f.i }); return true; }
     if (suelo && f.b & BTN.D && !or && f.tn > 0) { f.bE = 0; return golpe(s, f, 'trago', ev); }
     let m = f.b & BTN.U ? 'eb' : !suelo && f.b & BTN.D ? 'eA' : d ? 'ea' : 'e';
     if (f.sin && G.sin && (m === 'e' || m === 'ea' || m === 'eA')) m = m === 'eA' ? 'a3' : m === 'ea' ? 'sin' : G.lata ? 'lata' : 'sin';
@@ -77,6 +78,7 @@ function elige(s, f, ev, or = 0, tras = null) {
     if (m && vale(m)) { f.bK = 0; if (d && !or) f.f = d; return golpe(s, f, m, ev); }
   }
   if (f.bA > 0) {
+    if (cubierto(f) && f.b & BTN.DASH) { const v = cerca(s, f, 6200, () => true); if (v || f.e === 'cubre') { f.bA = 0; return golpe(s, f, 'agarre', ev); } }
     if (suelo && d && !or && f.e !== 'corre' || cubierto(f)) { const v = cerca(s, f, 5600, cubierto); if (v) { f.bA = 0; if (d) f.f = d; return golpe(s, f, 'agarre', ev); } }
     const m = suelo ? (f.e === 'corre' ? 'hombro' : f.b & BTN.U ? 'lanza' : f.b & BTN.D ? (vale('b1') ? 'b1' : 'abajo') : ['g1', 'g2', 'g3'].find(vale)) : f.b & BTN.D ? 'a3' : f.b & BTN.U ? 'a2' : ['a1', 'a2', 'a3'].find(vale);
     if (m && vale(m)) { f.bA = 0; if (d && !or) f.f = d; return golpe(s, f, m, ev); }
@@ -143,7 +145,7 @@ function mueve(s, f, ev) {
     case 'golpe': curso(s, f, ev, C, d, vel); break;
     case 'dano': f.vx = ent(f.vx * 0.88); if (f.t >= f.st) { f.st = 0; entra(f, f.g ? 'quieto' : 'salto'); f.sal = 0; } break;
     case 'mareo': f.vx = ent(f.vx * 0.8); if (f.t >= f.st) { entra(f, 'quieto'); f.st = 0; f.gu = GUARDIA; } break;
-    case 'guarda': f.vx = ent(f.vx * 0.84); if (f.t >= f.st) { f.st = 0; entra(f, f.b & (BTN.DASH | BTN.D) ? 'cubre' : 'quieto'); f.t = 2; } break;
+    case 'guarda': f.vx = ent(f.vx * 0.84); if (f.t >= f.st) { f.st = 0; entra(f, f.b & (BTN.DASH | BTN.D) ? 'cubre' : 'quieto'); f.t = 9; } break;
     case 'vuela': f.vx = ent(f.vx * 0.985); if (f.t >= f.st) { f.st = 0; entra(f, 'salto'); f.sal = 0; f.sa = Math.min(f.sa, 0); f.re = 0; } break;
     case 'tirado': f.vx = ent(f.vx * 0.82); f.inv = Math.max(f.inv, 1); if (f.t > (f.b ? 10 : 30)) { if (d) { rueda(f, d, ev); } else entra(f, 'levanta'); f.inv = 14; } break;
     case 'levanta': f.vx = ent(f.vx * 0.9); if (f.t > 14) { entra(f, 'quieto'); f.inv = 6; } break;
@@ -196,7 +198,7 @@ function curso(s, f, ev, C, d, vel) {
   if (g.para && f.t === g.para && f.ca < 60 && s.fase === 'lucha' && f.b & (BTN.ATK | BTN.PATADA)) { if (f.ca++ === 8) ev.push({ t: 'carga', p: f.i }); f.t--; f.vx = ent(f.vx * 0.7); if (d) f.f = d; return; }
   if (f.m === 'trago' && f.t === 24) { f.tn--; f.beb++; f.pc = Math.max(0, f.pc - 200); f.ki = Math.min(KI, f.ki + C.trago.ki * 100); if (C.trago.duro) f.fue = 420; if (C.trago.rap) f.rap = C.trago.rap; ev.push({ t: 'trago', p: f.i }); }
   if (f.m === 'trago' && f.t > 26 && f.bE > 0 && C.golpes.lata) { f.bE = 0; golpe(s, f, 'lata', ev); return; }
-  if (f.m === 'burla' && f.t === 60) f.ki = Math.min(KI, f.ki + 1500);
+  if (f.m === 'burla' && f.t === 40) f.ki = Math.min(KI, f.ki + 1500);
   if (g.inv && f.t < g.inv[1]) f.inv = Math.max(f.inv, 1); if (g.arm && f.t === g.arm[1]) f.ar = 0;
   if (g.sube) { if (f.t === g.i) { f.g = 0; f.y += 1; f.vy = c2(g.sube); f.vx = c2(3.2) * d; } else if (f.t < g.i) { f.vx = ent(f.vx * 0.6); if (!f.g) f.vy = Math.max(f.vy, -80); } }
   else if (g.mov) { let v = null; for (const m of g.mov) if (f.t >= m[0]) v = m; if (v) { if (v[2]) { if (f.t === v[0]) { f.vx = c2(v[1]) * f.f; f.vy = c2(v[2]); f.g = 0; f.y += 1; } } else f.vx = c2(v[1]) * f.f; } if (f.m === 'ea' && !f.g && f.t < g.i + g.a && f.vy < -120) f.vy = -120; }
@@ -211,6 +213,8 @@ function curso(s, f, ev, C, d, vel) {
     if (f.co === 1 && f.bJ > 0 && (f.g || !f.sa) && f.t > g.i + 1) { const v = s.a[f.de2] || null; if (!f.g) f.sa = 1; salta(s, f, ev, f.m === 'lanza' ? 1.18 : 1, 3); f.sal = 0; if (v && vivo(v)) f.vx = lim(ent((v.x + v.vx * 8 - f.x) / 16), -900, 900); return; } // detrás del que acaba de lanzar
     if (elige(s, f, ev, g.or, f.m)) return;
   }
+  // La recogida se puede cortar rodando o saltando: nadie se queda clavado después de fallar
+  if (s.fase === 'lucha' && f.g && !g.echa && f.t > g.i + g.a + g.r * 0.35 && !['trago', 'super'].includes(f.m)) { if (f.bD > 0 && d) { f.bD = 0; rueda(f, d, ev); return; } if (f.bJ > 0) { salta(s, f, ev); return; } }
   if (f.t >= fin) { if (g.echa && f.g && !f.co) { entra(f, 'tirado'); f.vx = 0; } else { entra(f, f.g ? 'quieto' : 'salto'); f.sal = 0; } }
 }
 
@@ -233,21 +237,25 @@ function pega(s, f, ev) {
 }
 // Devuelve 0 si no cuenta, 1 si entra y 2 si se cubre
 function golpea(s, f, r, h, x, y, ev, tiro) {
-  if (r.inv > 0 || r.e === 'tirado' || r.e === 'victoria' || r.e === 'preso') return 0;
-  const lado = !tiro && (r.x - f.x) * f.f < -1200 ? -f.f : f.f, d = tiro || lado, carga = f.ca ? 100 + f.ca : 100, d0 = ent(h.d * carga * (f.fue > 0 ? 125 : 100) / 10000);
+  if (enActo(s, r) || r.inv > 0 || r.e === 'tirado' || r.e === 'victoria' || r.e === 'preso') return 0;
+  const lado = !tiro && (r.x - f.x) * f.f < -1200 ? -f.f : f.f; let d = tiro || lado; const carga = f.ca ? 100 + f.ca : 100, d0 = ent(h.d * carga * (f.fue > 0 ? 125 : 100) / 10000);
+  if (!h.agarre && !h.super && r.e === 'cubre' && r.t > 1 && r.t < 8 && r.b & BTN.DASH) { // cubrirse en el momento justo: el que pegaba se queda vendido
+    r.f = -d; r.inv = 10; r.ki = Math.min(KI, r.ki + 700); r.gu = Math.min(GUARDIA, r.gu + 25); r.t = 9; r.hs = 5; if (!tiro) { suelta(s, f); f.m = null; f.t = 0; f.co = 0; f.hs = 9; if (f.g) { f.e = 'dano'; f.st = 30; f.vx = -c2(3) * d; } else { f.e = 'vuela'; f.st = 22; f.vx = -c2(4) * d; f.vy = 500; } } ev.push({ t: 'parada', p: r.i, q: f.i, x, y }); return 2;
+  }
   if (!h.agarre && cubierto(r)) {
     r.f = -d; const P = Math.max(4, h.p - 3); r.e = 'guarda'; r.t = 0; r.m = null; r.st = h.cu; r.hs = P; if (!tiro) { f.hs = P; if (f.g) f.vx = -c2(2.4) * d; } r.vx = ent(c2(h.em) * d * 0.7); r.gu -= ent((h.g || 0) * 1.5) + 4 + ent(f.ca / 3);
     f.ki = Math.min(KI, f.ki + 120); r.ki = Math.min(KI, r.ki + 160); if (r.gu <= 0) { r.gu = 0; entra(r, 'mareo'); r.st = 100; ev.push({ t: 'rota', p: r.i, x, y }); }
     ev.push({ t: 'cubre', p: f.i, q: r.i, x, y, g: h.peso, f: d }); if (h.super) ev.push({ t: 'falla', p: f.i, q: r.i, c: 1 }); return 2;
   }
   if (h.super) { // acierta: los demás se paran a mirar
-    s.acto = { p: f.i, q: r.i, t: 0, n: 0 }; for (const q of s.a) q.hs = 0; f.vx = f.vy = r.vx = r.vy = 0; r.cx++; r.de = f.i; r.by = f.i; r.bt = s.n; suelta(s, r); entra(r, 'preso'); f.co = 1; ev.push({ t: 'acto', p: f.i, q: r.i, n: r.cx - 1 }); return 1;
+    s.acto = { p: f.i, q: r.i, t: 0, n: 0 }; if (s.a.length < 3) for (const q of s.a) q.hs = 0; f.hs = r.hs = 0; f.vx = f.vy = r.vx = r.vy = 0; r.cx++; r.de = f.i; r.by = f.i; r.bt = s.n; suelta(s, r); entra(r, 'preso'); f.co = 1; ev.push({ t: 'acto', p: f.i, q: r.i, n: r.cx - 1 }); return 1;
   }
   if (r.ar > 0) { r.ar--; suma(s, f, r, ent(d0 * 0.6)); r.hs = f.hs = h.p; ev.push({ t: 'aguanta', p: r.i, x, y }); return 1; }
+  if (h.agarre && dir(f) === -f.f) { d = -d; f.f = d; } // agarrado, se lanza hacia donde se apunte
   const contra = r.e === 'golpe' && !r.co ? 1 : 0; r.cx++; f.max = Math.max(f.max, r.cx); const q = suma(s, f, r, Math.max(1, ent(d0 * (contra ? 115 : 100) * Math.max(45, 104 - r.cx * 8) / 10000)));
-  const K = s.a.length > 2 ? 0.36 : 0.75; f.ki = Math.min(KI, f.ki + ent(Math.max(60, d0 * 8) * K)); r.ki = Math.min(KI, r.ki + ent(d0 * 5 * K)); r.m = null; r.t = 0; r.ar = 0; r.su = 0; r.f = -d;
-  const [a, b] = FUERZA[Math.min(3, h.peso || 0)], v = (a + r.pc / 10 * b) * (carga + 200) / 300 * (contra ? 1.06 : 1) / cab(r).peso, [ux, uy] = h.u, vuela = v > 7.2 || h.vy || h.vyg || !r.g; // px por tic
-  const P = h.p + (v > 17 ? 7 : v > 12 ? 3 : 0); r.hs = P; if (!tiro) f.hs = P; r.st = Math.max(10, Math.round((9 + v * 1.75) * Math.max(0.5, 1.04 - r.cx * 0.05)));
+  const K = s.a.length > 2 ? 0.45 : 0.75; f.ki = Math.min(KI, f.ki + ent(Math.max(60, d0 * 8) * K)); r.ki = Math.min(KI, r.ki + ent(d0 * 5 * K)); r.m = null; r.t = 0; r.ar = 0; r.su = 0; r.f = -d;
+  const [a, b] = FUERZA[Math.min(3, h.peso || 0)], v = (a + r.pc / 10 * b) * (carga + 200) / 300 * (contra ? 1.06 : 1) / cab(r).peso, U = h.agarre && f.b & BTN.U ? [0.12, 1] : h.u, [ux, uy] = U, vuela = v > 7.2 || h.vy || h.vyg || !r.g; // px por tic
+  const P = h.p + (v > 17 ? 5 : v > 12 ? 2 : 0); r.hs = P; if (!tiro) f.hs = P; r.st = Math.max(10, Math.round((9 + v * 1.75) * Math.max(0.5, 1.04 - r.cx * 0.05)));
   if (vuela) { r.e = 'vuela'; r.vx = Math.round(ux * v * 100) * d; r.vy = Math.round(uy * v * 100); if (r.g && r.vy < 300) r.vy = Math.max(300, ent(-r.vy * 0.75)); if (h.l && r.cx < 4) r.vy = Math.max(r.vy, 1050); r.g = 0; r.y += 1; if (!tiro && !f.g && r.vy > 0 && !gol(f).cae) f.vy = Math.max(f.vy, 180); }
   else { r.e = 'dano'; r.vx = ent(c2(Math.min(h.em, 4.6)) * d); }
   suelta(s, r); if (r.cx >= 9) { r.inv = 40; } // nadie pega para siempre

@@ -1,13 +1,13 @@
 // Rivales de la máquina en la arena: miran el estado y pulsan los mismos botones que una persona. Nivel 1 a 3.
 import { BTN } from '../config.js';
 import { ESCENARIOS, LUCHADOR, COSAS } from './datos.js';
-import { vivo, borde, cubierto } from './motor.js';
+import { vivo, borde, cubierto, enActo } from './motor.js';
 const N = { 1: { ve: 24, cubre: 0.22, combo: 0.35, ataca: 0.4, ritmo: 22 }, 2: { ve: 13, cubre: 0.5, combo: 0.7, ataca: 0.7, ritmo: 11 }, 3: { ve: 7, cubre: 0.75, combo: 0.95, ataca: 0.9, ritmo: 5 } };
 export const mente = (sem = 1) => ({ sem: (sem | 0) || 1, cola: [], ult: 0, esp: 0, vio: '', anda: 0, obj: -1, cam: 0 });
 const azar = m => { m.sem = (Math.imul(m.sem, 1103515245) + 12345) & 0x7fffffff; return m.sem / 0x7fffffff; };
 export function piensa(s, i, m, nivel = 2) {
   const f = s.a[i], L = N[nivel] || N[2], S = ESCENARIOS[s.esc], X = S.x * 100, sal = b => { m.ult = b; return b; };
-  if (s.fase !== 'lucha' || s.acto || !vivo(f)) { m.cola.length = 0; return sal(0); }
+  if (s.fase !== 'lucha' || (s.acto && (s.a.length < 3 || enActo(s, f))) || !vivo(f)) { m.cola.length = 0; return sal(0); }
   if (m.cola.length) { if (['dano', 'vuela', 'mareo', 'cuelga'].includes(f.e)) m.cola.length = 0; else return sal(m.cola.shift()); }
   const toca = (b, n = 3, tras = 1) => { m.cola = [...Array(n - 1).fill(b), ...Array(tras).fill(0)]; return sal(b); }, casa = f.x > 0 ? BTN.L : BTN.R;
   if (f.e === 'baja') return sal(f.t > 50 + i * 9 ? casa : 0);
@@ -21,7 +21,7 @@ export function piensa(s, i, m, nivel = 2) {
     return sal(casa);
   }
   // A por quién: el más cercano, con preferencia por el que más debe
-  if (--m.cam <= 0 || !s.a[m.obj] || !vivo(s.a[m.obj]) || s.a[m.obj].e === 'baja') { let mejor = 1e9; m.obj = -1; m.cam = 50 + Math.floor(azar(m) * 90); for (const r of s.a) if (r !== f && vivo(r) && r.e !== 'baja') { const c = Math.abs(r.x - f.x) + Math.abs(r.y - f.y) * 1.4 - r.pc * 6 + azar(m) * 9000; if (c < mejor) { mejor = c; m.obj = r.i; } } }
+  if (--m.cam <= 0 || !s.a[m.obj] || !vivo(s.a[m.obj]) || s.a[m.obj].e === 'baja' || enActo(s, s.a[m.obj])) { let mejor = 1e9; m.obj = -1; m.cam = 50 + Math.floor(azar(m) * 90); for (const r of s.a) if (r !== f && vivo(r) && r.e !== 'baja' && !enActo(s, r)) { const c = Math.abs(r.x - f.x) + Math.abs(r.y - f.y) * 1.4 - r.pc * 6 + azar(m) * 9000; if (c < mejor) { mejor = c; m.obj = r.i; } } }
   const r = s.a[m.obj]; if (!r) return sal(0);
   const dx = r.x - f.x, d = Math.abs(dx) / 100, dy = (r.y - f.y) / 100, hacia = dx > 0 ? BTN.R : BTN.L, fuera = hacia ^ 3;
   if (f.e === 'golpe') {
@@ -55,7 +55,7 @@ export function piensa(s, i, m, nivel = 2) {
   if (dy < -60 && f.g > 1) return q < 0.6 ? toca(BTN.D, 8) : (m.anda = hacia, sal(hacia));
   if (d > 70) { if (va && d > 130 && q < 0.13) return toca(BTN.SPEC); if (va && d < 150 && q < 0.24) return toca(hacia | BTN.SPEC); if (d < 160 && q < 0.4) return toca(hacia | BTN.JUMP, 6); m.anda = hacia; if (f.e === 'corre' && d < 115 && va) return toca(hacia | (q < 0.7 ? BTN.ATK : BTN.PATADA)); return sal(hacia); }
   if (!va) { m.anda = q < 0.4 && f.x > a + 6000 && f.x < b - 6000 ? fuera : 0; return sal(q > 0.85 ? toca(fuera | BTN.DASH, 2) : m.anda); }
-  const mira = f.f === (dx > 0 ? 1 : -1) ? 0 : hacia; if (cubierto(r)) return q < 0.6 ? toca(hacia | BTN.ATK) : (m.ca = 10, toca(BTN.D | BTN.ATK | BTN.PATADA, 3, 0));
+  const mira = f.f === (dx > 0 ? 1 : -1) ? 0 : hacia; if (d < 52 && q > 0.93 && r.g) return toca(BTN.DASH, 3, 0), m.cola.push(BTN.DASH | BTN.ATK, ...Array(6).fill(q > 0.97 ? fuera : azar(m) < 0.4 ? BTN.U : hacia)), m.ult; if (cubierto(r)) return q < 0.6 ? toca(hacia | BTN.ATK) : (m.ca = 10, toca(BTN.D | BTN.ATK | BTN.PATADA, 3, 0));
   if ((r.pc > 700 && q < 0.4) || r.e === 'mareo') { m.ca = r.e === 'mareo' ? 50 : Math.floor(azar(m) * 24); return toca((q < 0.2 ? hacia : 0) | BTN.ATK | BTN.PATADA, 3, 0); }
   return toca(mira | (q < 0.5 ? BTN.ATK : q < 0.68 ? BTN.PATADA : q < 0.8 ? BTN.U | BTN.ATK : q < 0.9 ? BTN.D | BTN.PATADA : BTN.ATK | BTN.PATADA));
 }

@@ -1,6 +1,7 @@
 // La arena nueva en pantalla, de 2 a 5 cabros. Hereda del duelo impactos, súper y tics; aquí van la cámara para todos, los objetos y las caídas.
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
 import { LUCHADOR, ESCENARIOS, COSAS, provisional } from '../../../shared/bronca/datos.js';
+import { enActo } from '../../../shared/bronca/motor.js';
 import { assets } from '../assets.js';
 import { sfx, play } from '../audio.js';
 import { input, readButtons, vibra } from '../input.js';
@@ -9,6 +10,8 @@ import { Espectaculo, PODERES, preload as cargaPoderes } from '../espectaculo.js
 import { ANIM } from '../lucha/anim.js';
 import { LuchaScene, TIRO, RASTRO } from '../lucha/escena.js';
 import { VistaBronca } from './vista.js';
+import { viste, sastre } from './trajes.js';
+import { medidor } from '../medidor.js';
 import { Azotea, preload as cargaAzotea } from './azotea.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,9 +25,10 @@ export class BroncaScene extends LuchaScene {
   constructor() { super('bronca'); }
   preload() {
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
-    const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil', pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
-    this.elenco = [...new Set((this.room()?.members || []).map(m => CHARACTERS[m.ch].id))]; const usan = new Set(this.elenco.map(c => LUCHADOR[c].cuerpo));
-    for (const id of usan) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${id}${hd ? '-hd' : ''}-${h}.webp`);
+    const pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
+    this.elenco = [...new Set((this.room()?.members || []).map(m => viste(this.room().members).get(m.pid)?.id || CHARACTERS[m.ch].id))]; const usan = new Set(this.elenco.map(c => LUCHADOR[c].cuerpo));
+    // La cámara está lejos: con la hoja normal sobra nitidez y la tarjeta gráfica carga menos de la mitad
+    for (const id of usan) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${id}-${h}.webp`);
     for (const id of this.elenco) if (ANIM[id]) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
     for (const id of this.elenco) if (!ANIM[id]) { const k = `r_${id}`; if (this.textures.exists(k) && !this.textures.get(k).busto) this.textures.remove(k); pon(k, `lucha/busto/${id}.webp`); }
     cargaAzotea(this); cargaPoderes(this, this.elenco); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
@@ -32,9 +36,18 @@ export class BroncaScene extends LuchaScene {
   create() {
     for (const id of this.elenco) this.textures.get(`r_${id}`)[ANIM[id] ? 'lucha' : 'busto'] = 1; this.telita();
     this.bar = new Azotea(this); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5;
-    Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0 });
+    Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0, letras: new Map(), golpes: { m: new Map(), u: 0 } }); this.cuentaGolpes(0);
     input.pelea = true; input.weapon = 1; play('arena'); this.calienta(); this.cameras.main.setVisible(false);
-    this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true;
+    this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true; if (window.__ARENA__) { window.__mide ||= medidor(this.game) || 1; }
+  }
+  // Los letreros se dibujan una vez y se reutilizan: crear texto en mitad de un golpe para la imagen un instante
+  letra(x, y, s, c, px = 22) { const k = `${s}|${c}`, L = this.letras.get(k) || this.letras.set(k, []).get(k); let t = L.find(q => !q.visible); if (!t) { t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: px, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 2 }).setOrigin(0.5).setDepth(36); L.push(t); } this.tweens.killTweensOf(t); return t.setVisible(true).setAlpha(1).setPosition(x, y); }
+  rotulo(x, y, s, c) { const n = this.leer || 1, t = this.letra(x, y, s, c).setScale(1.4 * n); this.tweens.add({ targets: t, scale: n, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 520, duration: 260, onComplete: () => t.setVisible(false) }); }
+  cuentaGolpes(n, col) {
+    const U = this.X.ui, W = U.scale.width, H = U.scale.height, u = W > H ? U.u * 0.55 : W / 80, C = this.golpes; if (C.u !== u) { C.m.forEach(t => t.destroy()); C.m.clear(); C.u = u; }
+    const da = (s, px, c1, c2) => C.m.get(s + c2) || C.m.set(s + c2, U.txt(0, 0, s, px, c1, c2)).get(s + c2); if (!n) { for (let i = 2; i < 10; i++) da(String(i), u * 11, '#fff8d0', '#ffb21e').setVisible(false); da('GOLPES', u * 3.6, '#fff', '#ffe0b0').setVisible(false); return; }
+    const x = W * (W > H ? 0.09 : 0.16), y = H * (W > H ? 0.15 : 0.2); C.m.forEach(t => t.setVisible(false)); const a = da(String(n), u * 11, '#fff8d0', '#ffb21e'), L = [a.setPosition(x, y), da(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4)], pal = n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : ''; if (pal) L.push(da(pal, u * 3.4, '#ffffff', hex(col[1])).setPosition(x, y + u * 11.6));
+    U.tweens.killTweensOf(a); L.forEach(t => t.setVisible(true)); a.setScale(1.5).setAngle(-6); U.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); C.t?.remove(); C.t = U.time.delayedCall(1100, () => L.forEach(t => t.setVisible(false)));
   }
   // Paracaídas de tela de mantel para lo que cae
   telita() {
@@ -43,8 +56,8 @@ export class BroncaScene extends LuchaScene {
     g.generateTexture('o_para', 128, 126); g.destroy();
   }
   monta() {
-    const M = this.room()?.members || []; this.v = this.ses.s.a.map((f, i) => { const v = new VistaBronca(this, i, f.c); v.salta(f); const m = M.find(q => q.pid === this.orden[i]), yo = i === this.ses.lado; v.nom = m && !m.bot ? m.name : CHARACTERS.find(c => c.id === f.c).name;
-      v.tag = this.add.text(0, 0, yo ? `${v.nom}\n▼` : v.nom, { fontFamily: 'Anton', fontSize: yo ? 17 : 14, color: yo ? '#ffffff' : COLOR[f.c], align: 'center', stroke: '#12060a', strokeThickness: 5, resolution: 3, lineSpacing: -6 }).setOrigin(0.5, 1).setDepth(25); return v; });
+    const M = this.room()?.members || [], V = viste(M), sabe = sastre(this.game); this.v = this.ses.s.a.map((f, i) => { const T = V.get(this.orden[i]), v = new VistaBronca(this, i, f.c, sabe && T?.ropa || 0); v.salta(f); const m = M.find(q => q.pid === this.orden[i]), yo = i === this.ses.lado; v.nom = T?.nom || (m && !m.bot ? m.name : CHARACTERS.find(c => c.id === f.c).name); const col = T?.col || COLOR[f.c];
+      v.tag = this.add.text(0, 0, yo ? `${v.nom}\n▼` : '▼', { fontFamily: 'Anton', fontSize: yo ? 17 : 14, color: yo ? '#ffffff' : col, align: 'center', stroke: '#12060a', strokeThickness: 5, resolution: 3, lineSpacing: -6 }).setOrigin(0.5, 1).setDepth(25); return v; });
     this.X.colores(this.ses.s.a[Math.max(0, this.ses.lado)].c);
   }
   // Alto del suelo (hacia arriba) bajo un cabro, o null si no hay
@@ -58,7 +71,7 @@ export class BroncaScene extends LuchaScene {
     const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => { v.dibuja(s, s.a[i], this.suelo(s, s.a[i]), k, dt); const g = s.a[i].e === 'golpe'; if (g !== v.del) { v.del = g; v.im.setDepth((g ? 20.6 : 20) + i * 0.01); } });
     this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
   }
-  mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && f.vi > 0 ? { ki: f.ki / 100, tn: f.tn, gr: f.g > 0 && f.e !== 'golpe', stun: S.s.fase !== 'lucha' || S.s.pausa || S.s.acto || !(LIBRES.has(f.e) || (f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, fx: [0, 0, 0, 0, 0, 0] } : null; }
+  mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && f.vi > 0 ? { ki: f.ki / 100, tn: f.tn, gr: f.g > 0 && f.e !== 'golpe', stun: S.s.fase !== 'lucha' || S.s.pausa || (S.s.acto && (S.s.a.length < 3 || enActo(S.s, f))) || !(LIBRES.has(f.e) || (f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, fx: [0, 0, 0, 0, 0, 0] } : null; }
   mira(s) {
     s.a.forEach((f, i) => { const v = this.v[i], g = f.e === 'golpe' && LUCHADOR[f.c].golpes[f.m], C = PODERES[f.c].c;
       if (g && g.i && g.gs.length && f.t === g.i && f.hs <= 0) { const R = RASTRO[f.sin && g.clip === 'pesazo' ? 'directo' : g.clip]; if (R) this.X.arco(f.x / 100 + f.f * R[3], -f.y / 100 - R[2], R[0] * f.f, R[1] * 0.62, f.f, C); }
@@ -70,6 +83,7 @@ export class BroncaScene extends LuchaScene {
 
   // ---------- Sucesos ----------
   suceso(e, firme) {
+    window.__ult = `${e.t}${e.k ? ':' + e.k : ''}`;
     if (!this.lista || !this.v.length || this.dead) return; const s = this.ses.s, X = this.X, v = this.v[e.p], x = e.x / 100, y = -(e.y || 0) / 100, col = v ? PODERES[v.id].c : NARANJA, yo = this.ses.lado, de = this.v[e.de], cde = de ? PODERES[de.id].c : col;
     switch (e.t) {
       case 'ya': this.ui.big('¡A PELEAR!', 800); sfx('check'); break;
@@ -87,6 +101,7 @@ export class BroncaScene extends LuchaScene {
       case 'carga': X.destello(v.x, v.y - 60, 90, NARANJA); sfx('hyper', 1.5, 0.35); break;
       case 'da': this.pegado(e, x, y); break;
       case 'cubre': { const r = this.v[e.q]; X.onda(x, y, 34 + e.g * 10, 200, 1, AZUL); X.estrella(x, y, 40 + e.g * 14, AZUL); r.sq = 0.06; sfx('block', az(0.92, 1.08) - e.g * 0.06, 0.7); this.sacude(1 + e.g); break; }
+      case 'parada': X.onda(x, y, 80, 260, 1, AZUL); X.destello(x, y, 170, AZUL); this.rotulo(x, y - 60, '¡PARADO!', '#8fdcff'); sfx('parry', 1, e.p === yo || e.q === yo ? 1 : 0.4); this.sacude(4); if (e.p === yo) vibra(40, 0.6); break;
       case 'rota': X.golpe(x, y, 1, 2, AZUL); this.rotulo(x, y - 60, '¡GUARDIA ROTA!', '#8fdcff'); sfx('crash'); break;
       case 'aguanta': X.onda(x, y, 60, 220, 1, col); this.rotulo(x, y - 60, '¡NI SE INMUTA!', '#ffe08a'); sfx('block', 0.7); break;
       case 'tira': sfx('throw', e.k in COSAS ? 0.8 : 1, 0.8); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
@@ -114,7 +129,7 @@ export class BroncaScene extends LuchaScene {
     const X = this.X, r = this.v[e.q], v = this.v[e.p], col = PODERES[v.id].c, n = Math.min(3, e.u ? 3 : e.g), mio = e.p === this.ses.lado, ami = e.q === this.ses.lado, cerca = mio || ami || this.v.length < 3; r.luz = 0.045 + n * 0.012; r.bajo = r.y - y < 42; r.sq = -0.05; X.e = col;
     this.chispa(x, y, e.f, n, col); sfx('hit', az(0.92, 1.1) - n * 0.09, cerca ? 1 : 0.5); if (n > 1) sfx('slam', az(1.05, 1.2), cerca ? 0.5 : 0.25); if (n > 2) sfx('boom', 1.15, cerca ? 0.6 : 0.3);
     this.sacude((1.5 + n * 3.2) * (cerca ? 1 : 0.5)); if (e.c && cerca) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.u && !this.cine) { X.onda(x, y, 120, 320, 1, col); if (cerca) this.golpeZ = 0.05; }
-    if (mio && e.n > 1) X.ui.combo(e.n, col, 1); if (ami) vibra(25 + n * 20, 0.3 + n * 0.2); else if (mio) vibra(10 + n * 8, 0.15 + n * 0.1);
+    if (mio && e.n > 1) this.cuentaGolpes(e.n, col); if (ami) vibra(25 + n * 20, 0.3 + n * 0.2); else if (mio) vibra(10 + n * 8, 0.15 + n * 0.1);
   }
   rompe(e, x, y) {
     const X = this.X; if (e.k === 'sorpresa') { X.pixeles(x, y - 20, 22, [0xff5a7a, 0xffd040, 0x5ad0ff, 0x8aff6a]); X.estrella(x, y - 20, 90, NARANJA); this.rotulo(x, y - 60, '¡SORPRESA!', '#ffd45a'); sfx('crash', 1.3, 0.7); return; }
@@ -134,10 +149,15 @@ export class BroncaScene extends LuchaScene {
   fiesta(v, col) { for (let i = 0; i < 7; i++) this.time.delayedCall(i * 430, () => { if (this.dead) return; const x = v.x + az(-90, 90); this.X.pixeles(x, v.y - az(120, 180), 12, [0xff5a7a, 0xffd040, 0x5ad0ff, 0x8aff6a, col[1]]); this.X.onda(v.x, v.y - 2, 70, 300, 0.25, col); }); }
 
   // ---------- Súper ----------
+  // Con más de dos en el tejado el súper no para la pelea: ni retrato, ni fondo, ni cámara encima
+  empiezaCine(v) {
+    if (this.v.length < 3) { super.empiezaCine(v); return; } const X = this.X; this.cine?.fin(); X.colores(v.id); X.aura(v, X.s, 0, 1.4); X.destello(v.x, v.y - 58, 340, X.s); sfx('hyper'); this.sacude(6); this.rotulo(v.x, v.y - 128, PODERES[v.id].n, hex(X.s[2]));
+    const o = { v, t: 0, k: 0, paso: dt => { o.t += dt; const s = this.ses.s, f = s.a[v.i]; if (!o.ya && o.t > 0.25 && !s.acto && !(f.e === 'golpe' && f.m === 'super')) o.fin(); if (o.t > 5) o.fin(); }, fin: () => { X.auras.forEach(q => X.apaga(q)); X.gris(false); if (!o.va) X.e = X.c; o.ya = true; this.sueltaDobles(); if (this.cine === o) this.cine = null; } }; this.cine = o;
+  }
   async acto(a, b, n0) {
-    const X = this.X; if (this.cine?.v !== a) this.empiezaCine(a); const o = this.cine; o.ya = o.va = true; X.gris(false); X.colores(a.id); X.e = X.s; X.enActo = true; X.n = n0 || 0; X.auras.forEach(q => X.apaga(q)); X.fondo(true); X.ui.blanco(160, 0xffffff, 0.7); this.otros(false, a, b);
+    const X = this.X, solo = this.v.length > 2; if (this.cine?.v !== a) this.empiezaCine(a); const o = this.cine; o.ya = o.va = true; X.gris(false); X.colores(a.id); X.e = X.s; X.enActo = !solo; X.n = n0 || 0; X.auras.forEach(q => X.apaga(q)); if (!solo) { X.fondo(true); X.ui.blanco(160, 0xffffff, 0.7); this.otros(false, a, b); }
     a.suelto = b.suelto = true; b.y = a.y; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; b.clip('dano', 9e5); let fin = false; const d = a.face;
-    try { await PODERES[a.id].acto(X, a, b, n => { if (this.dead || fin) return; X.n++; b.luz = 0.06; b.clip('dano', 420); sfx(n === 3 ? 'boom' : 'hit', az(0.9, 1.1)); if (n === 3) { fin = true; sfx('slam'); } this.sacude(n === 3 ? 14 : 5); this.chispa(b.x + az(-10, 10), b.y - 38 - Math.random() * 28, d, n, X.s); X.ui.combo(X.n, X.s, 1); if (n !== 3) b.x += d * 3; }); }
+    try { await PODERES[a.id].acto(X, a, b, n => { if (this.dead || fin) return; X.n++; b.luz = 0.06; b.clip('dano', 420); sfx(n === 3 ? 'boom' : 'hit', az(0.9, 1.1)); if (n === 3) { fin = true; sfx('slam'); } this.sacude(n === 3 ? 14 : 5); this.chispa(b.x + az(-10, 10), b.y - 38 - Math.random() * 28, d, n, X.s); if (a.i === this.ses.lado || !solo) this.cuentaGolpes(X.n, X.s); if (n !== 3) b.x += d * 3; }); }
     catch (err) { if (!this.dead) console.warn('acto', err); } finally { o.va = false; if (!this.dead) { X.e = X.c; if (this.cine === o) o.fin(); } }
   }
   otros(on, a, b) { for (const v of this.v) if (v !== a && v !== b) v.apagado = !on; }
@@ -170,14 +190,14 @@ export class BroncaScene extends LuchaScene {
   camara(s, dt) {
     const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', F = ESCENARIOS[s.esc].fuera; let a = 1e9, b = -1e9, t = 1e9, u = -1e9;
     this.v.forEach((v, i) => { const f = s.a[i]; if (f.e === 'fuera' || f.e === 'ko') return; const x = lim(v.x, -F.x + 90, F.x - 90), y = lim(v.y, -F.arriba + 60, 300); a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y - 100); u = Math.max(u, y); }); if (a > b) { a = b = 0; t = -100; u = 0; }
-    u = Math.max(u, Math.min(0, t + 260)); const arriba = dedo ? 80 : 105, pie = alto ? 0.36 : dedo ? 0.12 : 0.16, margen = dedo ? 40 : 50; let z = Math.min(W / Math.max(alto ? 360 : 640, b - a + (alto ? 190 : 330)), H / Math.max(alto ? 640 : 400, (u - t + arriba + margen) / (1 - pie))); if (alto) z = Math.max(z, W / 900);
+    u = Math.max(u, Math.min(0, t + 260)); const arriba = dedo ? 80 : 105, pie = alto ? 0.36 : dedo ? 0.1 : 0.12, margen = dedo ? 40 : 50; let z = Math.min(W / Math.max(alto ? 480 : dedo ? 860 : 1040, b - a + (alto ? 230 : 420)), H / Math.max(alto ? 760 : dedo ? 480 : 570, (u - t + arriba + margen) / (1 - pie))); if (alto) z = Math.max(z, W / 900);
     const q = 1 - Math.exp(-dt * (z < this.cam.z ? 6 : 2.2)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z; let vh = H / z, x = (a + b) / 2, y = u + margen + vh * pie - vh / 2; y = Math.min(y, (t - arriba + u + margen + vh * pie) / 2 + vh); y = Math.min(y, 415 - vh / 2);
     const m = 1 - Math.exp(-dt * 5.5); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
-    const C = this.cine, G = this.fin; if (C?.k > 0 && !calma) { const g = Math.max(1, Math.min(2.2, H / z / 300)); z *= 1 + (g - 1) * C.k; x = lerp(x, C.v.x + C.v.face * 40, C.k * 0.92); y = lerp(y, C.v.y - 70, C.k * 0.92); }
-    if (G) { G.k = lerp(G.k, 1, 1 - Math.exp(-dt * 4)); const g = Math.max(1, H / z / 270); z *= 1 + (g - 1) * G.k; x = lerp(x, G.v.x, G.k); y = lerp(y, G.v.y - 62, G.k); }
+    const C = this.cine, G = this.fin; if (C?.k > 0 && !calma) { const g = Math.max(1, Math.min(2.2, H / z / 420)); z *= 1 + (g - 1) * C.k; x = lerp(x, C.v.x + C.v.face * 40, C.k * 0.92); y = lerp(y, C.v.y - 70, C.k * 0.92); }
+    if (G) { G.k = lerp(G.k, 1, 1 - Math.exp(-dt * 4)); const g = Math.max(1, H / z / 400); z *= 1 + (g - 1) * G.k; x = lerp(x, G.v.x, G.k); y = lerp(y, G.v.y - 62, G.k); }
     this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; vh = H / z; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; this.bar.paso(dt, x, y, W / z, vh); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
     // El nombre no crece con la cámara: siempre se lee igual
-    const n = lim(0.9 / (z * this.game.scale.zoom), 0.6, 1.8); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine || G ? 0 : 1);
+    const n = lim(0.9 / (z * this.game.scale.zoom), 0.6, 1.8); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G ? 0 : 1); this.leer = lim(n * 1.05, 0.9, 1.7);
   }
   marcador(s) {
     const p = s.a.map((f, i) => ({ id: this.orden[i], s: f.vi > 0 ? 0 : 2, u: { pct: f.pc / 10, lives: f.vi, tr: f.rap > 0 ? Math.ceil(f.rap / 60) : 0 }, m: { 13: f.ki / 100 * KI_MAX / 100 } }));

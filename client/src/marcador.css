@@ -71,3 +71,6 @@
 @keyframes entra{from{transform:translateY(-120vh)}}@keyframes celebra{to{transform:translateY(-3%) rotate(1.5deg)}}
 @media(max-aspect-ratio:9/10){.final{--u:min(2.5vw,1.15vh)}.final.n5{--u:min(2.4vw,1vh)}.final .escena{flex-direction:column;gap:calc(var(--u)*1);inset-block-end:calc(var(--sa-b) + 126px)}.final .gan .pj{height:calc(var(--u)*22)}.final .gan{width:calc(var(--u)*34)}.final.n5 .tique{--u:min(2.2vw,.95vh)}.final .sello{right:0}}
 @media(prefers-reduced-motion:reduce){.final *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* Arena nueva: cuentas pequeñas y sin sombras que haya que recalcular en cada golpe */
+.mk.bronca .cuentas{--u:min(.72vw,1.28vh);bottom:calc(var(--u)*1.6)}.mk.bronca .cuenta{filter:none;box-shadow:0 3px 0 #0006}.mk.bronca .cuenta.fuera{opacity:.45}.mk.bronca .cuenta.m3{animation:none}.mk.bronca .cuenta .n{font-size:max(10px,calc(var(--u)*1.7));max-width:calc(var(--u)*10)}.mk.bronca .posa{filter:none}
+@media(max-height:460px){.mk.bronca .cuentas{--u:min(.85vw,1.6vh)}}

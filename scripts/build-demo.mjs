@@ -11,7 +11,7 @@ const inline = s => s.replace(/<\/script/gi, '<\\/script');
 
 const suelto = /^(lucha|aventura)\/[^/]+\.webp$/; // hojas de fotogramas: en archivos aparte para que la página pese poco
 const files = {}, V = process.argv[2] === 'etapa', AR = process.argv[2] === 'arena', D = process.argv[2] === 'duelo' || V || AR, SALE = V ? 'dist-etapa' : AR ? 'dist-arena' : D ? 'dist-duelo' : 'dist'; // «duelo»: solo la pelea nueva, para probarla antes de publicarla
-const valeArena = k => /^(sfx|lucha\/(?!bar\/(?!fondo)))|^poderes\/(fx|obj|cara)\/|^titulos\/(a-pelear|gana-|ko|vs)|^marcador\/|^img\/(cara|ficha)-|^characters\/[a-z]+\/(special|idle)\.webp|^music\/(arena|victory|menu)\.mp3|loops/.test(k);
+const valeArena = k => !/^lucha\/tono|-hd-/.test(k) && /^(sfx|lucha\/(?!bar\/(?!fondo)))|^poderes\/(fx|obj|cara)\/|^titulos\/(a-pelear|gana-|ko|vs)|^marcador\/|^img\/(cara|ficha)-|^characters\/[a-z]+\/(special|idle)\.webp|^music\/(arena|victory|menu)\.mp3|loops/.test(k);
 const valeE = k => /^lucha\/([^/]+\.webp|cara\/)|^(aventura|sfx|bosses\/(promesas|frigotron))\/|^backgrounds\/(azotea|barrio)|^poderes\/fx\/|^poderes\/obj\/(rodrigo|charles)|^img\/cara-|^characters\/(tono|carreno)\/(idle|win)\.webp|^music\/(w0|w2|boss|victory|menu)\.mp3|loops/.test(k);
 const vale = k => V ? valeE(k) : AR ? valeArena(k) : !D || !/tono/.test(k) && /^(lucha|sfx)\/|^poderes\/fx\/|^poderes\/obj\/(rodrigo|charles|cosa|cabro|jarra)_|^titulos\/(a-pelear|gana-(rodrigo|charles)|ko|vs)|^marcador\/|^img\/(cara|ficha)-(rodrigo|charles)|^characters\/(rodrigo|charles)\/(special|idle)\.webp|^music\/(duelo|victory|menu)\.mp3|loops/.test(k);
 for (const f of (await readdir(at('client/img'))).filter(f => f.endsWith('.webp') && vale(`img/${f}`))) files[`img/${f}`] = await data(at('client/img', f));

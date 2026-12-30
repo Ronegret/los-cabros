@@ -13,18 +13,19 @@ const BAILE = {
 }, PASO = 60 / 138;
 
 export class VistaBronca extends Vista {
-  constructor(g, i, c) {
-    super(g, i, cuerpo(c)); this.cu = this.id; this.id = c; this.prov = provisional(c); this.col = num(COLOR[c]); this.sil = this.prov ? oscuro(this.col, 0.62) : 0; this.som.setScale(1); this.gira = 0; this.face = 1;
+  constructor(g, i, c, ropa = 0) {
+    super(g, i, cuerpo(c)); this.ropa = ropa; if (ropa) this.im.setPipeline('ropa').setTint(ropa); this.cu = this.id; this.id = c; this.prov = provisional(c); this.col = num(COLOR[c]); this.sil = this.prov ? oscuro(this.col, 0.62) : 0; this.som.setScale(1); this.gira = 0; this.face = 1;
     if (this.prov) this.borde = [[-1.6, 0], [1.6, 0], [0, -1.8], [0, 1.2]].map(([x, y]) => Object.assign(g.add.image(0, 0, this.im.texture.key, 'reposo0').setTintFill(0x1c0d10).setDepth(19.9 + i * 0.1), { x0: x, y0: y }));
+    this.pre = g.add.image(0, 0, this.im.texture.key, 'reposo0').setVisible(false); if (ropa) this.pre.setPipeline('ropa').setTint(ropa); this.mez = 0; this.inc = 0; this.vuelta = 0;
     this.K = this.A.clips.aire3.f[0]; this.manos = -this.K[7] * 100 / this.A.alto; // alto de las manos al colgarse
   }
-  foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
-  ve(on) { this.im.setVisible(on); this.som.setVisible(on); this.borde?.forEach(b => b.setVisible(on)); this.tag?.setVisible(on); }
+  foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; if (this.fot && this.pre) { this.pre.setTexture(this.im.texture.key, this.im.frame.name).setOrigin(this.im.originX, this.im.originY); this.mez = 1; } this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
+  ve(on) { this.mez = 0; this.pre.setVisible(false); this.im.setVisible(on); this.som.setVisible(on); this.borde?.forEach(b => b.setVisible(on)); this.tag?.setVisible(on); }
 
   // suelo: alto del suelo que tiene debajo, o null si debajo hay vacío
   dibuja(s, f, suelo, k, dt) {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m; const fuera = !this.suelto && (f.e === 'ko' || f.e === 'fuera'); if (fuera !== this.fuera) { this.fuera = fuera; this.ve(!fuera); } if (fuera) return;
-    if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; this.face = f.f; }
+    if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; if (this.face !== f.f) { this.face = f.f; this.vuelta = 1; } }
     this.sq *= Math.exp(-dt * 13); const o = this.orden; let dx = 0, dy = 0, ang = this.ang, cara = this.face; this.dy = 0; this.cambia = 0;
     if (o) { o.t += dt; const C = this.A.clips[o.c]; if (!C.l && o.t > o.d + 0.12) this.orden = null; else this.pon(o.c, C.l ? o.t / C.d : o.t / o.d); }
     if (!this.orden) this.estado(s, f, null, Math.abs(this.x - x0));
@@ -32,12 +33,17 @@ export class VistaBronca extends Vista {
     // Quien sale muy fuerte va dando vueltas sobre la barriga
     const v = Math.hypot(f.vx, f.vy); if (f.e === 'vuela' && !this.suelto && f.hs <= 0 && v > 1150) this.gira += dt * Math.min(16, v / 110) * (f.vx < 0 ? -1 : 1); else this.gira = f.e === 'vuela' && f.hs <= 0 ? this.gira * Math.exp(-dt * 7) : 0;
     if (this.gira) { ang += this.gira; dx += Math.sin(this.gira) * 48; dy += Math.cos(this.gira) * 48 - 48; }
+    // Movimiento por encima de los dibujos: se inclina al correr y saltar, se estira al subir y respira parado
+    const libre = !this.suelto && f.hs <= 0, tira = libre && ['anda', 'corre', 'salto', 'aterriza', 'quieto', 'rueda'].includes(f.e) ? lim(f.vx, -1000, 1000) / 1000 * (f.e === 'salto' ? 0.13 : 0.1) : 0; this.inc += (tira - this.inc) * (1 - Math.exp(-dt * 13)); if (f.e !== 'golpe') ang += this.inc; this.vuelta *= Math.exp(-dt * 20);
+    const sq = this.sq + (libre && f.e === 'salto' ? -Math.min(0.07, Math.abs(f.vy) / 22000) : libre && f.e === 'quieto' ? Math.sin(this.t * 3.4) * 0.011 : 0), gx = 1 - this.vuelta * 0.4;
     const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) && !this.suelto ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(4.5, 1 + f.hs * 0.25) : f.ca > 4 && f.e === 'golpe' ? Math.sin(this.t * 90) * Math.min(1.8, f.ca / 28) : 0, K = this.k;
-    this.im.setPosition(this.x + T + dx, this.y + dy).setScale(K * cara * (1 + this.sq), K * (1 - this.sq)).setRotation(ang);
+    this.im.setPosition(this.x + T + dx, this.y + dy).setScale(K * cara * (1 + sq) * gx, K * (1 - sq)).setRotation(ang);
     const luz = this.luz > 0 || (f.ca > 8 && f.e === 'golpe' && Math.floor(this.t * 14) % 2), c = luz ? 0xffffff : this.prov ? this.sil : f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : f.fue > 0 && Math.floor(this.t * 8) % 2 ? 0xffc9a0 : 0xffffff, modo = luz || this.prov ? 1 : 0; if (this.luz > 0) this.luz -= dt;
-    if (this.tin !== c || this.modo !== modo) { this.tin = c; this.modo = modo; this.im.clearTint(); if (modo) this.im.setTintFill(c); else if (c !== 0xffffff) this.im.setTint(c); }
+    if (this.tin !== c || this.modo !== modo) { this.tin = c; this.modo = modo; this.im.clearTint(); if (modo) this.im.setTintFill(c); else if (this.ropa) this.im.setTint(this.ropa); else if (c !== 0xffffff) this.im.setTint(c); }
     const al = this.apagado ? 0.25 : f.inv > 14 && ['salto', 'quieto', 'anda', 'corre', 'baja'].includes(f.e) && Math.floor(this.t * 14) % 2 ? 0.55 : 1; this.im.setAlpha(al);
     this.borde?.forEach(b => b.setDepth(this.im.depth - 0.005).setPosition(this.im.x + b.x0, this.im.y + b.y0).setScale(this.im.scaleX, this.im.scaleY).setRotation(ang).setAlpha(al));
+    // El dibujo anterior se deshace debajo del nuevo: el paso de uno a otro no da saltos
+    if (this.mez > 0) { this.mez -= dt / 0.085; const p = this.pre; if (this.mez <= 0) p.setVisible(false); else { p.setVisible(true).setPosition(this.im.x, this.im.y).setScale(this.im.scaleX, this.im.scaleY).setRotation(ang).setDepth(this.im.depth - 0.004).setAlpha(al * this.mez * 0.85); if (modo) p.setTintFill(c); else if (this.ropa) p.setTint(this.ropa); else p.clearTint(); } }
     if (suelo === null || f.e === 'cuelga' || f.e === 'trepa') this.som.setAlpha(0); else { const h = Math.min(1, Math.max(0, -this.y - suelo) / 260); this.som.setPosition(this.x, 1 - suelo).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6); }
     if (this.tag) this.tag.setPosition(this.x, this.y - 112 - (f.lo ? 34 : 0));
   }
