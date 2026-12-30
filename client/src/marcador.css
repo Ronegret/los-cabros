@@ -169,3 +169,6 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 @media(max-aspect-ratio:9/10){.prueba{top:max(27vh,270px);width:88vw}}
 @media(prefers-reduced-motion:reduce){.prueba{animation:none}}
 @media(max-aspect-ratio:9/10){[data-modo=bronca] .big{top:max(32vh,215px);font-size:clamp(44px,15vw,90px)}}
+/* Consejos del móvil: fuera de la fiesta y, en vertical, por encima de la pelea */
+.facil.sin-poder .pista{display:none}
+@media(max-aspect-ratio:9/10){[data-modo=bronca] .facil .pista{bottom:min(400px,60vh)}.mk.bronca .cuenta .n{top:calc(var(--u)*-.7)}}
