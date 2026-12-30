@@ -1,6 +1,7 @@
 // Rivales de la máquina en la arena: miran el estado y pulsan los mismos botones que una persona. Nivel 1 a 3.
 import { BTN } from '../config.js';
 import { ESCENARIOS, LUCHADOR, COSAS } from './datos.js';
+import { pensar } from './fiesta.js';
 import { vivo, borde, cubierto, enActo, amigo } from './motor.js';
 const N = { 1: { ve: 24, cubre: 0.22, combo: 0.35, ataca: 0.4, ritmo: 22 }, 2: { ve: 13, cubre: 0.5, combo: 0.7, ataca: 0.7, ritmo: 11 }, 3: { ve: 7, cubre: 0.75, combo: 0.95, ataca: 0.9, ritmo: 5 } };
 export const mente = (sem = 1) => ({ sem: (sem | 0) || 1, cola: [], ult: 0, esp: 0, vio: '', anda: 0, obj: -1, cam: 0 });
@@ -22,6 +23,7 @@ export function piensa(s, i, m, nivel = 2) {
     if (f.vy < 100 && f.y < (lejos > 9000 ? 9000 : 1500) && !(m.ult & (BTN.JUMP | BTN.SPEC))) { if (!f.sa) return toca(casa | BTN.JUMP, 3); if (f.y < -5500 && !(f.re & 1) && !(lejos < 5000 && f.y > -12000)) return toca(casa | BTN.U | BTN.SPEC, 3); if (lejos > 14000 && !f.da) return toca(casa | BTN.DASH, 2); }
     return sal(casa);
   }
+  if (s.fi && f.e !== 'golpe') return pensar(s, f, m, nivel, toca, sal, () => azar(m)); if (s.fi) return sal(0);
   // A por quién: el más cercano, con preferencia por el que más debe
   if (--m.cam <= 0 || !s.a[m.obj] || !vivo(s.a[m.obj]) || s.a[m.obj].e === 'baja' || enActo(s, s.a[m.obj])) { let mejor = 1e9; m.obj = -1; m.cam = 50 + Math.floor(azar(m) * 90); for (const r of s.a) if (r.eq !== f.eq && vivo(r) && r.e !== 'baja' && !enActo(s, r)) { const c = Math.abs(r.x - f.x) + Math.abs(r.y - f.y) * 1.4 - r.pc * 6 + azar(m) * 9000; if (c < mejor) { mejor = c; m.obj = r.i; } } }
   const r = s.a[m.obj]; if (!r) return sal(0);

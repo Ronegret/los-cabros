@@ -9,6 +9,7 @@ import { Online, Local, store } from './net.js';
 import { MODES } from '../../shared/modes.js';
 import { loadManifest } from './assets.js';
 import { unlock, play, sfx } from './audio.js';
+import { input } from './input.js';
 import { Fluidez } from './fluidez.js';
 import { llenaMovil, despierta } from './ayuda.js';
 import { entrada } from './lucha/entrada.js';
@@ -65,9 +66,10 @@ async function duelo(ch, level, donde = 'bar') {
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la arena nueva: tu cabro, los rivales y a pelear
-async function arena(ch, rivales, level, esc = 'azotea', eq = null) { // eq: equipo de cada uno, tú el primero
+async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0) { // eq: equipo de cada uno, tú el primero. fiesta: las tres pruebas en vez de la pelea
+  input.fiesta = fiesta;
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'bronca'); await n.ask('char', ch); pid = r.pid;
-  for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); if (eq) { const R = n.room, va = R.start.bind(R); R.start = id => { va(id); R.sim.o.eq = Object.fromEntries(R.members.map((m, i) => [m.pid, eq[i]])); }; } const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
+  for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); if (eq || fiesta) { const R = n.room, va = R.start.bind(R); R.start = id => { va(id); if (eq) R.sim.o.eq = Object.fromEntries(R.members.map((m, i) => [m.pid, eq[i]])); R.sim.o.fiesta = fiesta; }; } const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
 }
 async function act(a, d) {
   if ((window.__DUELO__ || window.__ARENA__) && ['lobby', 'modalidad'].includes(a)) return home();
