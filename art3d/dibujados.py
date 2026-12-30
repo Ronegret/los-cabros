@@ -24,6 +24,15 @@ CLAVES = {
     'barrigazo': '0 2|4|7', 'pausa': '0 2|3|6', 'machaca': '0|2 4 7|11', 'panzazo': '1|3|7',
     'guantazo': '0|2|5', 'soplahumo': '0 2|4|6', 'juguete': '1|2|4'}
 
+# Dibujos de más, en la carpeta extra/: van entre los otros (con +) o hacen clips nuevos. Solo se usan si ese cabro los tiene todos.
+# clip: (fotogramas por tramos, segundos, bucle). La mano se toma del último dibujo normal del que se parte (=)
+EXTRA = {
+    'directo': ('directo_00 +directo_impulso=directo_00|directo_02|+directo_final=directo_02 directo_04', None, None),
+    'cabezazo': ('cabezazo_00|cabezazo_02|+cabezazo_final=cabezazo_02 cabezazo_03', None, None),
+    'levanta': ('+levanta_sentado=levanta_01 +levanta_rodilla=levanta_02 levanta_04', None, None),
+    'danocara': ('+dano_cara=dano_00 dano_02', .3, 0), 'danobarriga': ('+dano_barriga=dano_00 dano_02', .3, 0),
+    'frenazo': ('+dash_frenazo=dano_02', .12, 0), 'empuja': ('+dosmanos_impulso=dosmanos_04|+dosmanos_final=dosmanos_03|dosmanos_04', .4, 0), 'baile': ('+baile_1=dano_02 +baile_2=dano_02 +baile_3=dano_02', 1, 1)}
+
 N = 720
 def claves(c):
     v = CLAVES[c]
@@ -87,4 +96,12 @@ if __name__ == '__main__':
             k = f'{c}_{i:02d}'; dx, dy = ajuste.get(k, (0, 0)); o = encaja(im, dx, dy); o.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = meta[k]
             g = caja(alfa(Image.open(f'{src}/{k}.png'))); d = caja(alfa(o)); print(k, 'guía', *g, '| dibujo', *d)
         clips[c] = dict(n=len(K), p=p)
+    for c, (q, d, l) in EXTRA.items():
+        T = [t.split() for t in q.split('|')]; F = sum(T, []); ruta = lambda f: f'{dib}/extra/{f[1:].split("=")[0]}.png' if f[0] == '+' else f'{dib}/{f}.png'
+        if not all(os.path.exists(ruta(f)) for f in F): print(c, 'sin todos los extra'); continue
+        L = []
+        for f in F: k = f.split('=')[-1]; n = f[1:].split('=')[0] if f[0] == '+' else f; L.append((encaja(Image.open(ruta(f)), *ajuste.get(n, (0, 0))), meta[k]))
+        for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
+        for j, (im, m) in enumerate(L): im.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = m
+        clips[c] = dict(n=len(L), p=tuple(map(len, T)) if len(T) > 1 else None, **(dict(d=d, l=l) if d else {})); print(c, 'con extra:', len(L))
     json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
