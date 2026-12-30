@@ -183,3 +183,11 @@
 .dureza { position: relative; z-index: 2; pointer-events: auto; }
 @media (max-height: 460px) and (orientation: landscape) { .carteles { max-width: 94vw; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cartel, .modo .inf { min-width: 0; } .modo .inf { grid-template-columns: minmax(0, 1fr); } .cartel .dureza { font-size: 12px; } }
 .ops { display: flex; justify-content: center; gap: max(6px, 14 * var(--u)); } .ops:empty { display: none; } .ops .dureza { white-space: nowrap; }
+.eligeduelo .nivel { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (max-height: 480px) { .eligeduelo .dos span { display: none; } .eligeduelo { gap: 7px; } .eligeduelo h1 img { height: 15vh; } .eligeduelo .dos img { height: 27vh; } .eligeduelo .nivel { gap: 7px; } .eligeduelo .btn { padding-block: 5px; font-size: 16px; } }
+/* La fiesta: sin escenarios ni equipos que elegir; se enseñan las tres pruebas */
+.eligearena .juego .fila > span { display: none; } .eligearena .pruebas { display: none; list-style: none; margin: 0; padding: 0; gap: clamp(8px, 1.6vw, 18px); width: 100%; justify-content: center; }
+.eligearena.fiesta .lugares, .eligearena.fiesta .eqs, .eligearena.fiesta [data-eq] { display: none; } .eligearena.fiesta .pruebas { display: flex; }
+.eligearena .pruebas li { flex: 0 1 230px; min-width: 0; aspect-ratio: 1.9; display: flex; align-items: end; justify-content: center; border: var(--linea); border-radius: 8px; background-size: cover; background-position: center; overflow: hidden; } .eligearena .pruebas b { width: 100%; padding: 3px 4px; background: var(--papel); color: var(--tinta); text-align: center; font-size: clamp(14px, 2.6vh, 20px); line-height: 1.15; border-top: var(--linea); }
+@media (max-height: 480px) { .eligearena { padding-top: 6px; gap: 6px; } .eligearena .logo, .eligearena > img { height: 34px; width: auto; } .eligearena h1, .eligearena h2 { display: none; } .eligearena .dos img { height: 21vh; } .eligearena .lugares img { aspect-ratio: 4.4; } .eligearena .pruebas li { aspect-ratio: auto; background-image: none !important; } }
+.eligearena .fila .btn { flex: none; width: auto; } @media (max-height: 480px) { .eligearena .fila .btn { padding-inline: 10px; } } @media (max-width: 480px) { .eligearena .pruebas li { aspect-ratio: 1.1; } }

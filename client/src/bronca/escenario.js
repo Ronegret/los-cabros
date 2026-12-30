@@ -19,6 +19,7 @@ export class Escenario {
     const B = this.B = ESCENARIOS[esc].barriles; if (B) this.foco = g.add.image(0, -B.y - 60, 'e_luz').setTint(0xff4030).setBlendMode(1).setScale(1.3).setAlpha(0).setDepth(-9);
   }
   sacude() {}
+  fin() { for (const o of [this.cielo, this.lejos, this.bajo, this.casa, this.rueda, this.brillo, this.foco, ...this.luz, ...(this.cabinas || [])]) o?.destroy(); }
   aviso(k, lado) { this.avisa = k === 'noria' ? 6 : 1.6; this.lado = lado; }
   // Lo que se mueve en la pelea: k es lo que falta para el siguiente paso, igual que en los cabros
   mueve(s, k) {

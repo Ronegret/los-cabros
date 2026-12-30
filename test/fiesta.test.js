@@ -1,0 +1,45 @@
+// La fiesta: tres pruebas con el motor de la arena
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { crea, paso, huella, pone } from '../shared/bronca/motor.js';
+import { DEBEN, REGLAS, PRUEBAS, orden } from '../shared/bronca/fiesta.js';
+import { BroncaSim, Sesion } from '../shared/bronca/red.js';
+import { mente, piensa } from '../shared/bronca/cpu.js';
+import { BTN } from '../shared/config.js';
+
+const ids = ['rodrigo', 'charles', 'rodrigo', 'charles', 'rodrigo'];
+const corre = (s, n, b = [], ev = []) => { for (let i = 0; i < n; i++) paso(s, b, ev); return ev; };
+const fiesta = (n = 3, i = 0) => { const s = crea(ids.slice(0, n), 'azotea', 5, null, 1); if (i) { s.fi.i = i - 1; s.fase = 'corte'; s.ft = 1e6; paso(s, []); } while (s.fase !== 'lucha') paso(s, []); s.fi.sg = 1e9; return s; };
+const quieto = (f, x) => Object.assign(f, { x, y: 0, g: 1, inv: 0, vx: 0, vy: 0 });
+
+test('todos empiezan debiendo lo mismo y cada prueba sale en su escenario', () => {
+  const s = crea(ids, 'azotea', 1, null, 1); assert.ok(s.a.every(f => f.deu === DEBEN)); assert.equal(s.esc, PRUEBAS[0].esc); corre(s, REGLAS - 5); assert.equal(s.fase, 'intro');
+  PRUEBAS.forEach((p, i) => assert.equal(fiesta(3, i).esc, p.esc));
+});
+test('la cuenta pasa al tocar, no vuelve al momento, y a quien le explota paga 20', () => {
+  const s = fiesta(3); quieto(s.a[0], 0); quieto(s.a[1], 2000); quieto(s.a[2], 30000); Object.assign(s.fi, { de: 0, q: 400, cd: 0 }); const ev = corre(s, 10); assert.equal(s.fi.de, 1); assert.equal(ev.filter(e => e.t === 'pasa').length, 1);
+  quieto(s.a[0], -30000); const antes = s.a[1].deu; s.fi.q = 1; const e2 = corre(s, 3); assert.ok(e2.some(e => e.t === 'explota' && e.p === 1)); assert.ok(s.a[1].deu - antes >= 20 && s.a[1].deu - antes <= 21);
+});
+test('una jarra quita 5 y la petaca 15, y nunca se debe menos de cero', () => {
+  for (const [k, n] of [['jarra', 5], ['petaca', 15]]) { const s = fiesta(2, 1); quieto(s.a[0], 0); quieto(s.a[1], 30000); pone(s, k, 0, 9000).ve = 400; corre(s, 60); assert.equal(s.a[0].deu, DEBEN - n); s.a[0].deu = 2; quieto(s.a[0], 0); pone(s, k, 0, 9000).ve = 400; corre(s, 60); assert.equal(s.a[0].deu, 0); }
+});
+test('un barril que rueda suma 10 aunque te cubras, y saltando no te da', () => {
+  for (const [b, debe] of [[[0], 110], [[BTN.DASH], 110], [null, 100]]) {
+    const s = fiesta(2, 2); quieto(s.a[0], 0); quieto(s.a[1], -35000); const o = pone(s, 'barril', 16000, 0); Object.assign(o, { on: 1, bo: 1, vx: -420, ro: 520, q: 1 });
+    for (let i = 0; i < 50; i++) { if (!b) Object.assign(s.a[0], { y: 14000, vy: 0, g: 0 }); paso(s, b || []); } assert.equal(s.a[0].deu, debe);
+  }
+});
+test('caerse cuesta 10 y no quita vidas', () => {
+  const s = fiesta(3, 1), vi = s.a[0].vi; Object.assign(s.a[0], { x: 60000, y: -39000, g: 0, vy: -900 }); corre(s, 200); assert.equal(s.a[0].deu, DEBEN + 10); assert.equal(s.a[0].vi, vi);
+});
+test('cinco navegadores con retraso acaban igual que el servidor, y gana quien menos debe', () => {
+  const S = new BroncaSim('azotea', { semilla: 9 }); S.o.fiesta = 1; ids.forEach((c, i) => S.addPlayer(i + 1, i % 2, c)); const red = [], viaje = (ida, f) => red.push([t + ida, f]); let t = 0;
+  const C = ids.map((_, i) => { const c = new Sesion({ manda: d => viaje(2 + i, () => S.input(i + 1, d)), suceso: () => {}, retraso: 1 }); c.pid = i + 1; c.m = mente(i * 11 + 3); return c; });
+  for (t = 0; t < 60 * 260 && !S.done; t++) { for (let k = 0; k < red.length;) if (red[k][0] <= t) red.splice(k, 1)[0][1](); else k++; S.step(); if (t % 2 === 0) { const p = S.paquete(); C.forEach((c, i) => viaje(2 + i, () => c.llega(structuredClone(p), c.pid))); } for (const c of C) if (c.s) c.tic(piensa(c.s, c.lado, c.m, 2)); }
+  for (const c of C) assert.equal(c.fallos || 0, 0, 'huellas'); assert.ok(S.done); const R = S.result(), D = R.rows.map(q => q.paga); assert.equal(R.winner, R.rows[0].pid); assert.deepEqual(D, [...D].sort((a, b) => a - b)); assert.ok(R.rows.every(q => q.fiesta === 1));
+});
+test('si alguien se va con la cuenta encima la fiesta sigue y termina', () => {
+  const S = new BroncaSim('azotea', { semilla: 4 }); S.o.fiesta = 1; ids.slice(0, 3).forEach((c, i) => S.addPlayer(i + 1, 0, c)); const m = [1, 2, 3].map(mente); let fuera = false, t = 0;
+  for (; t < 60 * 260 && !S.done; t++) { if (!fuera && S.s?.fi?.de === 0) { S.removePlayer(1); fuera = true; } if (S.s) S.s.a.forEach((f, i) => { if (!f.ido) S.input(i + 1, [S.s.n + 1, piensa(S.s, i, m[i], 2)]); }); S.step(); }
+  assert.ok(fuera && S.done); assert.notEqual(S.result().winner, 1); assert.ok(!orden(S.s).some(f => f.i === 0));
+});

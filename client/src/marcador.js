@@ -22,13 +22,13 @@ export function marcaArena(who, s, pid) {
   return `<div class="mk${input.bronca ? ' bronca' : ''}"><div class="posa min"></div>${MIO}<div class="cuentas">${s.p.map((p, i) => { const q = who(p.id), e = q && eq(q), corte = i && e !== undefined && e !== null && e !== eq(who(s.p[i - 1].id) || q) ? '<i class="corte cx">VS</i>' : ''; return q ? `${corte}<div class="cuenta${p.id === pid ? ' yo-soy' : ''}" data-a="${p.id}" style="--c:${EQ[e] || tono(q)}"><img class="cara" src="${dibujada(cid(q)) || cara(cid(q))}" alt=""><div class="n">${esc(mote(q))}</div><div class="e"></div><div class="vidas"></div><span class="trg"></span><div class="ki"><i></i></div></div>` : ''; }).join('')}</div></div><div class="arma cx"></div>`;
 }
 export function pintaArena(ui, mk, s, clock) {
-  txt(mk.querySelector('.posa'), s.v.cd > 0 ? '' : clock(s.v.t));
+  txt(mk.querySelector('.posa'), s.v.cd ? '' : clock(s.v.t)); mk.querySelector('.posa').style.visibility = s.v.cd < 0 ? 'hidden' : '';
   for (const p of s.p) {
     const el = mk.querySelector(`[data-a="${p.id}"]`); if (!el) continue;
     const n = Math.round(p.u.pct), ki = p.m[13], c = el.classList, e = el.querySelector('.e');
     if (n > (el.n || 0)) { c.remove('sube'); void e.offsetWidth; c.add('sube'); } el.n = n;
-    txt(e, p.s === 2 ? 'PAGADO' : `${n} €`); c.toggle('m2', n >= 60 && n < 110); c.toggle('m3', n >= 110 && p.s !== 2); c.toggle('fuera', p.s === 2);
-    if (el.v !== p.u.lives) { el.v = p.u.lives; el.querySelector('.vidas').innerHTML = chapas(p.u.lives, 3); }
+    txt(e, p.s === 2 ? 'PAGADO' : `${n} €`); c.toggle('m2', !p.u.fi && n >= 60 && n < 110); c.toggle('m3', p.u.fi ? p.u.fi === 2 : n >= 110 && p.s !== 2); c.toggle('fi', !!p.u.fi); c.toggle('fuera', p.s === 2);
+    if (el.v !== p.u.lives) { el.v = p.u.lives; el.querySelector('.vidas').innerHTML = p.u.fi ? '' : chapas(p.u.lives, 3); }
     x(el.querySelector('.ki i'), ki / KI_MAX); el.querySelector('.ki').classList.toggle('lleno', ki >= 99.5);
     trago(el.querySelector('.trg'), ui.r.members.find(m => m.pid === p.id), p);
   }
@@ -72,7 +72,7 @@ const gano = (modo, c) => (modo === 'bronca' && has(`lucha/busto/${c}.webp`) ? a
 const nom = m => (input.trajes?.get(m.pid)?.nom && m.bot ? input.trajes.get(m.pid).nom : m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const linea = m => { const t = CABROS[cid(m)].pelea?.trago; return `${t && m.drinks ? n1(Math.round(m.drinks), ...(t.cuenta || ['trago', 'tragos'])) : n1(Math.round(m.drinks || 0), 'trago', 'tragos')}, ${n1(Math.round(m.deaths || 0), 'caída', 'caídas')}`; };
 function datos(R) {
-  const lugar = MODES[R.mode].stages.find(q => q.id === R.level)?.name || '', min = Math.max(1, Math.round(R.time / 60)), filas = [...R.rows].reverse(), gana = R.rows.find(q => q.pid === R.winner), paga = R.rows.find(q => q.pid === R.paga);
+  const lugar = R.rows[0]?.fiesta ? 'La fiesta' : MODES[R.mode].stages.find(q => q.id === R.level)?.name || '', min = Math.max(1, Math.round(R.time / 60)), filas = [...R.rows].reverse(), gana = R.rows.find(q => q.pid === R.winner), paga = R.rows.find(q => q.pid === R.paga);
   return { sub: `${lugar}. ${n1(R.rows.length, 'cabro', 'cabros')}. ${n1(min, 'minuto', 'minutos')}.`, filas, gana, paga, eq: gana && gana.eq !== undefined ? gana.eq : null, total: R.rows.reduce((a, r) => a + Math.round(r.paga || 0), 0) };
 }
 // Quien gana, en cómic: retrato con la jarra si lo tiene y, si no, de cuerpo entero

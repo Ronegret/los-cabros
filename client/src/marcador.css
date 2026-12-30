@@ -160,3 +160,11 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 .banca em{position:absolute;top:calc(var(--u)*2.5);font:400 max(11px,calc(var(--u)*1.4))/1.1 Anton,Impact,sans-serif;color:#8dff7a;-webkit-text-stroke:3px #240F08;paint-order:stroke fill}.banca.i em{left:calc(var(--u)*5.2)}.banca.d em{right:calc(var(--u)*5.2)}
 .banca.fuera img{filter:grayscale(1) brightness(.6)}.banca.fuera em{color:#FF9A6A}.banca:not(.lista):not(.fuera) img{filter:brightness(.75)}
 @media(max-aspect-ratio:9/10){.banca{top:78px;height:26px;width:40vw}.banca.i{left:2vw}.banca.d{right:2vw}.banca img{width:26px;height:26px}.banca .vaso{top:4px;height:10px;width:26vw}.banca.i .vaso{left:28px}.banca.d .vaso{right:28px}.banca em{top:14px}.banca.i em{left:34px}.banca.d em{right:34px}.mk.duelo.par .mio{top:112px}}
+/* La fiesta: cartel de cada prueba y recuento */
+.prueba{position:absolute;left:50%;top:clamp(74px,24vh,210px);transform:translateX(-50%);width:max-content;max-width:min(88vw,560px);box-sizing:border-box;padding:12px 26px 16px;text-align:center;background:#FFF0D8;color:#240F08;border:4px solid #240F08;border-radius:12px;box-shadow:0 6px 0 #240F08;animation:cae-prueba .28s cubic-bezier(.2,1.3,.4,1) both;z-index:3}
+.prueba[hidden]{display:none}.prueba small{display:block;font-size:16px;font-weight:700}.prueba b{display:block;font-weight:400;font-size:clamp(30px,6.4vh,54px);line-height:1.15;color:#C8321C}.prueba p{margin:4px 0 0;font-size:clamp(16px,2.6vh,21px);line-height:1.35;font-weight:600;text-wrap:balance}
+.prueba.recuento{animation-delay:.75s}.prueba.recuento b{font-size:clamp(24px,4.6vh,38px)}.prueba ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;min-width:min(70vw,300px)}.prueba li{display:flex;justify-content:space-between;gap:28px;font-size:clamp(18px,3.2vh,26px);font-weight:700;padding:1px 10px;border-radius:6px}.prueba li i{font-style:normal}.prueba li.tuya{background:#FFD98A}.prueba li.peor i{color:#C8321C}
+@keyframes cae-prueba{from{transform:translate(-50%,-40px);opacity:0}}
+@media(max-height:460px){.prueba{top:62px;padding:6px 20px 9px}.prueba ol{gap:0}}
+@media(max-aspect-ratio:9/10){.prueba{top:max(27vh,270px);width:88vw}}
+@media(prefers-reduced-motion:reduce){.prueba{animation:none}}
