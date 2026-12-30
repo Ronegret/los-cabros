@@ -13,7 +13,7 @@ function pon(id, n = 1, dx = 0) { const s = crea(id, 5), q = etapa(id).sec; ['ro
 const corre = (s, n, f = () => 0, ev = []) => { for (let i = 0; i < n && s.se < 2; i++) paso(s, s.a.map((p, j) => f(p, j, i)), ev); return ev; };
 test('hay cuatro escondidos, uno por etapa y ninguno preso de un jefe', () => { assert.deepEqual(nom(ESCONDIDOS.map(q => CHARACTERS.findIndex(c => c.id === q.id))).sort(), ['migue', 'peter', 'polonio', 'vegano']); for (const q of ESCONDIDOS) assert.ok(!ETAPAS.some(e => e.libera === q.id)); });
 // Va hasta la campana y le da
-const toco = (s, q, mal = 0) => p => { if (s.su <= ensena(s)) return 0; const j = (melodia(s)[s.sp & 7] + mal) % 3, x = q.o[j] * 100 - 3600, d = x - p.x; if (Math.abs(d) > 700) return d > 0 ? BTN.R : BTN.L; if (p.f < 0) return s.n % 8 ? 0 : BTN.R; return s.n % 30 === 0 ? BTN.ATK : 0; };
+const toco = (s, q, mal = 0) => p => { if (s.su <= ensena(s)) return 0; const j = (melodia(s)[s.sp & 7] + mal) % 3, x = q.o[j] * 100 - 3600, d = x - p.x; if (Math.abs(d) > 1300) return d > 0 ? BTN.R : BTN.L; if (p.f < 0) return s.n % 8 ? 0 : BTN.R; return s.n % 30 === 0 ? BTN.ATK : 0; };
 test('Migue: repetir la melodía lo libera; fallar la repite y no hacer nada no gana', () => {
   let [s, q] = pon('barrio'); corre(s, 4000, toco(s, q)); assert.equal(s.se, 2); [s, q] = pon('barrio'); const ev = corre(s, 2500, toco(s, q, 1)); assert.equal(s.se, 1); assert.ok(ev.some(e => e.t === 'campana' && !e.n)); [s] = pon('barrio'); corre(s, 2500); assert.equal(s.sp, 0);
 });
