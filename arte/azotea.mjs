@@ -1,7 +1,7 @@
 // Pasa a webp las capas de arte/azotea.py con el navegador (usa la letra del juego)
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright'), E = process.argv[3] || 'azotea', D = E === 'azotea' ? process.argv[2] : `${process.argv[2]}/${E}`, L = new URL('../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2', import.meta.url), S = new URL(`../client/assets/arena/${E}/`, import.meta.url);
+const { chromium } = createRequire(import.meta.url)('playwright'), E = process.argv[3] || 'azotea', D = E === 'azotea' ? process.argv[2] : `${process.argv[2]}/${E}`, L = new URL('../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2', import.meta.url), S = new URL(`../client/assets/lucha/${E}/`, import.meta.url);
 const b = await chromium.launch(), letra = (await readFile(L)).toString('base64');
 await mkdir(S, { recursive: true });
 for (const n of (await readdir(D)).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))) {
