@@ -23,8 +23,8 @@ await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => do
 
 // El lienzo se dibuja a la densidad real de la pantalla (hasta x2) y se escala por CSS. Si el aparato no llega, baja sola
 // Modos con motor propio: su pantalla y su sesión online
-const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa] };
-const PELEAS = ['juego', ...Object.values(NUEVOS).map(q => q[0])], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
+const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa] };
+const PELEAS = ['juego', ...new Set(Object.values(NUEVOS).map(q => q[0]))], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { antialias: true, antialiasGL: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
@@ -37,7 +37,7 @@ const resize = () => {
 fluidez.alCambiar = k => { resize(); const g = game.scene.getScene('juego'); if (g?.zoomNow) g.zoomNow *= k; }; game.events.on('poststep', (_, ms) => { if (PELEAS.some(k => game.scene.isActive(k)) && !document.hidden) fluidez.mide(ms); }); window.__fluidez = fluidez;
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passive: true });
-game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false); for (const [k, S] of Object.values(NUEVOS)) game.scene.add(k, S, false);
+game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false); for (const [k, S] of new Map(Object.values(NUEVOS))) game.scene.add(k, S, false);
 
 const ui = new UI(document.getElementById('ui'), act);
 const scene = (on, d) => { for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
@@ -73,8 +73,8 @@ async function enter(Kind, ev, data) {
   return true;
 }
 // Página de prueba del duelo nuevo: sin lobby, de la elección a la pelea
-async function duelo(ch, level, donde = 'bar') {
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
+async function duelo(ch, level, donde = 'bar', par = false) {
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', par ? 'parejas' : 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !par; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la arena nueva: tu cabro, los rivales y a pelear
 async function arena(ch, rivales, level, esc = 'azotea', eq = null) { // eq: equipo de cada uno, tú el primero
@@ -102,9 +102,9 @@ async function act(a, d) {
     case 'cerrado': ui.layer(); if (result) ui.result(result, pid); return;
     case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
-    case 'aprender': { await net.ask('mode', 'lucha'); if (room.members.length < 2) await net.ask('bot', {}); net.escuela = true; const r = await net.ask('start', d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
+    case 'aprender': { await net.ask('mode', 'lucha'); await net.ask('doble', false); if (room.members.length < 2) await net.ask('bot', {}); net.escuela = true; const r = await net.ask('start', d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
     case 'empezar': net.escuela = false; // sin interrupción: sigue abajo
-    case 'lobby': case 'mode': case 'dif': case 'reparto': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
+    case 'lobby': case 'mode': case 'dif': case 'reparto': case 'doble': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
   }
 }
 

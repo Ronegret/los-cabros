@@ -76,3 +76,9 @@ test('arena por equipos: al azar quedan repartidos y contra la máquina las pers
   const z = await sala(2, 'bronca'); await z.H('a', 'lobby'); await z.H('a', 'bot', {}); await z.H('a', 'bot', {}); await z.H('a', 'reparto', 'maquina'); await z.H('b', 'ready', true); await z.H('a', 'start', 'azotea'); for (const m of z.members) assert.equal(z.eqs[m.pid], m.bot ? 1 : 0);
   await z.H('a', 'lobby', 'modo'); await z.H('a', 'reparto', 'todos'); await z.H('a', 'start', 'azotea'); assert.equal(z.eqs, null);
 });
+
+test('duelo por parejas: se elige en la sala, solo el Host, y las sesiones se enteran', async () => {
+  const r = await sala(3, 'lucha'); assert.ok((await r.H('b', 'doble', true)).error); assert.ok((await r.H('a', 'doble', true)).ok); r.got.length = 0; assert.ok((await r.H('a', 'start', 'playa')).ok);
+  assert.equal(r.mode, 'lucha'); assert.equal(r.got.find(q => q[1] === 'level')[2].mode, 'parejas'); ticks(r, 5 * TICK); assert.ok(r.sim.s.eq); assert.equal(r.sim.orden.length, 2);
+  await r.H('a', 'lobby', 'modo'); await r.H('a', 'doble', false); await r.H('a', 'start', 'bar'); ticks(r, 5 * TICK); assert.ok(!r.sim.s.eq);
+});

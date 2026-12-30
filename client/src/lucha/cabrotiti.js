@@ -107,7 +107,7 @@ const tactil = matchMedia('(pointer: coarse)').matches;
 // «¡Hazle un CABROTITI!» y la jarra que se vacía en ms. mio: juega aquí el que gana, y se le dice qué pulsar
 export function cuentaAtras(g, v, r, ms = 5500, mio = true, tecla = 'L') {
   const C = new Cabrotiti(g.X, pega(g)), J = C.cuenta(mio ? '¡HAZLE UN…' : `${nombres[v.id].toUpperCase()} PREPARA SU…`, mio && tecla ? (tactil ? 'PULSA ESPECIAL' : `PULSA ${tecla} (ESPECIAL)`) : ''); let q = 1, fuera = false;
-  const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { if (g.dead) return fin(); q -= 16.67 / ms * (g.game.loop.delta / 16.67); if (q > 0) J.pon(q); } }), fin = () => { if (fuera) return; fuera = true; e.remove(); J.fin(); }; return { fin };
+  const t0 = g.time.now, e = g.time.addEvent({ delay: 16, loop: true, callback: () => { if (g.dead) return fin(); q = 1 - (g.time.now - t0) / ms; if (q > 0) J.pon(q); } }), fin = () => { if (fuera) return; fuera = true; e.remove(); J.fin(); }; return { fin };
 }
 // La escena. Al acabar deja el remate puesto (piernas fuera del barril, caja que tiembla) mientras b siga suelto; se quita solo cuando b.suelto pasa a false o al cortar
 export async function cabrotiti(g, a, b, extra) {
