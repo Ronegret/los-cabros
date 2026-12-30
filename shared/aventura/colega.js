@@ -1,12 +1,13 @@
 // El compañero de la máquina: sigue a la persona más cercana y pelea a su lado. También recorre la etapa entera en las pruebas (solo = va él delante).
 import { BTN } from '../config.js';
 import { ahora, baldosa, LUZ } from './decorado.js';
+import { ayuda } from './retos.js';
 import { etapa, ENEMIGOS, vivo, zona, TIRO_E, prensa, PRENSA } from './motor.js';
 export const mente = (n = 1) => ({ r: n * 7919 % 2147483647 || 1, k: 0, b: 0 });
 const az = m => (m.r = (m.r * 16807) % 2147483647) / 2147483647;
 export function piensaCabro(s, pid, m, solo = false) {
   const f = s.a.find(p => p.pid === pid); if (!f || !vivo(f) || s.fase !== 'juega') return 0; let b = 0; const E = etapa(s.et), P = ahora(s), pulsa = k => { if (s.n % 5 < 3) b |= k; }, hacia = d => { b |= d > 0 ? BTN.R : BTN.L; };
-  const caido = s.a.find(p => p.e === 'ko' && p !== f && Math.abs(p.x - f.x) < 50000), guia = solo ? null : s.a.filter(p => p !== f && vivo(p)).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x))[0];
+  const caido = s.a.find(p => p.e === 'ko' && p !== f && Math.abs(p.x - f.x) < 50000), otros = s.a.filter(p => p !== f && vivo(p)), lejos = otros.reduce((a, p) => (p.x > a ? p.x : a), 0) - f.x > 80000, guia = solo ? null : otros.sort((x, y) => (lejos ? y.x - x.x : Math.abs(x.x - f.x) - Math.abs(y.x - f.x)))[0]; // si alguien se ha adelantado mucho, se va con él: si no, la máquina se queda siguiendo a la máquina
   const L = s.en.filter(e => e.hp > 0 && !ENEMIGOS[e.k].quieto && Math.abs(e.x - f.x) < (e.z ? 90000 : 30000) && Math.abs(e.y - f.y) < (e.z ? 22000 : 9000) && (!guia || e.z || Math.abs(e.x - guia.x) < 42000)).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x)), e = L[0], hueco = d => !P.some(q => q.x0 * 100 <= f.x + d * 3400 && q.x1 * 100 >= f.x + d * 3400 && Math.abs(q.y * 100 - f.y) < 800);
   // Peligro cerca: rodar o saltar
   const onda = s.pr.find(p => !p.p && TIRO_E[p.k].suelo && Math.abs(p.x - f.x) < 7600 && Math.sign(f.x - p.x) === Math.sign(p.vx)), viene = s.en.find(q => q.e === 'ataca' && q.k === 'patinete' && Math.abs(q.x - f.x) < 9000) || s.en.find(q => ((q.e === 'embiste' || q.e === 'licua') && q.t > 38 || q.k === 'sandia' && q.e === 'ataca' && (f.x - q.x) * q.f > 0) && Math.abs(q.x - f.x) < 13000), cae = s.pr.find(p => !p.p && p.k === 'cartel' && Math.abs(p.x - f.x) < 4200);
@@ -26,6 +27,11 @@ export function piensaCabro(s, pid, m, solo = false) {
   if ((onda || viene) && f.gr && f.e !== 'golpe') { pulsa(BTN.JUMP); return b | BTN.JUMP & (s.n % 4 ? 0 : -1); }
   if (!f.gr && (onda || viene)) { if (f.vy < 200 && viene) pulsa(BTN.JUMP); else b |= BTN.JUMP; return b; }
   if (cae) { hacia(f.x >= cae.x ? 1 : -1); return b; }
+  const Zr = zona(s), A = Zr?.reto && s.ze < 0 && !(caido && !e) ? ayuda(s, Zr, f) : null, cercano = e && Math.abs(e.x - f.x) < 9000, poste = Zr?.reto && s.en.filter(q => ENEMIGOS[q.k].poste && q.hp > 0).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x))[0];
+  if (A && (A.ya || !cercano)) { // el encargo de la zona
+    const d = A.x - f.x; if (f.ob && Zr.reto.k === 'camion') { hacia(d); return b; } if (Math.abs(d) > 1200) { hacia(d); if (A.y && Math.abs(d) < 12000 && f.gr) pulsa(BTN.JUMP); return b; }
+    if (A.coge) { pulsa(BTN.ATK); return b; } if (A.y) { return f.vy > 0 ? b | BTN.JUMP : b; } if (A.baila && !cercano) { pulsa(BTN.BURLA); return b; } if (A.baila) { if (Math.sign(e.x - f.x) !== f.f) hacia(e.x - f.x); pulsa(BTN.ATK); return b; }
+  } else if (poste && !cercano) { const d = poste.x - f.x; if (Math.abs(d) > 4200) hacia(d); else if (Math.sign(d) !== f.f && Math.abs(d) > 300) hacia(d); if (poste.y > f.y + 4000) { if (Math.abs(d) < 9000 && (f.gr || f.vy < 100)) pulsa(BTN.JUMP); return b | (f.vy > 0 ? BTN.JUMP : 0); } if (Math.abs(d) < 5200) pulsa(BTN.ATK); return b; }
   if (caido && !e) { if (Math.abs(caido.x - f.x) > 2500) hacia(caido.x - f.x); }
   else if (e) {
     const dx = e.x - f.x, ad = Math.abs(dx), alto = e.y - f.y; if (f.ki >= 10000 && ad < 20000 && f.gr && (L.length > 2 || ENEMIGOS[e.k].grande)) { b |= BTN.U; if (Math.sign(dx) !== f.f) hacia(dx); pulsa(BTN.SPEC); return b; }

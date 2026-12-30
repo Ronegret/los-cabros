@@ -10,6 +10,15 @@ def trazo(P,w,c):  # brazo o pierna: tinta por fuera y color por dentro
     return p(d,w=w+2.6)+p(d,w=w,c=c)
 Z={}  # nombre: (caja, dibujo)
 
+# ---------- Megáfono de campaña: trípode, bocina y la cara de Don Promesas en una pegatina ----------
+def megafono(grita):
+    o=''.join(trazo(q,2.6,'#8b8796') for q in ([(0,-20),(-15,0)],[(0,-20),(15,0)],[(0,-24),(1,0)]))+p('M-5 -30 h10 v12 h-10z','#5a5668')
+    k=1.12 if grita else 1
+    b=p('M-20 -42 L-6 -44 L22 -58 L22 -20 L-6 -34 L-20 -34Z','#e8e2d8',2)+p('M-6 -44 L4 -49 L4 -29 L-6 -34Z','#b3223a',1.6)+e(22,-39,5.5,19.5,'#3a1420',2)+e(23,-39,2.6,10,'#b3223a',1.2)+p('M-20 -43 h-5 v10 h5z','#5a5668',1.6)+p('M12 -52 L19 -55 L19 -24 L12 -27Z','#ffcd46',1.2)
+    if grita:b+=p('M33 -52 L42 -58 M35 -39 h11 M33 -26 L42 -20',w=3.4,c='#ffcd46')
+    return o+g(b,f'translate(0 {-39*(1-k):.2f}) scale({k})')
+Z['megafono']=((-36,-76,90,80),megafono(0));Z['megafono2']=((-36,-76,96,80),megafono(1))
+
 # ---------- Croqueta zombi ----------
 def croqueta(piernas,brazos,ojos,boca,gi=0,est=1,extra=''):
     r=random.Random(4);n=26;P=[]

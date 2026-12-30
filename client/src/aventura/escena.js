@@ -6,6 +6,7 @@ import { sfx, play } from '../audio.js';
 import { input, readButtons, tecla, vibra } from '../input.js';
 import { Espectaculo, PODERES, preload as cargaPoderes } from '../espectaculo.js';
 import { ANIM } from '../lucha/anim.js';
+import { ENCARGOS } from '../../../shared/aventura/retos.js';
 import { COSAS } from '../../../shared/cosas.js';
 import { Cabro, Suelto, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon } from './vistas.js';
 import { Mundo, preload as cargaMundo } from './mundo.js';
@@ -74,7 +75,7 @@ export class EtapaScene extends Phaser.Scene {
     if (e.p !== undefined && !v) return;
     switch (e.t) {
       case 'etapa': this.ui.big(this.E.nombre.toUpperCase(), 1700); this.dice(this.E.frase); sfx('check'); break;
-      case 'zona': this.marca.ve(false); if (e.j) { play('boss'); this.ui.big(ENEMIGOS[this.E.zonas[e.k].jefe].nombre, 1800); this.dice(ENEMIGOS[this.E.zonas[e.k].jefe].sub); sfx('rage'); } else { this.ui.big('¡EMBOSCADA!', 900); sfx('down', 1.3); } this.zonaI = e.k; break;
+      case 'zona': this.marca.ve(false); if (e.j) { play('boss'); this.ui.big(ENEMIGOS[this.E.zonas[e.k].jefe].nombre, 1800); this.dice(ENEMIGOS[this.E.zonas[e.k].jefe].sub); sfx('rage'); } else { const R = this.E.zonas[e.k].reto; this.ui.big(R ? ENCARGOS[R.k].titulo : '¡EMBOSCADA!', R ? 1500 : 900); sfx('down', 1.3); } this.zonaI = e.k; break;
       case 'ola': if (e.k > 1) { this.ui.big('¡VIENEN MÁS!', 700); sfx('weapon'); } break;
       case 'sigue': this.ui.big(this.E.limpia, 900); this.marca.ve(true); this.time.delayedCall(4200, () => this.marca?.ve(false)); sfx('win', 1.2, 0.5); break;
       case 'punto': this.mundo.punto(e.k); this.rotulo(x, -120, '¡A SALVO!', '#ffcd46'); X.destello(x + 12, -90, 150, ORO); sfx('check'); break;
@@ -95,6 +96,15 @@ export class EtapaScene extends Phaser.Scene {
       case 'planta': if (v) v.sq = 0.12; if (!cerca) break; X.grieta(x, y, e.g === 2 ? 190 : 120, v ? col : ORO); X.humo(x - 24, y - 4, 40, 0xe8d8cc); X.humo(x + 24, y - 4, 40, 0xe8d8cc); sfx('slam', e.g === 2 ? 0.85 : 1.05); this.sacude(e.g === 2 ? 10 : 6); break;
       case 'cae': v.sq = 0.1; X.humo(x - 18, y - 4, 34, 0xe8d8cc); X.humo(x + 18, y - 4, 34, 0xe8d8cc); sfx('slam', 1.25, 0.6); this.sacude(3); break;
       case 'caeE': if (cerca) { X.humo(x, y - 4, 30 + e.g * 14, 0xe8d8cc); sfx('slam', 1.35 - e.g * 0.25, 0.4 + e.g * 0.15); if (e.g) this.sacude(5); } break;
+      case 'cumplido': X.ui.blanco(180, 0xffffff, 0.5); this.ui.big('¡CUMPLIDO!', 1000); sfx('win'); this.sacude(6); break;
+      case 'ados': X.golpe(x, y + 30, 1, 2, ORO); this.rotulo(x, y - 14, '¡A DOS!', '#ffcd46'); sfx('parry', 1.25, 0.6); this.golpeZ = Math.max(this.golpeZ, 0.03); break;
+      case 'aupa': { X.onda(x, y, 70, 260, 0.4, ORO); X.humo(x, y, 30, 0xe8d8cc); this.rotulo(x, y - 40, '¡AÚPA!', '#8dff7a'); sfx('bounce', 1.15); v.sq = -0.22; const o = this.v.get(e.q); if (o) o.sq = 0.24; break; }
+      case 'calla': X.explota(x, y - 34, 60, ORO); this.rompe('esquirla', x, y - 30, 6); this.rotulo(x, y - 80, '¡A CALLAR!', '#ffcd46'); sfx('crash'); sfx('down', 1.5, 0.5); this.sacude(7); break;
+      case 'carga': X.destello(x, y - 40, 150, ORO); this.rotulo(x, y - 90, '¡DENTRO!', '#8dff7a'); sfx('slam', 1.2, 0.6); sfx('check', 1 + e.n * 0.05); break;
+      case 'paso': X.estrella(x, y - 50, 70, ORO); this.rotulo(x, y - 122, e.n > 1 ? '¡QUÉ ARTE! +2' : '¡BIEN! +1', e.n > 1 ? '#ffcd46' : '#8dff7a'); sfx('check', e.n > 1 ? 1.4 : 1.1); break;
+      case 'compas': if (!e.k) sfx('down', 1.6, 0.35); break;
+      case 'mareaviene': this.rotulo(this.cam.x, -170, '¡SUBE LA MAREA, ARRIBA!', '#8fdcff'); sfx('bell', 1.1, 0.7); break;
+      case 'marea': sfx('water', 0.6, 0.9); this.sacude(6); break;
       case 'toldo': sfx('bounce'); this.mundo.bota(x, y); X.onda(x, y, 60, 240, 0.3, ORO); v.sq = -0.2; break;
       case 'zanja': this.hoyo(x); this.rotulo(lim(x, this.cam.x - 200, this.cam.x + 200), -40, this.E.hoyo, '#ff8a6a'); sfx('down'); if (yo) { this.ui.hurt(); this.sacude(8); } break;
       case 'zanjaE': this.rotulo(x, -30, this.E.hoyo, '#8dff7a'); this.hoyo(x); sfx('down', 1.4); break;

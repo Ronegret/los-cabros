@@ -16,6 +16,7 @@ class Obra {
   ch(x, y, n = 5, paso = 34, arco = 0) { for (let i = 0; i < n; i++) this.chapas.push([x + i * paso, Math.round(y + (n > 1 ? Math.sin(i / (n - 1) * 3.14159) : 0) * arco)]); return this; }
   punto(...xs) { this.puntos.push(...xs); return this; }
   zona(x0, x1, ...olas) { this.zonas.push({ x0, x1, olas }); return this; }
+  reto(k, o = {}) { this.zonas.at(-1).reto = { k, ...o }; return this; } // la última emboscada lleva encargo: retos.js
   jefe(k, x0, x1) { this.zonas.push({ x0, x1, jefe: k, olas: [[[k, 0.78]]] }); return this; }
   cartel(x, t) { this.carteles.push({ x, t }); return this; }
   casa(...l) { this.casas.push(...l.map(([k, x]) => ({ k, x }))); return this; }
@@ -35,11 +36,12 @@ export const ETAPAS = [
     .cartel(1880, 'salto').ch(1955, 96, 5, 34, 40).piso('andamio', 2130, 170, 92).ch(2160, 132, 4).e('paloma', [2250, 210]).piso('andamio', 2350, 130, 150).i('semilla', 2415, 150).ch(2335, 60, 5, 38, 50)
     .punto(2560).e('croqueta', 2720, 2790).e('barril', 2660, 2860).cartel(2620, 'poder').i('cerveza', 2900)
     .zona(2940, 3580, [['paloma', 0.3], ['paloma', 0.8], ['croqueta', 1]], [['jamon', 1], ['croqueta', 0]])
+    .cartel(3500, 'aupa').ch(3460, 368, 4)
     // Azoteas: por arriba hay premio; por abajo, patinetes
     .ch(3625, 90, 5, 34, 40).piso('toldo', 3800, 150, 74).piso('balcon', 3980, 150, 150).piso('tejado', 4150, 420, 226).ch(4190, 262, 10).i('chupito', 4530, 226).e('croqueta', [4300, 226], [4420, 226]).e('paloma', [4360, 330])
     .e('patinete', 4350, 4600).e('barril', 4060, 4110).piso('andamio', 4715, 130, 128).ch(4720, 166, 4).piso('tejado', 4890, 380, 206).i('burger', 5220, 206).e('paloma', [5080, 320]).ch(4930, 242, 8)
     .e('croqueta', 5000, 5120).e('patinete', 5260).i('agua', 5180).punto(5400).i('cerveza', 5450)
-    .zona(5500, 6200, [['patinete', 1], ['patinete', 0], ['paloma', 0.5]], [['jamon', 1], ['jamon', 0]], [['croqueta', 1], ['croqueta', 0], ['croqueta', 0.4], ['paloma', 0.7], ['patinete', 1]])
+    .zona(5500, 6200, [['patinete', 1], ['patinete', 0], ['paloma', 0.5]], [['jamon', 1], ['jamon', 0]], [['croqueta', 1], ['croqueta', 0], ['croqueta', 0.4], ['paloma', 0.7], ['patinete', 1]]).reto('megafonos', { xs: [[5600, 0], [5845, 92], [6100, 0]] }).cartel(5430, 'megafonos').piso('andamio', 5760, 170, 92)
     // Plaza del mitin
     .punto(6330).i('semilla', 6400).i('burger', 6470).cartel(6390, 'super').jefe('promesas', 6620, 7330)
     .casa(['portal', 40], ['bar', 520], ['azul', 1000], ['carnes', 1470], ['obra', 2110], ['portal', 2700], ['kebab', 3180], ['azul', 3790], ['tejas', 4150], ['tejas2', 4890], ['carnes', 5420], ['bar', 5900], ['portal', 6330], ['plaza', 6980])
@@ -54,7 +56,7 @@ export const ETAPAS = [
     .zona(1000, 1540, [['rata', 1], ['bombona', 0], ['rata', 0]], [['bombona', 1], ['rata', 1], ['patinete', 0], ['bombona', 0.5]])
     // Contenedores: por arriba, chapas; por abajo, el portero
     .ch(1590, 90, 4, 32, 40).piso('caja', 1760, 240, 92).ch(1800, 132, 5).piso('caja', 2012, 240, 184).ch(2040, 224, 6).i('chupito', 2216, 184).e('paloma', [2120, 320])
-    .cartel(2230, 'portero').e('portero', 2380).e('barril', 1790, 2520).punto(2560)
+    .cartel(2230, 'portero').e('portero', 2380).e('barril', 1790, 2520).punto(2560).ch(2400, 368, 4)
     // Foso con una cinta que va al revés
     .cinta(2610, 280, 62, -70).ch(2650, 100, 6)
     .zona(2930, 3620, [['portero', 1], ['rata', 0], ['rata', 0.3]], [['bombona', 0.5], ['bombona', 1], ['patinete', 0], ['paloma', 0.7]])
@@ -62,7 +64,7 @@ export const ETAPAS = [
     .punto(3690).cartel(3700, 'prensa').cinta(3750, 280, 56, 60).cinta(4060, 280, 104, -60).prensa([3890, 56, 0], [4200, 104, 110]).ch(3800, 94, 6).ch(4110, 142, 6)
     .e('barril', 4400).i('cerveza', 4440).piso('camion', 4680, 330, 126).ch(4710, 164, 8).i('semilla', 4960, 126).e('rata', [4760, 126], [4900, 126]).prensa([4560, 0, 40], [5110, 0, 0], [5230, 0, 60]).e('bombona', 4840).e('patinete', 5200).e('portero', 5400)
     .i('agua', 5330).punto(5480).i('burger', 5540)
-    .zona(5580, 6280, [['rata', 1], ['rata', 0], ['bombona', 0.5]], [['portero', 1], ['portero', 0]], [['patinete', 1], ['rata', 0], ['bombona', 1], ['paloma', 0.4], ['bombona', 0]])
+    .zona(5580, 6280, [['rata', 1], ['rata', 0], ['bombona', 0.5]], [['portero', 1], ['portero', 0]], [['patinete', 1], ['rata', 0], ['bombona', 1], ['paloma', 0.4], ['bombona', 0]]).reto('camion', { x: 6175 }).cartel(5500, 'camion').piso('camion', 6010, 330, 126)
     // La cámara frigorífica
     .punto(6380).i('semilla', 6440).i('burger', 6510).cartel(6420, 'frio').jefe('frigotron', 6660, 7400)
     .casa(['nave', 30], ['after', 560], ['contenedores', 1060], ['taller', 1720], ['nave', 2300], ['desguace', 2880], ['fabrica', 3560], ['fabrica', 4170], ['muelle', 4790], ['taller', 5400], ['after', 5960], ['camara', 7030], ['nave', 7430])
@@ -83,8 +85,8 @@ export const ETAPAS = [
     .mueve('barca', 3870, 150, 12, 26, 0, 300).mueve('boya', 4075, 90, 60, 0, 44, 200).mueve('barca', 4215, 150, 12, 26, 0, 300, 150).ch(3880, 80, 4).ch(4090, 160, 3, 30).ch(4230, 80, 4).punto(4470)
     .e('gamba', 4640, 4760).e('cangrejo', 4860).chorro([4560, 0, 250, 90]).piso('pergola', 4610, 380, 226).ch(4640, 262, 9).i('cerveza', 4950, 226).i('agua', 4700).e('barril', 4820)
     .ch(5015, 90, 4, 34, 40).piso('sombrilla', 5190, 130, 64).e('medusa', [5260, 50]).punto(5270).i('burger', 5240)
-    .zona(5320, 6000, [['cangrejo', 0], ['cangrejo', 1], ['gamba', 0.5]], [['sandia', 1], ['pulpo', 0]], [['gamba', 0], ['gamba', 1], ['medusa', 0.3], ['medusa', 0.7], ['cangrejo', 1]])
-    .e('sandia', 6320).e('pulpo', 6560).e('barril', 6200, 6240).ch(6100, 40, 6).i('cerveza', 6460)
+    .zona(5320, 6000, [['cangrejo', 0], ['cangrejo', 1], ['gamba', 0.5]], [['sandia', 1], ['pulpo', 0]], [['gamba', 0], ['gamba', 1], ['medusa', 0.3], ['medusa', 0.7], ['cangrejo', 1]]).reto('marea').cartel(5290, 'marea').piso('sombrilla', 5390, 130, 64).piso('sombrilla', 5595, 130, 64).piso('sombrilla', 5800, 130, 64)
+    .e('sandia', 6320).e('pulpo', 6560).e('barril', 6200, 6240).ch(6280, 368, 4).ch(6100, 40, 6).i('cerveza', 6460)
     // La terraza de Gordzilla
     .punto(6720).i('semilla', 6780).i('burger', 6840).cartel(6760, 'gordzilla').jefe('gordzilla', 6960, 7690)
     .casa(['hotel', 20], ['heladeria', 540], ['casetas', 1000], ['chiringuito', 1890], ['socorro', 2400], ['lonja', 3090], ['casetas', 4440], ['heladeria', 5180], ['hotel', 5640], ['chiringuito', 6180], ['terraza', 7325])
@@ -103,8 +105,8 @@ export const ETAPAS = [
     .ch(3995, 90, 4, 34, 40).punto(4170).i('agua', 4190).luz(4260, 5).e('altavoz', 4560).e('bombona', 4680).e('patinete', 4820).i('cerveza', 4860).e('barril', 4720)
     // Las sillas que suben y bajan
     .mueve('gondola', 4975, 120, 84, 0, 60, 220).mueve('gondola', 5160, 120, 90, 44, 0, 260).mueve('gondola', 5350, 110, 84, 0, 60, 220, 110).ch(4990, 190, 4, 30).ch(5170, 160, 4, 30).ch(5360, 190, 4, 30).punto(5560).i('burger', 5540)
-    .zona(5620, 6320, [['altavoz', 1], ['peluche', 0], ['peluche', 0.5]], [['forzudo', 0], ['churro', 1]], [['peluche', 0], ['peluche', 1], ['churro', 0.3], ['paloma', 0.7], ['altavoz', 1]])
-    .luz(6440, 5).ch(6460, 70, 9, 48).e('churro', 7000).e('peluche', 6960).e('barril', 6920)
+    .zona(5620, 6320, [['altavoz', 1], ['peluche', 0], ['peluche', 0.5]], [['forzudo', 0], ['churro', 1]], [['peluche', 0], ['peluche', 1], ['churro', 0.3], ['paloma', 0.7], ['altavoz', 1]]).reto('baile').cartel(5590, 'concurso')
+    .luz(6440, 5).ch(6460, 70, 9, 48).e('churro', 7000).e('peluche', 6960).e('barril', 6920).ch(6880, 368, 4)
     // El escenario
     .punto(7040).i('semilla', 7090).i('burger', 7140).cartel(7060, 'batidora').jefe('batidora', 7220, 7950)
     .casa(['taquilla', 20], ['tombola', 520], ['churreria', 1090], ['tiro', 1950], ['noria', 2590], ['tombola', 3290], ['bruja', 4150], ['taquilla', 5530], ['churreria', 6000], ['tiro', 6530], ['escenario', 7585])
