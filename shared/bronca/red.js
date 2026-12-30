@@ -11,7 +11,7 @@ export class BroncaSim {
   constructor(esc, o = {}) { Object.assign(this, { players: new Map(), orden: [], o, esc: esc || 'azotea', s: null, cola: [], ult: [], sale: [], pide: true, done: false, nivel: 2, events: [] }); }
   get time() { return this.s ? this.s.n / 60 : 0; }
   // Quien llega con la pelea empezada mira hasta la siguiente
-  addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: id }; this.players.set(pid, p); if (this.orden.length < 5 && !this.s && LUCHADOR[id]) this.orden.push(pid); this.pide = true; return p; }
+  addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: globalThis.__ARENA__ ? LUCHADOR[id].cuerpo : id }; this.players.set(pid, p); if (this.orden.length < 5 && !this.s && LUCHADOR[id]) this.orden.push(pid); this.pide = true; return p; }
   removePlayer(pid) { const i = this.orden.indexOf(pid); if (!this.s) { this.players.delete(pid); if (i >= 0) this.orden.splice(i, 1); return; } if (i < 0) { this.players.delete(pid); return; } if (!this.done) { retira(this.s, i); this.ult[i] = 0; this.cola[i].clear(); this.pide = true; } this.idos = (this.idos || new Set()).add(pid); }
   empieza() {
     const sem = this.o.semilla ?? 1 + Math.floor(Math.random() * 1e9), P = this.orden.map(k => this.players.get(k)); this.s = crea(P.map(p => p.c), this.esc, sem);

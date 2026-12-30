@@ -68,7 +68,7 @@ const OBJETOS = {
   charles: ['charles_lata', 'charles_mando', 'charles_pausa'],
   migue: ['migue_notas', 'migue_sombrero'],
   polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_ventanas'],
-  tono: ['tono_cochecito', 'tono_patito', 'tono_unicornio'],
+  tono: ['tono_bloques', 'tono_cochecito', 'tono_humo', 'tono_patito', 'tono_unicornio'],
   vegano: ['vegano_berenjena', 'vegano_calabaza', 'vegano_lechuga'],
   carreno: ['carreno_electrodos', 'carreno_movil'],
   luis: ['luis_chupito', 'luis_chupito_fuego'],
@@ -77,7 +77,7 @@ const OBJETOS = {
   peter: ['peter_dentadura', 'peter_muela', 'peter_torno_gigante'],
   sammy: ['sammy_jarra', 'sammy_maracas'],
 };
-export const COSAS_TEX = ['cosa_platano', 'cosa_cascara', 'cosa_barril', 'cosa_vino', 'cosa_sorpresa', 'cosa_botella', 'cosa_taburete', 'cosa_jamon', 'cosa_bocata', 'cosa_tabla', 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_cristal', 'jarra_espuma'];
+export const COSAS_TEX = ['cosa_platano', 'cosa_cascara', 'cosa_barril', 'cosa_vino', 'cosa_sorpresa', 'cosa_botella', 'cosa_taburete', 'cosa_jamon', 'cosa_bocata', 'cosa_tabla', 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_unicornio', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_cristal', 'jarra_espuma'];
 export const TODOS = Object.keys(PODERES);
 const ruta = f => assets.url(`poderes/${f}`);
 export const hay = () => has('poderes/fx/luz.webp');
@@ -179,15 +179,19 @@ export class Espectaculo {
 
   // ---- el humo de Toño ----
   // Una calada: bolas de humo que suben desde la boca
-  calada(f, n = 3) { for (let i = 0; i < n; i++) this.g.time.delayedCall(i * 110, () => this.humo(f.x + f.face * (20 + i * 9), f.y - 80 - i * 5, 12 + i * 5, 0xe6e2da)); }
+  calada(f, n = 3) { for (let i = 0; i < n; i++) this.g.time.delayedCall(i * 110, () => this.humo(f.x + f.face * (20 + i * 9), f.y - 66 - i * 6, 12 + i * 5, 0xe6e2da)); }
   // El humo apaga el escenario. Va detrás de los luchadores y del marcador; Toño queda en sombra con la brasa encendida. boca: desplazamiento desde los pies
-  tinieblas(f, on = true, boca = [14, -78]) {
-    const g = this.g; if (!on) { const T = this.ti; this.ti = null; if (T) { T.e.remove(); f.im?.clearTint(); g.tweens.add({ targets: T.o, alpha: 0, duration: 320, onComplete: () => T.o.forEach(z => z.destroy()) }); } return; } if (this.ti) return; const y0 = f.y;
-    const v = g.cameras.main.worldView, b = g.add.rectangle(v.centerX, v.centerY, v.width * 3, v.height * 3, 0x0c1418).setDepth(16.2).setAlpha(0), l = this.im('luz', f.x, f.y, 0xff7a20, 21), p = g.add.circle(f.x, f.y, 2.6, 0xffb040).setStrokeStyle(1.4, TINTA).setDepth(21.1); g.tweens.add({ targets: b, alpha: .8, duration: 260 });
-    // Dos bancos de humo a ras de suelo, a distinta velocidad
-    const N = [[16.3, .62, -26, 14, 0x24313a, 0x34444d], [16.35, .46, 4, -26, 0x31414b, 0x4a5c66]].flatMap(([p, k, dy, vel, ca, cb]) => ['t', 'a', 'b'].map(z => Object.assign(g.add.tileSprite(v.centerX, f.y + dy, v.width * 1.6 / k, 400, 'e_niebla_' + z).setOrigin(.5, .25).setDepth(p).setTint(z === 't' ? TINTA : z === 'a' ? ca : cb).setAlpha(0), { k, dy, vel }))), su = g.add.rectangle(v.centerX, y0 + 60, v.width * 3, v.height * 2, 0x31414b).setOrigin(.5, 0).setDepth(16.34).setAlpha(0); let t = 0;
-    const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; const w = g.cameras.main.worldView, x = f.x + f.face * boca[0], y = f.y + boca[1], k = 1 + Math.sin(t * 5) * .25; b.setPosition(w.centerX, w.centerY); f.im?.setTint(0x5a6c78); l.setPosition(x, y).setScale(.22 * k); p.setPosition(x, y); su.setX(w.centerX).setAlpha(Math.min(1, t / .2)); for (const s of N) { s.tilePositionX = t * s.vel / s.k; s.setPosition(w.centerX, y0 + s.dy + (1 - Math.min(1, t / .35)) * 60 + Math.sin(t * 1.3 + s.k * 9) * 3).setScale(s.k).setAlpha(Math.min(1, t / .2)); } } });
-    this.ti = { e, o: [b, l, p, su, ...N] };
+  tinieblas(f, on = true, boca = [10, -62]) {
+    const g = this.g; if (!on) { const T = this.ti; this.ti = null; if (T) { T.e.remove(); f.im?.clearTint(); g.tweens.killTweensOf(T.o); g.tweens.add({ targets: T.o, alpha: 0, duration: 320, onComplete: () => T.o.forEach(z => z.setVisible(false)) }); } return; } if (this.ti) return;
+    const { b, l, p, su, N } = this.creaNiebla(), y0 = f.y, o = [b, l, p, su, ...N]; let t = 0; g.tweens.killTweensOf(o); o.forEach(z => z.setVisible(true).setAlpha(0)); l.setAlpha(1); p.setAlpha(1); g.tweens.add({ targets: b, alpha: .8, duration: 260 });
+    const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; const w = g.cameras.main.worldView, x = f.x + f.face * boca[0], y = f.y + boca[1], k = 1 + Math.sin(t * 5) * .25; b.setPosition(w.centerX, w.centerY); f.im?.setTint(0x5a6c78); l.setPosition(x, y).setScale(.22 * k); p.setPosition(x, y); su.setPosition(w.centerX, y0 + 60).setAlpha(Math.min(1, t / .2)); for (const s of N) { s.tilePositionX = t * s.vel / s.k; s.setPosition(w.centerX, y0 + s.dy + (1 - Math.min(1, t / .35)) * 60 + Math.sin(t * 1.3 + s.k * 9) * 3).setScale(s.k).setAlpha(Math.min(1, t / .2)); } } });
+    this.ti = { e, o };
+  }
+  // Los dos bancos de humo a ras de suelo, a distinta velocidad. Crearlos cuesta un tirón de 40 ms: se hacen una vez y se guardan
+  creaNiebla() {
+    if (this.nb) return this.nb; const g = this.g, W = Math.max(g.cameras.main.worldView.width * 1.6, 800), b = g.add.rectangle(0, 0, W * 3, W * 3, 0x0c1418).setDepth(16.2), l = this.im('luz', 0, 0, 0xff7a20, 21), p = g.add.circle(0, 0, 2.6, 0xffb040).setStrokeStyle(1.4, TINTA).setDepth(21.1), su = g.add.rectangle(0, 0, W * 3, W * 2, 0x31414b).setOrigin(.5, 0).setDepth(16.34);
+    const N = [[16.3, .62, -26, 14, 0x24313a, 0x34444d], [16.35, .46, 4, -26, 0x31414b, 0x4a5c66]].flatMap(([p, k, dy, vel, ca, cb]) => ['t', 'a', 'b'].map(z => Object.assign(g.add.tileSprite(0, 0, W / k, 400, 'e_niebla_' + z).setOrigin(.5, .25).setDepth(p).setTint(z === 't' ? TINTA : z === 'a' ? ca : cb), { k, dy, vel })));
+    [b, l, p, su, ...N].forEach(z => z.setVisible(false)); g.events.once('shutdown', () => { this.nb = this.ti = null; }); return (this.nb = { b, l, p, su, N });
   }
 
   // ---- impacto: nivel 0 toque, 1 golpe, 2 fuerte, 3 remate ----

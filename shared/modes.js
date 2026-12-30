@@ -5,7 +5,7 @@ import { ArenaSim, STAGES as ARENAS, arenaLevel, think as arenaThink } from './a
 import { LuchaSim } from './lucha/red.js';
 import { BroncaSim } from './bronca/red.js';
 import { LUCHADOR as BRONCAN } from './bronca/datos.js';
-import { CABROS as LUCHAN } from './lucha/golpes.js';
+import { LISTOS as LUCHAN } from './lucha/golpes.js';
 import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './duel.js';
 
 // Registro de modos. Para añadir otro estilo de juego basta con una subclase de Sim y una entrada aquí.

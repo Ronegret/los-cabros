@@ -78,3 +78,13 @@ test('al ganar el combate hay unos segundos para el CABROTITI', () => {
   s = gana(); run(s, 700); assert.equal(son(s, 'tarde').length, 1); assert.equal(s.fase, 'fin'); assert.equal(s.a[1].e, 'tirado');
   s = gana(); run(s, 700, toca(BTN.ATK)); assert.equal(s.fase, 'fin'); assert.equal(son(s, 'cabrotiti').length, 0);
 });
+test('Toño: su calada deja humo que frena al rival y no a él', () => {
+  const anda = humo => { const s = lista('tono', 'rodrigo', 200); if (humo) { run(s, 60, i => (i < 3 ? BTN.R | BTN.SPEC : 0)); assert.ok(s.pr.some(p => p.k === 'humo')); s.a[1].x = s.pr[0].x + 3000; } const x = s.a[1].x; run(s, 20, 0, BTN.R); return s.a[1].x - x; };
+  const [a, b] = [anda(0), anda(1)]; assert.ok(b < a * 0.7, `${b} de ${a}`); const s = lista('tono', 'rodrigo', 300); run(s, 260, i => (i < 3 ? BTN.R | BTN.SPEC : 0)); assert.ok(!s.pr.length, 'el humo se va');
+});
+test('Toño: sus juguetes salen los tres, el coche va por abajo y los bloques los pisa cualquiera', () => {
+  const k = new Set(); for (let q = 1; q < 20; q++) { const s = crea('tono', 'charles', q * 977); s.fase = 'lucha'; run(Object.assign(s, { log: [] }), 40, i => (i < 3 ? BTN.SPEC : 0)); son(s, 'tira').forEach(e => k.add(e.k)); } assert.deepEqual([...k].sort(), ['bloques', 'coche', 'patito']);
+  for (const quien of [0, 1]) { const s = lista('tono', 'charles', 400); s.pr.push({ id: 99, p: 0, c: 'tono', m: 'e', v: 2, k: 'bloques', x: s.a[quien].x, y: 1400, vx: 0, vy: 0, t: 0, on: 0, q: 1, u: 0 }); run(s, 80); assert.equal(son(s, 'pisa').length, 1); assert.equal(son(s, 'pisa')[0].p, quien); assert.ok(CABROS[s.a[quien].c].vida - s.a[quien].hp >= (quien ? 40 : 20)); }
+  const s = lista('tono', 'charles', 300); s.a[0].tn = 1; run(s, 45, i => (i < 3 ? BTN.D | BTN.SPEC : 0)); run(s, 30, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'tira').length, 2, 'con el botellín, de dos en dos');
+});
+test('Toño no se puede elegir mientras su figura sea provisional', () => { assert.ok(!MODES.lucha.pelean.tono); assert.ok(MODES.lucha.pelean.charles); });

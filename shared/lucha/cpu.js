@@ -1,6 +1,6 @@
 // Rival de la máquina: mira el estado y pulsa los mismos botones que una persona. Nivel 1 a 3.
 import { BTN } from '../config.js';
-import { CABROS } from './golpes.js';
+import { CABROS, LISTOS } from './golpes.js';
 const N = { 1: { ve: 26, cubre: 0.3, combo: 0.3, ataca: 0.45, anti: 0.15 }, 2: { ve: 14, cubre: 0.6, combo: 0.7, ataca: 0.7, anti: 0.45 }, 3: { ve: 8, cubre: 0.85, combo: 0.95, ataca: 0.85, anti: 0.8 } };
 export const mente = (sem = 1) => ({ sem: sem | 0 || 1, cola: [], ult: 0, esp: 0, cub: 0, vio: '', sigue: 1 });
 const azar = m => { m.sem = (Math.imul(m.sem, 1103515245) + 12345) & 0x7fffffff; return m.sem / 0x7fffffff; };
@@ -27,7 +27,7 @@ export function piensa(s, i, m, nivel = 2) {
   // Objetos: salta el barril o lo devuelve, tira lo que lleva y va a por lo que tenga cerca
   const vuela = s.cs.find(p => p.e === 3 && p.p !== i && (f.x - p.x) * p.vx > 0);
   if (vuela && f.y === 0 && Math.abs(vuela.x - f.x) < 9000 && !m.ojo) { m.ojo = 1; const q = azar(m); if (q < 0.12 * nivel) return toca(BTN.PATADA); if (q < 0.3 * nivel) return toca(BTN.JUMP); } else if (!vuela) m.ojo = 0;
-  if (f.y === 0 && s.cs.some(p => p.e === 4 && Math.abs(p.x - f.x) < 6500 && (p.x - f.x) * (hacia === BTN.R ? 1 : -1) > 0) && azar(m) < 0.05 * nivel) return toca(hacia | BTN.JUMP);
+  if (f.y === 0 && [...s.cs, ...s.pr].some(p => (p.e === 4 || p.k === 'bloques' && p.q) && Math.abs(p.x - f.x) < 6500 && (p.x - f.x) * (hacia === BTN.R ? 1 : -1) > 0) && azar(m) < 0.05 * nivel) return toca(hacia | BTN.JUMP);
   if (f.ob && d > 70 && r.e !== 'tirado' && azar(m) < 0.03 + 0.03 * nivel) return toca(azar(m) < 0.25 ? BTN.U | BTN.ATK : BTN.ATK);
   const obj = !f.ob && f.y === 0 && s.cs.find(p => p.e === 1 && Math.abs(p.x - f.x) < 16000); if (obj && d > 78 && !(r.e === 'golpe' && d < 130) && azar(m) < 0.35) { const q = obj.x - f.x; if (Math.abs(q) < 3600) return toca(BTN.ATK); return sal(q > 0 ? BTN.R : BTN.L); }
   // Defensa: reacciona a lo que ve tras un retraso
@@ -48,4 +48,4 @@ export function piensa(s, i, m, nivel = 2) {
   if (r.e === 'guarda' || r.e === 'cubre') return toca(q < 0.35 ? fuera | BTN.ATK | BTN.PATADA : r.b & BTN.D ? BTN.ATK : BTN.D | BTN.PATADA); // abre la guardia por donde no se cubre
   return toca(q < 0.42 ? BTN.ATK : q < 0.62 ? BTN.PATADA : q < 0.7 ? BTN.D | BTN.ATK : q < 0.8 ? BTN.D | BTN.PATADA : q < 0.88 ? BTN.ATK | BTN.PATADA : hacia | BTN.SPEC);
 }
-export const puede = id => !!CABROS[id];
+export const puede = id => !!LISTOS[id];

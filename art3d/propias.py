@@ -18,4 +18,8 @@ def burla_vegano(t):  # sorbe el batido y niega con el dedo
 def burla_jano(t):  # bota la pelota, bosteza y señala adónde va el saque
     H = con(G0, giro=12, lleva=V_, brazoL=(34, 20, 0), codoL=40, cabeza=(10, 0, 0)); B = con(H, brazoL=(28, 20, 0), codoL=12, z=-.12); Y = con(G0, giro=12, lleva=V_, pecho=(-14, 0, 0), cabeza=(-14, 8, 6), brazoC=(40, 50, 0), codoC=128, brazoL=(-10, 30, 0), codoL=20, gesto='burla'); S = con(G0, giro=12, lleva=V_, pecho=(2, -20, 0), cabeza=(-6, 14, 0), brazoL=(112, 6, 0), codoL=4, gesto='furia')
     return claves(t, [(0, con(G0, lleva=V_)), (.07, H), (.13, B), (.19, H), (.25, B), (.31, H), (.37, B), (.42, H), (.52, Y), (.68, con(Y, cabeza=(-20, 8, 6))), (.78, S), (.92, con(S, x=.03)), (1, con(G0, lleva=V_))])
-CLIPS = dict(charles=dict(burla=(n, dur, 0, burla_charles)), vegano=dict(burla=(n, dur, 0, burla_vegano)), jano=dict(burla=(n, dur, 0, burla_jano)))
+def burla_tono(t):  # amaga con tirar algo, se encoge de hombros y guiña un ojo
+    A_ = con(G0, giro=10, brazoC=(-150, 30, 0), codoC=90, pecho=(-10, -24, 0), cabeza=(0, 34, 0), gesto='normal'); H = con(G0, giro=16, pecho=(-4, 0, 0), cabeza=(-4, 6, 14), brazoC=(24, 58, 0), codoC=104, brazoL=(24, 58, 0), codoL=104, manos=('abierta', 'abierta'), gesto='burla'); return claves(t, [(0, G0), (.16, A_), (.30, con(A_, x=-.03)), (.42, H), (.56, con(H, z=-.02, dz=.03)), (.70, con(H, cabeza=(-4, 6, -12))), (.88, H), (1, G0)])
+def victoria_tono(t):  # estira los brazos, bosteza y saluda con dos dedos
+    s = sin(2 * pi * t); return con(G0, giro=12, pecho=(-10 - 2 * s, 0, 0), cabeza=(-6 + 2 * s, 8, 6 * s), brazoC=(150 + 6 * s, 34, 0), codoC=96, brazoL=(20, 40, 0), codoL=112, gesto='risa')
+CLIPS = dict(tono=dict(burla=(n, dur, 0, burla_tono), victoria=(CLIPS['victoria'][0], CLIPS['victoria'][1], 1, victoria_tono)), charles=dict(burla=(n, dur, 0, burla_charles)), vegano=dict(burla=(n, dur, 0, burla_vegano)), jano=dict(burla=(n, dur, 0, burla_jano)))

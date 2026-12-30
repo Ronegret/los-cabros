@@ -1,4 +1,7 @@
 // Hojas de fotogramas de la lucha. Las generan art3d/hornea.py y art3d/empaqueta.py
 import rodrigo from './anim-rodrigo.js';
 import charles from './anim-charles.js';
-export const ANIM = { rodrigo, charles };
+import tono from './anim-tono.js';
+import { LISTOS } from '../../../shared/lucha/golpes.js';
+const TODOS = { rodrigo, charles, tono };
+export const ANIM = Object.fromEntries(Object.keys(LISTOS).map(id => [id, TODOS[id]])); // los provisionales no se cargan

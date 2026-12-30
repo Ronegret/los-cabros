@@ -21,7 +21,8 @@ CLAVES = {
     'patada': '0|2|3', 'patadafrontal': '1|3|4', 'patadagiro': '1 2|4|5', 'agachado': [0, 1], 'punobajo': '0|2|3', 'patadabaja': '0|2|3', 'rueda': [0, 1, 3, 5, 6], 'deslizada': '0|2|4', 'hombro': '0|3|4',
     'airepuno': '0|2|3', 'picado': '0|2|3', 'dosmanos': '1|3|4', 'dospies': '0 1|3|4', 'cabezazo': '0|2|3', 'lanzalata': '0|2|2 3',
     'pesazo': '0|3 5|7', 'lanzapesa': '0|4|4 7', 'balanceo': '0|3 5 7|10', 'arranque': '0|2 4|6', 'plomo': '0|3|6',
-    'barrigazo': '0 2|4|7', 'pausa': '0 2|3|6', 'machaca': '0|2 4 7|11', 'panzazo': '1|3|7'}
+    'barrigazo': '0 2|4|7', 'pausa': '0 2|3|6', 'machaca': '0|2 4 7|11', 'panzazo': '1|3|7',
+    'guantazo': '0|2|5', 'soplahumo': '0 2|4|6', 'juguete': '1|2|4'}
 
 N = 720
 def claves(c):

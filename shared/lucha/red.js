@@ -1,7 +1,7 @@
 // La lucha online: cada navegador calcula la pelea entera y responde a tus botones al instante. Solo viajan los botones.
 // El servidor decide qué botones cuentan en cada tic (orden confirmado). Si lo que habías supuesto del rival no era cierto, se rebobina y se recalcula.
 import { crea, paso, copia, huella } from './motor.js';
-import { CABROS } from './golpes.js';
+import { LISTOS } from './golpes.js';
 import { mente, piensa } from './cpu.js';
 
 const ADELANTO = 4, GUARDA = 240, LEJOS = 30; // tics que piensa por delante la máquina, historial y predicción máxima
@@ -11,8 +11,8 @@ export const BOTONES = 1023;
 export class LuchaSim {
   constructor(_, o = {}) { this.players = new Map(); this.orden = []; this.o = o; this.s = null; this.cola = [new Map(), new Map()]; this.ult = [0, 0]; this.sale = []; this.pide = true; this.done = false; this.nivel = 2; this.events = []; }
   get time() { return this.s ? this.s.n / 60 : 0; }
-  addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: id }; this.players.set(pid, p); if (this.orden.length < 2 && !this.s && CABROS[id]) this.orden.push(pid); this.pide = true; return p; }
-  removePlayer(pid) { const i = this.orden.indexOf(pid); this.players.delete(pid); if (i >= 0 && this.s && !this.done) { this.ida = 1 - i; this.done = true; } else if (i >= 0 && !this.s) { this.orden.splice(i, 1); const q = [...this.players.keys()].find(k => !this.orden.includes(k) && CABROS[this.players.get(k).c]); if (q) this.orden.push(q); } }
+  addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: id }; this.players.set(pid, p); if (this.orden.length < 2 && !this.s && LISTOS[id]) this.orden.push(pid); this.pide = true; return p; }
+  removePlayer(pid) { const i = this.orden.indexOf(pid); this.players.delete(pid); if (i >= 0 && this.s && !this.done) { this.ida = 1 - i; this.done = true; } else if (i >= 0 && !this.s) { this.orden.splice(i, 1); const q = [...this.players.keys()].find(k => !this.orden.includes(k) && LISTOS[this.players.get(k).c]); if (q) this.orden.push(q); } }
   empieza() { const [a, b] = this.orden.map(k => this.players.get(k)); this.s = crea(a.c, b.c, (this.o.semilla ?? Math.floor(Math.random() * 1e9)) + 1); this.m = [mente(this.o.semilla ?? 7 + a.id * 31), mente((this.o.semilla ?? 7) * 5 + b.id * 17)]; for (const [i, p] of [a, b].entries()) if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); }
   // d: [tic del primero, botones, botones...] o 'E' para pedir el estado entero
   input(pid, d) {
