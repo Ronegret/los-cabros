@@ -2,6 +2,7 @@
 import { BTN } from '../config.js';
 import { ahora, baldosa, laser, tren, LASER, LUZ } from './decorado.js';
 import { ayuda } from './retos.js';
+import { ayudaSecreto } from './secretos.js';
 import { ESCOTE, LENGUA, lenguaAlta } from './metro-torre.js';
 import { etapa, ENEMIGOS, vivo, zona, TIRO_E, prensa, PRENSA } from './motor.js';
 export const mente = (n = 1) => ({ r: n * 7919 % 2147483647 || 1, k: 0, b: 0 });
@@ -39,6 +40,7 @@ export function piensaCabro(s, pid, m, solo = false) {
   if (!f.gr && (onda || viene)) { if (f.vy < 200 && viene) pulsa(BTN.JUMP); else b |= BTN.JUMP; return b; }
   if (cae) { hacia(f.x >= cae.x ? 1 : -1); return b; }
   const Zr = zona(s), A = Zr?.reto && s.ze < 0 && !(caido && !e) ? ayuda(s, Zr, f) : null, cercano = e && Math.abs(e.x - f.x) < 9000, poste = Zr?.reto && s.en.filter(q => ENEMIGOS[q.k].poste && q.hp > 0).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x))[0];
+  const Q = solo || Zr || e ? null : ayudaSecreto(s, f); if (Q !== null) return Q;
   if (A && (A.ya || !cercano)) { // el encargo de la zona
     const d = A.x - f.x; if (f.ob && Zr.reto.k === 'camion') { hacia(d); return b; } if (Math.abs(d) > 1200) { hacia(d); if (A.y && Math.abs(d) < 12000 && f.gr) pulsa(BTN.JUMP); return b; }
     if (A.empuja) return b | BTN.R; if (A.coge) { pulsa(BTN.ATK); return b; } if (A.y) { return f.vy > 0 ? b | BTN.JUMP : b; } if (A.baila && !cercano) { pulsa(BTN.BURLA); return b; } if (A.baila) { if (Math.sign(e.x - f.x) !== f.f) hacia(e.x - f.x); pulsa(BTN.ATK); return b; }

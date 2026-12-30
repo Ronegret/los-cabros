@@ -9,6 +9,7 @@ import { ahora, REBOTA, arrastra, chorros, luces, trenes, vigas, laseres } from 
 import { aMano, mueveCosas, reparte, recoge, lanza, pon as poncosa, suelta as sueltaCosa } from './objetos.js';
 import { ajuste, AYUDA, PREDETERMINADO } from './dificultad.js';
 import { encargo } from './retos.js';
+import { busca } from './secretos.js';
 
 const GRAV = 56, BUF = 9, MAX = 10000, FOTO = 26, VISTA = 56000, HOYO = -26000;
 const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -27,7 +28,7 @@ export const TIRO_E = { papel: { r: 13, d: 75, g: 17, flojo: 1 }, regalo: { r: 1
   tarjeta: { r: 11, d: 60, g: 0, vida: 120, flojo: 1 }, calderilla: { r: 10, d: 50, g: 26, flojo: 1 }, monedon: { r: 24, d: 100, g: 46 } };
 
 const jugador = (pid, c, x) => ({ pid, c, x, y: 0, vx: 0, vy: 0, f: 1, e: 'quieto', t: 0, m: '', gr: 1, hp: CABROS[c].vida, ki: 5000, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, co: 0, inv: 60, ar: 0, tn: 1, du: 0, rap: 0, sin: 0, al: 0, alt: 0, cx: 0, cxt: 0, sx: x, sy: 0, rev: 0, baj: 0, tq: [], ob: 0, dt: 0, ba: 0, ko: 0, cp: 0, mc: 0 });
-export function crea(id, semilla = 7, df = PREDETERMINADO) { return { n: 0, et: id, df, fase: 'entra', ft: 0, pausa: 0, cine: 0, zo: -1, ol: 0, ze: 0, zh: 0, cp: -1, ch: 0, cg: [0, 0, 0, 0], ig: 0, ev: 0, ev2: 0, sem: semilla, id: 1, vac: 0, rj: 0, it: 0, prox: 150, rt: 0, rq: 0, a: [], en: [], pr: [], ob: [], cs: [] }; }
+export function crea(id, semilla = 7, df = PREDETERMINADO) { return { n: 0, et: id, df, fase: 'entra', ft: 0, pausa: 0, cine: 0, zo: -1, ol: 0, ze: 0, zh: 0, cp: -1, ch: 0, cg: [0, 0, 0, 0], ig: 0, ev: 0, ev2: 0, sem: semilla, id: 1, vac: 0, rj: 0, it: 0, prox: 150, rt: 0, rq: 0, se: 0, sp: 0, sr: 0, su: 0, a: [], en: [], pr: [], ob: [], cs: [] }; }
 export function entra(s, pid, c) { const E = etapa(s.et), v = s.a.find(p => p.hp > 0), x = v ? v.x : E.salida * 100 + s.a.length * 5200; s.a.push(jugador(pid, c, x)); return s.a.at(-1); }
 export const copia = s => ({ ...s, cg: [...s.cg], a: s.a.map(p => ({ ...p, tq: [...p.tq] })), en: s.en.map(e => ({ ...e })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })), cs: s.cs.map(o => ({ ...o })) });
 
@@ -81,7 +82,7 @@ export function paso(s, bs, salida = []) {
   for (const e of s.en) { if (e.hs > 0) { e.hs--; continue; } mueveE(s, e); }
   if (s.fase === 'juega') aupa(s); separa(s); prensas(s); chorros(s, MC); if (s.fase === 'juega') { luces(s, MC); vigas(s, MC); laseres(s, MC); } trenes(s, MC); tiros(s); if (s.fase === 'juega') reparte(s, etapa(s.et), zona(s), MC); mueveCosas(s, MC); objetos(s);
   for (const p of s.a) if (p.e === 'golpe' && p.hs <= 0) pega(s, p);
-  if (s.fase === 'juega') for (const e of s.en) if (e.hs <= 0) hiere(s, e);
+  if (s.fase === 'juega') for (const e of s.en) if (e.hs <= 0) hiere(s, e); if (s.fase === 'juega') busca(s, MR);
   if (s.en.some(e => e.q === 9)) s.en = s.en.filter(e => e.q !== 9);
   if (s.fase === 'juega') caidos(s); return salida;
 }
