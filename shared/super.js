@@ -8,7 +8,7 @@ export const ACTOS = {
   sammy: [16, 192, 384, 576, 768, 960, 1136, 1328, 1520, 2027],
 };
 // CABROTITI: lo que dura en ms la escena del remate de cada cabro (client/src/lucha/cabrotiti.js)
-export const CABROTITI = Object.fromEntries(Object.keys(ACTOS).map(k => [k, 5200]));
+export const CABROTITI = Object.fromEntries(Object.keys(ACTOS).map(k => [k, 4800]));
 export const SUPER = {
   foto: 86, // tics de carga y retrato
   margen: 5, // tics que quedan para cubrirse al volver el tiempo

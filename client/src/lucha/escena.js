@@ -1,9 +1,8 @@
 // La lucha en pantalla: cámara, impactos, súper, marcador y sonido. Las reglas y el online están en shared/lucha.
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
 import { CABROS } from '../../../shared/lucha/golpes.js';
-import { COSAS } from '../../../shared/cosas.js';
-import { CABROTITI } from '../../../shared/super.js';
-import { ocupado } from '../../../shared/lucha/motor.js';
+import { COSAS, RITMO } from '../../../shared/cosas.js';
+import { ocupado, REMATE } from '../../../shared/lucha/motor.js';
 import { assets } from '../assets.js';
 import { sfx, play } from '../audio.js';
 import { input, readButtons, tecla, vibra } from '../input.js';
@@ -59,7 +58,7 @@ export class LuchaScene extends Phaser.Scene {
       this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.tic(b)) { this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
     }
     const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => v.dibuja(s, s.a[i], s.a[1 - i], k, dt)); if (this.v[0].im.depth) this.capas(s);
-    this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
+    this.remate(s); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
   }
   // El que pega va delante
   capas(s) { const q = s.a.findIndex(f => f.e === 'golpe'); if (q >= 0) this.v.forEach((v, i) => v.im.setDepth(i === q ? 20.5 : 20)); }
@@ -119,10 +118,7 @@ export class LuchaScene extends Phaser.Scene {
       case 'resbala': this.rotulo(x, y - 70, '¡RESBALÓN!', '#ffe23a'); sfx('bounce', 1.4); break;
       case 'rompe': this.rompeCosa(e.k, x, y); break;
       case 'premio': X.destello(v.x, v.y - 60, 170, e.k === 'ki' ? [0x1c4bff, 0x8fdcff, 0xffffff] : [0x1f9a3a, 0x8dff7a, 0xffffff]); this.rotulo(v.x, v.y - 116, e.k === 'ki' ? '¡MÁS ENERGÍA!' : '¡MÁS VIDA!', e.k === 'ki' ? '#8fdcff' : '#8dff7a'); sfx('eat'); break;
-      case 'remate': this.fin = null; this.cuenta?.fin(); this.cuenta = cuentaAtras(this, v, this.v[e.q], 5500, yo); break;
-      case 'tarde': this.cuenta?.fin(); this.cuenta = null; sfx('down', 1.3, 0.5); break;
-      case 'cabrotiti': this.cuenta?.fin(); this.cuenta = null; this.remata(v, this.v[e.q]); break;
-      case 'fincabro': this.acabaRemate(); break;
+      case 'tarde': this.ui.big('SE TE CALENTÓ LA CERVEZA', 1500); sfx('down'); break;
       default:
     }
     if (yo && firme) this.oyeN++;
@@ -156,14 +152,20 @@ export class LuchaScene extends Phaser.Scene {
     try { await PODERES[a.id].acto(X, a, b, n => { if (this.dead || fin) return; X.n++; b.luz = 0.06; b.clip('dano', 420); sfx(n === 3 ? 'boom' : 'hit', az(0.9, 1.1)); if (n === 3) { fin = true; sfx('slam'); } this.sacude(n === 3 ? 14 : 5); this.chispa(b.x + az(-10, 10), b.y - 38 - Math.random() * 28, d, n, X.s); X.ui.combo(X.n, X.s, a.i ? -1 : 1); if (n !== 3) b.x += d * 3; }); }
     catch (err) { if (!this.dead) console.warn('acto', err); } finally { o.va = false; if (!this.dead) { X.e = X.c; if (this.cine === o) o.fin(); } }
   }
+  // La cuenta atrás y la escena salen del estado, no de los sucesos: así aparecen también a quien se conecta a mitad o pierde un mensaje
+  remate(s) {
+    const c = s.acto?.c, hay = s.fase === 'remate' && !c && s.gana >= 0;
+    if (hay && !this.cuenta) { this.fin = null; this.cuenta = cuentaAtras(this, this.v[s.gana], this.v[1 - s.gana], Math.max(300, (REMATE - s.ft) * 1000 / 60), s.gana === this.ses.lado, tecla('poder')); } else if (!hay && this.cuenta) { this.cuenta.fin(); this.cuenta = null; }
+    if (c && !this.escena) this.remata(this.v[s.acto.p], this.v[1 - s.acto.p]); else if (!c && this.escena) this.acabaRemate();
+  }
   // CABROTITI: la escena manda sobre los muñecos hasta que el motor diga que ha acabado
   async remata(a, b) {
-    const X = this.X; this.fin = null; this.sinEscena = false; X.colores(a.id); X.e = X.s; X.enActo = true; X.fondo(true); this.bar.animo = 5; X.ui.blanco(200, 0xffffff, 0.8); sfx('hyper'); this.sacude(9); a.suelto = b.suelto = true; a.y = b.y = 0; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; this.escena = { a, b };
-    try { await cabrotiti(this, a, b, CABROTITI[a.id]); } catch (err) { if (!this.dead) console.warn('cabrotiti', err); }
+    const X = this.X; this.fin = null; this.sinEscena = false; this.escena = { a, b };
+    try { this.escena.hecha = await cabrotiti(this, a, b); } catch (err) { if (!this.dead) console.warn('cabrotiti', err); }
   }
-  acabaRemate() { if (!this.escena) return; const X = this.X; this.sinEscena = true; this.escena = null; X.auras.forEach(q => X.apaga(q)); X.fondo(false); X.gris(false); X.enActo = false; X.e = X.c; this.sueltaDobles(); }
+  acabaRemate() { if (!this.escena) return; const X = this.X; const { b, hecha } = this.escena; if (!hecha) this.sinEscena = true; this.escena = null; X.gris(false); X.e = X.c; this.sueltaDobles(hecha && b); } // si ha terminado, el rival se queda como lo ha dejado el remate
   // El motor ya ha dado el remate: cada muñeco vuelve a su sitio deslizándose
-  sueltaDobles() { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
+  sueltaDobles(menos) { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto || v === menos) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
   ko(v) { const X = this.X; X.ui.blanco(220, 0xffffff, 0.85); this.fin = { v, t: 0, k: 0 }; if (!v.suelto) this.chispa(v.x, v.y - 50, -v.face, 3, PODERES[this.v[1 - v.i].id].c); this.bar.sacude(1, v.x); this.bar.animo = 4; this.sacude(14); sfx('ko'); vibra(200, 1); this.time.delayedCall(350, () => !this.dead && this.ui.big('K.O.', 1500)); }
 
   // ---------- Proyectiles ----------
@@ -182,7 +184,7 @@ export class LuchaScene extends Phaser.Scene {
       if (!o) { o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), som: this.add.ellipse(x, 1, T.h * 0.9, 9, 0x120a10, 0.4).setDepth(16.4), n: 0 }; this.cosas.set(p.id, o); }
       const i = o.i; if (o.e !== p.e) { if (p.e === 4) { i.setTexture('o_cosa_cascara'); o.h = 16; } o.e = p.e; o.t0 = this.now; } const h = o.h || T.h, esc = h / i.height; let d = 19, ang = 0, vis = true, sx = 1;
       if (p.e === 0) { o.n += dt * (Math.abs(p.vx) + 40) * 0.02; ang = Math.sin(o.n * 6) * 0.25; }
-      else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (Math.sin(this.now * 4 + p.id) + 1) * 1.6; vis = p.t < 480 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; }
+      else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (Math.sin(this.now * 4 + p.id) + 1) * 1.6; vis = p.t < RITMO.espera - 120 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; }
       else if (p.e === 4) { y = -h / 2 + 1; d = 21; vis = p.t < T.vida - 120 || p.t % 12 < 7; }
       else if (p.e === 2) { // en la mano: delante del pecho; al coger peso para tirarlo, por encima de la cabeza
         const f = s.a[p.p], v = this.v[p.p], alza = f.e === 'golpe' && (f.m === 'tira' || f.m === 'tiraA') ? Math.min(1, f.t / 6) : 0, g = MANOS[p.k]; x = v.x + v.face * lerp(g ? 27 : 30, 2, alza); y = v.y - lerp(g ? 50 : 56, 112, alza) + Math.sin(this.now * 7) * (f.e === 'quieto' ? 1 : 2.4); ang = v.face * lerp(g ? 0 : 0.35, -0.5, alza); d = 19.9;
@@ -202,7 +204,7 @@ export class LuchaScene extends Phaser.Scene {
 
   // ---------- Cámara ----------
   camara(s, dt) {
-    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', [a, b] = this.v, d = Math.abs(a.x - b.x), sube = Math.max(-a.y, -b.y, 0), suelo = alto ? 0.62 : dedo ? 0.76 : 0.83;
+    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena ? 60 : Math.max(-a.y, -b.y, 0), suelo = alto ? 0.62 : dedo ? 0.76 : 0.83;
     let z = Math.min(W / Math.max(alto ? 330 : 470, d + 190), H / (292 + Math.max(0, sube - 60) * 0.75)); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
     let x = (a.x + b.x) / 2, y = -H / z * (suelo - 0.5) - Math.max(0, sube - 150) * 0.45; const m = 1 - Math.exp(-dt * 8); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
     const C = this.cine, F = this.fin; if (C?.k > 0 && !calma) { z *= 1 + 0.3 * C.k; x = lerp(x, C.v.x + C.v.face * 30, C.k * 0.8); y = lerp(y, C.v.y - 62, C.k * 0.7); }
