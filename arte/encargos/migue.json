@@ -1,0 +1,78 @@
+{
+  "id": "migue",
+  "fondo": "#00B140",
+  "aspecto": "Adult man in his thirties, stocky fighting-game build with broad chest and shoulders, big forearms and hands, short sturdy legs. Three-quarter fighting guard facing right. Short chestnut-brown hair, full trimmed chestnut-brown beard, thick eyebrows, warm fair skin, cheeky confident look with one eyebrow raised, mouth closed. Wears a wide black mariachi sombrero with gold embroidery and small gold beads along the upturned brim; short black charro jacket with gold floral embroidery on lapels, hem and cuffs; white shirt; big red bow tie; fitted black trousers with a gold stripe down the side. Brown leather cowboy boots, complete and fully visible, with the trouser leg ending in a clean straight hem tucked into the boot (no jagged edge over the boot). Always carries a fish-shaped brown wooden guiro, with dark ridges and one red band, in his left hand (the front hand), and a short red scraper stick in his right hand (the rear hand). Signature gesture: chin up, chest out, front boot heel lifted as if about to tap the beat. Knees bent, left leg in front, right leg behind, wrists straight. No letters, no logos.",
+  "clips": {
+    "rasca": [
+      "Weight on the rear right leg, left arm lifts the guiro to shoulder height in front of him, right hand rests the scraper on the ridges; eyes on the rival to the right.",
+      "Steps in on the front left leg and thrusts the guiro forward to the right at face height with the left arm almost straight, while the right hand drags the scraper hard along the ridges.",
+      "Pulls the guiro back to his chest with the left arm bent, right hand and scraper ending low beside the hip, weight centred again."
+    ],
+    "guirazo": [
+      "Twists the torso back to the left, right leg loaded, holding the guiro by its tail with the left hand far behind his shoulder like a bat; right fist with the scraper guards the chin.",
+      "Lunges onto the front left leg and swings the guiro horizontally to the right with the left arm fully straight at head height, torso turned with the blow, eyes on the target.",
+      "The swing finishes past the front, left arm bent across his body with the guiro near the right shoulder, front knee bent, regaining balance."
+    ],
+    "rasguea": [
+      "Leans back on the rear right leg, hugs the guiro diagonally against his chest with the left arm, right hand raised high beside the hat holding the scraper, chin up like a soloist.",
+      "Bends the front left knee and leans forward, guiro pointing to the right, right hand slashing the scraper down across the ridges at chest height, eyes fierce and fixed to the right.",
+      "Upright again, guiro still on his chest, right arm extended low and back after the stroke, front boot heel raised on the beat."
+    ],
+    "zapateado": [
+      "Stands on the rear right leg and lifts the front left knee to waist height, boot sole parallel to the floor; both elbows out for balance, guiro in the left hand, scraper in the right.",
+      "Stamps the front left boot flat on the floor with the heel, both knees deeply bent, torso leaning forward to the right, straight fists pressed down beside the hips, guiro in the left hand.",
+      "Rises with both knees softly bent, front left heel still planted and toe lifted, guiro returning to chest height."
+    ],
+    "vueltacapa": [
+      "Seen from behind mid-turn, weight on the left foot, right foot crossing over, arms wrapped to the chest with the guiro in the left hand, head turned over the shoulder to the right.",
+      "Facing right on tiptoe in the middle of the spin, left arm swinging the guiro upward and forward to the right above head height, right arm stretched out behind, jacket hem flaring.",
+      "Ends the turn planted, front left leg forward and rear right leg bent, left arm with the guiro lowered in front, right hand touching the hat brim."
+    ],
+    "taconazo": [
+      "In the air, both knees tucked to the chest and boots together below him, arms raised to the sides, guiro in the left hand and scraper in the right, looking down to the right.",
+      "Falling almost vertically, both legs straight down and slightly forward to the right with both boot heels first, torso upright, arms up, hat firmly on.",
+      "Lands in a deep crouch with both heels on the floor, left boot in front, right fist with the scraper resting on the rear knee, guiro held close to the chest."
+    ],
+    "dosmanos": [
+      "Grips the guiro by the tail with both hands and raises it above the hat, back arched, front left leg light and rear right leg loaded; the scraper is tucked in his sash.",
+      "Slams the guiro down and forward to the right with both arms straight, front left knee deeply bent, torso leaning over it, eyes on the target.",
+      "Lifts the guiro back to chest height, still held with both hands, elbows bent, weight moving back to the rear right leg."
+    ],
+    "dospies": [
+      "Jumps off the ground sideways, knees starting to rise, torso leaning back, arms opening, guiro in the left hand, looking right.",
+      "In the air, body almost horizontal, both knees tucked tight to the chest with boot soles pointing right, arms close to the body.",
+      "In the air, horizontal, both legs fully stretched to the right with both boot soles together at chest height, arms thrown back to the left.",
+      "Lying on his back on the floor, head to the left, legs still bent in the air to the right, propped on the left elbow, guiro on his belly, hat tipped over one eye."
+    ],
+    "cabezazo": [
+      "Takes the hat off with the right hand and holds it behind his back, head and torso pulled back, front left leg light, chin tucked, left fist with the guiro at the hip.",
+      "Drives the bare forehead forward and down to the right, body leaning over the bent front left leg, both arms swept back.",
+      "Upright again with a small backward tilt, right hand still empty and open near his head as if he had just placed the hat on someone; bare head, proud look."
+    ],
+    "trago": [
+      "Holds the guiro under the left arm; right hand brings a small plain tequila shot glass up to chest height; he looks at the glass.",
+      "Head tilted back, right elbow high, the glass at his lips, left fist straight on the hip.",
+      "Eyes squeezed shut and shoulders raised with a shiver, right hand holding the empty glass down at waist height.",
+      "Wide-awake eyes looking right, chest out, right arm lifting the empty glass upside down beside his head, front boot heel raised."
+    ],
+    "burla": [
+      "Right hand on the brim of the hat, left arm holding the guiro behind his back, feet together, looking right with a sly smile.",
+      "Takes a deep bow to the right, hat sweeping low in the right hand, left leg forward and straight, right knee bent, eyes looking up.",
+      "Upright with the hat back on, leans to the right with one hand cupped behind his own ear, guiro held out in the left hand at ear height.",
+      "Leaning further right, guiro at ear height in the left hand, right hand scraping it with quick strokes, eyes closed with delight, front heel tapping.",
+      "Straightens up, guiro lowered, right index finger touching the hat brim in a salute, winking to the right."
+    ],
+    "victoria": [
+      "Bends the knees, right hand on the hat brim about to pull it off, guiro on the hip in the left hand, looking up.",
+      "Bareheaded, right arm fully straight up with the open hand just after tossing the hat, left arm out with the guiro, standing on the toes.",
+      "Bareheaded, stamping the left heel, right knee bent, scraping the guiro at chest height, looking up to the right.",
+      "Bareheaded, feet apart, guiro raised high in the left hand, right fist straight on the hip, chin up, triumphant closed-mouth grin."
+    ],
+    "baile": [
+      "Right knee raised to waist height with the boot sole flat, left leg supporting, guiro on the chest, right hand scraping downwards.",
+      "Right boot stamped on the floor, both knees bent, shoulders tilted to the right, scraper finishing low.",
+      "Left knee raised to waist height, right leg supporting, shoulders tilted the other way, right hand with the scraper up beside the hat.",
+      "Left heel stamped forward with the toe up, back arched, guiro high in the left hand, right hand at the hat brim."
+    ]
+  }
+}
