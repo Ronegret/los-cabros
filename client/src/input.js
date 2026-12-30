@@ -27,7 +27,7 @@ export function vibra(ms, fuerza = 0.6) {
 }
 
 // Súper y trago con un solo botón: esperan un instante a que se pueda, para no perder la pulsación
-export function pideGesto(k) { pide = { k, t: performance.now() + 260 }; }
+export function pideGesto(k) { pide = { k, t: performance.now() + 420 }; }
 export const superListo = m => !!m && m.ki >= KI_MAX - 0.5;
 function gesto(b) {
   if (!pide) return b; const m = input.yo, tarde = performance.now() > pide.t, es = pide.k === 'super';
