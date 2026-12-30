@@ -5,6 +5,7 @@ import { NUEVOS, FICHAS, FRASES } from './costa-feria.js';
 
 export const ENEMIGOS = {
   barril: { nombre: 'Barril', vida: 1, an: 20, al: 50, peso: 9, quieto: 1, suelta: ['burger', 'chapas', 'cerveza', 'chapas'] },
+  megafono: { nombre: 'Megáfono', vida: 620, an: 26, al: 48, peso: 9, quieto: 1, poste: 1, suelta: ['burger', 'chapas', 'cerveza', 'chapas'] },
   croqueta: { nombre: 'Croqueta zombi', vida: 130, an: 20, al: 48, peso: 1, vel: 1.55, d: 70, avisa: 27, ataca: 18, recoge: 34, chapas: 2, salta: 1 },
   paloma: { nombre: 'Paloma kamikaze', vida: 62, an: 20, al: 34, peso: 0.8, vel: 2.3, vuela: 1, d: 75, avisa: 30, ataca: 46, recoge: 40, chapas: 2 },
   patinete: { nombre: 'Patinete loco', vida: 170, an: 24, al: 82, peso: 1.25, vel: 2.1, d: 115, avisa: 44, ataca: 66, recoge: 62, chapas: 3 },

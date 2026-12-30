@@ -2,6 +2,7 @@
 import { assets } from '../assets.js';
 import { prensa, zona } from '../../../shared/aventura/motor.js';
 import { ahora, baldosa, chorro, LUZ, REBOTA } from '../../../shared/aventura/decorado.js';
+import { BAILE, MAREA, doradas, marea } from '../../../shared/aventura/retos.js';
 import { cosa, pon, hojas } from './vistas.js';
 import { MUNDOS } from './mundos.js';
 
@@ -30,12 +31,26 @@ export class Mundo {
     this.prensas = E.prensas.map(q => ({ q, g: im('guia', q.x - 55, -q.y - 318, -9), v: g.add.rectangle(q.x, -q.y - 318, 15, 10, 0xb9c4cf).setOrigin(0.5, 0).setStrokeStyle(2.4, 0x1c0d10).setDepth(22), c: cosa(g, 'prensa', q.x, 0, 22.1) })); 
     // Chorros que levantan, y pistas de baile hechas de baldosas
     this.chorros = E.chorros.map(q => ({ q, r: cosa(g, 'rejilla', q.x, -q.y + 1, -2.9), a: cosa(g, 'chorro1', q.x, -q.y, 15.5).setVisible(false) })); this.pistas = E.luces.map(q => this.baldosas(q)); if (this.prensas.length) this.G = g.add.graphics().setDepth(16.5);
+    this.montaReto();
     this.luz = g.add.image(0, ATRAS + 44, 'e_luz').setTint(M.luz).setBlendMode('ADD').setAlpha(0.3).setDepth(-3); // luz cálida en la acera, bajo los que pelean
   }
   calle(q) { const g = this.g, w = 400; for (let x = Math.floor(q.x0 / w) * w; x < q.x1; x += w) { const i = g.add.image(x, ATRAS, `av_${this.M.suelo}`).setOrigin(0, 0).setScale(S).setDepth(-5), a = Math.max(0, q.x0 - x) * 3, b = Math.min(w, q.x1 - x) * 3; i.setCrop(a, 0, b - a, 480); } g.add.rectangle(q.x0, ATRAS + 159, q.x1 - q.x0, 900, this.M.calle).setOrigin(0, 0).setDepth(-5.1); }
   piso(q, im) { const w = q.x1 - q.x0, k = dibujo(q); if (q.k === 'caja' && q.y > 100) im('caja1', q.x0 - 6.7, -q.y + 82, -8.1).setTint(0xb8b8cc); const pz = im(k, q.x0 - (MARGEN[k] || 0), -q.y - 11, -8); if (REBOTA.has(q.k)) this.muelles.push({ ...q, im: pz, y0: pz.y }); pz.setTint(q.k === 'caja' || q.k === 'camion' ? 0xc8c8d8 : 0xffffff); if (q.k === 'balcon') im('baranda', q.x0 - 6, -q.y - 30, 24); if (q.k === 'tejado') for (const x of [0.16, 0.8]) im('chimenea', q.x0 + w * x, -q.y - 11 - 68, -8.5); }
   baldosas(q) { const g = this.g; return { q, L: Array.from({ length: q.n }, (_, i) => { const x = q.x + (i + 0.5) * q.w, c = [0xff3a9a, 0x2ad8ff, 0xffcd46, 0x8dff7a][i % 4]; return { c, s: g.add.rectangle(x, -q.y + 5, q.w - 5, 17, c).setStrokeStyle(2.4, 0x1c0d10).setDepth(-2.5), l: g.add.rectangle(x, -q.y + 4, q.w - 9, 74, c).setOrigin(0.5, 1).setBlendMode('ADD').setDepth(22.5).setAlpha(0) }; }) }; }
   baila(P, t) { P.L.forEach((o, i) => { const e = t < 0 ? 0 : baldosa(t, i), q = ((t % LUZ.turno) + LUZ.turno) % LUZ.turno, p = Math.floor(t / 5) % 2; o.s.setFillStyle(e === 2 ? 0xffffff : e === 1 && p ? 0xffffff : o.c, e ? 1 : 0.34); o.l.setAlpha(e === 2 ? 0.62 * (1 - (q - LUZ.pega) / 22) : e === 1 ? 0.1 + 0.16 * p : 0).setScale(1, e === 2 ? 1 : 0.4); }); }
+  // Lo que se ve de cada encargo: baldosas doradas, agua que sube o el camión que se llena
+  montaReto() {
+    const g = this.g, z = this.E.zonas.find(q => q.reto), k = z?.reto.k; if (!k) return; const R = this.R = { z, k }, w = z.x1 - z.x0;
+    if (k === 'baile') { const a = w / BAILE.n; R.L = Array.from({ length: BAILE.n }, (_, i) => { const x = z.x0 + (i + 0.5) * a; return { s: g.add.rectangle(x, 5, a - 6, 17, 0x3a2f6a).setStrokeStyle(2.4, 0x1c0d10).setDepth(-2.4), l: g.add.rectangle(x, 4, a - 10, 120, 0xffcd46).setOrigin(0.5, 1).setBlendMode('ADD').setDepth(15.2), f: cosa(g, 'flecha', x, -130, 23, 1.6).setAngle(90) }; }); }
+    if (k === 'marea') { R.n = Math.ceil((w + 240) / 110); R.a = g.add.rectangle(z.x0 - 120, 60, w + 240, 520, 0x2f9ccc, 0.86).setOrigin(0, 0).setDepth(23); R.o = Array.from({ length: R.n }, (_, i) => cosa(g, 'ola1', z.x0 - 65 + i * 110, 60, 23.1).setScale(112 / 124 / 5, 1 / 5)); R.t = g.add.rectangle(z.x0, -MAREA.alto, w, 3, 0x8fdcff).setOrigin(0, 0.5).setDepth(23.2); }
+    if (k === 'camion') { R.f = cosa(g, 'flecha', z.reto.x, -190, 23, 2.4).setAngle(90); R.c = []; }
+  }
+  pintaReto(s) {
+    const R = this.R; if (!R) return; const on = s.zo >= 0 && this.E.zonas[s.zo] === R.z && s.ze < 0, t = this.t;
+    if (R.k === 'baile') { const D = on ? doradas(s) : null, u = D ? D.q / BAILE.compas : 0; R.L.forEach((o, i) => { const si = D?.L.includes(i); o.s.setVisible(on).setFillStyle(si ? (u > 0.72 && Math.floor(t * 14) % 2 ? 0xffffff : 0xffcd46) : 0x3a2f6a); o.l.setVisible(!!si); if (si) o.l.setAlpha(0.16 + 0.34 * u).setScale(1, 0.35 + 0.65 * u); o.f.setVisible(!!si).setY(-128 + Math.sin(t * 8) * 5); }); }
+    else if (R.k === 'marea') { const m = on ? marea(s) : { h: 0 }, y = 34 - m.h * (MAREA.alto + 34), ve = m.h > 0.01; R.a.setVisible(ve).setY(y + 6); R.o.forEach((o, i) => o.setVisible(ve).setPosition(R.z.x0 - 65 + i * 110 + Math.sin(t * 2 + i) * 8, y + Math.sin(t * 5 + i * 0.9) * 3)); R.t.setVisible(!!m.avisa && Math.floor(t * 9) % 2 === 0); }
+    else if (R.k === 'camion') { R.f.setVisible(on).setY(-196 + Math.sin(t * 7) * 6); const n = on ? s.rt : R.c.length; while (R.c.length > n) R.c.pop().destroy(); while (R.c.length < n) { const i = R.c.length, f = i < 7 ? 0 : 1; R.c.push(this.g.X.obj(i % 3 === 1 ? 'cosa_vino' : 'cosa_barril', R.z.reto.x - 110 + (f ? i - 7 : i) * 36 + f * 18, -126 - 22 - f * 40, 44).setDepth(-7.9)); } }
+  }
   bota(x, y) { const m = this.muelles.find(q => x > q.x0 - 20 && x < q.x1 + 20 && Math.abs(y + q.y) < 40); if (!m) return; this.g.tweens.killTweensOf(m.im); m.im.setScale(S).setY(m.y0); this.g.tweens.add({ targets: m.im, scaleY: S * 0.8, y: m.y0 + 9, duration: 70, yoyo: true, ease: 'Quad.out' }); }
   punto(i) { const b = this.banderas[i]; if (!b || b.on) return; b.on = 1; pon(b, 'bandera'); b.setScale(b.scaleX * 0.4, b.scaleY); this.g.tweens.add({ targets: b, scaleX: b.scaleY, duration: 420, ease: 'Back.out' }); }
   libera(x) { // sale de la jaula y cae de un salto junto a la pandilla
@@ -52,7 +67,7 @@ export class Mundo {
     for (const c of this.casas) c.setVisible(c.x < x + w / 2 + 20 && c.x + c.displayWidth > x - w / 2 - 20);
     for (const c of this.chapas) { const ve = !(s.cg[Math.floor(c.i / 30)] & (1 << (c.i % 30))); c.setVisible(ve); if (ve) { const f = Math.floor(this.t * 9 + c.i * 0.6) % 6, n = ['chapa1', 'chapa2', 'chapa3', 'chapa3', 'chapa2', 'chapa1'][f]; if (c.frame.name !== n) pon(c, n); c.y = c.by + Math.sin(this.t * 3 + c.i * 0.5) * 2; } }
     for (const o of this.items) { o.setVisible(!(s.ig & (1 << o.i))); o.y = o.by + Math.sin(this.t * 3 + o.i) * 3; }
-    this.maquinas(s, x, w); if (this.M.celda !== 'hielo' && !this.libre) { const a = Math.sin(this.t * 2) * 1.2; this.jaula.setAngle(a); this.preso.setAngle(a); }
+    this.pintaReto(s); this.maquinas(s, x, w); if (this.M.celda !== 'hielo' && !this.libre) { const a = Math.sin(this.t * 2) * 1.2; this.jaula.setAngle(a); this.preso.setAngle(a); }
   }
   maquinas(s, x, w) {
     if (this.moviles.length) { const A = ahora(s, s.rj - 1), Z = ahora(s, s.rj), k = s.pausa ? 1 : this.k ?? 1, v = (a, b) => a + (b - a) * k; this.B?.clear();

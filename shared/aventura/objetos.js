@@ -5,7 +5,7 @@ import { COSAS, PREMIOS, dado, cualCae } from '../cosas.js';
 
 const ent = Math.trunc, c2 = v => Math.round(v * 100), FUERZA = 1.9, CADA = 540; // FUERZA: lo que se multiplica el daño, porque aquí hay más enemigos y con menos vida
 export const aMano = (s, f) => s.cs.find(p => p.e === 1 && Math.abs(p.x - f.x) < 4200 && Math.abs(p.y - f.y) < 5000);
-const pon = (s, k, x, y, vy = 0) => { s.cs.push({ id: s.id++, k, x, y, vx: 0, vy, e: 0, t: 0, p: 0, u: 0, w: 0 }); };
+export const pon = (s, k, x, y, vy = 0) => { s.cs.push({ id: s.id++, k, x, y, vx: 0, vy, e: 0, t: 0, p: 0, u: 0, w: 0 }); };
 export function suelta(s, f) { const p = s.cs.find(o => o.id === f.ob); f.ob = 0; if (p) Object.assign(p, { e: 0, t: 0, p: 0, x: f.x, y: f.y + 5000, vx: -f.f * 120, vy: 500 }); }
 export function recoge(s, f, M) {
   const p = aMano(s, f); if (!p) return; const T = COSAS[p.k];
