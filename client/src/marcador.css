@@ -174,3 +174,6 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 @media(max-aspect-ratio:9/10){.final .bajo:has(.puntos){grid-template-columns:1fr auto}.final .bajo:has(.puntos)>.gor:first-child{grid-column:1/-1}.final .bajo .puntos{width:58px}}
 /* Con la pausa abierta, los carteles de la partida no la tapan */
 body:has(.capa .p-menu) .prueba{visibility:hidden}
+/* Consejos del móvil: fuera de la fiesta y, en vertical, por encima de la pelea */
+.facil.sin-poder .pista{display:none}
+@media(max-aspect-ratio:9/10){[data-modo=bronca] .facil .pista{bottom:min(400px,60vh)}.mk.bronca .cuenta .n{top:calc(var(--u)*-.7)}}

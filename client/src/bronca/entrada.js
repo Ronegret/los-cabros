@@ -1,26 +1,27 @@
-// Entrada directa a la arena para la página de prueba: tu cabro, cuántos rivales y dificultad.
+// Entrada directa a la arena para la página de prueba: a qué se juega, tu cabro y a pelear. Lo demás va detrás de «Cambiar».
 import { CHARACTERS } from '../../../shared/config.js';
 import { LISTOS as CABROS } from '../../../shared/lucha/golpes.js';
 import { assets } from '../assets.js';
 import { COLOR } from '../comun.js';
-import { PRUEBAS } from '../../../shared/bronca/fiesta.js';
 import { ESCENARIOS } from '../../../shared/bronca/datos.js';
 
 const FRASE = { rodrigo: 'Pesa, puño y petaca', charles: 'Panzazo, trucos y energética' }, NIVEL = ['Fácil', 'Normal', 'Difícil'], RIVALES = ['tono', 'vegano', 'jano', 'sammy'], num = id => CHARACTERS.findIndex(c => c.id === id);
-const LUGAR = { azotea: 'La azotea', noria: 'La noria', bodega: 'La bodega' }, QUE = { azotea: 'Tejado con tres tablas', noria: 'Las cabinas dan vueltas', bodega: 'Ruedan barriles: salta o devuélvelos' };
-// Peleas por equipos: rivales y compañeros que pone la máquina, y equipo de cada uno (tú, el primero)
-const DE = { 5: [0, 0, 1, 1], 6: [0, 0, 0, 1, 1], 7: [0, 0, 1, 1, 1] };
-let lugar = 'azotea', nivel = 1, cuantos = 1, juego = 1, resto = -1e4;
+const LUGAR = { azotea: 'La azotea', noria: 'La noria', bodega: 'La bodega' };
+// Por equipos: cuántos sois y equipo de cada uno (tú, el primero)
+const EQUIPO = [['2 contra 2', [0, 0, 1, 1]], ['3 contra 2', [0, 0, 0, 1, 1]], ['2 contra 3', [0, 0, 1, 1, 1]]];
+const JUEGO = { pelea: ['Pelea', 'Todos contra todos', 'azotea'], equipos: ['Equipos', 'Tú y un compañero', 'bodega'], fiesta: ['Fiesta', 'Tres pruebas locas', 'noria'] };
+const E = { juego: 'pelea', lugar: 'azotea', nivel: 1, rivales: 2, eq: 0 }; let paso = 1, resto = -1e4;
+const sigue = (L, v) => L[(L.indexOf(v) + 1) % L.length], FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.500 7.500 12 15 19.500"/></svg>';
 export function entradaArena(ui, act) {
-  ui.game(false); ui.layer(); ui.view = 'title'; const fila = (t, k, L, v) => `<div class="fila" role="radiogroup" aria-label="${t}"><span>${t}</span>${L.map((n, i) => `<button class="btn${i + 1 === v ? ' pri' : ''}" role="radio" aria-checked="${i + 1 === v}" data-${k}="${i + 1}">${n}</button>`).join('')}</div>`;
-  ui.scr.innerHTML = `<main class="eligeduelo eligearena${juego === 2 ? ' fiesta' : ''}" style="--bar:url(${assets.url('lucha/azotea/cielo.webp')})"><h1><img src="${window.__ARCHIVOS__?.['portada/logo.webp'] ?? 'portada/logo.webp'}" alt="Los Cabros"></h1><h2 class="cx">Elige a tu cabro</h2>
-    <div class="filas juego">${fila('', 'j', ['Pelea', 'Fiesta'], juego)}</div>
-    <div class="dos">${Object.keys(CABROS).map(id => `<button data-c="${id}" style="--c:${COLOR[id]}"><img src="${assets.url(`lucha/cara/${id}.webp`)}" alt=""><b class="cx">${CHARACTERS[num(id)].name}</b><span>${FRASE[id] || ''}</span></button>`).join('')}</div>
-    <div class="lugares" role="radiogroup" aria-label="Escenario">${Object.keys(ESCENARIOS).map(e => `<button role="radio" aria-checked="${e === lugar}" class="${e === lugar ? 'pri' : ''}" data-e="${e}"><img src="${assets.url(`lucha/${e}/mini.webp`)}" alt=""><b class="cx">${LUGAR[e]}</b><span>${QUE[e]}</span></button>`).join('')}</div>
-    <p class="salen">En cada fiesta salen tres de estas cinco</p>
-    <ol class="pruebas">${PRUEBAS.map(p => `<li style="background-image:url(${assets.url(`lucha/${p.esc}/mini.webp`)})"><b class="cx">${p.nom}</b></li>`).join('')}</ol>
-    <div class="filas">${fila('Rivales', 'r', [1, 2, 3, 4], cuantos).replace('</div>', '')}<span class="eqs">Equipos</span>${['2 vs 2', '3 vs 2', '2 vs 3'].map((n, i) => `<button class="btn${i + 5 === cuantos ? ' pri' : ''}" role="radio" aria-checked="${i + 5 === cuantos}" data-r="${i + 5}" data-eq>${n}</button>`).join('')}</div>${fila('Dificultad', 'n', NIVEL, nivel)}</div></main>`;
-  for (const [k, pon] of [['r', v => { cuantos = v; }], ['n', v => { nivel = v; }], ['e', v => { lugar = v; }], ['j', v => { juego = v; ui.scr.querySelector('.eligearena').classList.toggle('fiesta', v === 2); }]]) { const L = ui.scr.querySelectorAll(`[data-${k}]`); L.forEach(b => b.addEventListener('click', () => { pon(k === 'e' ? b.dataset.e : +b.dataset[k]); L.forEach(q => { q.classList.toggle('pri', q === b); q.setAttribute('aria-checked', q === b); }); })); }
-  // Primero los que ya tienen dibujos; el resto sale en silueta
-  ui.scr.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { if (performance.now() - resto < 600) return; resto = performance.now(); const yo = b.dataset.c, F = juego === 2, eqs = !F && DE[cuantos], n = eqs ? eqs.length - 1 : F ? Math.min(4, cuantos) : cuantos, L = [...Object.keys(CABROS), ...RIVALES].filter((c, i, T) => c !== yo && T.indexOf(c) === i).slice(0, n); act(num(yo), L.map(num), nivel, F ? 'azotea' : lugar, eqs, F ? 1 : 0); }));
+  ui.game(false); ui.layer(); ui.view = 'title'; const F = E.juego === 'fiesta', Q = E.juego === 'equipos', gente = Q ? EQUIPO[E.eq][0] : `${E.rivales} ${E.rivales > 1 ? 'rivales' : 'rival'}`, pinta = n => { paso = n; entradaArena(ui, act); (ui.scr.querySelector('[data-foco]') || ui.scr.querySelector('button')).focus({ preventScroll: true }); };
+  const atras = `<button class="atras" data-v aria-label="Atrás">${FLECHA}</button>`, dentro = paso === 1
+    ? `<h2 class="cx">¿A qué jugamos?</h2><div class="juegos">${Object.entries(JUEGO).map(([k, [n, q, l]]) => `<button data-j="${k}"><img src="${assets.url(`lucha/${l}/mini.webp`)}" alt=""><b class="cx">${n}</b><span>${q}</span></button>`).join('')}</div>`
+    : paso === 2 ? `${atras}<h2 class="cx">Elige a tu cabro</h2><div class="dos">${Object.keys(CABROS).map(id => `<button data-c="${id}" style="--c:${COLOR[id]}"><img src="${assets.url(`lucha/cara/${id}.webp`)}" alt=""><b class="cx">${CHARACTERS[num(id)].name}</b><span>${FRASE[id] || ''}</span></button>`).join('')}</div><button class="como" data-o>${[gente, NIVEL[E.nivel - 1], !F && LUGAR[E.lugar]].filter(Boolean).join(', ')}<b>Cambiar</b></button>`
+      : `${atras}<h2 class="cx">${JUEGO[E.juego][0]}</h2><div class="ajuste"><button data-a="gente" data-foco>${Q ? 'Equipos' : 'Rivales'}<b class="cx">${Q ? gente : E.rivales}</b></button><button data-a="nivel">Dificultad<b class="cx">${NIVEL[E.nivel - 1]}</b></button>${F ? '' : `<button data-a="lugar">Lugar<b class="cx">${LUGAR[E.lugar]}</b></button>`}</div><button class="btn pri gor listo" data-v>Listo</button>`;
+  ui.scr.innerHTML = `<main class="eligeduelo eligearena p${paso}" style="--bar:url(${assets.url('lucha/azotea/cielo.webp')})"><h1><img src="${window.__ARCHIVOS__?.['portada/logo.webp'] ?? 'portada/logo.webp'}" alt="Los Cabros"></h1>${dentro}</main>`;
+  const al = (s, f) => ui.scr.querySelectorAll(s).forEach(b => b.addEventListener('click', () => f(b.dataset)));
+  al('[data-j]', d => { E.juego = d.j; pinta(2); }); al('[data-v]', () => pinta(paso - 1)); al('[data-o]', () => pinta(3));
+  al('[data-a]', d => { if (d.a === 'nivel') E.nivel = E.nivel % 3 + 1; else if (d.a === 'lugar') E.lugar = sigue(Object.keys(ESCENARIOS), E.lugar); else if (Q) E.eq = (E.eq + 1) % 3; else E.rivales = E.rivales % 4 + 1; pinta(3); ui.scr.querySelector(`[data-a="${d.a}"]`).focus({ preventScroll: true }); });
+  // Primero los que ya tienen dibujos; el resto sale repetido con otra ropa
+  al('[data-c]', d => { if (performance.now() - resto < 600) return; resto = performance.now(); const eq = Q ? EQUIPO[E.eq][1] : null, n = eq ? eq.length - 1 : E.rivales, L = [...Object.keys(CABROS), ...RIVALES].filter((c, i, T) => c !== d.c && T.indexOf(c) === i).slice(0, n); act(num(d.c), L.map(num), E.nivel, F ? 'azotea' : E.lugar, eq, F ? 1 : 0); });
 }

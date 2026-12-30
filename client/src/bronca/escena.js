@@ -29,7 +29,8 @@ const COSA = { jarra: ['sammy_jarra', 34], chupito: ['luis_chupito', 26], petaca
 const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPER LISTO!', '#8dff7a'], bocata: ['¡LA CUENTA BAJA 20 €!', '#8dff7a'], chupito: ['¡ACELERADO!', '#c8e4ff', '¡MÁS FUERTE!', '#ffb27a', '¡MÁS FUERTE!', '#ffb27a', '¡QUÉ MAREO!', '#d8a8ff'] };
 
 // Rótulos que salen en mitad de un golpe: se dibujan todos al montar la pelea
-const AVISOS = [['¡BIEN CAÍDO!', '#8fdcff'], ['¡PARADO!', '#8fdcff'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡CUBIERTO!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡AGARRE!', '#ffe08a'], ['¡PILLADO!', '#ff8a6a'], ['¡PUÑO PARA TIRARLO!', '#fff6e0'], ['¡RESBALÓN!', '#ffe04a'], ['¡BARRIL!', '#ff8a6a'], ['¡DEVUELTO!', '#ffe08a'], ['¡SORPRESA!', '#ffd45a']];
+const AVISOS = [['¡BIEN CAÍDO!', '#8fdcff'], ['¡PARADO!', '#8fdcff'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡CUBIERTO!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡AGARRE!', '#ffe08a'], ['¡PILLADO!', '#ff8a6a'], ['¡GOLPEA PARA TIRARLO!', '#fff6e0'], ['¡RESBALÓN!', '#ffe04a'], ['¡BARRIL!', '#ff8a6a'], ['¡DEVUELTO!', '#ffe08a'], ['¡SORPRESA!', '#ffd45a']];
+const SOLO = ['golpe', 'salto']; // botones táctiles que hacen falta en las pruebas de la fiesta
 export class BroncaScene extends LuchaScene {
   constructor() { super('bronca'); }
   preload() {
@@ -47,7 +48,7 @@ export class BroncaScene extends LuchaScene {
     this.bar = new Escenario(this, this.esc); this.son = new SonidoArena(this.esc); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5;
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, fie: null, cuenta: null, escena: null, sinEscena: false, tapado: false, enR: 0, pide: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0, letras: new Map(), golpes: { m: new Map(), u: 0 } }); this.cuentaGolpes(0);
     input.pelea = true; input.weapon = 1; play('arena'); this.calienta(); for (const [s, c] of [...AVISOS, ...this.elenco.flatMap(id => (ANIM[id] && AVISA[id]) || [])]) this.letrero(s, c); this.cameras.main.setVisible(false);
-    const enc = () => this.encuadra(); this.enc = null; this.scale.on('resize', enc); this.events.once('shutdown', () => { this.scale.off('resize', enc); this.son.fin(); this.fie?.fin(); this.dead = true; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true; if (window.__ARENA__) { window.__mide ||= medidor(this.game) || 1; }
+    const enc = () => this.encuadra(); this.enc = null; this.scale.on('resize', enc); this.events.once('shutdown', () => { this.scale.off('resize', enc); this.son.fin(); this.fie?.fin(); this.dead = true; input.solo = null; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true; if (window.__ARENA__) { window.__mide ||= medidor(this.game) || 1; }
   }
   // Los letreros se dibujan una vez y se reutilizan: crear texto en mitad de un golpe para la imagen un instante
   letra(x, y, s, c, px = 22) { const k = `${s}|${c}`, L = this.letras.get(k) || this.letras.set(k, []).get(k); let t = L.find(q => !q.visible); if (!t) { t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: px, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 2 }).setOrigin(0.5).setDepth(36); L.push(t); } this.tweens.killTweensOf(t); return t.setVisible(true).setAlpha(1).setPosition(x, y); }
@@ -84,8 +85,9 @@ export class BroncaScene extends LuchaScene {
     }
     if (S.s.fi) this.muda(S.s.esc); const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => { v.dibuja(s, s.a[i], this.suelo(s, s.a[i]), k, dt); const g = s.a[i].e === 'golpe'; if (g !== v.del) { v.del = g; v.im.setDepth((g ? 20.6 : 20) + i * 0.01); } v.aro?.setPosition(v.som.x, v.som.y).setScale(v.som.scaleX, v.som.scaleY).setAlpha(v.som.alpha * (this.escena ? 0 : 1)).setVisible(v.som.visible); }); this.remate(s);
     this.bar.mueve(s, k); this.dibujaTiros(s, k, dt); this.extra?.paso(s, dt); this.dibujaCosas(s, k, dt); this.fie?.paso(s, dt); this.camara(s, dt); this.son.paso(s, dt, this.ses.lado, !!this.escena || (this.cine && this.v.length < 3), this.ui.paused); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
+    input.solo = s.fi && ['intro', 'lucha', 'corte'].includes(s.fase) ? SOLO : null;
   }
-  mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && f.vi > 0 ? { ki: f.ki / 100, tn: f.tn, gr: f.g > 0 && f.e !== 'golpe', stun: !['lucha', 'remate'].includes(S.s.fase) || S.s.pausa || (S.s.acto && (S.s.a.length < 3 || enActo(S.s, f))) || !(LIBRES.has(f.e) || (f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, aire: !f.g, f: f.f, ob: f.lo, da: 0, corre: 0, rem: S.s.fase === 'remate' && S.s.gana === S.lado && !S.s.acto, escudo: 1, tabla: f.g > 1, fx: [0, 0, 0, 0, 0, 0] } : null; }
+  mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && f.vi > 0 ? { ki: f.ki / 100, tn: f.tn, gr: f.g > 0 && f.e !== 'golpe', stun: !['lucha', 'remate'].includes(S.s.fase) || S.s.pausa || (S.s.acto && (S.s.a.length < 3 || enActo(S.s, f))) || !(LIBRES.has(f.e) || (f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, aire: !f.g, f: f.f, ob: f.lo, da: 0, corre: 0, rem: S.s.fase === 'remate' && S.s.gana === S.lado && !S.s.acto, escudo: 1, tabla: f.g > 1, cae: !f.g && !(f.re & 1) && !S.s.fi && Math.abs(f.x) > ESCENARIOS[S.s.esc].x * 100 && f.e !== 'golpe' ? 1 : 0, fx: [0, 0, 0, 0, 0, 0] } : null; }
   mira(s) {
     s.a.forEach((f, i) => { const v = this.v[i], g = f.e === 'golpe' && LUCHADOR[f.c].golpes[f.m], C = PODERES[f.c].c;
       if (g && g.i && g.gs.length && f.t === g.i && f.hs <= 0) { const R = RASTRO[f.sin && g.clip === 'pesazo' ? 'directo' : g.clip]; if (R) this.X.arco(f.x / 100 + f.f * R[3], -f.y / 100 - R[2], R[0] * f.f, R[1] * 0.62, f.f, C); }
@@ -122,7 +124,7 @@ export class BroncaScene extends LuchaScene {
       case 'clava': X.humo(x, y - 4, 24, 0xe8d8cc); sfx('slam', 1.4, 0.35); break;
       case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.4); break;
       case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, v.id === 'charles' ? '¡ACELERADO!' : v.prov ? '¡LA CUENTA BAJA 20 €!' : v.id === 'tono' ? '¡JUGUETES DOBLES!' : TRAGOS[v.id] || '¡LA CUENTA BAJA 20 €!', hex(col[1])); sfx('drink'); break;
-      case 'coge': if (COSAS[e.k].usa) { sfx('check', 1.3, 0.5); if (e.p === yo && !this.sabe) { this.sabe = 1; this.rotulo(x, y - 150, '¡PUÑO PARA TIRARLO!', '#fff6e0'); } } else { const B = BEBE[e.k]; X.destello(x, y - 60, 120, BIRRA); this.rotulo(x, y - 120, B[e.n * 2], B[e.n * 2 + 1]); sfx(e.k === 'bocata' ? 'eat' : 'drink'); } break;
+      case 'coge': if (COSAS[e.k].usa) { sfx('check', 1.3, 0.5); if (e.p === yo && !this.sabe) { this.sabe = 1; this.rotulo(x, y - 150, '¡GOLPEA PARA TIRARLO!', '#fff6e0'); } } else { const B = BEBE[e.k]; X.destello(x, y - 60, 120, BIRRA); this.rotulo(x, y - 120, B[e.n * 2], B[e.n * 2 + 1]); sfx(e.k === 'bocata' ? 'eat' : 'drink'); } break;
       case 'aviso': this.bar.aviso(e.k, Math.sign(x)); if (e.k === 'barril') { this.rotulo(x * 0.92, y - 20, '¡BARRIL!', '#ff8a6a'); sfx('block', 0.6, 0.6); } else { this.ui.big('¡LA NORIA SE ACELERA!', 900); sfx('arena-sirena', 1, 0.6); } break;
       case 'suelta': X.humo(x, y, 30, 0xe8d8cc); sfx('barril', 0.9, 0.7); break;
       case 'devuelve': X.golpe(x, y, 1, 2, col); this.rotulo(x, y - 60, '¡DEVUELTO!', '#ffe08a'); sfx('barril', 1.15, 0.8); sfx('parry', 0.8, 0.6); this.sacude(5); if (e.p === yo) vibra(40, 0.6); break;
