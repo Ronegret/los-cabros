@@ -5,8 +5,9 @@ import { ENCARGOS, pide } from '../../../shared/aventura/retos.js';
 import { assets, face, pose, has } from '../assets.js';
 import { input, tecla } from '../input.js';
 import { COLOR, esc, clock } from '../comun.js';
+import { finalEtapa } from '../marcador.js';
 
-export const cara = id => (has(`lucha/cara/${id}.webp`) ? assets.url(`lucha/cara/${id}.webp`) : face(id));
+export const cara = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
 const nom = id => CHARACTERS.find(c => c.id === id).name, T = k => `<kbd>${tecla(k)}</kbd>`;
 const PISTA = {
   mover: () => `${T('mover')} te mueves. ${T('salto')} saltas y, otra vez en el aire, doble salto`, golpe: () => `${T('golpe')} puño y ${T('patada')} patada. Junto a un barril o un taburete, ${T('golpe')} lo coge y lo tira`,
@@ -43,10 +44,6 @@ export class Marca {
 }
 // Pantalla final de la etapa
 export function finEtapa(ui, R, host) {
-  const E = etapa(R.level), nuevo = R.unlocked?.[0], n = v => Math.round(v || 0);
-  ui.top.innerHTML = `<div class="capa et-fin"><div class="panel" role="dialog" aria-modal="true" aria-label="Etapa superada"><h2 class="cx">${E.fin}</h2><p>${E.nombre}, en ${clock(R.time)}${R.record ? '. Récord' : ''}</p>
-    <div class="et-res">${nuevo !== undefined ? `<div class="et-nuevo" style="--k:${COLOR[CHARACTERS[nuevo].id]}"><img src="${pose(CHARACTERS[nuevo].id, 'win')}" alt=""><b class="cx">¡${CHARACTERS[nuevo].name} se une a la pandilla!</b></div>` : ''}
-    <div class="et-filas">${R.rows.map(r => `<div style="--k:${COLOR[CHARACTERS[r.ch].id]}"><img src="${cara(CHARACTERS[r.ch].id)}" alt=""><b class="cx">${esc(r.bot ? CHARACTERS[r.ch].name : r.name)}</b><span><b>${n(r.kills)}</b> tumbados</span><span><b>${n(r.maxCombo)}</b> mejor combo</span><span><b>${n(r.chapas)}</b> chapas</span></div>`).join('')}</div></div>
-    <div class="acc">${host ? `${R.next ? '<button class="btn pri" data-k="sigue">Siguiente etapa</button>' : ''}<button class="btn ${R.next ? '' : 'pri'}" data-k="otra">Jugar otra vez</button>${window.__ETAPA__ ? '' : '<button class="btn" data-k="guardar">Guardar partida</button>'}<button class="btn" data-k="lobby">${window.__ETAPA__ ? 'Elegir etapa' : 'Volver a la sala'}</button>` : '<p>El anfitrión decide qué viene ahora.</p>'}</div></div></div>`;
+  ui.top.innerHTML = finalEtapa(R, etapa(R.level), clock(R.time), host);
   ui.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => ui.act(['otra', 'sigue'].includes(b.dataset.k) ? 'empezar' : b.dataset.k, b.dataset.k === 'sigue' ? R.next : R.level)));
 }

@@ -150,6 +150,24 @@ def machaca(t):  # ráfaga: los dos puños a la vez, uno va y otro viene
     k = int((t - 1) * 8 - 1e-6) ; h = k == 7
     if h: return con(directo(1.5), escala={'manoC': 1.6})
     w = 1 if k % 2 else -1; alto = (0, 16, -10, 10)[k % 4]; a = dict(brazoC=(94 + alto, 0, 0), codoC=2, brazoL=(-20, 30, 0), codoL=118) if w > 0 else dict(brazoL=(94 + alto, -4, 0), codoL=2, brazoC=(-20, 30, 0), codoC=118); return con(GU, pelvis=(10, 14 * w, 0), pecho=(18, 34 * w, 0), cabeza=(-22, -44 * w, 0), x=.16, z=-.28 + .03 * w, sueloC=(-.46, 0, -30, .36), sueloL=(.42, 0, 0, .36), **a, escala={'manoC' if w > 0 else 'manoL': 1.35, 'manoL' if w > 0 else 'manoC': .9}, gesto='grito')
+# ---- Toño: guantazos con la mano abierta, humo y juguetes; nunca tiene prisa ----
+AB1 = dict(manos=('abierta', 'puno'))
+def guantazo(t):  # de revés a palma, con el brazo suelto
+    I = con(GU, **AB1, pelvis=(0, -22, 0), pecho=(-4, -40, 0), cabeza=(2, 46, 0), x=-.08, z=-.12, brazoC=(60, 70, 0), codoC=34, brazoL=(10, 26, 0), codoL=90, gesto='normal')
+    B = con(GU, **AB1, pelvis=(6, 22, 0), pecho=(8, 46, 0), cabeza=(-8, -50, 0), x=.18, z=-.18, sueloL=(.44, 0, 0, .36), brazoC=(100, -14, 0), codoC=6, brazoL=(-26, 34, 0), codoL=70, escala={'manoC': 1.4}, gesto='furia'); return fases(t, [(0, con(I, escala={'manoC': 1})), (.8, con(I, escala={'manoC': 1})), (1, B), (2, con(B, brazoC=(96, -34, 0), pecho=(8, 56, 0))), (3, con(GU, escala={'manoC': 1}))])
+def empujon(t):  # apoya las dos manos y lo aparta
+    I = con(GU, pelvis=(-2, 0, 0), pecho=(-6, 0, 0), cabeza=(4, 0, 0), x=-.04, brazoC=(60, 16, 0), codoC=100, brazoL=(60, 16, 0), codoL=100, manos=('abierta', 'abierta'), gesto='cerrado')
+    B = con(GU, pelvis=(12, 0, 0), pecho=(14, 0, 0), cabeza=(-18, 0, 0), x=.24, z=-.24, sueloC=(-.52, 0, -30, .36), sueloL=(.46, 0, 0, .36), brazoC=(90, 2, 0), codoC=2, brazoL=(90, 2, 0), codoL=2, manos=('abierta', 'abierta'), escala={'manoC': 1.3, 'manoL': 1.3}, gesto='normal'); return fases(t, [(0, I), (.86, con(I, x=-.10)), (1, B), (2, con(B, x=.28)), (3, con(GU, escala={'manoC': 1, 'manoL': 1}))])
+def estirado(t): return dospies(t, dict(brazoC=(168, 30, 0), codoC=60, brazoL=(168, 30, 0), codoL=60, pecho=(-4, 0, 0), manos=('abierta', 'abierta'), gesto='cerrado'))
+def apoya(t):  # apoya la cabeza como para dormir y lo tumba
+    I = con(GU, pecho=(-6, 0, -6), cabeza=(-4, 0, -18), brazoC=(-10, 14, 0), codoC=20, brazoL=(-10, 14, 0), codoL=20, manos=('abierta', 'abierta'), gesto='cerrado')
+    B = con(I, pelvis=(20, 0, 0), pecho=(28, 0, 6), cabeza=(24, 0, 16), x=.24, z=-.20, sueloC=(-.46, 0, -30, .36), sueloL=(.40, 0, 0, .36), brazoC=(-34, 16, 0), brazoL=(-34, 16, 0)); return fases(t, [(0, I), (1, B), (2, con(B, x=.28)), (3, GU)])
+def soplahumo(t):  # calada honda y suelta el humo
+    I = con(GU, giro=8, pelvis=(-4, 0, 0), pecho=(-18, 0, 0), cabeza=(-16, 0, 0), z=-.08, brazoC=(96, 10, 0), codoC=132, brazoL=(6, 20, 0), codoL=60, gesto='cerrado')
+    B = con(GU, pelvis=(12, 0, 0), pecho=(26, 0, 0), cabeza=(-14, 0, 0), x=.16, z=-.24, sueloL=(.44, 0, 0, .36), brazoC=(40, 46, 0), codoC=80, brazoL=(-30, 40, 0), codoL=50, manos=('abierta', 'puno'), gesto='susto'); return fases(t, [(0, con(I, pecho=(-4, 0, 0), cabeza=(-2, 0, 0))), (.7, I), (1, B), (2, con(B, pecho=(32, 0, 0))), (3, GU)])
+def juguete(t):  # lo saca del bolsillo y lo tira de cuchara, sin mirar
+    I = con(GU, pelvis=(0, -16, 0), pecho=(4, -26, 0), cabeza=(8, 10, 0), brazoC=(-34, 20, 0), codoC=60, brazoL=(20, 20, 0), codoL=80, gesto='cerrado')
+    B = con(GU, **AB1, pelvis=(2, 14, 0), pecho=(-2, 24, 0), cabeza=(-2, -30, 0), x=.10, z=-.16, brazoC=(92, 6, 0), codoC=14, brazoL=(-10, 30, 0), codoL=70, gesto='burla'); return fases(t, [(0, I), (.7, con(I, z=-.2)), (1, B), (2, con(B, brazoC=(128, 8, 0))), (3, GU)])
 def agarre(t):  # engancha y estampa
     I = con(GU, pecho=(14, 10, 0), x=.10, brazoC=(74, 24, 0), codoC=30, brazoL=(74, 24, 0), codoL=30, manos=('abierta', 'abierta'), gesto='furia'); B = con(I, x=.20, brazoC=(92, -4, 0), codoC=40, brazoL=(92, -4, 0), codoL=40, z=-.24)
     F = con(GU, pelvis=(20, -30, 0), pecho=(30, -44, 0), cabeza=(-30, 50, 0), x=.14, z=-.40, brazoC=(66, -10, 0), codoC=10, brazoL=(60, 30, 0), codoL=10, gesto='grito'); return fases(t, [(0, I), (1, B), (1.6, con(B, pelvis=(-12, 14, 0), pecho=(-20, 26, 0), brazoC=(150, 0, 0), brazoL=(150, 0, 0), z=-.10)), (2, F), (2.4, F), (3, GU)])
@@ -176,11 +194,14 @@ CLIPS = dict(reposo=(12, .9, 1, reposo), anda=(10, .55, 1, anda), dash=(8, .36, 
     rueda=(8, .5, 0, rueda), deslizada=(F_(1, 3, 2), .5, 0, deslizada), hombro=(F_(2, 2, 2), .4, 0, hombro), airepuno=(F_(1, 2, 2), .3, 0, airepuno), picado=(F_(1, 2, 2), .4, 0, picado),
     trago=(10, .63, 0, trago), carga=(4, .4, 1, A.carga), suelta=(7, .42, 0, A.suelta), embiste=(3, .2, 0, A.embiste), golpe=(6, .32, 0, A.golpe), golpeup=(6, .30, 0, A.golpeup), puno=(6, .28, 0, A.puno), victoria=(12, 1.0, 1, A.victoria), burla=(20, 1.1, 0, A.burla))
 PROPIOS = dict(rodrigo=dict(dosmanos=(F_(2, 2, 2), .5, 0, martillo), dospies=(F_(2, 2, 3), .6, 0, dospies), cabezazo=(F_(1, 2, 2), .4, 0, cabezazo), lanzalata=(F_(1, 2, 2), .4, 0, lanzalata), pesazo=(F_(3, 3, 4), .5, 0, pesazo), lanzapesa=(F_(4, 2, 3), .5, 0, lanzapesa), balanceo=(F_(3, 6, 4), .7, 0, balanceo), arranque=(F_(2, 3, 4), .6, 0, arranque), plomo=(F_(3, 2, 3), .5, 0, plomo)),
-    charles=dict(dosmanos=(F_(2, 2, 2), .5, 0, palmada), dospies=(F_(2, 2, 3), .6, 0, dospies_sofa), cabezazo=(F_(1, 2, 2), .4, 0, cabezalata), barrigazo=(F_(3, 3, 3), .5, 0, barrigazo), pausa=(F_(3, 2, 3), .5, 0, pausa), machaca=(F_(2, 8, 3), .8, 0, machaca), panzazo=(F_(3, 2, 4), .6, 0, panzazo)))
+    charles=dict(dosmanos=(F_(2, 2, 2), .5, 0, palmada), dospies=(F_(2, 2, 3), .6, 0, dospies_sofa), cabezazo=(F_(1, 2, 2), .4, 0, cabezalata), barrigazo=(F_(3, 3, 3), .5, 0, barrigazo), pausa=(F_(3, 2, 3), .5, 0, pausa), machaca=(F_(2, 8, 3), .8, 0, machaca), panzazo=(F_(3, 2, 4), .6, 0, panzazo)),
+    tono=dict(dosmanos=(F_(2, 2, 2), .5, 0, empujon), dospies=(F_(2, 2, 3), .6, 0, estirado), cabezazo=(F_(1, 2, 2), .4, 0, apoya), guantazo=(F_(2, 2, 3), .4, 0, guantazo), soplahumo=(F_(3, 3, 2), .7, 0, soplahumo), juguete=(F_(2, 2, 2), .5, 0, juguete)))
 def instala(id_):
     """Pone los clips de la pelea en lugar de los de antes, conservando la ropa y los objetos de cada cabro."""
     A.viste(id_); viejos = dict(A.CLIPS); C = dict(CLIPS); C.update(PROPIOS[id_])
     for k in ('carga', 'suelta', 'victoria', 'burla'): n, d, b, _ = C[k]; C[k] = (n, d, b, viejos[k][3])
+    if id_ == 'tono':  # el cigarro no se le cae nunca, salvo al beber
+        fuma = lambda f: lambda t: (lambda P: P if 'petaca' in P.get('lleva', {}) else {**P, 'lleva': {'cigarro': 'B'}})(dict(f(t))); C = {k: (n, d, b, fuma(f)) for k, (n, d, b, f) in C.items()}
     A.CLIPS.clear(); A.FASES = {}
     for k, (n, d, b, f) in C.items():
         if isinstance(n, tuple): p, a, r = n; T = [*np.linspace(0, .85 if p > 1 else .3, p), *(1 + .999 * (np.arange(a) + (.0 if a > 1 else .5)) / max(1, a)), *(2 + (np.arange(r) + .35) / r)]; A.FASES[k] = (p, a, r); A.CLIPS[k] = (len(T), d, 0, (lambda T, f: lambda t: f(float(T[int(round(t * (len(T) - 1)))])))(T, f))

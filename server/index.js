@@ -48,7 +48,7 @@ export function startServer({ port = 3000, savesDir = path.join(ROOT, 'saves'), 
       if (rooms.size >= MAX_ROOMS) return null;
       let code; do code = randomCode(4); while (rooms.has(code));
       const r = new Room(code, (id, ev, data) => (ev === 's' ? io.to(id).volatile.emit(ev, data) : io.to(id).emit(ev, data)), store);
-      rooms.set(code, r); return r;
+      r.esperaCarga = true; rooms.set(code, r); return r;
     };
     const find = code => rooms.get(String(code ?? '').toUpperCase().trim());
 
@@ -62,8 +62,8 @@ export function startServer({ port = 3000, savesDir = path.join(ROOT, 'saves'), 
       r.restore(String(d.saveCode).toUpperCase(), data);
       return enter(r, d.name);
     }));
-    for (const ev of ['char', 'start', 'lobby', 'save', 'mode', 'bot', 'ready', 'step', 'vote', 'kick']) socket.on(ev, limited(d => room?.handle(socket.id, ev, d) ?? { error: 'No estás en ninguna sala.' }));
-    for (const ev of ['in', 'say']) socket.on(ev, d => room?.handle(socket.id, ev, d));
+    for (const ev of ['char', 'start', 'lobby', 'save', 'mode', 'dif', 'reparto', 'doble', 'bot', 'ready', 'step', 'vote', 'kick']) socket.on(ev, limited(d => room?.handle(socket.id, ev, d) ?? { error: 'No estás en ninguna sala.' }));
+    for (const ev of ['in', 'say', 'cargado']) socket.on(ev, d => room?.handle(socket.id, ev, d)?.catch(e => console.error(ev, e))); // un fallo suelto no puede tirar el servidor
     socket.on('leave', () => { room?.leave(socket.id); room = null; });
     socket.on('disconnect', () => { clearInterval(refill); room?.drop(socket.id); });
   });

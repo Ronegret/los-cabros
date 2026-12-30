@@ -1,20 +1,33 @@
+import { TorneoSim } from './lucha/torneo.js';
 import { LEVELS, levelIndex } from './levels.js';
 import { RULES } from './config.js';
 import { Sim } from './sim.js';
 import { ArenaSim, STAGES as ARENAS, arenaLevel, think as arenaThink } from './arena.js';
 import { LuchaSim } from './lucha/red.js';
-import { CABROS as LUCHAN } from './lucha/golpes.js';
+import { LISTOS as LUCHAN } from './lucha/golpes.js';
+import { BroncaSim } from './bronca/red.js';
+import { LUCHADOR as BRONCAN, ESCENARIOS as BRONCAS } from './bronca/datos.js';
 import { EtapaSim } from './aventura/red.js';
 import { ETAPAS, CABROS as ANDAN } from './aventura/motor.js';
 import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './duel.js';
 
+// Los tres modos que se ofrecen en la sala. arena, duelo y aventura son las versiones antiguas: siguen aquí hasta que se retiren, pero no se enseñan.
+export const MENU = ['bronca', 'lucha', 'etapas'];
+const LUGARES = [{ id: 'bar', name: 'El bar de los jamones' }, { id: 'playa', name: 'El chiringuito al atardecer' }, { id: 'feria', name: 'La feria de noche' }];
+export const esLucha = m => m === 'lucha' || m === 'parejas' || m === 'torneo'; // los dos se pelean con el motor de shared/lucha
 // Registro de modos. Para añadir otro estilo de juego basta con una subclase de Sim y una entrada aquí.
 export const MODES = {
   arena: { id: 'arena', name: 'Arena', tag: 'Todos contra todos', desc: 'Sube el porcentaje del rival y mándalo fuera de la pantalla. De 2 a 5 jugadores, 3 vidas.', versus: true, stages: ARENAS, level: arenaLevel, make: (s, o) => new ArenaSim(s, o), think: arenaThink, rules: RULES.arena, music: 'arena' },
   // Duelo nuevo: motor propio con respuesta inmediata online (shared/lucha). De momento pelean solo los cabros que ya tienen sus golpes
-  lucha: { id: 'lucha', name: 'Duelo nuevo', tag: 'Uno contra uno', desc: 'Combos, guardia, agarres y súper. Al mejor de 3 rondas.', versus: true, stages: [{ id: 'bar', name: 'El bar de los jamones' }], make: (s, o) => new LuchaSim(s, o), pelean: LUCHAN, rules: RULES.duelo, music: 'duelo' },
+  lucha: { id: 'lucha', name: 'Duelo', turnos: true, tag: 'Uno contra uno', desc: 'Combos, guardia, agarres y súper. Al mejor de 3 rondas; si sois más, quien gana se queda.', versus: true, stages: LUGARES, make: (s, o) => new LuchaSim(s, o), pelean: LUCHAN, niveles: 4, rules: RULES.duelo, music: 'duelo' },
+  // Arena nueva, de 2 a 5: mismos golpes que el duelo nuevo y motor propio (shared/bronca). Los cabros sin dibujos pelean en silueta
+  bronca: { id: 'bronca', name: 'Arena', tag: 'Todos contra todos', desc: 'Sube la cuenta de los demás y mándalos a la calle. De 2 a 5 cabros, 3 vidas y cosas que tirar.', versus: true, stages: Object.values(BRONCAS).map(({ id, name }) => ({ id, name })), make: (s, o) => new BroncaSim(s, o), pelean: BRONCAN, rules: RULES.arena, music: 'arena' },
+  // El mismo motor con dos cabros por jugador. El compañero lo pone el juego (shared/lucha/parejas.js)
+  parejas: { id: 'parejas', name: 'Duelo por parejas', tag: 'Dos contra dos', desc: 'Llevas dos cabros: uno pelea y el otro ayuda o le da el relevo. Gana quien tumbe a los dos.', versus: true, stages: LUGARES, make: (s, o) => new LuchaSim(s, { ...o, parejas: 1 }), pelean: LUCHAN, niveles: 4, rules: RULES.duelo, music: 'duelo' },
+  // Los duelos seguidos, con sorteo y cuadro (shared/lucha/torneo.js). repite: dos personas pueden llevar al mismo cabro
+  torneo: { id: 'torneo', name: 'Torneo de duelos', tag: 'Cuadro y campeón', desc: 'Sorteo, eliminatorias a un asalto y final al mejor de 3. Los demás miran. De 3 a 5 cabros.', versus: true, torneo: 1, repite: 1, minimo: 3, stages: LUGARES, make: (s, o) => new TorneoSim(s, o), pelean: LUCHAN, niveles: 4, rules: RULES.duelo, music: 'duelo' },
   duelo: { id: 'duelo', name: 'Duelo', tag: 'Uno contra uno', desc: 'Combos, bloqueos y súper. Al mejor de 3 rondas; si sois más, quien gana se queda.', versus: true, stages: DUELOS, level: id => ({ ...stageLevel(id), bounds: DuelSim.prototype.bounds() }), make: (s, o) => new DuelSim(s, o), think: duelThink, rules: RULES.duelo, music: 'duelo' },
   aventura: { id: 'aventura', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Tres mundos con jefe final. Cada nivel superado desbloquea un personaje.', versus: false, stages: LEVELS, level: id => LEVELS[levelIndex(id)], make: (s, o) => new Sim(s, o), rules: RULES.aventura },
   // Aventura nueva: motor propio (shared/aventura), con compañeros de la máquina
-  etapas: { id: 'etapas', name: 'Aventura nueva', tag: 'Cooperativo por etapas', desc: 'Oleadas, plataformas y jefe final. Al ganar se suma un cabro.', versus: false, etapas: true, stages: ETAPAS.map(e => ({ id: e.id, name: e.nombre })), make: (s, o) => new EtapaSim(s, o), pelean: ANDAN, rules: RULES.aventura },
+  etapas: { id: 'etapas', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Oleadas, plataformas y jefe final. Al ganar se suma un cabro.', versus: false, etapas: true, stages: ETAPAS.map(e => ({ id: e.id, name: e.nombre })), make: (s, o) => new EtapaSim(s, o), pelean: ANDAN, rules: RULES.aventura },
 };

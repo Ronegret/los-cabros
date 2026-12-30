@@ -1,0 +1,78 @@
+{
+  "id": "peter",
+  "fondo": "#FF00FF",
+  "aspecto": "Adult man in his late thirties, tipsy dentist on call, bold ink comic style with flat colours and one flat shadow. Messy wavy blond hair with a side parting, short blond beard and moustache, black rectangular glasses slightly crooked, fair skin with pink cheeks and nose, sleepy half-closed eyes and a dreamy closed-mouth smile. Turquoise short-sleeved V-neck dental tunic with three plain patch pockets (one on the chest, two at the bottom), ending exactly at the waist so the closed front of the jeans is visible, plain blue jeans always fully closed, white latex gloves, brown shoes, no logos, no letters. Broad shoulders, soft solid torso, thick arms, big hands, short legs. Always carries a small round dental mirror in his left hand and a steel dental probe in his right hand. Loose swaying guard in three-quarter view facing right: left leg in front, right leg behind, body leaning slightly back as if tipsy, left fist with the mirror in front of the face, right fist with the probe beside the chin, looking right. Fists are always straight in line with the forearm, never limp or hanging from the wrist.",
+  "clips": {
+    "pincha": [
+      "Preparing: left leg in front, right leg behind, right elbow pulled back at shoulder height with the probe pointing right, left hand holding the mirror in front of the face, one eye closed taking aim to the right.",
+      "Stab: lunge on the left front leg, right arm fully extended to the right holding the probe like a fencing foil, left arm with the mirror thrown back, polite smile, looking right.",
+      "Recovering: weight back on the right leg, right hand lifting the probe upright in front of his nose to inspect it, left hand with the mirror at the chest, looking at the tip."
+    ],
+    "lanzaconsulta": [
+      "Rummaging: left leg in front, right hand deep inside the lower tunic pocket, left hand with the mirror in front, looking down into the pocket, tongue out.",
+      "Throw: weight on the left front leg, right arm fully extended to the right with the hand open and empty just after throwing, left arm behind, body tipping forward, looking right.",
+      "Recovering: stumbling upright, left leg in front, right hand scratching his head, left hand with the mirror low, puzzled look to the right."
+    ],
+    "anestesia": [
+      "Preparing: left leg in front, right leg behind, holding a huge cartoon syringe with light-blue liquid at hip height with both hands, needle covered by a round soft tip and pointing right, right hand on the plunger, kind smile, looking right.",
+      "Push: lunge on the left front leg, both arms extended to the right thrusting the huge syringe forward, right palm on the plunger pressed in, looking right.",
+      "Recovering: weight on the right rear leg, empty syringe held upright against the right shoulder with the right hand, left hand giving a thumbs up, looking right."
+    ],
+    "tropiezo": [
+      "Tripping backwards: left foot up in front, whole body leaning to the left on the right rear heel, both arms whirling, glasses jumping, surprised face looking right.",
+      "Falling forward: body thrown almost horizontal to the right, forehead first, left leg in front bent, right leg up behind, both arms back, eyes shut.",
+      "Recovering: on the bent left front leg, both hands pushing on the left knee to stand up, glasses crooked, sleepy smile to the right."
+    ],
+    "siesta": [
+      "In the air, falling asleep: knees tucked, both hands pressed together beside the right cheek as a pillow, eyes closed, head tilted.",
+      "Belly flop asleep in the air: body horizontal face down, head to the right, arms and legs spread, eyes closed, placid smile.",
+      "Bouncing up from the floor on his belly, still asleep, arms and legs lifted backwards, head to the right, cheeks squashed."
+    ],
+    "cremallera": [
+      "Startled: three-quarter view with the back half turned to the viewer, both hands crossed in front of the waist completely hiding the front of the jeans, knees together, very red cheeks, looking over the shoulder to the right. Nothing is shown, the clothes are in place.",
+      "Hopping on the left foot with the back half turned to the viewer, right knee raised, both elbows out as he pulls something up in front of him, hidden by his body, embarrassed face looking down.",
+      "Relieved: left leg in front, clothes perfectly closed, left hand smoothing the tunic at the waist, right hand wiping his forehead, sheepish smile to the right."
+    ],
+    "dosmanos": [
+      "Pulling preparation: left leg in front, right leg behind, both arms stretched to the right holding a big pair of cartoon pliers with both hands, body leaning forward, looking right.",
+      "Pull: body thrown far back to the left over the bent right rear leg, left heel dug in the floor, both hands holding the pliers against the chest with a giant white smiling cartoon tooth in them, teeth clenched.",
+      "Recovering: standing dizzy, left leg in front, hugging the giant smiling tooth with the left arm, right hand holding the pliers low, proud look to the right."
+    ],
+    "dospies": [
+      "Slipping: both feet sliding off the floor to the right, body falling back to the left, both arms up, mirror and probe in the hands, frightened face.",
+      "In the air, sitting position, knees tucked to the chest with soles to the right, both arms whirling behind, eyes wide open.",
+      "Both legs stretched together to the right, two shoe soles hitting by accident, body almost horizontal, arms back, surprised look to the right.",
+      "Lying on his back on the floor, head to the left, feet to the right with knees bent, both hands behind the neck, already asleep and smiling."
+    ],
+    "cabezazo": [
+      "Falling asleep standing: feet together, arms hanging down relaxed with the fists closed, head dropping back, eyes closed, mouth slightly open.",
+      "Falling forward stiff as a board to the right, body in a diagonal line, forehead first, arms at the sides, eyes closed.",
+      "Waking up: left leg in front, both hands on the knees, glasses crooked, one eye open looking right, confused."
+    ],
+    "trago": [
+      "Left leg in front, right hand raising a plain stemmed glass of red wine at chest height, left hand in the lower pocket, looking lovingly at the glass.",
+      "Drinking: head tilted back, right hand tipping the glass to the mouth, little finger up, left hand on the belly, eyes closed.",
+      "Empty glass at chin height in the right hand, very pink cheeks, left index finger raised, swaying back over the right leg.",
+      "Drowsy: right hand lowering the empty glass, left hand rubbing one eye under the glasses, left leg in front, looking right."
+    ],
+    "burla": [
+      "Left leg in front, left hand open and raised in front of the chest, right hand pinching the edge of the left latex glove at the wrist, looking at the glove.",
+      "Stretching the glove: right hand pulling the edge of the left glove far to the left, left hand fingers spread, mischievous look to the right.",
+      "The glove has snapped back: left hand shaking, right hand open, one eye shut, funny pain face.",
+      "Wide smile showing very white teeth, head turned to the viewer, left gloved hand with fingers together beside the mouth, right hand on the hip.",
+      "Right hand holding the dental mirror toward the right as if inviting the rival to open the mouth, left hand beckoning with the index finger."
+    ],
+    "victoria": [
+      "Holding a yellow smiling star sticker in the right hand, arm stretched to the right offering it, left hand on the knee, leaning forward, sweet smile.",
+      "Upright, left arm raised waving hello with the open hand, right fist on the hip, jeans hidden behind a big white smiling cartoon tooth held in front of the waist by the right hand.",
+      "Half waving: left arm still raised but bending, eyelids closing, head tilting to the left, the big smiling tooth still in front of the waist held by the right hand.",
+      "Asleep on his feet: chin on the chest, left arm frozen halfway up, right arm hugging the big smiling tooth in front of the waist, eyes closed, happy smile."
+    ],
+    "baile": [
+      "Sleepwalker dance: both arms stretched forward to the right with fists closed, left knee raised, eyes closed, smiling.",
+      "Swaying back over the right rear leg, both arms stretched forward to the left side, left toes up, eyes closed.",
+      "Slow waltz embracing a big white smiling cartoon tooth with both arms, left leg in front, cheek against the tooth, eyes closed.",
+      "Dip: leaning over the bent left front leg, holding the big smiling tooth tilted to the right with the right arm, left arm raised behind, one eye open."
+    ]
+  }
+}

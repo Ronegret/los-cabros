@@ -1,0 +1,78 @@
+{
+  "id": "jano",
+  "fondo": "#FF00FF",
+  "aspecto": "Adult man in his thirties, amateur tennis player, bold ink comic style with flat colours and one flat shadow. Short brown hair under a plain white cap worn backwards (front strap completely plain, no letters, no marks), light warm skin, clean-shaven, thick brown eyebrows, one eyebrow raised and a cocky, argumentative half-smile with the mouth closed. White polo shirt with blue shoulders, blue collar and blue sleeves, white shorts with a blue side stripe, white wristbands on both wrists, white socks and white and blue tennis shoes, no logos. Broad shoulders and chest, big forearms and big hands, short sturdy legs. Always carries a blue tennis racket with white strings and a white grip in his right hand. Fighting guard in three-quarter view facing right: left leg in front, right leg behind, knees bent, left fist raised in front of the chin, right hand holding the racket upright beside the right shoulder like a shield, chin slightly up, looking right as if disputing a point. Fists are always straight in line with the forearm, never limp or hanging from the wrist.",
+  "clips": {
+    "derecha": [
+      "Preparing a forehand: left leg in front, right leg behind loaded with the weight, right arm drawn far back at waist height with the racket pointing left behind him, left arm stretched forward to the right for balance, eyes fixed to the right.",
+      "Forehand hit: weight on the bent left front leg, right heel lifted behind, right arm fully extended forward at chest height with the racket face vertical pointing right, left arm folded back against the ribs, looking along the racket.",
+      "Follow-through: left leg in front, right arm crossed over the chest with the racket ending above the left shoulder, left fist by the chin, body turned a little, looking right."
+    ],
+    "reves": [
+      "Preparing a one-handed backhand: right leg in front, left leg behind, torso turned away, right arm crossed over the belly with the racket behind the left hip, left hand lightly holding the racket throat, looking right over the right shoulder.",
+      "Backhand hit: weight on the right front leg, right arm sweeping out straight to the right at rib height with the racket face vertical, left arm thrown back to the left for balance, looking right.",
+      "Recovering: right leg in front and knee bent, right arm finishing high to the right with the racket pointing up, left fist returning to the chin, looking right."
+    ],
+    "remate": [
+      "Preparing an overhead smash: left leg in front, right leg behind with the knee very bent, left arm pointing up and to the right with the open hand, right elbow high behind the head with the racket hanging down his back, looking up to the right.",
+      "Smash hit: whole body stretched forward over the left front leg, right heel up, right arm straight up and forward with the racket coming down in front of him to the right, left arm tucked against the belly, fierce look down to the right.",
+      "Recovering: bent forward over the left front leg, right arm low across the body with the racket ending beside the left knee, left arm behind, looking up to the right."
+    ],
+    "saque": [
+      "Serve preparation: left leg in front almost straight, right leg behind with bent knee, back arched, left arm fully raised with the open empty hand as if he has just tossed a ball, right arm bent behind the head with the racket up, looking up.",
+      "Serve hit at the highest point: on tiptoe on the left front foot, right leg stretched behind, right arm fully extended upwards and forward with the racket face pointing right, left arm folded on the belly, eyes to the right.",
+      "Serve finish: landing on the bent left front leg, right leg lifted behind, right arm crossing down with the racket beside the left hip, left arm open behind, smug look to the right."
+    ],
+    "globo": [
+      "Preparing a lob: deep crouch, left leg in front, right leg behind, right arm low behind with the racket almost touching the floor, left arm in front of the chest, looking up to the right.",
+      "Lob hit: rising on the left front leg, right arm swinging from below upwards with the racket face open to the sky in front of his face, left arm thrown back, looking up to the right.",
+      "Recovering: standing tall, left leg in front, right arm stretched high above the head with the racket vertical, left hand shading his eyes as he watches it go up."
+    ],
+    "remateaire": [
+      "In the air: left knee raised in front, right leg stretched behind, left arm pointing up to the right, right elbow high with the racket hanging behind the back, looking down to the right.",
+      "Airborne smash: both legs bent back, torso folded forward, right arm fully extended down and to the right with the racket face pointing at the ground, left arm against the belly, fierce look.",
+      "Falling: both legs slightly bent below the body, left one in front, right arm crossed low with the racket beside the left leg, left arm open for balance, looking right."
+    ],
+    "dosmanos": [
+      "Two-handed backhand preparation: right leg in front, left leg behind, torso coiled away, both hands gripping the racket handle together behind the left hip, racket pointing left, looking right over the right shoulder.",
+      "Two-handed backhand hit: weight on the right front leg, both arms straight together in front of the chest, racket face vertical pointing right, hips open, teeth clenched, looking right.",
+      "Recovering: both hands still on the handle, racket finishing above the right shoulder, right leg in front, knees bent, looking right."
+    ],
+    "dospies": [
+      "Jumping as if hurdling a net: both feet off the floor, left knee high in front, right leg trailing, left arm forward, right arm raised with the racket behind, looking right.",
+      "In the air, body leaning back, both knees tucked against the chest with the soles pointing right, left arm forward, right arm behind with the racket, looking right.",
+      "Both legs fully stretched together to the right, two shoe soles hitting side by side, body almost horizontal, left arm forward, right arm behind with the racket, looking right.",
+      "Fallen on his back on the floor, head to the left, both knees bent with feet to the right, left hand on the floor, right arm lifting the racket up safe, looking right offended."
+    ],
+    "cabezazo": [
+      "Preparing to head a ball: left leg in front, right leg behind, back arched, head thrown back, left fist in front, right arm behind with the racket low, looking up to the right.",
+      "Header: body thrown forward over the bent left front leg, forehead with the backwards cap leading to the right, both arms pulled back, racket in the right hand behind, eyes shut.",
+      "Recovering: upright, left leg in front, left hand adjusting the cap, right hand resting the racket on the right shoulder, proud look to the right."
+    ],
+    "trago": [
+      "Relaxed stance, left leg in front, racket tucked under the right arm, left hand raising a tall plain glass of pale shandy with foam at chest height, looking at the glass.",
+      "Drinking: head tilted back, left hand tipping the glass to his mouth, right hand on his hip with the racket under the arm, eyes closed.",
+      "Glass half empty at chin height in the left hand, foam moustache, right index finger raised as if disputing a point, looking right.",
+      "Wiping his mouth with the wristband of the right arm, racket back in the right hand, left arm lowering the empty glass, looking right ready to fight."
+    ],
+    "burla": [
+      "Bouncing a ball: left leg in front, left hand open palm down at waist height, right hand resting the racket on the right shoulder, bored look downwards.",
+      "Same stance, left hand raised to chest height palm down waiting for the bounce, right hand on the racket on the shoulder, eyes half closed.",
+      "Big yawn: left fist covering the open mouth, right arm stretched up lazily with the racket, eyes shut, left leg in front.",
+      "Pointing to the exact spot on the floor in front of him to the right with the left index finger, right hand holding the racket low behind, eyebrow raised, looking right.",
+      "Left hand on the hip, racket resting on the right shoulder, chin up, cocky closed-mouth smile, looking right."
+    ],
+    "victoria": [
+      "On both knees on the floor, torso upright, both arms raised in a V, racket high in the right hand, eyes shut, shouting with joy.",
+      "Still on his knees, leaning back, right arm swung back about to throw the racket behind him, left fist clenched in front.",
+      "Getting up: left foot on the floor in front, right knee on the floor, right hand empty and open, left index finger pointing at the floor to the right as if saying it was in.",
+      "Standing, left leg in front, right hand stretched forward to the right to shake hands, left fist raised in victory, no racket, wide smile."
+    ],
+    "baile": [
+      "Playing the racket like a guitar: legs apart, left leg in front, left hand on the racket throat pointing up to the right, right hand strumming the strings at the belly, head back.",
+      "Same air guitar, right knee raised, body leaning back, left hand low on the throat, right hand high after strumming, mouth open singing.",
+      "Split-step dance: both knees bent and open, racket held horizontally overhead with both hands, looking right and smiling.",
+      "Turning on the left foot, right leg crossed behind, racket spinning on the tip of the right index finger, left hand on the hip, looking at the racket."
+    ]
+  }
+}

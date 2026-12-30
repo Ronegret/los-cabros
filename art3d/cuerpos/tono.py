@@ -5,7 +5,7 @@ for k, s in (('C', -1), ('L', 1)):
     J |= {'brazo' + k: V(-.06, s * .36, 1.98), 'antebrazo' + k: V(-.03, s * .54, 1.62), 'mano' + k: V(.13, s * .63, 1.25), 'muslo' + k: V(-.03, s * .19, 1.12), 'pierna' + k: V(-.02, s * .30, .68), 'pie' + k: V(-.09, s * .40, .26)}
 CABEZA = 1.04; MANO = 1.15; PINTADA = True; GIRO = -27; NEUTRA = {'normal', 'decidido'}; SEP = .38; ABRE = 0; GORDO = 1.05; DZ = -.13; DB = -.10
 OJO = dict(y=.13, z=2.53, r=.05, hondo=.04); CEJA = dict(y=.13, z=2.66, sy=.08, sz=.04); BOCA = dict(z=2.31, ancho=.08, bisagra=(-.06, 2.36), fondo=.16, dientes=.22)
-PLANA = dict(col=('c4865a', 'a0663f', '40302a', '2a1f1b'), ojos=(110, 400, 610, 600), boca=(215, 640, 505, 800), luz=112, negro=34)
+PLANA = dict(col=('c4865a', 'a0663f', '40302a', '2a1f1b'), ojos=(136, 400, 610, 600), boca=(215, 640, 505, 800), luz=100, negro=34, piel=70, gris=48, labio=999, blanco=(112, 78), pupila=46, iris='6f9a52')
 MARCO = (.205, .245, 2.19, 2.22, 2.74, 2.80); CORTE = 2.42
 PELO = lambda c, v: (v[:, 0] > .08) & (v[:, 2] > 2.13) & (c[:, 0] > .42) & (c[:, 0] > c[:, 2] * 1.35)
 FUERA = lambda c, v: (v[:, 2] < 2.29) & (c[:, 0] < .42)  # el cuello de la chaqueta va con el pecho

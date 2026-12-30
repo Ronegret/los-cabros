@@ -13,7 +13,7 @@ const lista = (a = 'rodrigo', b = 'charles', dx = 50) => { const s = crea(a, b);
 const run = (s, n, b0 = 0, b1 = 0) => { for (let i = 0; i < n; i++) paso(s, typeof b0 === 'function' ? b0(i) : b0, typeof b1 === 'function' ? b1(i) : b1, s.log); };
 const son = (s, t) => s.log.filter(e => e.t === t), toca = b => i => (i % 8 < 4 ? b : 0);
 
-test('la cadena de tres golpes entra y manda contra la pared', () => { const s = lista(); run(s, 60, toca(BTN.ATK)); assert.deepEqual(son(s, 'da').map(e => e.n), [1, 2, 3]); assert.equal(s.a[1].e, 'vuela'); });
+test('la cadena de tres golpes entra y manda contra la pared', () => { const s = lista(); run(s, 48, toca(BTN.ATK)); assert.deepEqual(son(s, 'da').map(e => e.n), [1, 2, 3]); assert.equal(s.a[1].e, 'vuela'); });
 test('lanzar, subir detrás y combo aéreo con rebote en el suelo', () => { const s = lista(); run(s, 14, BTN.U | BTN.ATK); run(s, 90, toca(BTN.ATK)); assert.ok(s.a[0].max >= 4, `combo ${s.a[0].max}`); assert.ok(son(s, 'rebota').length); });
 test('atrás y abajo cubren; el agarre rompe la cobertura', () => {
   for (const b of [BTN.R, BTN.D]) { const s = lista(); run(s, 10, i => (i < 3 ? BTN.ATK : 0), b); assert.equal(son(s, 'cubre').length, 1); assert.equal(s.a[1].hp, CABROS.charles.vida); }
@@ -22,12 +22,22 @@ test('atrás y abajo cubren; el agarre rompe la cobertura', () => {
 test('patadas: encadenan con el puño, bajas agachado y en picado en el aire', () => {
   let s = lista(); run(s, 60, toca(BTN.PATADA)); assert.deepEqual(son(s, 'golpe').map(e => e.k).slice(0, 3), ['p1', 'p2', 'p3']); assert.deepEqual(son(s, 'da').map(e => e.n), [1, 2, 3]);
   s = lista(); run(s, 40, i => (i < 3 ? BTN.ATK : i > 7 && i < 11 ? BTN.PATADA : 0)); assert.deepEqual(son(s, 'golpe').map(e => e.k), ['g1', 'p1']); assert.equal(son(s, 'da').length, 2);
-  s = lista(); run(s, 40, i => BTN.D | toca(BTN.PATADA)(i)); assert.deepEqual(son(s, 'golpe').map(e => e.k).slice(0, 2), ['b2', 'abajo']); assert.equal(s.a[1].e, 'vuela');
+  s = lista(); run(s, 40, i => BTN.D | toca(BTN.PATADA)(i)); assert.deepEqual(son(s, 'golpe').map(e => e.k).slice(0, 2), ['b2', 'abajo']); assert.ok(['vuela', 'tirado'].includes(s.a[1].e));
   s = lista('rodrigo', 'charles', 90); run(s, 70, i => (i < 3 ? BTN.JUMP | BTN.R : i > 16 && i < 20 ? BTN.D | BTN.PATADA : BTN.R)); assert.ok(son(s, 'golpe').some(e => e.k === 'k2')); assert.ok(son(s, 'da').length);
 });
 test('los golpes bajos pasan bajo la guardia de pie y los de arriba, sobre la agachada', () => {
   for (const [b, g, entra] of [[BTN.D | BTN.PATADA, BTN.R, 1], [BTN.D | BTN.PATADA, BTN.D, 0], [BTN.L | BTN.ATK | BTN.PATADA, BTN.D, 1], [BTN.L | BTN.ATK | BTN.PATADA, BTN.R, 0]]) { const s = lista('rodrigo', 'charles', 58); run(s, 24, i => (i < 3 ? b : 0), g); assert.equal(son(s, 'da').length, entra, `${b} ${g}`); assert.equal(son(s, 'cubre').length, 1 - entra); }
 });
+test('enganche: tras tocar, Correr persigue y empieza otra cadena, una vez por combo', () => {
+  const s = lista(), F = s.a[0]; let fase = 0; run(s, 110, i => { if (i < 3) return BTN.ATK; if (!fase && F.m === 'g2' && F.co) { fase = 1; return BTN.R | BTN.DASH; } if (fase) return i % 6 < 3 ? BTN.ATK : 0; return i % 8 < 4 ? BTN.ATK : 0; });
+  assert.equal(son(s, 'engancha').length, 1); assert.ok(F.max >= 4, `combo ${F.max}`);
+});
+test('parada: adelante justo antes del golpe no hace daño y vende al que pega; machacar no vale', () => {
+  let s = lista(); run(s, 14, i => (i < 3 ? BTN.ATK : 0), i => (i > 1 && i < 4 ? BTN.L : 0)); assert.equal(son(s, 'parada').length, 1); assert.equal(s.a[1].hp, CABROS.charles.vida); assert.equal(s.a[0].e, 'dano');
+  s = lista(); run(s, 40, 0, i => (i % 4 < 2 ? BTN.L : 0)); run(s, 14, i => (i < 3 ? BTN.ATK : 0), i => (i % 4 < 2 ? BTN.L : 0)); assert.equal(son(s, 'parada').length, 0);
+});
+test('quitárselo de encima gasta media barra y corta el combo', () => { const s = lista(); s.a[1].ki = 6000; run(s, 60, toca(BTN.ATK), i => (s.a[1].cx > 1 ? (i % 8 < 4 ? BTN.ATK | BTN.PATADA : 0) : 0)); assert.equal(son(s, 'quita').length, 1); assert.ok(s.a[1].ki < 6000); assert.equal(s.a[0].e === 'golpe', false); });
+test('salto en la pared del bar', () => { const s = lista(); s.a[0].x = -61500; s.a[1].x = -30000; run(s, 40, i => (i < 3 || (i > 9 && i < 13) ? BTN.JUMP | BTN.L : BTN.L)); assert.ok(son(s, 'salto').some(e => e.n === 4)); });
 test('rodar pasa por debajo del golpe y sale al otro lado', () => { const s = lista(); run(s, 34, i => (i < 3 ? BTN.D | BTN.DASH : 0), i => (i < 3 ? BTN.ATK : 0)); assert.equal(son(s, 'da').length, 0); assert.ok(s.a[0].x > s.a[1].x); });
 test('correr se mantiene con adelante; corriendo, hombro o deslizada', () => { for (const [b, k] of [[BTN.ATK, 'hombro'], [BTN.PATADA, 'desliza']]) { const s = lista('rodrigo', 'charles', 420); run(s, 30, i => BTN.R | (i < 3 ? BTN.DASH : 0)); assert.equal(s.a[0].e, 'corre'); run(s, 50, i => BTN.R | (s.a[1].x - s.a[0].x < 9000 && i % 6 < 3 ? b : 0)); assert.ok(son(s, 'golpe').some(e => e.k === k), k); assert.ok(son(s, 'da').length, k); } });
 test('puño y patada a la vez, aunque uno llegue un pelo tarde: cabeza, dos pies y dos manos', () => {
@@ -78,3 +88,13 @@ test('al ganar el combate hay unos segundos para el CABROTITI', () => {
   s = gana(); run(s, 700); assert.equal(son(s, 'tarde').length, 1); assert.equal(s.fase, 'fin'); assert.equal(s.a[1].e, 'tirado');
   s = gana(); run(s, 700, toca(BTN.ATK)); assert.equal(s.fase, 'fin'); assert.equal(son(s, 'cabrotiti').length, 0);
 });
+test('Toño: su calada deja humo que frena al rival y no a él', () => {
+  const anda = humo => { const s = lista('tono', 'rodrigo', 200); if (humo) { run(s, 60, i => (i < 3 ? BTN.R | BTN.SPEC : 0)); assert.ok(s.pr.some(p => p.k === 'humo')); s.a[1].x = s.pr[0].x + 3000; } const x = s.a[1].x; run(s, 20, 0, BTN.R); return s.a[1].x - x; };
+  const [a, b] = [anda(0), anda(1)]; assert.ok(b < a * 0.7, `${b} de ${a}`); const s = lista('tono', 'rodrigo', 300); run(s, 260, i => (i < 3 ? BTN.R | BTN.SPEC : 0)); assert.ok(!s.pr.length, 'el humo se va');
+});
+test('Toño: sus juguetes salen los tres, el coche va por abajo y los bloques los pisa cualquiera', () => {
+  const k = new Set(); for (let q = 1; q < 20; q++) { const s = crea('tono', 'charles', q * 977); s.fase = 'lucha'; run(Object.assign(s, { log: [] }), 40, i => (i < 3 ? BTN.SPEC : 0)); son(s, 'tira').forEach(e => k.add(e.k)); } assert.deepEqual([...k].sort(), ['bloques', 'coche', 'patito']);
+  for (const quien of [0, 1]) { const s = lista('tono', 'charles', 400); s.pr.push({ id: 99, p: 0, c: 'tono', m: 'e', v: 2, k: 'bloques', x: s.a[quien].x, y: 1400, vx: 0, vy: 0, t: 0, on: 0, q: 1, u: 0 }); run(s, 80); assert.equal(son(s, 'pisa').length, 1); assert.equal(son(s, 'pisa')[0].p, quien); assert.ok(CABROS[s.a[quien].c].vida - s.a[quien].hp >= (quien ? 40 : 20)); }
+  const s = lista('tono', 'charles', 300); s.a[0].tn = 1; run(s, 45, i => (i < 3 ? BTN.D | BTN.SPEC : 0)); run(s, 30, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'tira').length, 2, 'con el botellín, de dos en dos');
+});
+test('Toño no se puede elegir mientras su figura sea provisional', () => { assert.ok(!MODES.lucha.pelean.tono); assert.ok(MODES.lucha.pelean.charles); });

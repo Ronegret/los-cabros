@@ -61,6 +61,16 @@ export function sfx(n, tono = 1, vol = 0.8) {
   if (!ac || !sound.on || ac.state !== 'running') return;
   const f = `sfx/${n === 'jump2' ? 'jump' : n}.mp3`; if (has(f)) buffer(f).then(b => (b ? sample(b, master, vol, 0, tono) : SFX[n]?.())); else SFX[n]?.();
 }
+// Sonido que se repite hasta que se le dice basta. dura: segundos del trozo que encaja consigo mismo (0: suena una vez). Se puede llamar vol() en cada fotograma
+export function bucle(n, dura = 0, vol = 0) {
+  let x = null, v = vol, fin = false; const f = `sfx/${n}.mp3`; if (!ac || !has(f)) return { vol() {}, fin() {} };
+  buffer(f).then(b => { if (b && !fin) x = sample(b, master, v, dura); });
+  return { vol(k) { if (Math.abs(k - v) < 0.01) return; v = k; x?.g.gain.setTargetAtTime(k, ac.currentTime, 0.12); }, fin() { if (fin) return; fin = true; if (!x) return; const q = x; x = null; q.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); setTimeout(() => q.s.stop(), 350); } };
+}
+export const prepara = L => { if (ac) for (const n of L) if (has(`sfx/${n}.mp3`)) buffer(`sfx/${n}.mp3`); };
+export const despierto = () => ac?.state === 'running';
+// La música acompaña a la pelea: vol 1 es lo normal y tono 1.06 la acelera un poco
+let amb = []; export function ambiente(vol = 1, tono = 1) { if (!ac || (amb[0] === vol && amb[1] === tono && amb[2] === track)) return; amb = [vol, tono, track]; music.gain.setTargetAtTime(0.34 * vol, ac.currentTime, 0.12); track?.s.playbackRate.setTargetAtTime(tono, ac.currentTime, 0.4); }
 let track = null;
 
 // Mini secuenciador. Notas en semitonos desde la tónica; '.' es silencio.

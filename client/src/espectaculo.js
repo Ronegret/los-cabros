@@ -47,15 +47,15 @@ export const PODERES = {
     const g = [-1, 1].map(d => X.obj('luis_chupito', b.x + d * 330, b.y - 105, 200)); await Promise.all(g.map((o, i) => X.a(o, { x: b.x + (i ? 58 : -58), angle: i ? -14 : 14 }, 250, 'Quad.in'))); X.pixeles(b.x, b.y - 150, 60, [0xffd040, 0xff5a4a, 0x4ac0ff, 0x8aff6a]); X.destello(b.x, b.y - 150, 500); X.columna(b.x, b.y, 330, 130, 800); X.grieta(b.x, b.y, 300); da(3); await X.t(420); g.forEach(o => X.a(o, { alpha: 0 }, 200).then(() => o.destroy())); await X.t(300); } },
   isa: { n: 'LOS OTROS SIETE', c: [0xe02080, 0xff80b8, 0xffeaf4], s: [0xff1a7a, 0xff8ac0, 0xffffff], tiro: 'isa_gato_naranja', mot: 'isa_pata', async acto(X, a, b, da) {
     X.aura(a, X.s, 2700, 1.2); a.clip?.('burla'); await X.t(200); for (let i = 0; i < 7; i++) { const d = i % 2 ? -a.face : a.face, o = X.obj(i % 2 ? 'isa_gato_negro' : 'isa_gato_naranja', b.x - d * 260, b.y - az(40, 100), 80); o.setFlipX(d < 0); X.a(o, { x: b.x + d * 280, y: b.y - az(30, 130) }, 300).then(() => o.destroy()); X.t(130).then(() => { for (const k of [-16, 0, 16]) X.arco(b.x + k, b.y - 50 + k, .8 * d, 110, d); da(1); }); await X.t(125); } await X.t(230);
-    const p = X.obj('isa_pata', b.x, b.y - 600, 300); p.setFlipY(true); X.sombra(b.x, b.y, 300, 300); await X.t(150); await X.a(p, { y: b.y - 130 }, 170, 'Quad.in'); X.grieta(b.x, b.y, 380); X.onda(b.x, b.y, 260, 420, .3); da(3); await X.t(480); X.a(p, { y: b.y - 600 }, 260, 'Quad.in').then(() => p.destroy()); await X.t(260); } },
+    const p = X.obj('isa_pata', b.x, b.y - 600, 300); X.sombra(b.x, b.y, 300, 300); await X.t(150); await X.a(p, { y: b.y - 130 }, 170, 'Quad.in'); X.grieta(b.x, b.y, 380); X.onda(b.x, b.y, 260, 420, .3); da(3); await X.t(480); X.a(p, { y: b.y - 600 }, 260, 'Quad.in').then(() => p.destroy()); await X.t(260); } },
   jano: { n: 'PUNTO DE PARTIDO', c: [0x4aa800, 0xb6f030, 0xfbffd0], s: [0xff6a00, 0xc8ff30, 0xffffe0], tiro: 'jano_pelota', mot: 'jano_pelota', async acto(X, a, b, da) {
     X.aura(a, X.s, 2700, 1.2); a.clip?.('golpe'); const o = X.obj('jano_pelota', a.x + a.face * 30, a.y - 70, 26), l = X.sigueLuz(o, X.c, .6), R = [[1, -150], [-1, -30], [.4, -230], [1, -60], [-1, -170], [.2, -20], [1, -210]];
     for (const [dx, dy] of R) { X.traza(o, 90); await X.a(o, { x: b.x + az(-8, 8), y: b.y - az(35, 75) }, 62); X.estrella(o.x, o.y, 120); da(1); X.traza(o, 90); await X.a(o, { x: b.x + dx * 170, y: b.y + dy }, 72); X.onda(o.x, o.y, 34, 180); }
     await X.a(o, { x: a.x + a.face * 26, y: a.y - 150 }, 200, 'Quad.out'); a.clip?.('golpe'); const r = X.obj('jano_raqueta', a.x - a.face * 10, a.y - 120, 170); r.setAlpha(.9).setFlipX(a.face < 0); X.a(r, { angle: 110 * a.face, x: a.x + a.face * 50 }, 170).then(() => X.a(r, { alpha: 0 }, 150)).then(() => r.destroy()); await X.t(110); l(); o.destroy();
-    X.haz(a.x + a.face * 50, a.y - 70, a.face, 460, 96, 640); const f = X.obj('jano_pelota_fuego', a.x + a.face * 60, a.y - 70, 90); f.setFlipX(a.face > 0); await X.a(f, { x: b.x, y: b.y - 55 }, 90); f.destroy(); X.grieta(b.x, b.y, 280); X.columna(b.x, b.y, 280, 90, 600); da(3); await X.t(620); } },
+    X.haz(a.x + a.face * 50, a.y - 70, a.face, 460, 96, 640); const f = X.obj('jano_pelota_fuego', a.x + a.face * 60, a.y - 70, 90); f.setFlipX(a.face < 0); await X.a(f, { x: b.x, y: b.y - 55 }, 90); f.destroy(); X.grieta(b.x, b.y, 280); X.columna(b.x, b.y, 280, 90, 600); da(3); await X.t(620); } },
   peter: { n: 'SIESTA', c: [0x0a8ad0, 0x50dcff, 0xecffff], s: [0x0060e0, 0x40e8ff, 0xffffff], tiro: 'peter_dentadura', mot: 'peter_muela', async acto(X, a, b, da) {
     X.rotuloMundo('Z Z Z', a.x + 20, a.y - 120, 0xffffff); a.tumba?.(true); await X.t(620); X.destello(a.x, a.y - 60, 300); a.tumba?.(false); X.aura(a, X.s, 2300, 1.4); a.clip?.('embiste');
-    const t = X.obj('peter_torno_gigante', a.x + a.face * 60, a.y - 58, 130); t.setFlipX(a.face > 0); X.haz(a.x + a.face * 90, a.y - 56, a.face, 380, 60, 1050); X.a(t, { x: b.x - a.face * 70 }, 260); for (let i = 0; i < 8; i++) { X.onda(b.x - a.face * az(0, 60), b.y - 55, 60, 200, 1.6); X.rayo(t.x, t.y, b.x + az(-40, 40), b.y - az(10, 100), 3); da(1); await X.t(105); }
+    const t = X.obj('peter_torno_gigante', a.x + a.face * 60, a.y - 58, 130); t.setFlipX(a.face < 0); X.haz(a.x + a.face * 90, a.y - 56, a.face, 380, 60, 1050); X.a(t, { x: b.x - a.face * 70 }, 260); for (let i = 0; i < 8; i++) { X.onda(b.x - a.face * az(0, 60), b.y - 55, 60, 200, 1.6); X.rayo(t.x, t.y, b.x + az(-40, 40), b.y - az(10, 100), 3); da(1); await X.t(105); }
     const m = X.obj('peter_dentadura', b.x, b.y - 330, 230); await X.a(m, { y: b.y - 90 }, 190, 'Quad.in'); X.columna(b.x, b.y, 330, 120, 700); X.grieta(b.x, b.y, 300); da(3); await X.t(450); for (const o of [m, t]) X.a(o, { alpha: 0 }, 180).then(() => o.destroy()); await X.t(260); } },
   sammy: { n: 'RUEDA DE CASINO', c: [0xe01020, 0xff7040, 0xfff0c0], s: [0xff1030, 0xffb020, 0xfffbd8], tiro: 'sammy_maracas', mot: 'sammy_maracas', async acto(X, a, b, da) {
     X.aura(a, X.s, 2800, 1.2); const x0 = a.x, y0 = a.y; let n = 0; const j = X.obj('sammy_jarra', a.x, a.y - 80, 34);
@@ -66,18 +66,18 @@ export const PODERES = {
 const OBJETOS = {
   rodrigo: ['rodrigo_lata', 'rodrigo_lata_rota', 'rodrigo_pesa', 'rodrigo_pesa_rojo', 'rodrigo_petaca'],
   charles: ['charles_lata', 'charles_mando', 'charles_pausa'],
-  migue: ['migue_notas', 'migue_sombrero'],
-  polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_ventanas'],
-  tono: ['tono_cochecito', 'tono_patito', 'tono_unicornio'],
+  migue: ['migue_notas', 'migue_onda', 'migue_sombrero'],
+  polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_reves', 'polonio_ventanas'],
+  tono: ['tono_bloques', 'tono_cochecito', 'tono_humo', 'tono_patito', 'tono_unicornio'],
   vegano: ['vegano_berenjena', 'vegano_calabaza', 'vegano_lechuga'],
   carreno: ['carreno_electrodos', 'carreno_movil'],
   luis: ['luis_chupito', 'luis_chupito_fuego'],
-  isa: ['isa_gato_naranja', 'isa_gato_negro', 'isa_pata'],
+  isa: ['isa_gato_gordo', 'isa_gato_naranja', 'isa_gato_negro', 'isa_pata'],
   jano: ['jano_pelota', 'jano_pelota_fuego', 'jano_raqueta'],
-  peter: ['peter_dentadura', 'peter_muela', 'peter_torno_gigante'],
-  sammy: ['sammy_jarra', 'sammy_maracas'],
+  peter: ['peter_charco', 'peter_dentadura', 'peter_jeringa', 'peter_muela', 'peter_pasta', 'peter_torno', 'peter_torno_gigante'],
+  sammy: ['migue_notas', 'sammy_jarra', 'sammy_maracas', 'sammy_onda'],
 };
-export const COSAS_TEX = ['cosa_platano', 'cosa_cascara', 'cosa_barril', 'cosa_vino', 'cosa_sorpresa', 'cosa_botella', 'cosa_taburete', 'cosa_jamon', 'cosa_bocata', 'cosa_tabla', 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_cristal', 'jarra_espuma'];
+export const COSAS_TEX = ['cosa_platano', 'cosa_cascara', 'cosa_barril', 'cosa_vino', 'cosa_sorpresa', 'cosa_botella', 'cosa_taburete', 'cosa_jamon', 'cosa_bocata', 'cosa_tabla', 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_unicornio', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_cristal', 'jarra_espuma'];
 export const TODOS = Object.keys(PODERES);
 const ruta = f => assets.url(`poderes/${f}`);
 export const hay = () => has('poderes/fx/luz.webp');
@@ -92,10 +92,13 @@ export function preload(scene, ids = TODOS, cosas = false) {
 // Capa de pantalla: retrato, combos y rótulos. No se mueve con la cámara
 class Capa extends Phaser.Scene {
   constructor() { super('espectaculo'); }
-  limpia() { this.tcb?.remove(); this.cb = null; this.children.removeAll(true); }
+  limpia() { this.tcb?.remove(); this.cb = null; this.letras = new Map(); this.children.removeAll(true); }
   get u() { return Math.min(this.scale.width / 100, this.scale.height / 56); }
   txt(x, y, s, px, c1 = '#fff8d0', c2 = '#ffb21e') { const t = this.add.text(x, y, s, { fontFamily: 'Anton, Impact, sans-serif', fontSize: Math.round(px), color: '#fff', stroke: '#1a0508', strokeThickness: px * .16, align: 'center', lineSpacing: -px * .22, padding: { x: px * .15, y: px * .12 } }).setOrigin(.5); const g = t.context.createLinearGradient(0, 0, 0, t.height); g.addColorStop(.2, c1); g.addColorStop(.75, c2); return t.setFill(g); }
-  retrato(id, col, lado) {
+  // Textos de los combos: se crean una vez y se enseñan o esconden
+  letra(s, px, c1, c2) { const k = `${s}|${Math.round(px)}|${c2}`; this.letras ??= new Map(); let t = this.letras.get(k); if (!t) { t = this.txt(0, 0, s, px, c1, c2).setVisible(false); this.letras.set(k, t); } this.tweens.killTweensOf(t); return t.setAlpha(1).setScale(1).setAngle(0); }
+  calienta() { const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52; for (let n = 2; n <= 14; n++) this.letra(String(n), u * 11, '#fff8d0', '#ffb21e'); this.letra('GOLPES', u * 3.6, '#fff', '#ffe0b0'); }
+  retrato(id, col, lado, dura = 960) {
     const W = this.scale.width, H = this.scale.height, u = this.u, P = PODERES[id], alto = W > H, h = alto ? H * .6 : W * .86, y = H * (alto ? .46 : .4), d = lado, C = this.add.container(0, 0), k = h * .2;
     const g = this.make.graphics({ add: false }), q = { v: 0 }, pinta = () => { const a = h / 2 * q.v; g.clear().fillStyle(0xffffff).fillPoints([{ x: 0, y: y - a + k * .5 * d }, { x: W, y: y - a - k * .5 * d }, { x: W, y: y + a - k * .5 * d }, { x: 0, y: y + a + k * .5 * d }], true); }; pinta();
     const f = this.add.graphics(); f.fillGradientStyle(col[0], col[1], col[0], col[0], 1).fillRect(0, y - h, W, h * 2); const o = this.add.image(d > 0 ? W * .28 : W * .72, y, 'e_luz').setTint(col[1]).setBlendMode(ADD).setScale(h / 110);
@@ -105,12 +108,12 @@ class Capa extends Phaser.Scene {
     C.add([f, o, v, s, r, r2, t]).setMask(g.createGeometryMask()); const T = this.tweens, mueve = this.time.addEvent({ delay: 16, loop: true, callback: () => { v.tilePositionX -= d * 46; pinta(); } });
     const b = [1, -1].map(m => this.add.rectangle(W / 2, y, W * 1.2, u * .7, col[2]).setRotation(-Math.atan(k * d / W)).setData('m', m)); T.add({ targets: q, v: 1, duration: 130, ease: 'Quad.out', onUpdate: () => b.forEach(z => z.setY(y + z.getData('m') * h / 2 * q.v)) });
     T.add({ targets: [r, r2], x: x0, scale: esc, duration: 210, ease: 'Expo.out' }); T.add({ targets: r2, alpha: 0, duration: 330, delay: 120 }); T.add({ targets: r, x: x0 + d * W * .035, duration: 900, delay: 210 }); T.add({ targets: t, x: tx, scale: ts, duration: 220, delay: 140, ease: 'Back.out' });
-    return new Promise(ok => this.time.delayedCall(960, () => { T.add({ targets: q, v: 0, duration: 120, onUpdate: () => b.forEach(z => z.setY(y + z.getData('m') * h / 2 * q.v)), onComplete: () => { mueve.remove(); C.clearMask(true); C.destroy(); b.forEach(z => z.destroy()); ok(); } }); }));
+    return new Promise(ok => this.time.delayedCall(dura, () => { T.add({ targets: q, v: 0, duration: 120, onUpdate: () => b.forEach(z => z.setY(y + z.getData('m') * h / 2 * q.v)), onComplete: () => { mueve.remove(); C.clearMask(true); C.destroy(); b.forEach(z => z.destroy()); ok(); } }); }));
   }
   combo(n, col, lado) {
-    const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? .3 : .24); this.cb?.forEach(o => o.destroy()); const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
-    const a = this.txt(x, y, String(n), u * 11), b = this.txt(x, y + u * 7.4, n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0'); this.cb = [a, b]; if (pal) this.cb.push(this.txt(x, y + u * 11.6, pal, u * 3.4, '#ffffff', '#' + col[1].toString(16).padStart(6, '0')));
-    a.setScale(1.7).setAngle(-6); this.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.destroy()) }); });
+    const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? .3 : .24); this.cb?.forEach(o => { this.tweens.killTweensOf(o); o.setVisible(false); }); const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
+    const a = this.letra(String(n), u * 11, '#fff8d0', '#ffb21e').setPosition(x, y).setVisible(true), b = this.letra(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4).setVisible(true); this.cb = [a, b]; if (pal) this.cb.push(this.letra(pal, u * 3.4, '#ffffff', '#' + col[1].toString(16).padStart(6, '0')).setPosition(x, y + u * 11.6).setVisible(true));
+    a.setScale(1.7).setAngle(-6); this.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
   }
   blanco(ms, c = 0xffffff, a = .9) { const r = this.add.rectangle(0, 0, this.scale.width, this.scale.height, c, a).setOrigin(0); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }
 }
@@ -179,15 +182,19 @@ export class Espectaculo {
 
   // ---- el humo de Toño ----
   // Una calada: bolas de humo que suben desde la boca
-  calada(f, n = 3) { for (let i = 0; i < n; i++) this.g.time.delayedCall(i * 110, () => this.humo(f.x + f.face * (20 + i * 9), f.y - 80 - i * 5, 12 + i * 5, 0xe6e2da)); }
+  calada(f, n = 3) { for (let i = 0; i < n; i++) this.g.time.delayedCall(i * 110, () => this.humo(f.x + f.face * (20 + i * 9), f.y - 66 - i * 6, 12 + i * 5, 0xe6e2da)); }
   // El humo apaga el escenario. Va detrás de los luchadores y del marcador; Toño queda en sombra con la brasa encendida. boca: desplazamiento desde los pies
-  tinieblas(f, on = true, boca = [14, -78]) {
-    const g = this.g; if (!on) { const T = this.ti; this.ti = null; if (T) { T.e.remove(); f.im?.clearTint(); g.tweens.add({ targets: T.o, alpha: 0, duration: 320, onComplete: () => T.o.forEach(z => z.destroy()) }); } return; } if (this.ti) return; const y0 = f.y;
-    const v = g.cameras.main.worldView, b = g.add.rectangle(v.centerX, v.centerY, v.width * 3, v.height * 3, 0x0c1418).setDepth(16.2).setAlpha(0), l = this.im('luz', f.x, f.y, 0xff7a20, 21), p = g.add.circle(f.x, f.y, 2.6, 0xffb040).setStrokeStyle(1.4, TINTA).setDepth(21.1); g.tweens.add({ targets: b, alpha: .8, duration: 260 });
-    // Dos bancos de humo a ras de suelo, a distinta velocidad
-    const N = [[16.3, .62, -26, 14, 0x24313a, 0x34444d], [16.35, .46, 4, -26, 0x31414b, 0x4a5c66]].flatMap(([p, k, dy, vel, ca, cb]) => ['t', 'a', 'b'].map(z => Object.assign(g.add.tileSprite(v.centerX, f.y + dy, v.width * 1.6 / k, 400, 'e_niebla_' + z).setOrigin(.5, .25).setDepth(p).setTint(z === 't' ? TINTA : z === 'a' ? ca : cb).setAlpha(0), { k, dy, vel }))), su = g.add.rectangle(v.centerX, y0 + 60, v.width * 3, v.height * 2, 0x31414b).setOrigin(.5, 0).setDepth(16.34).setAlpha(0); let t = 0;
-    const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; const w = g.cameras.main.worldView, x = f.x + f.face * boca[0], y = f.y + boca[1], k = 1 + Math.sin(t * 5) * .25; b.setPosition(w.centerX, w.centerY); f.im?.setTint(0x5a6c78); l.setPosition(x, y).setScale(.22 * k); p.setPosition(x, y); su.setX(w.centerX).setAlpha(Math.min(1, t / .2)); for (const s of N) { s.tilePositionX = t * s.vel / s.k; s.setPosition(w.centerX, y0 + s.dy + (1 - Math.min(1, t / .35)) * 60 + Math.sin(t * 1.3 + s.k * 9) * 3).setScale(s.k).setAlpha(Math.min(1, t / .2)); } } });
-    this.ti = { e, o: [b, l, p, su, ...N] };
+  tinieblas(f, on = true, boca = [10, -62]) {
+    const g = this.g; if (!on) { const T = this.ti; this.ti = null; if (T) { T.e.remove(); f.im?.clearTint(); g.tweens.killTweensOf(T.o); g.tweens.add({ targets: T.o, alpha: 0, duration: 320, onComplete: () => T.o.forEach(z => z.setVisible(false)) }); } return; } if (this.ti) return;
+    const { b, l, p, su, N } = this.creaNiebla(), y0 = f.y, o = [b, l, p, su, ...N]; let t = 0; g.tweens.killTweensOf(o); o.forEach(z => z.setVisible(true).setAlpha(0)); l.setAlpha(1); p.setAlpha(1); g.tweens.add({ targets: b, alpha: .8, duration: 260 });
+    const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; const w = g.cameras.main.worldView, x = f.x + f.face * boca[0], y = f.y + boca[1], k = 1 + Math.sin(t * 5) * .25; b.setPosition(w.centerX, w.centerY); f.im?.setTint(0x5a6c78); l.setPosition(x, y).setScale(.22 * k); p.setPosition(x, y); su.setPosition(w.centerX, y0 + 60).setAlpha(Math.min(1, t / .2)); for (const s of N) { s.tilePositionX = t * s.vel / s.k; s.setPosition(w.centerX, y0 + s.dy + (1 - Math.min(1, t / .35)) * 60 + Math.sin(t * 1.3 + s.k * 9) * 3).setScale(s.k).setAlpha(Math.min(1, t / .2)); } } });
+    this.ti = { e, o };
+  }
+  // Los dos bancos de humo a ras de suelo, a distinta velocidad. Crearlos cuesta un tirón de 40 ms: se hacen una vez y se guardan
+  creaNiebla() {
+    if (this.nb) return this.nb; const g = this.g, W = Math.max(g.cameras.main.worldView.width * 1.6, 800), b = g.add.rectangle(0, 0, W * 3, W * 3, 0x0c1418).setDepth(16.2), l = this.im('luz', 0, 0, 0xff7a20, 21), p = g.add.circle(0, 0, 2.6, 0xffb040).setStrokeStyle(1.4, TINTA).setDepth(21.1), su = g.add.rectangle(0, 0, W * 3, W * 2, 0x31414b).setOrigin(.5, 0).setDepth(16.34);
+    const N = [[16.3, .62, -26, 14, 0x24313a, 0x34444d], [16.35, .46, 4, -26, 0x31414b, 0x4a5c66]].flatMap(([p, k, dy, vel, ca, cb]) => ['t', 'a', 'b'].map(z => Object.assign(g.add.tileSprite(0, 0, W / k, 400, 'e_niebla_' + z).setOrigin(.5, .25).setDepth(p).setTint(z === 't' ? TINTA : z === 'a' ? ca : cb), { k, dy, vel })));
+    [b, l, p, su, ...N].forEach(z => z.setVisible(false)); g.events.once('shutdown', () => { this.nb = this.ti = null; }); return (this.nb = { b, l, p, su, N });
   }
 
   // ---- impacto: nivel 0 toque, 1 golpe, 2 fuerte, 3 remate ----

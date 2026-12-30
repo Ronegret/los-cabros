@@ -11,8 +11,7 @@
 .b-super { --t: 68; --x: 172; --y: 0; background: radial-gradient(circle at 40% 30%, #fff0a0, #ffc02e 50%, #e07a0c); color: #2c0c12; border-color: #fff6e2; animation: super-listo .6s infinite alternate; } .b-super svg { filter: none; } .b-super span { text-shadow: none; }
 .b-trago { --t: 52; --x: 142; --y: 78; } .b-cubre { --t: 58; --x: 62; --y: 160; } .b-burla { --t: 46; --x: 4; --y: 162; } .b-arma { --t: 50; --x: 64; --y: 160; }
 .b-colega { --t: 54; --x: 134; --y: 142; background: #0f4d5ca6; } .b-colega.gastado { opacity: .45; }
-.b-patada { --t: 66; --x: 140; --y: 72; background: #0f4d5ca6; } .b-sello { --t: 54; --x: 120; --y: 144; background: #5c1f6ea6; } .tactil.lucha .b-trago { --x: 208; --y: 74; }
-.b-super, .b-trago, .b-cubre, .b-arma, .b-colega, .b-patada, .b-sello { display: none; } .lucha :is(.b-patada, .b-sello) { display: grid; } .con-super .b-super, .con-trago .b-trago, .duelo :is(.b-cubre, .b-colega), .con-arma .b-arma { display: grid; }
+.b-super, .b-trago, .b-cubre, .b-arma, .b-colega, .b-compa { display: none; } .con-super .b-super, .con-trago .b-trago, .duelo :is(.b-cubre, .b-colega), .con-arma .b-arma { display: grid; }
 @keyframes super-listo { to { box-shadow: 0 0 20px 6px #ffc02ecc; } }
 
 /* Marcador cuando los botones ocupan la parte de abajo */
@@ -36,5 +35,20 @@ body.nav { cursor: none; } body.nav button { cursor: none; }
 
 /* En la partida esta capa está vacía: no debe comerse los toques, el ratón ni el botón de pausa */
 .pantalla:empty { pointer-events: none !important; }
-[data-modo=lucha] .tb.b-colega { display: none; } /* en el duelo nuevo ese botón es la patada */
-[data-modo=lucha] .chuleta { gap: 6px 12px; font-size: 14.5px; top: auto; bottom: calc(26px + 5vh); }
+:is([data-modo=lucha], [data-modo=bronca]) .chuleta { gap: 6px 12px; font-size: 14.5px; top: auto; bottom: calc(26px + 5vh); } [data-modo=bronca] .chuleta { bottom: auto; top: 88px; } [data-modo=bronca] .cuenta .cara { object-fit: cover; object-position: 50% 0; }
+
+/* Mandos fáciles (modos nuevos): Golpe protagonista, Salto y Especial discretos. Ámbar solo cuando el Especial es otra cosa */
+.facil .tb { display: none; border: 0; box-shadow: none; background: #240f0899; color: #fff1cf; opacity: .85; transition: opacity .12s; }
+.facil :is(.b-golpe, .b-salto, .b-poder), .facil.con-compa .b-compa { display: grid; }
+.facil.sin-golpe .b-golpe, .facil.sin-salto .b-salto, .facil.sin-poder .b-poder, .facil.sin-compa .b-compa { display: none; }
+.facil .b-golpe { --t: 88; --x: 68; --y: 4; background: #fff1cf; color: #240f08; border: 4px solid #240f08; box-shadow: 0 5px 0 #240f08; opacity: .9; }
+.facil .b-salto { --t: 68; --x: 0; --y: 66; } .facil .b-poder { --t: 68; --x: 84; --y: 108; } .facil .b-compa { --t: 58; --x: 168; --y: 66; }
+.facil .tb svg { filter: none; width: calc(var(--t) * var(--b) * .46px); height: calc(var(--t) * var(--b) * .46px); } .facil .tb span { display: none; text-shadow: none; } .facil:is(.letras) .tb span, .facil.ambar .b-poder span { display: block; }
+.facil.ambar .b-poder { background: #ffc52e; color: #240f08; border: 4px solid #240f08; box-shadow: 0 4px 0 #240f08; opacity: 1; animation: toca .7s infinite alternate ease-in-out; } @keyframes toca { to { scale: 1.08; } }
+.facil .tb.on { opacity: 1; background: #ffc52e; color: #240f08; transform: translateY(3px); box-shadow: none; }
+.facil #palanca { opacity: .28; border-color: #fff1cf; background: none; } .facil #palanca i { visibility: hidden; } .facil #palanca.on { opacity: .85; background: #240f0859; } .facil #palanca.on i { visibility: visible; background: #fff1cf; border: 3px solid #240f08; box-shadow: none; }
+.facil .pista { position: absolute; left: 50%; top: 4px; translate: -50% 0; margin: 0; padding: 6px 14px; border-radius: 8px; background: #240f08d9; color: #fff1cf; font-weight: 700; font-size: 16px; white-space: nowrap; } .pista:empty, .tactil:not(.facil) .pista { display: none; }
+@media (max-aspect-ratio: 9/10) { .facil { --b: 1.08; } .facil:not(.ambar) .b-poder:not(.on), .facil :is(.b-salto, .b-compa):not(.on) { background: #240f08d9; opacity: .92; } .facil.chico { --b: .92; } .facil.grande { --b: 1.22; } .facil .pista { top: auto; bottom: 236px; } }
+@media (prefers-reduced-motion: reduce) { .facil.ambar .b-poder { animation: none; } }
+/* Consejos con el móvil tumbado: abajo, entre la palanca y los botones, sin tapar los letreros */
+@media(max-height:480px) and (min-aspect-ratio:9/10){.facil .pista{top:auto;bottom:calc(14px + var(--sa-b,0px))}}

@@ -1,6 +1,6 @@
 // Los cabros en la aventura: mismos golpes que en el duelo, con lo que cambia al pelear contra muchos a la vez.
 import { CHARACTERS } from '../config.js';
-import { CABROS as DUELO } from '../lucha/golpes.js';
+import { LISTOS as DUELO } from '../lucha/golpes.js'; // solo los que ya tienen sus dibujos
 
 export const COSTE = { e: 1400, ea: 2000, eb: 2000, eA: 1800 }; // Ki de cada especial (el máximo es 10000)
 const golpes = [6, 12, 18, 24, 30, 36, 42].map(t => ({ t, a: 3, caja: [-70, 340, -20, 150], d: 46, p: 3, at: 30, em: 1.2, vy: 2.6, peso: 1 }));

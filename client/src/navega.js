@@ -11,7 +11,7 @@ export function setupNavega(ui) {
   const raiz = () => top.querySelector('.capa') || top.querySelector('.final') || scr.querySelector('.selector') || scr;
   const lista = (r = raiz()) => [...r.querySelectorAll('button, input')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
   const elige = e => { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = e.getBoundingClientRect(); ult = { f: firma(e), x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-  const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .oro, .juega')) || l.find(e => e.tagName === 'BUTTON') || l[0];
+  const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .oro, .juega')) || l.find(e => e.tagName === 'BUTTON' && !e.matches('[data-foco=atras]')) || l[0];
   const actual = () => { const a = document.activeElement; return a && a !== body && raiz().contains(a) && a.matches('button, input') ? a : null; };
 
   function mueve([dx, dy]) {
@@ -31,12 +31,13 @@ export function setupNavega(ui) {
   }
   function atras() {
     const r = raiz(); if (ui.paused) { ui.resume(); return; }
-    const b = r.querySelector('[data-k=no], [data-k=ok], [data-foco=hecho], [data-foco=atras]'); if (b && !b.disabled) b.click(); else elige(r.querySelector('[data-a=salir]')); // salir de la sala nunca es de un solo toque
+    const b = r.querySelector('[data-k=no], [data-k=ok], [data-foco=hecho], [data-foco=atras]'); if (b && !b.disabled && b.dataset.a !== 'salir') b.click(); else elige(r.querySelector('[data-a=salir]')); // salir de la sala nunca es de un solo toque
   }
   addEventListener('keydown', e => {
     if (!enMenu() || e.ctrlKey || e.metaKey || e.altKey) return; const a = document.activeElement, escribe = a?.tagName === 'INPUT', d = DIR[e.code];
     if (d && !(escribe && (d[0] || e.code.startsWith('Key')))) { usa('teclado'); e.preventDefault(); e.stopImmediatePropagation(); mueve(d); }
     else if (e.code === 'Escape' && !e.repeat) { e.stopImmediatePropagation(); atras(); }
+    else if (e.code === 'Enter' && !e.repeat && a?.matches('.cab[aria-pressed=true]')) { usa('teclado'); e.preventDefault(); acepta(); }
     else if (e.code === 'Enter' && !actual() && lista().length) { usa('teclado'); e.preventDefault(); mueve([0, 1]); } else if (ui.paused) e.stopImmediatePropagation();
   }, true);
   addEventListener('pointerdown', () => body.classList.remove('nav'), true); addEventListener('pointermove', e => { if (Math.hypot(e.movementX, e.movementY) > 3) body.classList.remove('nav'); });
