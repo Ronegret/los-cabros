@@ -8,14 +8,14 @@ const ADELANTO = 4, GUARDA = 240, LEJOS = 30, N = 8, BOTONES = 1023, MUDO = 30; 
 
 // ---------- Servidor (o navegador, si se juega solo) ----------
 export class BroncaSim {
-  // o.eq: { pid: 0 o 1 } para pelear por equipos. o.fiesta: 1 para jugar las pruebas de fiesta.js. Se lee al empezar la pelea
+  // o.eq: { pid: 0 o 1 } para pelear por equipos. o.fiesta: 1 para jugar tres pruebas de fiesta.js al azar, o la lista de las que tocan. Se lee al empezar la pelea
   constructor(esc, o = {}) { Object.assign(this, { players: new Map(), orden: [], o, esc: esc || 'azotea', s: null, cola: [], ult: [], sale: [], pide: true, done: false, nivel: 2, events: [] }); }
   get time() { return this.s ? this.s.n / 60 : 0; }
   // Quien llega con la pelea empezada mira hasta la siguiente
   addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: globalThis.__DEMO__ ? LUCHADOR[id].cuerpo : id }; this.players.set(pid, p); if (this.orden.length < 5 && !this.s && LUCHADOR[id]) this.orden.push(pid); this.pide = true; return p; }
   removePlayer(pid) { const i = this.orden.indexOf(pid); if (!this.s) { this.players.delete(pid); if (i >= 0) this.orden.splice(i, 1); return; } if (i < 0) { this.players.delete(pid); return; } if (!this.done) { retira(this.s, i); this.ult[i] = 0; this.cola[i].clear(); this.pide = true; } this.idos = (this.idos || new Set()).add(pid); }
   empieza() {
-    const sem = this.o.semilla ?? 1 + Math.floor(Math.random() * 1e9), P = this.orden.map(k => this.players.get(k)); this.s = crea(P.map(p => p.c), this.esc, sem, this.o.eq ? this.orden.map(k => (this.o.eq[k] ? 1 : 0)) : null, this.o.fiesta ? 1 : 0);
+    const sem = this.o.semilla ?? 1 + Math.floor(Math.random() * 1e9), P = this.orden.map(k => this.players.get(k)); this.s = crea(P.map(p => p.c), this.esc, sem, this.o.eq ? this.orden.map(k => (this.o.eq[k] ? 1 : 0)) : null, this.o.fiesta || 0);
     this.m = P.map((p, i) => mente(sem + p.id * 31 + i * 17)); this.cola = P.map(() => new Map()); this.ult = P.map(() => 0); this.mudo = P.map(() => 0); P.forEach((p, i) => { if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); });
   }
   // d: [tic del primero, botones, botones...] o 'E' para pedir el estado entero
@@ -44,7 +44,7 @@ export class BroncaSim {
 
 // ---------- Navegador ----------
 // lado: tu puesto, -1 si miras. manda(datos): envía tus botones. suceso(e, firme): algo que dibujar o que suena
-const FIRMES = new Set(['ko', 'nace', 'acto', 'finacto', 'final', 'fin', 'ya', 'tiempo', 'gana', 'llega', 'remate', 'cabrotiti', 'fincabro', 'tarde', 'adios', 'presta', 'euros', 'pasa', 'toca', 'explota', 'corte', 'prueba']); // no se enseñan hasta que el servidor los confirma
+const FIRMES = new Set(['ko', 'nace', 'acto', 'finacto', 'final', 'fin', 'ya', 'tiempo', 'gana', 'llega', 'remate', 'cabrotiti', 'fincabro', 'tarde', 'adios', 'presta', 'euros', 'pasa', 'toca', 'explota', 'corte', 'prueba', 'mesa', 'camarero']); // no se enseñan hasta que el servidor los confirma
 export class Sesion {
   constructor({ manda, suceso, retraso = 0 }) { Object.assign(this, { manda, suceso, retraso, lado: -1, conf: null, s: null, mios: new Map(), suyos: new Map(), vistos: new Map(), usa: new Map(), ultB: new Map(), margen: 3, ritmo: 0, rebobina: 0, peor: 0 }); }
   boton(i, n) { if (i === this.lado) return this.mios.get(n) ?? this.ultMio ?? 0; return this.suyos.get(n * N + i) ?? this.ultSuyo?.[i] ?? 0; }

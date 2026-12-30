@@ -168,3 +168,4 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 @media(max-height:460px){.prueba{top:62px;padding:6px 20px 9px}.prueba ol{gap:0}}
 @media(max-aspect-ratio:9/10){.prueba{top:max(27vh,270px);width:88vw}}
 @media(prefers-reduced-motion:reduce){.prueba{animation:none}}
+@media(max-aspect-ratio:9/10){[data-modo=bronca] .big{top:max(32vh,215px);font-size:clamp(44px,15vw,90px)}}
