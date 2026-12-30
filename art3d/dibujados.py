@@ -19,8 +19,8 @@ CLAVES = {
     'puno': [0, 2, 4], 'victoria': [0, 3, 6, 9], 'burla': [0, 4, 9, 13, 17],
     'jab': '0|1|3', 'gancho': '0|2|5', 'barrido': '0|2|5', 'lanza': '0|2|5', 'directo': '0|2|4', 'aire1': '0|1|3', 'aire2': '1|2|4', 'aire3': '0|3|6', 'agarre': '0|1 2 3|5',
     'patada': '0|2|3', 'patadafrontal': '1|3|4', 'patadagiro': '1 2|4|5', 'agachado': [0, 1], 'punobajo': '0|2|3', 'patadabaja': '0|2|3', 'rueda': [0, 1, 3, 5, 6], 'deslizada': '0|2|4', 'hombro': '0|3|4',
-    'airepuno': '0|2|3', 'picado': '0|2|3', 'dosmanos': '1|3|4', 'dospies': '0 1|3|4', 'cabezazo': '0|2|3', 'lanzalata': '0|2|3',
-    'pesazo': '0 2|3 5|7', 'lanzapesa': '0 2|4|7', 'balanceo': '0|3 5 7|10', 'arranque': '0|2 4|6', 'plomo': '0|3|6',
+    'airepuno': '0|2|3', 'picado': '0|2|3', 'dosmanos': '1|3|4', 'dospies': '0 1|3|4', 'cabezazo': '0|2|3', 'lanzalata': '0|2|2 3',
+    'pesazo': '0|3 5|7', 'lanzapesa': '0|4|4 7', 'balanceo': '0|3 5 7|10', 'arranque': '0|2 4|6', 'plomo': '0|3|6',
     'barrigazo': '0 2|4|7', 'pausa': '0 2|3|6', 'machaca': '0|2 4 7|11', 'panzazo': '1|3|7'}
 
 N = 720
