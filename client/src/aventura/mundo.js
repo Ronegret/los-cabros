@@ -1,26 +1,27 @@
 // El barrio: cielo, casas, acera, plataformas y mobiliario. Se monta a partir de la etapa (shared/aventura/etapas.js) con los dibujos de arte/aventura.py.
 import { assets } from '../assets.js';
 import { prensa, zona } from '../../../shared/aventura/motor.js';
-import { ahora, baldosa, chorro, LUZ, REBOTA, tren } from '../../../shared/aventura/decorado.js';
-import { BAILE, MAREA, doradas, marea } from '../../../shared/aventura/retos.js';
+import { ahora, baldosa, chorro, laser, LASER, LUZ, REBOTA, tren } from '../../../shared/aventura/decorado.js';
+import { BAILE, MAREA, PISO, doradas, marea, peso } from '../../../shared/aventura/retos.js';
 import { cosa, pon, hojas } from './vistas.js';
 import { MUNDOS } from './mundos.js';
 
 const S = 1 / 3, ATRAS = -7; // 3 px de dibujo por unidad; la acera empieza un poco por detrás de los pies
-const MARGEN = { andamio170: 6, andamio130: 6, toldo: 11, balcon: 6, tejado420: 16, tejado380: 16, caja1: 6.7, caja2: 6.7, cinta: 10, camion: 6.7, sombrilla: 6.7, pergola: 6.7, barca: 6.7, boya: 6.7, tramp: 6.7, carpa: 6.7, gondola: 6.7, pasarela: 6.7 };
-const ANCHO = { barca: 150, boya: 90, gondola: 120, tren: 420, vagon: 300, peldano: 46 }; // lo que mide el dibujo de lo que se mueve
+const MARGEN = { andamio170: 6, andamio130: 6, toldo: 11, balcon: 6, tejado420: 16, tejado380: 16, caja1: 6.7, caja2: 6.7, cinta: 10, camion: 6.7, sombrilla: 6.7, pergola: 6.7, barca: 6.7, boya: 6.7, tramp: 6.7, carpa: 6.7, gondola: 6.7, pasarela: 6.7, lingotes: 6.7, altillo: 6.7 };
+const ANCHO = { barca: 150, boya: 90, gondola: 120, tren: 420, vagon: 300, peldano: 46, ascensor: 120 }; // lo que mide el dibujo de lo que se mueve
 const dibujo = q => q.k + (['andamio', 'tejado'].includes(q.k) ? q.x1 - q.x0 : q.k === 'caja' ? 1 + (Math.round(q.x0 / 10) & 1) : '');
-export function piezas(E) { const M = MUNDOS[E.mundo], P = E.pisos.filter(q => q.k !== 'suelo'); return [...new Set([M.suelo, M.borde, M.lejos, ...(M.frente ? [M.frente] : []), ...P.map(dibujo), ...P.flatMap(q => ({ balcon: ['baranda'], tejado: ['chimenea'] })[q.k] || []), ...(E.prensas.length ? ['guia'] : []), ...(E.vigas.length ? ['viga'] : []), ...(P.some(q => q.mv?.b) ? ['portal5'] : []), ...(P.some(q => q.k === 'peldano') ? ['mecanica'] : []), ...E.cosas.map(c => c.k), ...E.casas.map(c => `casa_${c.k}`)])]; }
+export function piezas(E) { const M = MUNDOS[E.mundo], P = E.pisos.filter(q => q.k !== 'suelo'); return [...new Set([M.suelo, M.borde, M.lejos, ...(M.frente ? [M.frente] : []), ...P.map(dibujo), ...P.flatMap(q => ({ balcon: ['baranda'], tejado: ['chimenea'] })[q.k] || []), ...(E.prensas.length ? ['guia'] : []), ...(E.vigas.length ? ['viga'] : []), ...(P.some(q => q.mv?.b) ? ['portal5'] : []), ...(P.some(q => q.k === 'peldano') ? ['mecanica'] : []), ...(E.zonas.some(z => z.reto?.k === 'peso') ? ['plantas'] : []), ...E.cosas.map(c => c.k), ...E.casas.map(c => `casa_${c.k}`)])]; }
 export function preload(g, E) {
   const L = (k, f) => g.textures.exists(k) || g.load.image(k, assets.url(f)); L('av_cosas', 'aventura/cosas.webp'); const H = MUNDOS[E.mundo].hoja; if (H) L(`av_${H}`, `aventura/${H}.webp`); L(`av_cielo_${E.mundo}`, MUNDOS[E.mundo].cielo);
   for (const p of piezas(E)) L(`av_${p}`, `aventura/${p}.webp`); for (const p of ['idle', 'win']) L(`p_${E.libera}_${p}`, `characters/${E.libera}/${p}.webp`);
 }
+const im0 = (g, k, x, y) => g.add.image(x, y, `av_${k}`).setOrigin(0, 0).setScale(S).setDepth(-21);
 export class Mundo {
   constructor(g, E) {
     this.g = g; this.E = E; this.t = 0; const M = this.M = MUNDOS[E.mundo]; g.barril = M.barril; hojas(g); const im = (k, x, y, d) => g.add.image(x, y, `av_${k}`).setOrigin(0, 0).setScale(S).setDepth(d);
     this.cielo = [0, 1].map(i => g.add.image(0, 0, `av_cielo_${E.mundo}`).setOrigin(0.5, 0.79).setDepth(-30).setFlipX(!!i)); this.lejos = [0, 1, 2].map(() => im(M.lejos, 0, ATRAS - 150 - 92, -25).setScale(S * 1.25)); this.niebla = g.add.rectangle(0, 0, 10, 10, M.niebla).setOrigin(0.5, 0).setDepth(-24);
     this.frente = M.frente ? [0, 1, 2].map(() => im(M.frente, 0, 0, 29).setScale(S * 1.3)) : []; // siluetas por delante de la calzada, nunca por encima de los pies
-    this.casas = E.casas.map(c => { const T = g.textures.get(`av_casa_${c.k}`).source[0], alto = c.k === 'tejas' ? 226 : c.k === 'tejas2' ? 206 : 0; return im(`casa_${c.k}`, c.x - 10 + (['plaza', 'camara', 'terraza', 'escenario', 'cocheras'].includes(c.k) ? -383 : 0), ATRAS - (T.height - 4) * S, -20).setTint(M.casas); }); // un punto más oscuras para que resalten los que pelean
+    this.casas = E.casas.map(c => { const T = g.textures.get(`av_casa_${c.k}`).source[0], alto = c.k === 'tejas' ? 226 : c.k === 'tejas2' ? 206 : 0; return im(`casa_${c.k}`, c.x - 10 + (['plaza', 'camara', 'terraza', 'escenario', 'cocheras', 'atico'].includes(c.k) ? -383 : 0), ATRAS - (T.height - 4) * S, -20).setTint(M.casas); }); // un punto más oscuras para que resalten los que pelean
     this.muelles = []; for (const q of E.pisos) if (q.k === 'suelo') this.calle(q); else if (!q.mv) this.piso(q, im);
     this.moviles = E.pisos.flatMap((q, i) => (q.mv ? [{ i, q, im: im(q.k, 0, 0, -6).setScale((q.x1 - q.x0) / ANCHO[q.k] * S, S).setFlipX(q.mv.lx < 0), palo: q.k === 'gondola' && q.mv.ax < 100 ? g.add.rectangle(0, 0, 13, 500, 0x6a5a9a).setOrigin(0.5, 0).setStrokeStyle(2.4, 0x1c0d10).setDepth(-6.1) : null }] : [])); if (this.moviles.some(m => m.q.mv.ax > 100)) { this.B = g.add.graphics().setDepth(-6.2); const q = this.moviles.find(m => m.q.mv.ax > 100).q, cx = (q.x0 + q.x1) / 2, cy = 24 - q.y; g.add.rectangle(cx, cy, 26, 420, 0x5a34a0).setOrigin(0.5, 0).setStrokeStyle(3, 0x1c0d10).setDepth(-6.3); g.add.circle(cx, cy, 21, 0xd81c7a).setStrokeStyle(3, 0x1c0d10).setDepth(-6.15); g.add.circle(cx, cy, 9, 0xffcd46).setStrokeStyle(2.4, 0x1c0d10).setDepth(-6.14); }
     // Fondo de las zanjas
@@ -37,6 +38,8 @@ export class Mundo {
     const X = E.pisos.filter(q => q.mv?.b), V = new Map(X.map(q => [q.mv.a, q])); this.vias = [...V.values()].map(q => { const { a, b } = q.mv, P = [a, b].map(x => { im('portal5', x - 55, ATRAS - 553 * S, -5.5); return g.add.circle(x, -156, 9, 0x3a2028).setStrokeStyle(3, 0x1c0d10).setDepth(-5.4); }); return { q, P, s: q.k === 'tren' && g.add.rectangle(a, -1, b - a, 9, 0xffcd46).setOrigin(0, 0).setDepth(-4.9).setAlpha(0) }; });
     { const q = E.pisos.find(q => q.k === 'peldano'); if (q) im('mecanica', q.x0 - 17, -q.y - 880 * S, -8.2); }
     if (E.mundo === 'metro') { const z = E.zonas.find(q => q.jefe); g.add.rectangle(z.x0 - 30, -236, z.x1 - z.x0 + 60, 6, 0x9aa4b8).setOrigin(0, 0.5).setStrokeStyle(2.4, 0x1c0d10).setDepth(-9); } // la barra de la que se cuelga el Revisor
+    // Láseres: placa en el suelo, foco arriba y el haz, que parpadea antes de encenderse
+    this.laseres = E.laseres.map(q => { const r = (y, w, h, c, d) => g.add.rectangle(q.x, y, w, h, c).setStrokeStyle(2.4, 0x1c0d10).setDepth(d); r(-LASER.alto - 26, 10, 30, 0x59647c, -9.1); r(3, 46, 9, 0x59647c, -2.6); r(-LASER.alto - 6, 38, 18, 0x59647c, 15.7); const h = (w, c) => g.add.rectangle(q.x, 0, w, LASER.alto, c).setOrigin(0.5, 1); return { q, o: r(-LASER.alto + 4, 14, 7, 0x2fd07a, 15.8), h: h(34, 0xff2a3a).setBlendMode('ADD').setDepth(22.4), n: h(7, 0xffd0c8).setDepth(22.5) }; });
     this.montaReto();
     this.luz = g.add.image(0, ATRAS + 44, 'e_luz').setTint(M.luz).setBlendMode('ADD').setAlpha(0.3).setDepth(-3); // luz cálida en la acera, bajo los que pelean
   }
@@ -50,6 +53,7 @@ export class Mundo {
     if (k === 'baile') { const a = w / BAILE.n; R.L = Array.from({ length: BAILE.n }, (_, i) => { const x = z.x0 + (i + 0.5) * a; return { s: g.add.rectangle(x, 5, a - 6, 17, 0x3a2f6a).setStrokeStyle(2.4, 0x1c0d10).setDepth(-2.4), l: g.add.rectangle(x, 4, a - 10, 120, 0xffcd46).setOrigin(0.5, 1).setBlendMode('ADD').setDepth(15.2), f: cosa(g, 'flecha', x, -130, 23, 1.6).setAngle(90) }; }); }
     if (k === 'marea') { R.n = Math.ceil((w + 240) / 110); R.a = g.add.rectangle(z.x0 - 120, 60, w + 240, 520, 0x2f9ccc, 0.86).setOrigin(0, 0).setDepth(23); R.o = Array.from({ length: R.n }, (_, i) => cosa(g, 'ola1', z.x0 - 65 + i * 110, 60, 23.1).setScale(112 / 124 / 5, 1 / 5)); R.t = g.add.rectangle(z.x0, -MAREA.alto, w, 3, 0x8fdcff).setOrigin(0, 0.5).setDepth(23.2); }
     if (k === 'empuja') { R.v = cosa(g, 'averiado', z.reto.a, 0, 14.2); R.f = cosa(g, 'flecha', z.reto.a, -70, 23, 2); R.m = g.add.rectangle(z.reto.b + 170, 0, 5, 150, 0x8dff7a).setOrigin(0.5, 1).setDepth(-3).setAlpha(0.7); }
+    if (k === 'peso') { const c = this.casas.find(c => c.texture.key === 'av_casa_montacargas'); R.y = c.y + 60; R.p = im0(g, 'plantas', c.x + 46, R.y); R.l = g.add.rectangle((z.x0 + z.x1) / 2, -262, 236, 34, 0x12161f).setStrokeStyle(3, 0x1c0d10).setDepth(-9); R.t = g.add.text(R.l.x, -262, '', { fontFamily: 'Anton', fontSize: 19, color: '#8dff7a', resolution: 3 }).setOrigin(0.5).setDepth(-8.9); }
     if (k === 'camion') { R.f = cosa(g, 'flecha', z.reto.x, -190, 23, 2.4).setAngle(90); R.c = []; }
   }
   pintaReto(s) {
@@ -57,6 +61,7 @@ export class Mundo {
     if (R.k === 'baile') { const D = on ? doradas(s) : null, u = D ? D.q / BAILE.compas : 0; R.L.forEach((o, i) => { const si = D?.L.includes(i); o.s.setVisible(on).setFillStyle(si ? (u > 0.72 && Math.floor(t * 14) % 2 ? 0xffffff : 0xffcd46) : 0x3a2f6a); o.l.setVisible(!!si); if (si) o.l.setAlpha(0.16 + 0.34 * u).setScale(1, 0.35 + 0.65 * u); o.f.setVisible(!!si).setY(-128 + Math.sin(t * 8) * 5); }); }
     else if (R.k === 'marea') { const m = on ? marea(s) : { h: 0 }, y = 34 - m.h * (MAREA.alto + 34), ve = m.h > 0.01; R.a.setVisible(ve).setY(y + 6); R.o.forEach((o, i) => o.setVisible(ve).setPosition(R.z.x0 - 65 + i * 110 + Math.sin(t * 2 + i) * 8, y + Math.sin(t * 5 + i * 0.9) * 3)); R.t.setVisible(!!m.avisa && Math.floor(t * 9) % 2 === 0); }
     else if (R.k === 'empuja') { if (on) R.x = R.z.reto.a + s.rq / 100; else if (s.zh & (1 << this.E.zonas.indexOf(R.z))) R.x = R.z.reto.b; const x = R.x ?? R.z.reto.a, d = x - (R.v0 ?? x); R.v0 = x; R.v.setPosition(x, Math.abs(d) > 0.05 ? Math.sin(t * 40) * 0.8 : 0); R.f.setVisible(on).setPosition(x - 34 + Math.sin(t * 7) * 6, -60); R.m.setVisible(on); }
+    else if (R.k === 'peso') { const f = on ? (s.rq + (peso(s, R.z).pasa ? 0 : (this.k ?? 1))) / PISO : 0, o = Math.round((1 - Math.min(1, f)) * 620); R.p.setCrop(0, o, 2120, 730).setY(R.y - o * S); { const P = on ? peso(s, R.z) : {}, a = !on ? 'MONTACARGAS' : P.pasa ? `¡PESO ${P.n} DE ${P.tope}! ECHAD A ALGUNO` : `SUBIENDO. PESO ${P.n} DE ${P.tope}`; if (R.t.text !== a) R.t.setText(a).setColor(P.pasa ? '#ff8a6a' : '#8dff7a'); R.l.setFillStyle(P.pasa && Math.floor(t * 5) % 2 ? 0x5a1220 : 0x12161f); } }
     else if (R.k === 'camion') { R.f.setVisible(on).setY(-196 + Math.sin(t * 7) * 6); const n = on ? s.rt : R.c.length; while (R.c.length > n) R.c.pop().destroy(); while (R.c.length < n) { const i = R.c.length, f = i < 7 ? 0 : 1; R.c.push(this.g.X.obj(i % 3 === 1 ? 'cosa_vino' : 'cosa_barril', R.z.reto.x - 110 + (f ? i - 7 : i) * 36 + f * 18, -126 - 22 - f * 40, 44).setDepth(-7.9)); } }
   }
   bota(x, y) { const m = this.muelles.find(q => x > q.x0 - 20 && x < q.x1 + 20 && Math.abs(y + q.y) < 40); if (!m) return; this.g.tweens.killTweensOf(m.im); m.im.setScale(S).setY(m.y0); this.g.tweens.add({ targets: m.im, scaleY: S * 0.8, y: m.y0 + 9, duration: 70, yoyo: true, ease: 'Quad.out' }); }
@@ -84,6 +89,7 @@ export class Mundo {
         if (this.B && q.mv.ax > 100) { const cx = (q.x0 + q.x1) / 2, cy = -q.y + 24; for (const [g, c] of [[13, 0x1c0d10], [8, 0xff7a4a]]) this.B.lineStyle(g, c).lineBetween(cx, cy, X + an / 2, Y + 26); } } }
     for (const { q, P, s: r } of this.vias) { if (!r) continue; const T = tren(s, q), p = Math.floor(this.t * 7) % 2; r.setAlpha(T.avisa ? (p ? 0.75 : 0.3) : T.on ? 0.4 : 0).setFillStyle(T.avisa ? 0xff3a2a : 0xffcd46); P.forEach((o, i) => o.setFillStyle(T.avisa || T.on ? (p === i ? 0xff3a2a : 0x5a1a18) : 0x2fd07a)); }
     if (this.olas) for (const o of this.olas) o.y = o.by + Math.sin(this.t * 1.8 + o.j * 0.9) * 2.4;
+    for (const { q, o, h, n } of this.laseres) { const L = laser(s, q), ve = Math.abs(q.x - x) < w / 2 + 40, p = Math.floor(this.t * 12) % 2; o.setFillStyle(L.on ? 0xff2a3a : L.avisa ? (p ? 0xffcd46 : 0x5a4a1a) : 0x2fd07a); h.setVisible(ve && L.on).setAlpha(0.5 + 0.15 * Math.sin(this.t * 40)); n.setVisible(ve && (L.on || (L.avisa && !!p))).setScale(L.on ? 1 : 0.3, 1).setAlpha(L.on ? 1 : 0.7); }
     for (const { q, a } of this.chorros) { const c = chorro(s, q), k = c.on ? c.k : c.avisa ? 0.1 + 0.05 * Math.sin(this.t * 40) : 0; a.setVisible(k > 0.02 && Math.abs(q.x - x) < w / 2 + 60); if (a.visible) { pon(a, Math.floor(this.t * 14) % 2 ? 'chorro1' : 'chorro2'); a.setY(-q.y - q.alto * k).setScale(1 / 5 * (c.on ? 1 : 0.7), k * (q.alto + 4) / 246 / 5); } }
     for (const P of this.pistas) if (P.q.x < x + w / 2 && P.q.x + P.q.n * P.q.w > x - w / 2) this.baila(P, s.rj);
     const J = this.M.hoja === 'cosas4' && s.en.find(e => e.e === 'pista'); if (J || this.pj) { const z = J && zona(s); if (z) this.pj ??= this.baldosas({ x: z.x0, n: 7, w: (z.x1 - z.x0) / 7, y: 0 }); if (this.pj) { for (const o of this.pj.L) { o.s.setVisible(!!J); o.l.setVisible(!!J); } if (J) this.baila(this.pj, J.t - 40); } }

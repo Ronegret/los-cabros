@@ -161,7 +161,7 @@ export const ETAPAS = [
     .cartel(6930, 'aupa').ch(6910, 368, 4).e('barril', 7060)
     // El ático
     .punto(7160).i('semilla', 7210).i('burger', 7260).cartel(7180, 'dolorosa').jefe('dolorosa', 7330, 8080)
-    .casa(['banco', 20], ['hall', 560], ['cajeros', 1080], ['boveda', 1900], ['cajeros', 2440], ['hall', 2920], ['hueco', 3360], ['hueco', 3840], ['montacargas', 4470], ['oficina', 5250], ['reunion', 5790], ['cafe', 6250], ['oficina', 6760], ['atico', 7700])
+    .casa(['banco', 20], ['hall', 560], ['cajeros', 1080], ['boveda', 1590], ['boveda', 2010], ['cajeros', 2440], ['hall', 2920], ['hueco', 3360], ['hueco', 3840], ['montacargas', 4470], ['oficina', 5250], ['reunion', 5790], ['cafe', 6250], ['oficina', 6760], ['atico', 7700])
     .cosa('ficus', 300, 1100, 1640, 2700, 5230, 6120, 7130).cosa('catenaria', 460, 1360, 3060, 6700).cosa('fotocopia', 5380, 6340).cosa('fuente', 2820, 5860, 6980),
 ];
 export const etapa = id => ETAPAS.find(e => e.id === id);

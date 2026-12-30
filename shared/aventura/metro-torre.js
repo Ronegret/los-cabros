@@ -16,7 +16,7 @@ export const FICHAS = {
   corbata: { nombre: 'Asesor financiero', vida: 430, an: 25, al: 104, peso: 1.6, vel: 1.25, d: 115, avisa: 34, ataca: 26, recoge: 72, dura: 200, guardia: 1, chapas: 6, grande: 1, caja: [-4, 62, 10, 90], pega: [['ataca', 2, 18]] },
   hucha: { nombre: 'Hucha cabreada', vida: 540, an: 34, al: 84, peso: 1.8, vel: 1, d: 135, avisa: 44, ataca: 120, recoge: 88, dura: 190, chapas: 16, grande: 1, caja: [-30, 32, -6, 66] },
   dron: { nombre: 'Dron de seguridad', vida: 90, an: 22, al: 34, peso: 0.8, vel: 2.4, vuela: 1, d: 80, avisa: 48, ataca: 16, recoge: 96, chapas: 3, flojo: 1 },
-  dolorosa: { nombre: 'LA DOLOROSA', sub: 'La cuenta de seis etapas, IVA incluido', vida: 6400, an: 34, al: 162, peso: 3, vel: 1.6, d: 130, dura: 620, jefe: 1, grande: 1, chapas: 0, caja: [-24, 84, 0, 118], pega: [['cajonazo', 34, 50], ['sello', 40, 999]], ko: '¡PAGADA!' },
+  dolorosa: { nombre: 'LA DOLOROSA', sub: 'La cuenta de seis etapas, IVA incluido', vida: 5900, an: 34, al: 162, peso: 3, vel: 1.6, d: 130, dura: 620, jefe: 1, grande: 1, chapas: 0, caja: [-24, 84, 0, 118], pega: [['cajonazo', 34, 50], ['sello', 40, 999]], ko: '¡PAGADA!' },
 };
 export const FRASES = {
   dolorosa: ['¿Quién invita?', '¡El pan se cobra aparte!', '¡No admitimos tarjeta!', '¡Cubierto, cinco euros!', '¡La casa no fía!'],
@@ -26,7 +26,7 @@ const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign, lim = (v,
 
 // La lengua de papel: cada tirón dura «paso» y sale en «sale», una vez alta y otra baja. El escote: lo que se tarda en llegar al círculo
 export const LENGUA = { paso: 52, sale: 32, largo: 470 }, ESCOTE = { dura: 170, radio: 78 };
-export const lenguaAlta = e => ((ent(e.t / LENGUA.paso) + e.u + (e.n2 >> 1)) % 2 ? 1 : 0);
+export const lenguaAlta = e => ((ent(e.t / LENGUA.paso) + e.u + ((e.vz || 0) >> 1)) % 2 ? 1 : 0);
 
 export const NUEVOS = {
   // Pasa rodando, da media vuelta y vuelve a pasar: se salta
@@ -122,7 +122,7 @@ export const NUEVOS = {
 
   // La Dolorosa: lengua de papel alta o baja, cajón a la cara, monedas del techo y sellazo. Y su «¡a escote!»: o entráis todos en el círculo y la dejáis tonta, o cada uno paga lo suyo
   dolorosa(s, e, p, D, M, N) {
-    if (jefe(s, e, p, D, M, N, 'cobradores', ad => (e.n2 % 4 === 1 ? ['escote'] : ad < 10500 ? ['cajonazo', 'lengua', 'sello', 'monedas'] : ['lengua', 'monedas', 'sello', 'lengua']))) { if (e.e !== 'anda' && e.t === 0 && !['entra', 'cansado', 'cobradores'].includes(e.e)) e.n2++; return; }
+    if (jefe(s, e, p, D, M, N, 'cobradores', ad => ((e.vz || 0) % 4 === 1 ? ['escote'] : ad < 10500 ? ['cajonazo', 'lengua', 'sello', 'monedas'] : ['lengua', 'monedas', 'sello', 'lengua']))) { if (e.e !== 'anda' && e.t === 0 && !['entra', 'cansado', 'cobradores'].includes(e.e)) e.vz = (e.vz || 0) + 1; return; }
     const Z = M.zona(s), dx = p.x - e.x, d = sg(dx) || 1, rabia = e.hp < e.mx / 2;
     switch (e.e) {
       case 'lengua': { e.vx = 0; const n = rabia ? 4 : 3, q = e.t % LENGUA.paso; if (q < LENGUA.sale - 8) e.f = d; if (q === 1 && e.t < n * LENGUA.paso) M.ev({ t: 'afila', e: e.id, x: e.x, y: e.y, k: ent(e.t / LENGUA.paso), n: lenguaAlta(e) }); if (q === LENGUA.sale) M.ev({ t: 'lengua', e: e.id, x: e.x, y: e.y, k: ent(e.t / LENGUA.paso), n: lenguaAlta(e) });
@@ -132,8 +132,8 @@ export const NUEVOS = {
       case 'sello': if (e.t < 40) { e.vx = 0; e.f = d; } else if (e.t === 40) { e.gr = 0; e.vy = 1300; e.vx = lim(ent(dx / 45), -690, 690); } else if (e.gr) { e.vx = 0; for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 4200, 1400, q * (rabia ? 600 : 490), 0); M.ev({ t: 'sella', x: e.x, y: e.y, k: e.id }); if (rabia && e.n < 1) { M.pasa(e, 'sello'); e.n = 1; e.t = 14; } else cansa(e, M, 90); } cerco(e, Z); break;
       case 'escote': { e.vx = 0; e.inv = 2; e.f = d; if (e.t === 1) { e.o2 = 0; e.q = 0; e.st = lim(e.x + (e.x > (Z.x0 + Z.x1) * 50 ? -1 : 1) * 21000, Z.x0 * 100 + 9000, Z.x1 * 100 - 9000); M.ev({ t: 'escote', e: e.id, x: e.st, y: e.y }); }
         if (e.t < ESCOTE.dura) break; const V = s.a.filter(M.vivo), dentro = V.filter(o => Math.abs(o.x - e.st) < ESCOTE.radio * 100 && o.y < 26000), bien = dentro.length === V.length; M.ev({ t: 'paga', e: e.id, x: e.st, y: e.y, k: bien ? 1 : 0 }); e.inv = 0;
-        if (bien) { for (const o of V) o.ki = Math.min(10000, o.ki + 2000); M.pasa(e, 'mareo'); e.st = 180; } else { for (const o of V) if (o.inv <= 0 && o.e !== 'tirado') M.recibe(s, o, { d: dentro.includes(o) ? 60 : 170, sale: 1, fijo: 1 }, sg(o.x - e.x) || 1, o.x, o.y + 5000); cansa(e, M, 50); } break; }
-      case 'cobradores': llama(s, e, M, e.u === 1 ? ['moneda', 'datafono'] : ['corbata', 'moneda', 'dron']); break;
+        if (bien) { for (const o of V) o.ki = Math.min(10000, o.ki + 2000); M.pasa(e, 'mareo'); e.st = 180 - 15 * (s.a.length - 1); } else { for (const o of V) if (o.inv <= 0 && o.e !== 'tirado') M.recibe(s, o, { d: dentro.includes(o) ? 60 : 170, sale: 1, fijo: 1 }, sg(o.x - e.x) || 1, o.x, o.y + 5000); cansa(e, M, 50); } break; }
+      case 'cobradores': e.vz = 1; llama(s, e, M, e.u === 1 ? ['moneda', 'datafono'] : ['corbata', 'moneda', 'dron']); break;
       default: M.pasa(e, 'anda');
     }
   },

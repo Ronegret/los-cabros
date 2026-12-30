@@ -1,10 +1,11 @@
 // Quién se ve en la aventura: cabros (con todos sus dibujos o con sus poses sueltas), enemigos y jefe. Solo dibuja; las reglas están en shared/aventura.
 import { CABROS, ENEMIGOS, debajo } from '../../../shared/aventura/motor.js';
+import { ESCOTE, LENGUA, lenguaAlta } from '../../../shared/aventura/metro-torre.js';
 import { assets } from '../assets.js';
 import { ANIM } from '../lucha/anim.js';
 import { Vista } from '../lucha/vista.js';
 import { mueve } from '../lucha/movimiento.js';
-import { HOJA, COSTA, FERIA, METRO, K } from './hoja.js';
+import { HOJA, COSTA, FERIA, METRO, TORRE, K } from './hoja.js';
 
 const t2 = t => t * 22, lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, NADIE = { e: '', x: 1e9 };
 export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt', 'win'], JEFE = ['idle', 'attack', 'special', 'hurt'];
@@ -66,9 +67,9 @@ export class Suelto {
 for (const m of ['toma', 'salta']) Suelto.prototype[m] = Vista.prototype[m]; for (const m of ['color', 'quita', 'suaviza']) Suelto.prototype[m] = Cabro.prototype[m];
 
 // ---------- Enemigos ----------
-const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30 }, GOLPE = { rata: 'rata_anda1', patinete: 'patinete_anda', gamba: 'gamba_anda1', peluche: 'peluche_anda1', maleta: 'maleta_anda1', senora: 'senora_anda1' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12 }, CANSA = new Set(['jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila']); // tics en que el jefe prepara el golpe
+const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40 }, GOLPE = { rata: 'rata_anda1', patinete: 'patinete_anda', gamba: 'gamba_anda1', peluche: 'peluche_anda1', maleta: 'maleta_anda1', senora: 'senora_anda1', moneda: 'moneda_anda1' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13 }, CANSA = new Set(['jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron']); // tics en que el jefe prepara el golpe
 // Cada etapa trae su hoja: la común (cosas) y, si la tiene, la suya
-const HOJAS = [['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO]], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
+const HOJAS = [['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE]], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
 export function hojas(g) { for (const [t, H] of HOJAS) { if (!g.textures.exists(t)) continue; const T = g.textures.get(t); for (const n in H) if (!T.has(n)) T.add(n, 0, ...H[n].slice(0, 4)); } }
 export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k / K); }
 export function pon(i, n) { const [t, h] = DE[n]; return i.setTexture(t, n).setOrigin(h[4] / h[2], h[5] / h[3]); }
@@ -90,6 +91,7 @@ export class Bicho {
     if (e.y < -500) this.som.setVisible(false); else { const g = debajo(s, e.x, e.y); this.som.setVisible(g !== null); if (g !== null) this.som.setPosition(this.x, -g / 100 - 1).setAlpha(lim(1 - (e.y - g) / 40000, 0.35, 1)); }
     if (e.e === 'helada' && e.t > 38 && e.t < 104) { const L = 215 * Math.min(1, (e.t - 38) / 12), X = this.x + e.f * 26, Y = this.y - 104; for (const [a, c, al] of [[1, 0x7fc0de, 0.3], [0.62, 0xdff5ff, 0.45]]) { G.fillStyle(c, al).beginPath().moveTo(X, Y - 10).lineTo(X, Y + 12); for (const [i, u, z] of [[0, 0.62, 104], [1, 0.96, 103], [2, 1, 80], [3, 0.97, 56], [4, 1, 34]]) G.lineTo(X + e.f * L * u * (0.55 + a * 0.45), Y + 4 + (z - 4) * (a < 1 ? 0.5 : 1) + (a < 1 ? 26 : 0) + (i ? Math.sin(t2(this.t) + i * 2) * 4 : 0)); G.closePath().fillPath(); } }
     if (e.e === 'aspira' && e.t > 34) for (let i = 0; i < 14; i++) { const u = 1 - (this.t * 1.7 + i * 0.37) % 1, X = this.x + e.f * (50 + u * 380), Y = this.y - 104 + Math.sin(i * 2.3) * 92 * u, L = 16 + 46 * u; G.lineStyle(i % 3 ? 2.4 : 4, 0xffffff, 0.75 * Math.sin(u * 3.1)).lineBetween(X, Y, X + e.f * L, Y + Math.sin(i * 2.3) * 92 * L / 380); }
+    if (this.k === 'dron' || this.k === 'dolorosa') this.efectos(s, e, G);
     mareo(this, e.e === 'mareo' || e.e === 'cansado', this.x, this.y - this.D.al - 6, this.t, this.D.an * 0.9);
     // Aviso de ataque: exclamación clara antes de que llegue el golpe
     if (e.e === 'avisa') { this.sig ??= this.g.add.image(0, 0, 's_aviso').setOrigin(0.5, 0.92).setDepth(27); const z = Math.min(1, e.t / 5); this.sig.setVisible(true).setPosition(this.x, this.y - this.D.al - 6).setScale(0.3 * z * (1 + 0.35 * Math.max(0, 1 - Math.abs(e.t - 6) / 4))); } else this.sig?.setVisible(false);
@@ -100,10 +102,11 @@ export class Bicho {
     switch (e.e) {
       case 'bajo': this.ve('monton'); return [Math.sin(t * 30) * 0.05, 0, Math.sin(t * 22) * 0.08]; // el cangrejo, por debajo de la arena
       case 'sale': this.ve('monton'); return [Math.sin(t * 60) * 0.08, 0, -0.25 + Math.sin(t * 55) * 0.12];
-      case 'avisa': this.ve(`${k}_avisa`); if (k === 'medusa') return [0, 0, Math.sin(t * 60) * 0.07]; if (k === 'sandia') return [-e.t / 200, 0, Math.sin(t * 45) * 0.05]; return k === 'bombona' ? [Math.sin(t * 50) * 0.06, 0, e.t / 500 + Math.sin(t * (18 + e.t)) * 0.06] : [0, 0, Math.sin(t * 40) * 0.03];
-      case 'ataca': if (k === 'forzudo') { const q = e.t % 40, da = q < 13; this.ve(da ? 'forzudo_ataca' : 'forzudo_avisa'); return [da ? 0.05 : -0.06, 0, q < 4 ? 0.09 : 0]; } if (k === 'peluche' && e.t > 11 && e.t < 21) { this.ve('peluche_avisa'); return [-0.05]; } this.ve(`${k}_ataca`); if (k === 'altavoz') { const q = e.t % 26; return [0, 0, q < 7 ? 0.16 * (1 - q / 7) : 0]; } if (k === 'mochila') return [0, 0, 0.03, Math.cos(e.t * 0.3) > 0 ? 1 : -1]; if (k === 'musico') return [Math.sin(t * 12) * 0.07, -Math.abs(Math.sin(t * 12)) * 4]; if (k === 'maleta') return [e.t > 40 && e.t < 54 ? -0.18 : 0.04, Math.sin(t * 50) * 1.4]; if (k === 'senora') return [lim(-e.vy / 5000, -0.25, 0.25)]; if (k === 'medusa') return [Math.sin(t * 50) * 0.05, 0, Math.sin(t * 38) * 0.06]; if (k === 'peluche') return [e.t > 20 ? 0.16 : 0.08];
+      case 'avisa': this.ve(`${k}_avisa`); if (k === 'medusa') return [0, 0, Math.sin(t * 60) * 0.07]; if (k === 'hucha') return [0, 0, 0.04 + Math.sin(t * 50) * 0.03]; if (k === 'sandia') return [-e.t / 200, 0, Math.sin(t * 45) * 0.05]; return k === 'bombona' ? [Math.sin(t * 50) * 0.06, 0, e.t / 500 + Math.sin(t * (18 + e.t)) * 0.06] : [0, 0, Math.sin(t * 40) * 0.03];
+      case 'ataca': if (k === 'forzudo') { const q = e.t % 40, da = q < 13; this.ve(da ? 'forzudo_ataca' : 'forzudo_avisa'); return [da ? 0.05 : -0.06, 0, q < 4 ? 0.09 : 0]; } if (k === 'peluche' && e.t > 11 && e.t < 21) { this.ve('peluche_avisa'); return [-0.05]; } this.ve(`${k}_ataca`); if (k === 'altavoz') { const q = e.t % 26; return [0, 0, q < 7 ? 0.16 * (1 - q / 7) : 0]; } if (k === 'mochila') return [0, 0, 0.03, Math.cos(e.t * 0.3) > 0 ? 1 : -1]; if (k === 'musico') return [Math.sin(t * 12) * 0.07, -Math.abs(Math.sin(t * 12)) * 4]; if (k === 'moneda') return [lim(-e.vy / 5000, -0.2, 0.2), 0, 0, Math.cos(e.t * 0.42)]; if (k === 'hucha') return [lim(-e.vy / 6000, -0.2, 0.25), 0, e.vy > 200 ? -0.08 : 0.06]; if (k === 'datafono') return [-0.04, 0, e.t < 4 ? 0.06 : 0]; if (k === 'dron') return [0, e.t < 6 ? -5 : 0, e.t < 6 ? 0.1 : 0]; if (k === 'maleta') return [e.t > 40 && e.t < 54 ? -0.18 : 0.04, Math.sin(t * 50) * 1.4]; if (k === 'senora') return [lim(-e.vy / 5000, -0.25, 0.25)]; if (k === 'medusa') return [Math.sin(t * 50) * 0.05, 0, Math.sin(t * 38) * 0.06]; if (k === 'peluche') return [e.t > 20 ? 0.16 : 0.08];
         return [k === 'paloma' ? lim(-e.vy / 2600, -0.5, 0.4) : 0, k === 'patinete' ? Math.sin(t * 60) * 1.2 : 0];
       case 'bolsazo': this.ve('senora_bolso'); return [e.t < 5 ? -0.12 : 0.1, 0, e.t > 4 && e.t < 9 ? 0.08 : 0];
+      case 'tarjetas': this.ve(e.t % 16 > 1 && e.t % 16 < 11 ? 'corbata_tarjetas' : 'corbata_avisa'); return [0.03];
       case 'recoge': this.ve(k === 'paloma' ? this.ala() : GOLPE[k] || (CANSA.has(k) ? `${k}_cansa` : `${k}_dano`)); return [0, 0, CANSA.has(k) ? Math.sin(t * 9) * 0.03 : 0];
       case 'mareo': this.ve(CANSA.has(k) ? `${k}_cansa` : `${k}_dano`); return [Math.sin(t * 5) * 0.08];
       case 'dano': case 'vuela': case 'muere': this.ve(`${k}_dano`); return [e.e === 'dano' ? -0.12 : e.gr ? -1.4 : 0, 0];
@@ -112,9 +115,18 @@ export class Bicho {
       default:
         if (k === 'paloma') { this.ve(this.ala()); return [lim(e.vx * e.f / 3600, -0.15, 0.2), Math.sin(t * 7) * 2]; }
         if (k === 'medusa') { const w = Math.sin(t * 5); this.ve(w > 0 ? 'medusa_anda1' : 'medusa_anda2'); return [lim(e.vx * e.f / 2400, -0.12, 0.2), w * 3, -w * 0.06]; }
+        if (k === 'dron') { this.ve(Math.floor(t * 9) % 2 ? 'dron_anda1' : 'dron_anda2'); return [lim(e.vx * e.f / 2600, -0.2, 0.28), Math.sin(t * 6) * 2]; }
         if (k === 'patinete') { this.ve(Math.floor(this.paso / 7) % 2 ? 'patinete_anda2' : 'patinete_anda'); return [0, Math.abs(e.vx) > 20 ? Math.sin(t * 30) * 0.8 : 0, Math.sin(t * 5) * 0.015]; }
         { const p = Math.floor(this.paso / (ZANCADA[k] || 11)) % 2; this.ve(`${k}_anda${p + 1}`); const w = this.paso / (ZANCADA[k] || 11) * Math.PI; return [Math.sin(w) * (ZANCADA[k] ? 0.05 : 0.08), -Math.abs(Math.sin(w)) * 2.4, Math.sin(t * 4) * 0.015]; }
     }
+  }
+  // Lo que se ve de los ataques del dron y de La Dolorosa: por dónde va a dar, y el golpe
+  efectos(s, e, G) {
+    const X = this.x, Y = this.y, p = Math.floor(this.t * 12) % 2;
+    if (this.k === 'dron') { if (e.e !== 'avisa' && e.e !== 'ataca') return; const h = debajo(s, e.x, e.y), y = h === null ? 60 : -h / 100, pega = e.e === 'ataca'; if (pega && e.t > 11) return; const w = pega ? 46 * (1 - e.t / 14) : e.t > this.D.avisa - 18 ? 5 : 2; if (pega) G.fillStyle(0xff9a2e, 0.55).fillRect(X - w / 2, Y, w, y - Y); G.fillStyle(pega ? 0xfff6c8 : 0xff3a2a, pega ? 1 : p ? 0.85 : 0.4).fillRect(X - w * (pega ? 0.28 : 0.5), Y, w * (pega ? 0.56 : 1), y - Y); G.fillStyle(0xff3a2a, pega ? 0.8 : p ? 0.6 : 0.3).fillEllipse(X, y - 1, 56, 11); return; }
+    const q = e.t % LENGUA.paso, on = e.e === 'lengua' && q >= LENGUA.sale - 2 && q < LENGUA.sale + 14; if (on) { const alta = lenguaAlta(e); this.papel ??= cosa(this.g, 'lengua', 0, 0, 21.8); pon(this.papel, e.f > 0 ? 'lengua' : 'lengua2'); const u = q < LENGUA.sale + 9 ? Math.min(1, (q - LENGUA.sale + 3) / 4) : 1 - (q - LENGUA.sale - 8) / 7; this.papel.setPosition(X + e.f * 16, Y - (alta ? 78 : 12)).setScale(e.f * u * (LENGUA.largo - 16) / 470 / K, 1.15 / K); } this.papel?.setVisible(on);
+    if (e.e === 'lengua' && q < LENGUA.sale - 2) { const a = lenguaAlta(e); G.fillStyle(0xff3a2a, p ? 0.34 : 0.16).fillRect(e.f > 0 ? X : X - LENGUA.largo, Y - (a ? 88 : 21), LENGUA.largo, 18); }
+    if (e.e === 'escote' && e.st) { const x = e.st / 100, u = Math.min(1, e.t / ESCOTE.dura), r = ESCOTE.radio * 2; G.fillStyle(0xffcd46, p ? 0.34 : 0.24).fillEllipse(x, Y + 1, r, 30); G.fillStyle(0xff7a2a, 0.55).fillEllipse(x, Y + 1, r * u, 30 * u); G.lineStyle(4, 0x1c0d10).strokeEllipse(x, Y + 1, r + 3, 32); G.lineStyle(2.6, 0xfff6c8).strokeEllipse(x, Y + 1, r, 30); for (const d of [-1, 1]) G.fillStyle(0xffcd46, 0.22 * (1 - u) + 0.08).fillRect(x + d * ESCOTE.radio - 3, Y - 150, 6, 150); }
   }
   posePoste(s, e) { const t = (s.rj + e.id * 70) % 210; this.ve(t < 26 ? 'megafono2' : 'megafono'); return [t > 165 ? Math.sin(this.t * 50) * 0.05 : 0, 0, t > 165 ? (t - 165) / 380 : t < 12 ? -0.12 : 0]; }
   ala() { return Math.floor(this.t * 9) % 2 ? 'paloma_anda1' : 'paloma_anda2'; }
@@ -148,11 +160,17 @@ export class Bicho {
       case 'silbato': { const q = e.t < 42 ? 9 : (e.t - 42) % 40; this.ve('special'); return [e.t < 42 ? -0.1 : 0.04, 0, e.t < 42 ? e.t / 500 + Math.sin(t * 40) * 0.015 : q < 9 ? -0.09 * (1 - q / 9) : 0]; }
       case 'cuelga': this.ve(e.t < 30 ? 'idle' : 'attack'); return e.t < 30 ? [0, 0, 0.09] : [e.t < 44 ? 0 : 0.5 + Math.sin(t * 9) * 0.06, 0, -0.05];
       case 'esquiva': this.ve('special'); return [Math.sin(t * 6) * 0.08, 0, -0.04]; case 'plantilla': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
+      // La Dolorosa
+      case 'lengua': { const q = e.t % LENGUA.paso; this.ve(q >= LENGUA.sale - 4 && q < LENGUA.sale + 13 ? 'attack' : 'idle'); return q < LENGUA.sale ? [-0.12 * Math.min(1, q / 10), 0, q > LENGUA.sale - 10 ? 0.05 : 0] : [0.08, 0, -0.02]; }
+      case 'cajonazo': this.ve(e.t < 32 ? 'idle' : 'attack'); return e.t < 32 ? [-0.2, 0, 0.05 + Math.sin(t * 50) * 0.02] : [0.14, 0, -0.03];
+      case 'monedas': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0]; case 'cobradores': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
+      case 'sello': this.ve(e.t < 40 ? 'idle' : 'special'); return e.t < 40 ? [0, 0, 0.1 + Math.sin(t * 50) * 0.02] : [lim(-e.vy / 9000, -0.15, 0.15), 0, -0.05];
+      case 'escote': this.ve('special'); return [Math.sin(t * 5) * 0.05, 0, Math.sin(t * 10) * 0.015];
       case 'cansado': case 'mareo': this.ve('hurt'); return [Math.sin(t * 4) * 0.05, 0, 0.05 + Math.sin(t * 8) * 0.02];
       case 'vuela': case 'dano': this.ve('hurt'); return [-0.2]; case 'tirado': case 'muere': this.ve('hurt'); return [-1.45, -12];
       case 'entra': this.ve(e.t > 40 ? 'special' : 'idle'); return [0, 0, Math.sin(t * 3) * 0.01];
       default: this.ve('idle'); return [Math.sin(this.paso) * 0.05, -Math.abs(Math.sin(this.paso)) * 4, Math.sin(t * 3) * 0.008];
     }
   }
-  quita() { this.im.destroy(); this.som.destroy(); this.sig?.destroy(); this.bolas?.forEach(o => o.destroy()); }
+  quita() { this.im.destroy(); this.som.destroy(); this.sig?.destroy(); this.papel?.destroy(); this.bolas?.forEach(o => o.destroy()); }
 }
