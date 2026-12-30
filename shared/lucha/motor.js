@@ -45,6 +45,7 @@ export function paso(s, b0, b1, ev = []) {
   tiros(s, ev); cosas(s, ev); separa(s, ev);
   for (const f of s.a) if (f.e === 'golpe' && f.hs <= 0) pega(s, f, s.a[1 - f.i], ev);
   if (s.eq) ayudas(s, ev);
+  if (s.fase === 'lucha') for (const f of s.a) if (f.hp <= 0 && !['vuela', 'tirado', 'preso'].includes(f.e)) desploma(f); // aguantó el golpe sin moverse, pero ya no le queda vida
   if (s.fase === 'lucha') {
     if (--s.reloj <= 0) { s.reloj = 0; ev.push({ t: 'tiempo' }); const a = vidas(s, 0), b = vidas(s, 1); acaba(s, a === b ? -1 : a > b ? 0 : 1, ev); }
     else if (cae0(s, p) || cae0(s, q)) { const g = !cae0(s, p) ? 0 : !cae0(s, q) ? 1 : -1; s.lenta = 45; ev.push({ t: 'ko', p: g < 0 ? 0 : 1 - g, x: s.a[g < 0 ? 0 : 1 - g].x, y: s.a[g < 0 ? 0 : 1 - g].y, s: 0 }); acaba(s, g, ev); }
@@ -58,6 +59,7 @@ export function paso(s, b0, b1, ev = []) {
   return ev;
 }
 
+const desploma = f => { f.e = 'vuela'; f.t = 0; f.m = null; f.ar = f.du = 0; f.hs = 4; f.y = Math.max(1, f.y); f.vy = c2(6); f.vx = -c2(4) * f.f; f.su = f.mu = 2; };
 const cae0 = (s, f) => f.hp <= 0 && !(s.eq && s.eq[f.i].hp > 0); // sin compañero que entre
 function acaba(s, g, ev) { s.fase = 'ko'; s.ft = 0; s.gana = g; if (g >= 0) { s.a[g].vic++; if (s.a[g].hp === cab(s.a[g]).vida && (!s.eq || s.eq[g].hp === CABROS[s.eq[g].c].vida)) ev.push({ t: 'perfecto', p: g }); } }
 function otra(s, ev) {
@@ -165,7 +167,7 @@ export function mueve(s, f, r, ev) {
     case 'mareo': f.vx = 0; if (f.t >= f.st) { entra(f, 'quieto'); f.st = 0; f.gu = GUARDIA; } break;
     case 'guarda':
       f.vx = ent(f.vx * 0.84);
-      if (f.bD > 0 && enSuelo(f)) { f.bD = 0; r.vx += -c2(9) * (r.f || 1); r.hs = Math.min(r.hs, 2); if (enSuelo(r)) r.emp = 14; ev.push({ t: 'empuja', p: f.i, x: f.x + f.f * 2600, y: 5000 }); }
+      if (f.bD > 0 && enSuelo(f)) { f.bD = 0; r.vx = -c2(9) * (r.f || 1); r.hs = Math.min(r.hs, 2); if (enSuelo(r)) r.emp = 14; ev.push({ t: 'empuja', p: f.i, x: f.x + f.f * 2600, y: 5000 }); }
       if (f.bE > 0 && f.ki >= 5000 && enSuelo(f)) { f.bE = 0; f.ki -= 5000; f.st = 0; golpe(s, f, 'contra', ev); ev.push({ t: 'contra', p: f.i }); break; }
       if (f.t >= f.st) { f.st = 0; entra(f, enSuelo(f) ? 'quieto' : 'salto'); } break;
     case 'preso': break;
@@ -259,8 +261,9 @@ export function pega(s, f, r, ev) {
 }
 
 // Devuelve 0 si no cuenta, 1 si entra y 2 si se cubre
+const TOPE = 10; // a partir de aquí, un golpe en el suelo lo manda por los aires: ninguna cadena lo deja clavado de pie
 export function golpea(s, f, r, h, x, y, ev, tiro) {
-  if (r.inv > 0 || r.e === 'tirado' || r.e === 'victoria') return 0;
+  if (r.inv > 0 || r.e === 'tirado' || r.e === 'victoria' || (r.hp <= 0 && s.fase === 'lucha')) return 0; // a quien ya ha caído no se le sigue pegando
   const otro = antes(s, f, r, h, x, y, ev, tiro); if (otro !== undefined) return otro; h = ajusta(f, r, h); if (f.ayu) h = flojea(h);
   const d = tiro || lado(f, r), aire = !enSuelo(r), libre = LIBRE.has(r.e) || r.e === 'guarda' || (r.e === 'salto' && atras(r)) || (r.e === 'aterriza');
   if (r.pa > 0 && !h.agarre && !h.super && !h.trampa && enSuelo(r) && ['quieto', 'anda'].includes(r.e)) { // parada: ni daño ni empujón, y el que pega se queda vendido
@@ -284,10 +287,10 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
   r.cx++; r.cd = 0; f.cd = r.cx; f.max = Math.max(f.max, r.cx); const k = ESCALA[Math.min(ESCALA.length - 1, r.cx - 1)], q = Math.max(1, ent(h.d * k * (contra ? 120 : 100) / 10000 / 1)); resta(r, q); f.dt += q;
   const gan = Math.max(40, ent(h.d * 11 * k / 100)); f.ki = Math.min(KI, f.ki + gan); r.ki = Math.min(KI, r.ki + ent(h.d * 6));
   const muere = r.hp <= 0, P = paron(h.p, contra ? 2 : 0, muere); r.hs = P; if (!tiro) f.hs = P; r.f = -d;
-  const pesa = 1 / cab(r).peso, sale = h.vy || aire || muere; r.m = null; r.t = 0; r.ar = 0;
+  const pesa = 1 / cab(r).peso, sale = h.vy || aire || muere || r.cx >= TOPE; r.m = null; r.t = 0; r.ar = 0;
   if (h.pared && !r.mu) r.mu = 1; if (h.suelo && aire && !r.su) r.su = 1;
   if (sale) {
-    r.e = 'vuela'; let vy = h.vy ?? 3.4; if (muere) vy = Math.max(vy, 7.5); if (h.lanza) { if (r.la) vy *= 0.6; r.la = 1; } if (h.vy < 0 && !aire) vy = 5; r.vy = c2(vy * (vy > 0 ? pesa : 1)); if (r.y === 0) r.y = 1; r.vx = c2(h.em * (muere ? 1.2 : 1)) * d;
+    r.e = 'vuela'; let vy = h.vy ?? 3.4; if (r.cx >= TOPE && !aire) { vy = Math.max(vy, 5.5); r.su = r.mu = 2; } if (muere) vy = Math.max(vy, 7.5); if (h.lanza) { if (r.la) vy *= 0.6; r.la = 1; } if (h.vy < 0 && !aire) vy = 5; r.vy = c2(vy * (vy > 0 ? pesa : 1)); if (r.y === 0) r.y = 1; r.vx = c2(h.em * (muere ? 1.2 : 1)) * d;
     if (!tiro && !enSuelo(f) && h.vy > 0) { f.vy = Math.max(f.vy, r.vy - 60); f.vx = ent((r.x - f.x - f.f * 3200) / 14); } // en el aire van juntos
     if (r.cx >= 22) r.inv = 60; // nadie pega para siempre
   } else { r.e = 'dano'; r.st = Math.max(9, h.at + (contra ? 5 : 0) - ent(Math.max(0, r.cx - 5) * 1.5)); empuja(f, r, h.em, d, tiro); }
@@ -296,7 +299,7 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
 }
 function resta(r, q) { r.hp = Math.max(0, r.hp - q); r.rojo = Math.max(r.hp, r.rojo - ent(q * 0.4)); }
 // Contra la pared retrocede el que pega
-function empuja(f, r, v, d, tiro) { const pared = Math.abs(r.x) > MURO - 2600 && Math.sign(r.x) === d; if (pared && !tiro) { f.vx = -c2(v) * d; f.emp = 0; f.x -= c2(v * 2.4) * d; r.vx = 0; } else r.vx = c2(v) * d; }
+function empuja(f, r, v, d, tiro) { const pared = Math.abs(r.x) > MURO - 2600 && Math.sign(r.x) === d; if (pared && !tiro) { f.vx = -c2(v) * d; f.emp = 0; f.x -= c2(Math.min(12, v * 2.4)) * d; r.vx = 0; } else r.vx = c2(v) * d; }
 
 // ---------- CABROTITI ----------
 function cabrotiti(s, f, r, ev) { s.acto = { p: f.i, t: 0, n: 0, c: 1 }; f.f = lado(f, r); r.f = -f.f; for (const q of s.a) { q.hs = 0; q.vx = q.vy = 0; q.y = 0; } if (f.ob) suelta(s, f); entra(f, 'quieto'); entra(r, 'preso'); ev.push({ t: 'cabrotiti', p: f.i, q: r.i }); }
