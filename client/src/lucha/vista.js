@@ -30,7 +30,7 @@ export class Vista {
   // Lo que ha dicho el motor en este tic. corrige: el rebobinado ha movido el muñeco y se disimula deslizándolo
   toma(f, corrige) {
     const x = f.x / 100, y = -f.y / 100;
-    if (corrige) { const dx = this.b.x - x, dy = this.b.y - y; this.off.x += dx; this.off.y += dy; this.a.x -= dx; this.a.y -= dy; if (Math.hypot(this.off.x, this.off.y) > 90) this.off.x = this.off.y = 0; } else { this.a.x = this.b.x; this.a.y = this.b.y; }
+    if (corrige) { const dx = this.b.x - x, dy = this.b.y - y; this.off.x += dx; this.off.y += dy; this.a.x -= dx; this.a.y -= dy; if (Math.hypot(this.off.x, this.off.y) > 160) this.off.x = this.off.y = 0; } else { this.a.x = this.b.x; this.a.y = this.b.y; }
     this.b.x = x; this.b.y = y;
   }
   salta(f) { this.a.x = this.b.x = f.x / 100; this.a.y = this.b.y = -f.y / 100; this.off.x = this.off.y = 0; }
@@ -49,11 +49,13 @@ export class Vista {
     if (this.va > 0) { this.va -= dt * 7.5; if (this.va > 0 && !this.suelto) this.ant.setAlpha(this.va); else { this.va = 0; this.ant.setVisible(false); } }
     const h = Math.min(1, -this.y / 260); this.som.setPosition(this.x, 1).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6);
   }
+  // De pie, andar y subir los brazos no se alternan más deprisa de lo que ve el ojo: cada postura aguanta un mínimo. Los golpes no esperan nunca
+  suave(q) { if (q !== this.bl && this.bl && this.t - this.bt < 0.09 && this.t >= this.bt) return this.bl; if (q !== this.bl) { this.bl = q; this.bt = this.t; } return q; }
   estado(s, f, r, d) {
-    const D = this.A.clips;
+    const D = this.A.clips; if (f.e !== 'quieto' && f.e !== 'anda') this.bl = null;
     if (s.fase === 'intro' && s.ronda === 1 && f.e === 'quieto' && s.ft < 104) { this.pon('burla', s.ft / 104); return; }
     switch (f.e) {
-      case 'anda': if (f.vx * f.f < 0 && this.alerta(s, f, r)) { this.pon('cubre', 1); break; } this.paso += d * (f.vx * f.f < 0 ? -1 : 1) / 74; this.pon('anda', this.paso); break;
+      case 'anda': this.paso += d * (f.vx * f.f < 0 ? -1 : 1) / 74; this.libre(this.suave(f.vx * f.f < 0 && this.alerta(s, f, r) ? 'cubre' : 'anda')); break;
       case 'cubre': if (this.viene(s, f, r)) this.pon('cubrebajo', 0); else this.pon('agachado', f.t / 5); break;
       case 'corre': case 'dash': this.paso += d / 118; this.pon('dash', this.paso); break;
       case 'rueda': this.pon('rueda', f.t / 28); break;
@@ -67,11 +69,13 @@ export class Vista {
       case 'preso': this.pon('dano', 0.4); break;
       case 'vuela': this.pon('vuela', f.hs > 0 ? 0.05 : 0.5 - f.vy / 2600); break;
       case 'tirado': this.pon('tirado', f.t / 8); break;
-      case 'levanta': this.pon('levanta', f.t / 13); break;
+      case 'levanta': if (f.t < 3) this.pon('tirado', 1); else this.pon('levanta', f.t / 13); break;
       case 'victoria': this.pon('victoria', this.t / D.victoria.d); break;
-      default: if (this.alerta(s, f, r)) this.pon('cubre', 1); else this.pon('reposo', this.t / D.reposo.d);
+      case 'quieto': this.libre(this.suave(this.alerta(s, f, r) ? 'cubre' : 'reposo')); break;
+      default: this.pon('reposo', this.t / D.reposo.d);
     }
   }
+  libre(q) { if (q === 'cubre') this.pon('cubre', 1); else this.pon(q, q === 'anda' ? this.paso : this.t / this.A.clips.reposo.d); }
   // Si viene un golpe y se está yendo hacia atrás, sube los brazos antes de que llegue
   alerta(s, f, r) { return !!(f.b & (f.f > 0 ? 1 : 2)) && this.viene(s, f, r); }
   viene(s, f, r) { return (r.e === 'golpe' && !['trago', 'burla'].includes(r.m) && Math.abs(r.x - f.x) < 14000) || s.pr.some(p => p.p !== f.i && p.on && Math.abs(p.x - f.x) < 14000) || s.cs.some(p => p.e === 3 && p.p !== f.i && Math.abs(p.x - f.x) < 14000); }

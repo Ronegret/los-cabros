@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crea, paso, copia, huella } from '../shared/lucha/motor.js';
+import { LuchaSim, Sesion } from '../shared/lucha/red.js';
 import { mente, piensa } from '../shared/lucha/cpu.js';
 import { CABROS } from '../shared/lucha/golpes.js';
 import { MODES, esLucha } from '../shared/modes.js';
@@ -29,3 +30,17 @@ test('máquina contra máquina: rebobinar da el mismo combate y siempre termina'
   }
 });
 test('el modo parejas está en la sala con cuatro niveles', () => { assert.ok(esLucha('parejas') && MODES.parejas.versus); assert.equal(MODES.parejas.niveles, 4); assert.equal(esLucha('arena'), false); });
+// Dos navegadores con 60 ms de retraso; el segundo se queda parado 6 segundos (una llamada, otra pestaña)
+test('quien se queda parado unos segundos vuelve al presente, sin desajustes', () => {
+  const S = new LuchaSim(null, { semilla: 9, parejas: 1 }); S.addPlayer(1, 0, 'rodrigo', false); S.addPlayer(2, 1, 'charles', false); const vuelo = []; let t = 0;
+  const C = [1, 2].map((pid, i) => ({ pid, i, m: mente(i + 3), ses: new Sesion({ manda: d => vuelo.push([t + 2, () => S.input(pid, d)]), suceso() {} }) })); let peor = 0;
+  for (; t < 1500; t++) {
+    for (const v of vuelo.filter(v => v[0] === t)) v[1](); S.step(); if (t % 2) { const m = JSON.stringify(S.paquete()); for (const c of C) vuelo.push([t + 2, () => c.ses.llega(JSON.parse(m), c.pid)]); }
+    for (const c of C) { if (c.i && t > 600 && t < 960) continue; const s = c.ses.s; if (!s) continue; c.ses.tic(piensa(s, c.i, c.m, 2)); if (t > 965) peor = Math.max(peor, c.ses.conf.n - c.ses.s.n); }
+    if (t === 700) assert.equal(S.ult[1], 0);
+  }
+  assert.ok(peor <= 3, `atraso ${peor}`); for (const c of C) assert.equal(c.ses.fallos || 0, 0);
+});
+test('aguantar un golpe sin vida tumba igual, y a quien ha caído no se le sigue pegando', () => {
+  const s = lista(); s.a[1].hp = 1; s.a[1].e = 'golpe'; s.a[1].m = 'e'; s.a[1].t = 0; s.a[1].ar = 3; run(s, 30, i => (i < 4 ? BTN.ATK : 0)); assert.equal(s.a[1].hp, 0); assert.ok(['vuela', 'tirado'].includes(s.a[1].e));
+});
