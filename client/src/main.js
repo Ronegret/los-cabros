@@ -4,6 +4,9 @@ import { Sesion } from '../../shared/lucha/red.js';
 import { BroncaScene } from './bronca/escena.js';
 import { Sesion as SesionBronca } from '../../shared/bronca/red.js';
 import { entradaArena } from './bronca/entrada.js';
+import { EtapaScene } from './aventura/escena.js';
+import { SesionEtapa } from '../../shared/aventura/red.js';
+import { entrada as entraEtapa } from './aventura/entrada.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
 import { MODES } from '../../shared/modes.js';
@@ -20,20 +23,22 @@ await loadManifest();
 await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
 
 // El lienzo se dibuja a la densidad real de la pantalla (hasta x2) y se escala por CSS. Si el aparato no llega, baja sola
-const PELEAS = ['juego', 'lucha', 'bronca'], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
+// Modos con motor propio: su pantalla y su sesión online
+const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa] };
+const PELEAS = ['juego', ...new Set(Object.values(NUEVOS).map(q => q[0]))], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { antialias: true, antialiasGL: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
 });
 // El tamaño en pantalla se escribe siempre a mano: Phaser no lo toca cuando la densidad es 1 y dejaba el lienzo más grande que la ventana
 const resize = () => {
-  const a = dpr(), g = game.scene.getScene('juego'), l = game.scene.getScene(game.scene.isActive('bronca') ? 'bronca' : 'lucha'); fluidez.pantalla(window.devicePixelRatio || 1); if (g?.zoomNow) g.zoomNow *= dpr() / a; if (l?.cam) l.cam.z *= dpr() / a;
+  const a = dpr(), g = game.scene.getScene('juego'), l = PELEAS.slice(1).filter(k => game.scene.isActive(k)).map(k => game.scene.getScene(k))[0]; fluidez.pantalla(window.devicePixelRatio || 1); if (g?.zoomNow) g.zoomNow *= dpr() / a; if (l?.cam) l.cam.z *= dpr() / a;
   game.scale.setZoom(1 / dpr()); game.scale.resize(Math.round(innerWidth * dpr()), Math.round(innerHeight * dpr())); Object.assign(game.canvas.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
 };
 fluidez.alCambiar = k => { resize(); const g = game.scene.getScene('juego'); if (g?.zoomNow) g.zoomNow *= k; }; game.events.on('poststep', (_, ms) => { if (PELEAS.some(k => game.scene.isActive(k)) && !document.hidden) fluidez.mide(ms); }); window.__fluidez = fluidez;
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passive: true });
-game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false); game.scene.add('lucha', LuchaScene, false); game.scene.add('bronca', BroncaScene, false);
+game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false); for (const [k, S] of new Map(Object.values(NUEVOS))) game.scene.add(k, S, false);
 
 const ui = new UI(document.getElementById('ui'), act);
 const scene = (on, d) => { for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
@@ -42,14 +47,21 @@ const inGame = () => PELEAS.some(k => game.scene.isActive(k) || game.scene.getSc
 function home(msg) {
   net?.close(); net = null; room = null; result = null; play('menu'); despierta(false);
   if (!game.scene.isActive('menu')) scene('menu');
-  ui.offline(false); if (window.__DUELO__) { entrada(ui, duelo); return; } if (window.__ARENA__) { entradaArena(ui, arena); return; } ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
+  ui.offline(false); if (window.__DUELO__) { entrada(ui, duelo); return; } if (window.__ARENA__) { entradaArena(ui, arena); return; } if (window.__ETAPA__) { entraEtapa(ui, etapa); return; } ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
 }
 function wire(n) {
   net = window.__red = n;
-  n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
-  n.on('level', l => { result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); fluidez.nueva(); const nueva = l.mode === 'lucha' || l.mode === 'bronca', g = nueva && game.scene.getScene(l.mode); ses = nueva ? new (l.mode === 'bronca' ? SesionBronca : Sesion)({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g) g.v = []; scene(nueva ? l.mode : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); });
-  n.on('l', m => { if (!ses) return; const g = game.scene.getScene(ses instanceof SesionBronca ? 'bronca' : 'lucha'); if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
-  n.on('s', s => { const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
+  n.on('room', r => { const was = room?.state, jefe = room?.host; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
+  n.on('level', l => {
+    if (l.pid) pid = l.pid; // al entrar con la partida empezada llega antes que la respuesta de la sala
+    result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();
+    input.fiesta = l.fiesta || 0; const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
+    ses && (ses.escena = g); scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses });
+    // La pelea no empieza hasta que todos la tienen en pantalla
+    const S = ses, listo = () => { if (net !== n || ses !== S) return; if (g && !(g.lista && g.ses === S)) { setTimeout(listo, 60); return; } n.emit('cargado'); }; listo(); ui.espera(true);
+  });
+  n.on('l', m => { if (!ses || !m) return; ui.espera(false); const g = ses.escena; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
+  n.on('s', s => { ui.espera(false); const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
   n.on('result', r => { result = r; play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
 }
@@ -62,33 +74,38 @@ async function enter(Kind, ev, data) {
   return true;
 }
 // Página de prueba del duelo nuevo: sin lobby, de la elección a la pelea
-async function duelo(ch, level, donde = 'bar') {
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
+async function duelo(ch, level, donde = 'bar', par = false) {
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', par ? 'parejas' : 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !par; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la arena nueva: tu cabro, los rivales y a pelear
 async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0) { // eq: equipo de cada uno, tú el primero. fiesta: las tres pruebas en vez de la pelea
-  input.fiesta = fiesta;
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'bronca'); await n.ask('char', ch); pid = r.pid;
-  for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); if (eq || fiesta) { const R = n.room, va = R.start.bind(R); R.start = id => { va(id); if (eq) R.sim.o.eq = Object.fromEntries(R.members.map((m, i) => [m.pid, eq[i]])); R.sim.o.fiesta = fiesta; }; } const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
+  for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); if (fiesta) await n.ask('reparto', 'fiesta'); if (eq) { const R = n.room, va = R.start.bind(R); R.start = id => { va(id); R.sim.o.eq = Object.fromEntries(R.members.map((m, i) => [m.pid, eq[i]])); }; } const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
+}
+// Página de prueba de la aventura nueva
+async function etapa(ch, con, cual = 'barrio', dif = 'normal') {
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); n.room.libre = true; await n.ask('mode', 'etapas'); await n.ask('dif', dif); await n.ask('char', ch); if (con >= 0) { await n.ask('bot', {}); const b = room.members.find(m => m.bot); if (b.ch !== con) await n.ask('char', { pid: b.pid, ch: con }); } pid = r.pid; const q = await n.ask('start', cual); if (q?.error) ui.note(q.error);
 }
 async function act(a, d) {
-  if ((window.__DUELO__ || window.__ARENA__) && ['lobby', 'modalidad'].includes(a)) return home();
+  if ((window.__DUELO__ || window.__ARENA__ || window.__ETAPA__) && ['lobby', 'modalidad'].includes(a)) return home();
   if (d?.name !== undefined) store.set('nombre', d.name);
   const name = d?.name || 'Cabro'; if (['solo', 'ready', 'vote', 'empezar'].includes(a)) llenaMovil();
   switch (a) {
     case 'solo': return enter(Local, 'create', { name });
-    case 'seguirsolo': if (await enter(Local, 'load', { name })) await net.ask('mode', 'aventura'); return;
+    case 'seguirsolo': if (await enter(Local, 'load', { name })) await net.ask('mode', 'etapas'); return;
     case 'crear': return enter(Online, 'create', { name });
     case 'unir': return enter(Online, 'join', { name, code: d.code });
-    case 'cargar': if (await enter(Online, 'load', { name, saveCode: d.saveCode, copia: store.get('copia') ?? undefined })) { store.set('codigo', d.saveCode); await net.ask('mode', 'aventura'); } return;
-    case 'modalidad': await net.ask('lobby'); for (const m of room.members) if (!m.ready) return; await net.ask('step', 'modo'); return;
+    case 'cargar': if (await enter(Online, 'load', { name, saveCode: d.saveCode, copia: store.get('copia') ?? undefined })) { store.set('codigo', d.saveCode); await net.ask('mode', 'etapas'); } return;
+    case 'modalidad': { const r = await net.ask('lobby', 'modo'); if (r?.error) ui.note(r.error); return; }
     case 'say': net.emit('say'); return;
     case 'salir': params.delete('sala'); if (!window.__DEMO__) history.replaceState(null, '', location.pathname); return home();
     case 'pausa': if (net?.local) net.paused = d; return;
     case 'cerrado': ui.layer(); if (result) ui.result(result, pid); return;
     case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
-    case 'empezar': case 'lobby': case 'mode': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
+    case 'aprender': { await net.ask('mode', 'lucha'); await net.ask('doble', false); if (room.members.length < 2) await net.ask('bot', {}); net.escuela = true; const r = await net.ask('start', d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
+    case 'empezar': net.escuela = false; // sin interrupción: sigue abajo
+    case 'lobby': case 'mode': case 'dif': case 'reparto': case 'doble': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
   }
 }
 

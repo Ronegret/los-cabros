@@ -29,7 +29,7 @@ export class Local extends Bus {
   constructor() {
     super(); this.local = true;
     const saves = { save: async (code, data) => { if (!store.set('solo', data)) throw new Error('almacenamiento bloqueado'); return code || 'SOLO'; } };
-    this.room = new Room('SOLO', (_, ev, d) => this.fire(ev, d), saves);
+    this.room = new Room('SOLO', (_, ev, d) => this.fire(ev, d), saves); this.room.esperaCarga = true; this.room.libre = !!window.__DEMO__; // en la página de prueba, todas las etapas abiertas
     let last = performance.now(), acc = 0;
     this.timer = setInterval(() => { const n = performance.now(); acc = Math.min(120, acc + n - last); last = n; while (acc >= 1000 / TICK) { acc -= 1000 / TICK; if (!this.paused) this.room.tick(); } }, 8);
   }
