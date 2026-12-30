@@ -82,3 +82,8 @@ test('duelo por parejas: se elige en la sala, solo el Host, y las sesiones se en
   assert.equal(r.mode, 'lucha'); assert.equal(r.got.find(q => q[1] === 'level')[2].mode, 'parejas'); ticks(r, 5 * TICK); assert.ok(r.sim.s.eq); assert.equal(r.sim.orden.length, 2);
   await r.H('a', 'lobby', 'modo'); await r.H('a', 'doble', false); await r.H('a', 'start', 'bar'); ticks(r, 5 * TICK); assert.ok(!r.sim.s.eq);
 });
+
+test('la fiesta se elige en la arena, sin equipos, y no se cuela en los otros modos', async () => {
+  const r = await sala(5, 'bronca'); assert.ok((await r.H('a', 'reparto', 'fiesta')).ok); await r.H('a', 'start', 'azotea'); ticks(r, 5 * TICK); assert.ok(r.sim.s.fi); assert.equal(r.eqs, null); assert.ok(!r.sim.s.eqs);
+  const z = await sala(3, 'lucha'); await z.H('a', 'reparto', 'fiesta'); await z.H('a', 'start', 'bar'); assert.equal(z.fiesta, 0); assert.ok(!z.sim.o.fiesta);
+});

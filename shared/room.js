@@ -12,7 +12,7 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').
 
 // Sala transport-agnóstica: el servidor la usa con Socket.io y el modo solitario la ejecuta en el propio navegador.
 // send(memberId, evento, datos) entrega; store.save(code|null, data) guarda y devuelve el código de partida.
-export const REPARTO = ['todos', 'azar', 'maquina']; // arena: todos contra todos, equipos al azar o personas contra la máquina
+export const REPARTO = ['todos', 'azar', 'maquina', 'fiesta']; // arena: todos contra todos, equipos al azar o personas contra la máquina
 export class Room {
   constructor(code, send, store) {
     Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', botLevel: 2, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false });
@@ -69,7 +69,7 @@ export class Room {
     return { code: this.code, pid: m.pid, token };
   }
   // Quien entra o vuelve con la partida empezada: dónde está y quién es
-  ponAlDia(m) { if (this.sim) this.send(m.id, 'level', { id: this.levelId, state: this.state, mode: this.juega, pid: m.pid }); if (this.result) this.send(m.id, 'result', this.result); }
+  ponAlDia(m) { if (this.sim) this.send(m.id, 'level', { id: this.levelId, state: this.state, mode: this.juega, pid: m.pid, fiesta: this.fiesta }); if (this.result) this.send(m.id, 'result', this.result); }
   rejoin(id, token) {
     const m = this.members.find(q => !q.bot && q.token === token);
     if (!m) return { error: 'Esa sala ya no te guarda el sitio.' };
@@ -199,6 +199,7 @@ export class Room {
     if (!modo) for (const q of this.humans) q.ready = false; this.fit();
   }
   // El duelo por parejas es el mismo cartel de la sala con otra forma de jugarlo
+  get fiesta() { return this.mode === 'bronca' && this.reparto === 'fiesta' ? 1 : 0; } // las tres pruebas de la arena en vez de la pelea
   get juega() { return this.mode === 'lucha' && this.doble ? 'parejas' : this.mode; }
   start(id) {
     const M = MODES[this.mode];
@@ -206,15 +207,15 @@ export class Room {
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit(); this.cargan = new Set(this.esperaCarga ? this.humans.filter(m => m.on).map(m => m.pid) : []); this.desde = this.ticks;
     this.sim = MODES[this.juega].make(id, M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
-    this.eqs = this.mode === 'bronca' ? this.equipos() : null; if (this.eqs) this.sim.o.eq = this.eqs;
+    this.eqs = this.mode === 'bronca' ? this.equipos() : null; if (this.eqs) this.sim.o.eq = this.eqs; if (this.fiesta) this.sim.o.fiesta = 1;
     this.sim.nivel = Math.min(this.botLevel, M.niveles || 3); for (const m of M.turnos ? this.fila() : this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
     // La vida de los enemigos depende de cuántos sois
     if (!M.versus) for (const e of this.sim.enemies.splice(0)) this.sim.spawn(e.k, e.x, e.y);
-    this.sync(); this.broadcast('level', { id: this.levelId, state: this.state, mode: this.juega });
+    this.sync(); this.broadcast('level', { id: this.levelId, state: this.state, mode: this.juega, fiesta: this.fiesta });
   }
   // Equipos de la arena: { pid: 0 o 1 }, o nada si es todos contra todos. Con menos de tres no hay equipos
   equipos() {
-    const L = this.members, hay = L.some(m => m.bot) && L.some(m => !m.bot); if (this.reparto === 'todos' || L.length < 3) return null;
+    const L = this.members, hay = L.some(m => m.bot) && L.some(m => !m.bot); if (this.reparto === 'todos' || this.fiesta || L.length < 3) return null;
     if (this.reparto === 'maquina' && hay) return Object.fromEntries(L.map(m => [m.pid, m.bot ? 1 : 0]));
     const q = L.map(m => [Math.random(), m.pid]).sort((a, b) => a[0] - b[0]); return Object.fromEntries(q.map(([, pid], i) => [pid, i % 2]));
   }

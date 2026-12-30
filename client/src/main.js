@@ -55,7 +55,7 @@ function wire(n) {
   n.on('level', l => {
     if (l.pid) pid = l.pid; // al entrar con la partida empezada llega antes que la respuesta de la sala
     result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();
-    const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
+    input.fiesta = l.fiesta || 0; const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
     ses && (ses.escena = g); scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses });
     // La pelea no empieza hasta que todos la tienen en pantalla
     const S = ses, listo = () => { if (net !== n || ses !== S) return; if (g && !(g.lista && g.ses === S)) { setTimeout(listo, 60); return; } n.emit('cargado'); }; listo(); ui.espera(true);
@@ -79,9 +79,8 @@ async function duelo(ch, level, donde = 'bar', par = false) {
 }
 // Página de prueba de la arena nueva: tu cabro, los rivales y a pelear
 async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0) { // eq: equipo de cada uno, tú el primero. fiesta: las tres pruebas en vez de la pelea
-  input.fiesta = fiesta;
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'bronca'); await n.ask('char', ch); pid = r.pid;
-  for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); if (eq || fiesta) { const R = n.room, va = R.start.bind(R); R.start = id => { va(id); if (eq) R.sim.o.eq = Object.fromEntries(R.members.map((m, i) => [m.pid, eq[i]])); R.sim.o.fiesta = fiesta; }; } const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
+  for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); if (fiesta) await n.ask('reparto', 'fiesta'); if (eq) { const R = n.room, va = R.start.bind(R); R.start = id => { va(id); R.sim.o.eq = Object.fromEntries(R.members.map((m, i) => [m.pid, eq[i]])); }; } const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la aventura nueva
 async function etapa(ch, con, cual = 'barrio', dif = 'normal') {
