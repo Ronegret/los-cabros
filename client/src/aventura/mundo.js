@@ -26,7 +26,7 @@ export class Mundo {
     // Cintas: flechas que corren sobre la banda. Prensas: guía fija, vástago y cabeza que baja
     this.cintas = E.pisos.filter(q => q.v).map(q => ({ q, f: Array.from({ length: Math.floor((q.x1 - q.x0) / 35) }, () => cosa(g, 'flecha', 0, -q.y + 9, -7.5, 1.1).setFlipX(q.v < 0)) }));
     this.prensas = E.prensas.map(q => ({ q, g: im('guia', q.x - 55, -q.y - 318, -9), v: g.add.rectangle(q.x, -q.y - 318, 15, 10, 0xb9c4cf).setOrigin(0.5, 0).setStrokeStyle(2.4, 0x1c0d10).setDepth(22), c: cosa(g, 'prensa', q.x, 0, 22.1) })); if (this.prensas.length) this.G = g.add.graphics().setDepth(16.5);
-    { }
+    this.luz = g.add.image(0, ATRAS + 44, 'e_luz').setTint(M.luz).setBlendMode('ADD').setAlpha(0.3).setDepth(-3); // luz cálida en la acera, bajo los que pelean
   }
   calle(q) { const g = this.g, w = 400; for (let x = Math.floor(q.x0 / w) * w; x < q.x1; x += w) { const i = g.add.image(x, ATRAS, `av_${this.M.suelo}`).setOrigin(0, 0).setScale(S).setDepth(-5), a = Math.max(0, q.x0 - x) * 3, b = Math.min(w, q.x1 - x) * 3; i.setCrop(a, 0, b - a, 480); } g.add.rectangle(q.x0, ATRAS + 159, q.x1 - q.x0, 900, this.M.calle).setOrigin(0, 0).setDepth(-5.1); }
   piso(q, im) { const w = q.x1 - q.x0, k = dibujo(q); if (q.k === 'caja' && q.y > 100) im('caja1', q.x0 - 6.7, -q.y + 82, -8.1).setTint(0xb8b8cc); im(k, q.x0 - (MARGEN[k] || 0), -q.y - 11, -8).setTint(q.k === 'caja' || q.k === 'camion' ? 0xc8c8d8 : 0xffffff); if (q.k === 'balcon') im('baranda', q.x0 - 6, -q.y - 30, 24); if (q.k === 'tejado') for (const x of [0.16, 0.8]) im('chimenea', q.x0 + w * x, -q.y - 11 - 68, -8.5); }
@@ -41,6 +41,7 @@ export class Mundo {
   paso(s, dt, cam) { // cam: { x, y, w, h } de lo que se ve
     this.t += dt; const { x, y, w, h } = cam, k = Math.max(w * 1.25 / 1920, h * 0.95 / 1080), W = 1920 * k, px = -((x * 0.06) % (W * 2)); this.cielo.forEach((c, i) => { let q = px + i * W; if (q < -W) q += W * 2; if (q > W) q -= W * 2; c.setScale(k).setPosition(x + q, ATRAS - 130 + (y + 60) * 0.85); });
     const D = 2400 * S * 1.25, ox = x * 0.55, n = Math.floor((x - ox - w / 2) / D); this.lejos.forEach((l, i) => l.setPosition(ox + (n + i) * D, -258 + (y + 90) * 0.35)); this.niebla.setPosition(x, -20 + (y + 90) * 0.35).setSize(w + 40, 200);
+    this.luz.setPosition(x, ATRAS + 44).setDisplaySize(w * 0.95, 170);
     for (const c of this.casas) c.setVisible(c.x < x + w / 2 + 20 && c.x + c.displayWidth > x - w / 2 - 20);
     for (const c of this.chapas) { const ve = !(s.cg[Math.floor(c.i / 30)] & (1 << (c.i % 30))); c.setVisible(ve); if (ve) { const f = Math.floor(this.t * 9 + c.i * 0.6) % 6, n = ['chapa1', 'chapa2', 'chapa3', 'chapa3', 'chapa2', 'chapa1'][f]; if (c.frame.name !== n) pon(c, n); c.y = c.by + Math.sin(this.t * 3 + c.i * 0.5) * 2; } }
     for (const o of this.items) { o.setVisible(!(s.ig & (1 << o.i))); o.y = o.by + Math.sin(this.t * 3 + o.i) * 3; }

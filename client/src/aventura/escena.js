@@ -3,10 +3,11 @@ import { CHARACTERS } from '../../../shared/config.js';
 import { CABROS, COPAS, ENEMIGOS, LEMAS, OBJETOS, etapa, zona } from '../../../shared/aventura/motor.js';
 import { assets, face } from '../assets.js';
 import { sfx, play } from '../audio.js';
-import { input, readButtons, vibra } from '../input.js';
+import { input, readButtons, tecla, vibra } from '../input.js';
 import { Espectaculo, PODERES, preload as cargaPoderes } from '../espectaculo.js';
 import { ANIM } from '../lucha/anim.js';
-import { Cabro, Suelto, Bicho, POSES, JEFE, dibujado, cosa, pon } from './vistas.js';
+import { COSAS } from '../../../shared/cosas.js';
+import { Cabro, Suelto, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon } from './vistas.js';
 import { Mundo, preload as cargaMundo } from './mundo.js';
 import { Marca } from './marca.js';
 import { MUNDOS } from './mundos.js';
@@ -21,14 +22,14 @@ export class EtapaScene extends Phaser.Scene {
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false, E: etapa(d.level) }); }
   preload() {
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
-    const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil', L = (k, f) => this.textures.exists(k) || this.load.image(k, assets.url(f)), quien = this.quien = this.room().members.map(m => CHARACTERS[m.ch].id);
+    const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil' && this.scale.height > 1000, L = (k, f) => this.textures.exists(k) || this.load.image(k, assets.url(f)), quien = this.quien = this.room().members.map(m => CHARACTERS[m.ch].id);
     for (const id of quien) if (dibujado(id)) { for (let h = 0; h < ANIM[id].hojas; h++) L(`l_${id}_${h}`, `lucha/${id}${hd ? '-hd' : ''}-${h}.webp`); if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); L(`r_${id}`, `lucha/cara/${id}.webp`); } else for (const p of POSES) L(`p_${id}_${p}`, `characters/${id}/${p}.webp`);
-    for (const z of this.E.zonas) if (z.jefe) for (const p of JEFE) L(`jefe_${z.jefe}_${p}`, `bosses/${z.jefe}/${p}.webp`); cargaMundo(this, this.E); cargaPoderes(this, [...new Set([...quien, 'rodrigo', 'charles'])]);
+    for (const z of this.E.zonas) if (z.jefe) for (const p of JEFE) L(`jefe_${z.jefe}_${p}`, `bosses/${z.jefe}/${p}.webp`); cargaMundo(this, this.E); cargaPoderes(this, [...new Set([...quien, 'rodrigo', 'charles'])], true);
   }
   create() {
     for (const id in ANIM) if (this.textures.exists(`r_${id}`)) this.textures.get(`r_${id}`).lucha = 1;
-    this.mundo = new Mundo(this, this.E); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.marca?.quita(); this.marca = new Marca(this.ui, this.pid, this.levelId);
-    Object.assign(this, { v: new Map(), bs: new Map(), tiros: new Map(), obs: new Map(), cam: { x: 200, y: -90, z: 0, a: null, b: null }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, hudT: 1, foco: null, lema: 0, zonaI: -1 });
+    sellos(this); this.mundo = new Mundo(this, this.E); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.pista = null; this.marca?.quita(); this.marca = new Marca(this.ui, this.pid, this.levelId);
+    Object.assign(this, { v: new Map(), bs: new Map(), tiros: new Map(), obs: new Map(), cosas: new Map(), cam: { x: 200, y: -90, z: 0, a: null, b: null }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, hudT: 1, foco: null, lema: 0, zonaI: -1 });
     this.G = this.add.graphics().setDepth(27); input.pelea = true; input.weapon = 1; play(this.E.musica); this.calienta(); this.cameras.main.setVisible(false).setBackgroundColor(MUNDOS[this.E.mundo].fondo);
     this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; this.marca?.quita(); this.marca = null; }); window.__etapa = this; this.lista = true;
   }
@@ -52,7 +53,7 @@ export class EtapaScene extends Phaser.Scene {
     const k = this.acc / TIC, s = S.s, G = this.G.clear(); if (!s.a.length) return;
     for (const p of s.a) { const v = this.v.get(p.pid); if (!v) continue; v.dibuja(s, p, k, dt); v.im.setDepth(p.pid === this.pid ? 21 : 20 + v.i * 0.1); if (p.e === 'ko') this.levanta(G, v, p); if (s.a.length > 1 && p.pid === this.pid && p.e !== 'ko') { const y = v.y - 118 + Math.sin(this.now * 4) * 2; G.fillStyle(0x1c0d10).fillTriangle(v.x - 8, y - 7, v.x + 8, y - 7, v.x, y + 6).fillStyle(PODERES[p.c].c[1]).fillTriangle(v.x - 5, y - 5, v.x + 5, y - 5, v.x, y + 2.6); } }
     for (const e of s.en) this.bs.get(e.id)?.dibuja(s, e, k, dt, G);
-    this.dibujaTiros(s, k, dt, G); this.dibujaObjetos(s, k); this.camara(s, dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marca.pinta(s, this.room().members); this.ui.manos.ver(); }
+    this.dibujaTiros(s, k, dt, G); this.dibujaObjetos(s, k); this.dibujaCosas(s, k, dt); this.camara(s, dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marca.pinta(s, this.room().members); this.ui.manos.ver(); }
   }
   levanta(G, v, p) { const q = 1 - p.rev / 480; G.lineStyle(7, 0x1c0d10).strokeCircle(v.x, v.y - 44, 15); G.lineStyle(4, 0xffcd46).beginPath().arc(v.x, v.y - 44, 15, -1.57, -1.57 + 6.283 * lim(q, 0, 1)).strokePath(); }
   mando(s) { const f = s.a.find(p => p.pid === this.pid), G = f?.e === 'golpe'; input.yo = f && { ki: f.ki / 100, tn: f.tn, gr: f.gr && !G, stun: s.fase !== 'juega' || s.pausa || !['quieto', 'anda', 'corre', 'dash', 'cubre', 'salto', 'golpe'].includes(f.e) || (G && !f.co) || (!f.gr) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, fx: [0, 0, 0, 0, 0, 0] }; }
@@ -116,6 +117,13 @@ export class EtapaScene extends Phaser.Scene {
       case 'helada': for (let i = 0; i < 2; i++) X.humo(x + e.f * az(60, 210), y + az(10, 85), az(18, 34), 0xdff5ff); if (s.n % 18 < 6) sfx('water', 0.7, 0.4); break;
       case 'muro': if (cerca) { X.onda(x, y, 80, 260, 1.7, ORO); sfx('slam', 0.9); this.sacude(8); } break;
       case 'bolos': X.golpe(x, y, 1, 1, ORO); this.rotulo(x, y - 40, '¡BOLOS!', '#ffcd46'); sfx('hit', 0.8); this.sacude(4); break;
+      case 'cosa': X.onda(x, -6, 40, 380, 0.35, ORO); sfx('rocket', 1.7, 0.3); break;
+      case 'cogecosa': X.destello(v.x, v.y - 60, 90, ORO); sfx('check', 1.1, 0.5); break;
+      case 'lanza': sfx('throw', 0.8); X.destello(v.x + v.face * 24, v.y - 70, 80, col); v.sq = -0.08; break;
+      case 'bota': if (cerca) { X.humo(x, y - 4, 16, 0xe8d8cc); sfx('hit', 0.6, 0.25); } break;
+      case 'resbala': this.rotulo(x, y - 60, '¡PLÁTANO!', '#ffe23a'); sfx('jump', 0.7); break;
+      case 'premio': X.destello(x, y - 30, 130, ORO); this.rotulo(x, y - 60, e.k === 'ki' ? '+KI' : '+VIDA', e.k === 'ki' ? '#8fdcff' : '#8dff7a'); sfx(e.k === 'ki' ? 'seed' : 'eat'); break;
+      case 'rompecosa': if (cerca) { X.estrella(x, y, 56, ORO); X.humo(x, y, 30, 0xe8d8cc); if (e.k === 'vino' || e.k === 'botella') X.salpica(x, y, 1, 60, e.k === 'vino' ? [0x7a1030, 0xc8305a, 0xffb0c0] : undefined); if (e.k !== 'botella' && e.k !== 'jamon') this.rompe(this.barril === 'barril' ? 'duela1' : 'esquirla', x, y, 5); sfx('crash', az(0.95, 1.1), 0.7); this.sacude(5); } break;
       case 'coge': this.coge(e, x, y, v, yo); break;
       case 'cincuenta': this.rotulo(x, y - 50, '¡50 CHAPAS! VIDA PARA TODOS', '#8dff7a'); sfx('seed'); break;
       case 'sobrio': if (yo) this.rotulo(v.x, v.y - 116, 'SOBRIO OTRA VEZ', '#c8e4ff'); break;
@@ -140,7 +148,7 @@ export class EtapaScene extends Phaser.Scene {
   cine(v, yo) { const X = this.X, P = PODERES[v.id]; X.colores(v.id); X.aura(v, P.s, 1500, 1.4); X.destello(v.x, v.y - 58, 380, P.s); sfx('hyper'); this.sacude(7); this.foco = { v, t: 0, d: 0.75 }; if (yo || this.ses.s.a.length < 2) X.ui.retrato(v.id, P.s, 1); else this.rotulo(v.x, v.y - 120, P.n, hex(P.s[1])); }
   coge(e, x, y, v, yo) { const X = this.X; if (e.k === 'chapa') { X.onda(x, y - 10, 20, 180, 1, ORO); sfx('chapa', 1, yo ? 0.6 : 0.25); return; } const O = OBJETOS[e.k]; X.destello(x, y - 14, 120, ORO); sfx(e.k === 'semilla' ? 'seed' : e.k === 'agua' ? 'water' : O.trago ? 'drink' : 'eat'); this.rotulo(x, y - 60, (e.n ? COPAS[e.n].nombre : O.txt || O.nombre).toUpperCase(), e.k === 'agua' ? '#8fdcff' : '#fff0a0'); }
   rompe(n, x, y, N) { for (let i = 0; i < N; i++) { const o = cosa(this, i % 3 === 2 && n === 'duela1' ? 'duela2' : n, x, y, 26), vx = az(-190, 190), vy = az(-330, -120), w = az(-9, 9); this.X.cuenta(760, q => { const t = q * 0.76; o.setPosition(x + vx * t, y + vy * t + 520 * t * t).setRotation(w * t).setAlpha(q > 0.7 ? (1 - q) / 0.3 : 1); }).then(() => o.destroy()); } }
-  migas(x, y) { const G = this.add.graphics().setDepth(26), P = Array.from({ length: 12 }, () => [az(-170, 170), az(-260, -60), az(1.8, 4.4), [0xd98a2e, 0xfff3d2, 0xb5661d][Math.floor(az(0, 3))]]); this.X.cuenta(620, q => { G.clear(); const t = q * 0.62; for (const [vx, vy, r, c] of P) { const a = x + vx * t, b = y + vy * t + 480 * t * t; G.fillStyle(0x1c0d10, 1 - q).fillCircle(a, b, r + 1.3).fillStyle(c, 1 - q).fillCircle(a, b, r); } }).then(() => G.destroy()); }
+  migas(x, y) { for (let i = 0; i < 9; i++) { const vx = az(-170, 170), vy = az(-260, -60), o = this.add.image(x, y, 's_miga').setTint([0xd98a2e, 0xfff3d2, 0xb5661d][i % 3]).setScale(az(0.09, 0.2)).setDepth(26); this.X.cuenta(620, q => { const t = q * 0.62; o.setPosition(x + vx * t, y + vy * t + 480 * t * t).setAlpha(1 - q); }).then(() => o.destroy()); } }
   rotulo(x, y, s, c) { const t = this.add.text(x, y, s, { fontFamily: 'Anton', fontSize: 20, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 3 }).setOrigin(0.5).setDepth(36).setScale(1.5); this.tweens.add({ targets: t, scale: 1, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 620, duration: 260, onComplete: () => t.destroy() }); }
   bocadillo(o, s) { this.globo?.destroy(); const t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: 15, color: '#1c0d10', resolution: 3, align: 'center', wordWrap: { width: 130 } }).setOrigin(0.5), w = t.width + 22, h = t.height + 14, g = this.add.graphics(); g.fillStyle(0xfff6e2).lineStyle(2.6, 0x1c0d10).fillRoundedRect(-w / 2, -h / 2, w, h, 9).strokeRoundedRect(-w / 2, -h / 2, w, h, 9).fillTriangle(-7, h / 2 - 2, 7, h / 2 - 2, 0, h / 2 + 11).lineBetween(-7, h / 2, 0, h / 2 + 11).lineBetween(7, h / 2, 0, h / 2 + 11); const C = this.globo = this.add.container(o.x, o.y - 178, [g, t]).setDepth(37).setScale(0.3); C.o = o; this.tweens.add({ targets: C, scale: 1, duration: 170, ease: 'Back.out' }); this.time.delayedCall(1500, () => { if (this.globo === C) this.globo = null; C.destroy(); }); }
   dice(s) { this.ui.hudEl.querySelector('.et-dice')?.remove(); const d = document.createElement('div'); d.className = 'et-dice'; d.textContent = s; this.marca.el.append(d); setTimeout(() => d.remove(), 3400); }
@@ -157,12 +165,26 @@ export class EtapaScene extends Phaser.Scene {
       if (mio && p.on && !calma && s.n - (o.e || 0) > 2) { o.e = s.n; const c = PODERES[p.c].c, g = this.add.image(o.i.x, o.i.y, o.i.texture.key).setScale(o.i.scaleX).setRotation(o.i.rotation).setTintFill(c[1]).setAlpha(0.5).setDepth(19); this.tweens.add({ targets: g, alpha: 0, duration: 160, onComplete: () => g.destroy() }); } }
     for (const [id, o] of this.tiros) if (!hay.has(id)) { if (o.k === 'lata') { sfx('drink', 1.4, 0.6); this.X.rompeLata(o.i.x, o.i.y, o.d, o.i.y + 50); } o.i.destroy(); this.tiros.delete(id); }
   }
+  // Lo que se coge y se tira: cae, espera en el suelo, va en la mano, vuela o hace de trampa
+  dibujaCosas(s, k, dt) {
+    const hay = new Set(), yo = this.yo(s); let cerca = null;
+    for (const p of s.cs) {
+      hay.add(p.id); const T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, y = -p.y / 100 + T.r - T.h / 2 - p.vy / 100 * q, d = 17, r = 0; if (!o) this.cosas.set(p.id, o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), g: 0 }); const i = o.i; let h = T.h;
+      if (p.e === 0) r = Math.sin(this.now * 7) * 0.2; else if (p.e === 1) { y -= (Math.sin(this.now * 4 + p.id) + 1) * 1.4; if (yo && !yo.ob && yo.gr && Math.abs(yo.x - p.x) < 4200 && Math.abs(yo.y - p.y) < 5000) cerca = [x, y - h / 2 - 13]; }
+      else if (p.e === 4) { if (!o.c) { o.c = 1; i.setTexture('o_cosa_cascara'); } h = 16; y = -p.y / 100 - 7; }
+      else if (p.e === 2) { const f = s.a.find(a => a.pid === p.p), v = this.v.get(p.p); if (!f || !v) continue; const a = f.e === 'golpe' && f.m.startsWith('tira') ? Math.min(1, f.t / 6) : 0; x = v.x + v.face * lerp(28, 2, a); y = v.y - lerp(54, 112, a) + Math.sin(this.now * 7) * (f.e === 'quieto' ? 1 : 2.4); r = v.face * lerp(0.2, -0.5, a); d = v.im.depth + 0.02; }
+      else { o.g += (T.que === 'rueda' && !p.vy ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; r = o.g; d = 21.5; if (s.n - (o.e || 0) > 5) { o.e = s.n; this.X.humo(x - Math.sign(p.vx) * 14, y, 13, 0xe8d8cc); } }
+      i.setPosition(x, y).setRotation(r).setScale(h / i.height).setDepth(d).setVisible(p.e !== 1 || p.t < 1380 || p.t % 12 < 7);
+    }
+    for (const [id, o] of this.cosas) if (!hay.has(id)) { o.i.destroy(); this.cosas.delete(id); }
+    if (cerca && !this.pista) this.pista = this.add.text(0, 0, '', { fontFamily: 'Anton', fontSize: 15, color: '#ffe23a', stroke: '#12060a', strokeThickness: 5, resolution: 3 }).setOrigin(0.5).setDepth(36); if (this.pista) { this.pista.setVisible(!!cerca); if (cerca) { const t = `${tecla('golpe')}: COGER`; if (this.pista.text !== t) this.pista.setText(t); this.pista.setPosition(cerca[0], cerca[1] + Math.sin(this.now * 8) * 2); } }
+  }
   dibujaObjetos(s, k) { const hay = new Set(); for (const o of s.ob) { hay.add(o.id); let i = this.obs.get(o.id); if (!i) this.obs.set(o.id, i = cosa(this, o.k === 'chapa' ? 'chapa1' : o.k, 0, 0, 15, o.k === 'chapa' ? 0.9 : 1.15)); const x = o.x / 100, y = -o.y / 100 - 3; i.setPosition(i.vis ? lerp(i.x, x, 0.6) : x, i.vis ? lerp(i.y, y, 0.6) : y).setVisible(o.t < 720 || o.t % 10 < 6); i.vis = 1; if (o.k === 'chapa') pon(i, ['chapa1', 'chapa2', 'chapa3', 'chapa2'][Math.floor(this.now * 12 + o.id) % 4]); } for (const [id, i] of this.obs) if (!hay.has(id)) { i.destroy(); this.obs.delete(id); } }
 
   // ---------- Cámara: sigue a tu cabro, mira un poco por delante y se cierra en las emboscadas ----------
   camara(s, dt) {
-    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', C = this.cam, f = this.yo(s), v = this.v.get(f.pid); if (!v) return; const Z = zona(s), E = this.E, suelo = alto ? 0.6 : dedo ? 0.74 : 0.8, jefe = Z?.jefe;
-    let z = Math.min(W / (alto ? 330 : 470), H / (jefe ? 330 : 300)); C.z = C.z ? lerp(C.z, z, 1 - Math.exp(-dt * 3)) : z; z = C.z; const vw = W / z, vh = H / z, vivo = s.a.find(p => p.pid === f.pid && p.e !== 'ko') || s.a.find(p => p.e !== 'ko') || f, w = this.v.get(vivo.pid) || v;
+    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', C = this.cam, f = this.yo(s), v = this.v.get(f.pid); if (!v) return; const Z = zona(s), E = this.E, suelo = alto ? 0.62 : dedo ? 0.78 : 0.86, jefe = Z?.jefe;
+    let z = Math.min(W / (alto ? 420 : 640), H / (jefe ? 440 : 400)); C.z = C.z ? lerp(C.z, z, 1 - Math.exp(-dt * 3)) : z; z = C.z; const vw = W / z, vh = H / z, vivo = s.a.find(p => p.pid === f.pid && p.e !== 'ko') || s.a.find(p => p.e !== 'ko') || f, w = this.v.get(vivo.pid) || v;
     let tx = w.x + (Z ? 0 : vivo.f * Math.min(60, vw * 0.11)); if (jefe) { const b = [...this.bs.values()].find(q => q.jefe); if (b) tx = (w.x * 1.3 + b.x) / 2.3; } const ini = C.a === null; let a = Z ? Z.x0 - 24 : -20, b = (Z ? Z.x1 + 24 : E.largo + 60) + (dedo && !alto ? vw * 0.3 : 0); if (dedo && !alto) { tx += vw * 0.12; if (Z) a -= vw * 0.14; } // sitio para los botones
     if (C.a === null) { C.a = a; C.b = b; } const m = 1 - Math.exp(-dt * 3.5); if (!Z) { C.a = a; C.b = b; } else { C.a = lerp(Math.max(C.a, C.x - vw / 2 - 80), a, m); C.b = lerp(Math.min(C.b, C.x + vw / 2 + 80), b, m); }
     tx = C.b - C.a > vw ? lim(tx, C.a + vw / 2, C.b - vw / 2) : Z ? lim(tx, C.b - vw / 2, C.a + vw / 2) : tx; if (ini) C.x = tx; C.x = lerp(C.x, tx, 1 - Math.exp(-dt * (Math.abs(tx - C.x) > 300 ? 5 : 6.5)));

@@ -1,12 +1,13 @@
 // Etapas de la aventura. Medidas en px desde el principio de la calle; las alturas van hacia arriba y la acera está en 0.
 // Pisos: 'suelo' es la calle (los huecos son zanjas); los demás se atraviesan saltando desde abajo y se dejan con abajo + salto.
 class Obra {
-  constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], casas: [], cosas: [], salida: 160 }); }
+  constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], tirables: [], casas: [], cosas: [], salida: 160 }); }
   calle(...t) { for (const [a, b] of t) this.pisos.push({ k: 'suelo', x0: a, x1: b, y: 0 }); return this; }
   piso(k, x, w, y) { this.pisos.push({ k, x0: x, x1: x + w, y }); return this; }
   cinta(x, w, y, v) { this.pisos.push({ k: 'cinta', x0: x, x1: x + w, y, v }); return this; } // v: lo que arrastra, en centésimas de px por tic
   prensa(...l) { for (const [x, y, fase] of l) this.prensas.push({ x, y, fase }); return this; }
   e(k, ...xs) { for (const x of xs) this.enemigos.push(Array.isArray(x) ? { k, x: x[0], y: x[1] } : { k, x, y: 0 }); return this; }
+  tira(...l) { for (const [k, x, y = 0] of l) this.tirables.push({ k, x, y }); return this; } // objetos que se cogen y se tiran
   i(k, x, y = 0) { this.items.push({ k, x, y }); return this; }
   ch(x, y, n = 5, paso = 34, arco = 0) { for (let i = 0; i < n; i++) this.chapas.push([x + i * paso, Math.round(y + (n > 1 ? Math.sin(i / (n - 1) * 3.14159) : 0) * arco)]); return this; }
   punto(...xs) { this.puntos.push(...xs); return this; }
@@ -22,6 +23,7 @@ class Obra {
 export const ETAPAS = [
   new Obra('barrio', 'La penúltima', 'Don Promesas se ha llevado a Toño para su mitin. Hay que cruzar el barrio.', 7450)
     .calle([-400, 1960], [2090, 2330], [2500, 3620], [3760, 4700], [4860, 8000])
+    .tira(['taburete', 640], ['barril', 1330], ['botella', 1620], ['platano', 2610], ['vino', 3060], ['jamon', 3440], ['barril', 3900], ['taburete', 4320, 226], ['botella', 4560], ['sorpresa', 5060, 206], ['vino', 5560], ['barril', 5800], ['bocata', 6300], ['taburete', 6560])
     // La calle del bar: aprender a moverse y a pegar
     .cartel(330, 'mover').ch(480, 40, 5).e('croqueta', 760, 980).cartel(860, 'golpe').e('barril', 1080).i('burger', 1150)
     .zona(1200, 1840, [['croqueta', 1], ['croqueta', 1], ['croqueta', 0]], [['patinete', 1], ['croqueta', 0], ['croqueta', 0.3]])
@@ -41,6 +43,7 @@ export const ETAPAS = [
     .cosa('farola', 250, 880, 1420, 2620, 3120, 3560, 4640, 5380, 5860, 6260).cosa('contenedor', 700, 3420, 5320).cosa('valla', 1900, 2530, 4880).cosa('cartelon', 1130, 2980, 5760, 6530),
   new Obra('poligono', 'Cadena de frío', 'Frigotrón tiene a El Carreño en el congelador. Al polígono, y de noche.', 7620)
     .es({ mundo: 'poligono', musica: 'w2', libera: 'carreno', fin: '¡Polígono cerrado!', limpia: '¡VÍA LIBRE!', hoyo: '¡AL FOSO!' })
+    .tira(['taburete', 560], ['botella', 880], ['barril', 1240], ['vino', 1700], ['barril', 1880, 92], ['platano', 2180], ['jamon', 2540], ['barril', 3080], ['taburete', 3420], ['sorpresa', 4430], ['vino', 4900, 126], ['botella', 5360], ['bocata', 5520], ['barril', 5760], ['taburete', 6100], ['jamon', 6600])
     .calle([-400, 1560], [1700, 2620], [2880, 3760], [4330, 8300])
     // La entrada del polígono: ratas que tiran llaves y la primera bombona, con público
     .ch(420, 40, 5).e('rata', 720).e('barril', 620).e('rata', 1010).e('bombona', 940).cartel(760, 'bombona').i('burger', 860)

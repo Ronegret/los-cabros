@@ -21,9 +21,9 @@ export class EtapaSim {
 }
 
 // Sucesos que solo cuentan cuando los confirma el servidor
-const FIRMES = new Set(['etapa', 'zona', 'ola', 'sigue', 'gana', 'punto', 'ko', 'todos', 'otravez', 'muere', 'jefeko', 'coge', 'cincuenta', 'arriba', 'vuelve', 'zanja', 'jefe', 'rota', 'boom', 'prensa']);
+const FIRMES = new Set(['etapa', 'zona', 'ola', 'sigue', 'gana', 'punto', 'ko', 'todos', 'otravez', 'muere', 'jefeko', 'coge', 'cincuenta', 'arriba', 'vuelve', 'zanja', 'jefe', 'rota', 'boom', 'prensa', 'cosa', 'rompecosa', 'premio', 'resbala']);
 export class SesionEtapa {
-  constructor({ manda, suceso }) { Object.assign(this, { manda, suceso, s: null, yo: 0, sec: 0, pend: [], vistos: new Map(), ritmo: 0, margen: 2 }); }
+  constructor({ manda, suceso }) { Object.assign(this, { manda, suceso, s: null, yo: 0, sec: 0, pend: [], vistos: new Map(), ritmo: 0, margen: 2, sin: 0 }); }
   avisa(ev, n, firme) { for (const e of ev) { if (FIRMES.has(e.t) && !firme) continue; const k = `${e.t}|${e.p ?? ''}|${e.k ?? ''}|${e.q ?? e.e ?? e.i ?? ''}|${e.n ?? ''}`, u = this.vistos.get(k); if (u !== undefined && Math.abs(u - n) <= 12) continue; this.vistos.set(k, n); this.suceso(e); } }
   un(s, b) { const ev = []; paso(s, s.a.map(p => (p.pid === this.yo ? b : p.b)), ev); this.avisa(ev, s.n, false); }
   llega(m, yo) {
@@ -32,7 +32,8 @@ export class SesionEtapa {
     for (const [, b] of this.pend) this.un(s, b); this.s = s;
   }
   tic(btn) {
-    if (!this.s) return 0; let v = 1; this.ritmo += this.margen < 0.6 ? 0.1 : this.margen > 4 ? -0.08 : 0; if (this.ritmo >= 1) { this.ritmo--; v = 2; } else if (this.ritmo <= -1) { this.ritmo++; v = 0; } if (this.pend.length > 40) return 0;
+    if (!this.s) return 0; let v = 1; this.ritmo += this.margen < 0.6 ? 0.1 : this.margen > 4 ? -0.08 : 0; if (this.ritmo >= 1) { this.ritmo--; v = 2; } else if (this.ritmo <= -1) { this.ritmo++; v = 0; } if (this.pend.length > 40) { // sin respuesta: se insiste con los más recientes. Si se perdieron en un corte, sin esto la partida no volvería a moverse
+      if (++this.sin % 6 === 0) { const l = this.pend.slice(-3); this.manda([l[0][0], ...l.map(q => q[1])]); } return 0; }
     for (let i = 0; i < v; i++) { this.pend.push([++this.sec, btn]); const l = this.pend.slice(-3); this.manda([l[0][0], ...l.map(q => q[1])]); this.un(this.s, btn); } return v;
   }
 }
