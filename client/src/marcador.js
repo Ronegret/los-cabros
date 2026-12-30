@@ -46,7 +46,7 @@ export function pintaDuelo(mk, s) {
 const trago = (el, m, p) => txt(el, p.u.tr > 0 && m ? `${CABROS[cid(m)].pelea?.trago.nombre || ''} ${p.u.tr}` : '');
 // Lo que solo le importa a quien juega: su trago disponible, el súper y los efectos del alcohol
 export function pintaMio(mk, m, me, P) {
-  if (!m) return; const T = CABROS[cid(m)].pelea?.trago, dedo = input.control === 'tactil'; // en el móvil ya lo dicen los propios botones
+  input.colega = P?.u.as || 0; if (!m) return; const T = CABROS[cid(m)].pelea?.trago, dedo = input.control === 'tactil'; // en el móvil ya lo dicen los propios botones
   txt(mk.querySelector('.t1'), !dedo && T && me.tn > 0 && P?.s === 0 ? `${T.nombre}${me.tn > 1 ? ` x${me.tn}` : ''}: ${tecla('trago')}` : '');
   txt(mk.querySelector('.t2'), !dedo && me.ki >= 99.5 ? `¡Súper listo! ${tecla('super')}` : '');
   txt(mk.querySelector('.t3'), P?.u.as !== undefined && P.s === 0 && !dedo ? `${CHARACTERS.find(c => c.id === COLEGA[cid(m)]).name} ${P.u.as > 0 ? `vuelve en ${P.u.as}` : `te ayuda: ${tecla('colega') || 'RB'}`}` : '');

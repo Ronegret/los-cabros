@@ -10,7 +10,8 @@
 .b-salto { --t: 78; --x: 0; --y: 4; } .b-golpe { --t: 78; --x: 86; --y: 0; background: #8e1c16a6; } .b-poder { --t: 66; --x: 70; --y: 86; background: #a65a08a6; } .b-esquiva { --t: 62; --x: 0; --y: 92; }
 .b-super { --t: 68; --x: 172; --y: 0; background: radial-gradient(circle at 40% 30%, #fff0a0, #ffc02e 50%, #e07a0c); color: #2c0c12; border-color: #fff6e2; animation: super-listo .6s infinite alternate; } .b-super svg { filter: none; } .b-super span { text-shadow: none; }
 .b-trago { --t: 52; --x: 142; --y: 78; } .b-cubre { --t: 58; --x: 62; --y: 160; } .b-burla { --t: 46; --x: 4; --y: 162; } .b-arma { --t: 50; --x: 64; --y: 160; }
-.b-super, .b-trago, .b-cubre, .b-arma { display: none; } .con-super .b-super, .con-trago .b-trago, .duelo .b-cubre, .con-arma .b-arma { display: grid; }
+.b-colega { --t: 54; --x: 134; --y: 142; background: #0f4d5ca6; } .b-colega.gastado { opacity: .45; }
+.b-super, .b-trago, .b-cubre, .b-arma, .b-colega { display: none; } .con-super .b-super, .con-trago .b-trago, .duelo :is(.b-cubre, .b-colega), .con-arma .b-arma { display: grid; }
 @keyframes super-listo { to { box-shadow: 0 0 20px 6px #ffc02ecc; } }
 
 /* Marcador cuando los botones ocupan la parte de abajo */

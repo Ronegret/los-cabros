@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BTN } from '../shared/config.js';
-import { direcciones, leePad } from '../client/src/mandos.js';
+import { direcciones, leePad, pad } from '../client/src/mandos.js';
 import { Fluidez } from '../client/src/fluidez.js';
 
 const mando = (ejes, ...pulsados) => ({ axes: ejes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pulsados.includes(i), value: pulsados.includes(i) ? 1 : 0 })) });
@@ -22,5 +22,11 @@ test('el mando estándar se traduce a los botones del juego', () => {
 test('la nitidez baja solo si va lento de forma sostenida', () => {
   const f = new Fluidez(3), va = (ms, s) => { for (let t = 0; t < s * 1000; t += ms) f.mide(ms); }; assert.equal(f.densidad, 2);
   va(16.7, 5); assert.equal(f.densidad, 2); f.mide(900); va(16.7, 2); assert.equal(f.densidad, 2);
-  va(33, 2.5); assert.equal(f.densidad, 1.6); va(33, 30); assert.equal(f.densidad, 0.8);
+  va(33, 4); assert.equal(f.densidad, 1.6); va(16.7, 30); assert.equal(f.densidad, 1.6, 'si con eso basta, se queda');
+  const c = new Fluidez(1); for (let i = 0; i < 2000; i++) c.mide(40); assert.equal(c.densidad, 1, 'nunca por debajo de la pantalla');
 });
+test('si bajar la nitidez no acelera nada, vuelve a la completa', () => {
+  const f = new Fluidez(1.25); for (let i = 0; i < 600; i++) f.mide(33); assert.equal(f.densidad, 1.25); assert.ok(f.fija);
+  f.pantalla(2); assert.equal(f.densidad, 2); assert.ok(!f.fija);
+});
+test('RB llama al compañero en el duelo y conserva su nombre', () => { assert.ok(leePad(mando([0, 0], 5)).arma); assert.equal(pad.tecla('colega'), 'RB'); });
