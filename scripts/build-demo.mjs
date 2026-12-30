@@ -9,9 +9,10 @@ const MIME = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp3: 'au
 const data = async f => `data:${MIME[path.extname(f).slice(1)]};base64,${(await readFile(f)).toString('base64')}`;
 const inline = s => s.replace(/<\/script/gi, '<\\/script');
 
-const files = {};
-for (const f of (await readdir(at('client/img'))).filter(f => f.endsWith('.webp'))) files[`img/${f}`] = await data(at('client/img', f));
-for (const f of await readdir(at('client/assets'), { recursive: true }).catch(() => [])) if (MIME[path.extname(f).slice(1)]) { const k = f.split(path.sep).join('/'); files[k] = /^music\/.*mp3$/.test(k) ? k : await data(at('client/assets', f)); } // la música va en archivos aparte
+const files = {}, D = process.argv[2] === 'duelo', SALE = D ? 'dist-duelo' : 'dist'; // «duelo»: solo la pelea nueva, para probarla antes de publicarla
+const vale = k => !D || /^(lucha|sfx)\/|^poderes\/fx\/|^poderes\/obj\/(rodrigo|charles)|^titulos\/(a-pelear|gana-(rodrigo|charles)|ko|vs)|^marcador\/|^img\/(cara|ficha)-(rodrigo|charles)|^characters\/(rodrigo|charles)\/(special|idle)\.webp|^music\/(duelo|victory|menu)\.mp3|loops/.test(k);
+for (const f of (await readdir(at('client/img'))).filter(f => f.endsWith('.webp') && vale(`img/${f}`))) files[`img/${f}`] = await data(at('client/img', f));
+for (const f of await readdir(at('client/assets'), { recursive: true }).catch(() => [])) if (MIME[path.extname(f).slice(1)]) { const k = f.split(path.sep).join('/'); if (vale(k)) files[k] = /^music\/.*mp3$/.test(k) ? k : await data(at('client/assets', f)); } // la música va en archivos aparte
 for (const f of ['h.jpg', 'v.jpg', 'logo.webp']) files[`portada/${f}`] = await data(at('client/portada', f));
 
 let css = await readFile(at('client/src/estilo.css'), 'utf8') + await readFile(at('client/src/lobby.css'), 'utf8') + await readFile(at('client/src/marcador.css'), 'utf8') + await readFile(at('client/src/portada.css'), 'utf8') + await readFile(at('client/src/controles.css'), 'utf8');
@@ -24,10 +25,10 @@ const html = `<!DOCTYPE html>
 <meta name="claude:search" content="Juego de navegador en 2D de pelea y plataformas con dibujo de cómic. Tres modos: arena contra varios rivales, duelo uno contra uno y aventura por niveles con jefes. Se juega con teclado o con mandos táctiles contra la máquina.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>${css}</style></head><body><div id="juego"></div><div id="ui"></div>
-<script>window.__DEMO__=true;window.__ARCHIVOS__=${JSON.stringify(files)}</script>
+<script>window.__DEMO__=true;${D ? 'window.__DUELO__=true;' : ''}window.__ARCHIVOS__=${JSON.stringify(files)}</script>
 <script>${inline(phaser)}</script>
 <script type="module">${inline(js)}</script></body></html>`;
-await mkdir(at('dist'), { recursive: true });
-await cp(at('client/assets/music'), at('dist/music'), { recursive: true }).catch(() => {});
-await writeFile(at('dist/index.html'), html);
-console.log(`dist/index.html ${(html.length / 1e6).toFixed(1)} MB`);
+await mkdir(at(SALE), { recursive: true });
+await cp(at('client/assets/music'), at(SALE, 'music'), { recursive: true, filter: f => !D || !/mp3$/.test(f) || /(duelo|victory|menu)\.mp3$/.test(f) }).catch(() => {});
+await writeFile(at(SALE, 'index.html'), html);
+console.log(`${SALE}/index.html ${(html.length / 1e6).toFixed(1)} MB`);

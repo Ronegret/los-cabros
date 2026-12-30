@@ -7,7 +7,9 @@ LUZ = V(-.52, -.58, .68); LUZ = LUZ / norm(LUZ); hexa = lambda h: np.array([int(
 class Comic(Estudio2):
     HONDO = .035
     def __init__(s, id_, npz, tex, tam=840):
-        super().__init__(id_, npz, tex, tam * 2, 1); s.tam = tam; sc = s.sc; r = sc.render; vl = sc.view_layers[0]; cy = sc.cycles
+        d = dict(np.load(npz)); d['ct'] = d['ct'][(d['ca'][d['ct']] > .5).all(1)]; d['ca'] = np.ones_like(d['ca']); npz = tempfile.mktemp('.npz'); np.savez(npz, **d)  # la cara, con borde limpio: en plano no hay nada que fundir
+        super().__init__(id_, npz, tex, tam * 2, 1); s.tam = tam;
+        sc = s.sc; r = sc.render; vl = sc.view_layers[0]; cy = sc.cycles
         cy.use_denoising = cy.use_adaptive_sampling = False; cy.samples = 1; cy.max_bounces = 0; cy.transparent_max_bounces = 8; cy.pixel_filter_type = 'BOX'; cy.filter_width = .01; r.film_transparent = True
         for o in list(sc.collection.objects):
             if o.type == 'LIGHT': bpy.data.objects.remove(o)
@@ -37,7 +39,7 @@ class Comic(Estudio2):
         n = cv2.GaussianBlur(d['n'] * A[..., None], (0, 0), 5); n /= np.linalg.norm(n, axis=-1, keepdims=True).clip(1e-4); luz = n @ LUZ; osc = (luz < .30) & A; osc = cv2.medianBlur(osc.astype('u1') * 255, 9) > 127; bri = (luz > .93) & A
         c = np.where((osc & ~cara)[..., None], base * sombra, base); c = np.where((bri & ~cara)[..., None], c * .82 + .18 * np.minimum(1, c * 1.5 + .08), c)
         # líneas: silueta, un miembro delante de otro, pliegues marcados y cambio de color
-        z = np.where(A, d['z'], 30.); k3 = np.ones((3, 3), 'u1'); salto = (z - cv2.erode(z, k3)) > .07; L1 = (salto & A) | (cv2.dilate(A.astype('u1'), k3) > 0) & ~A
+        z = np.where(A, d['z'], 30.); k3 = np.ones((3, 3), 'u1'); salto = (z - cv2.erode(z, k3)) > np.where(cara, .2, .07); L1 = (salto & A) | (cv2.dilate(A.astype('u1'), k3) > 0) & ~A
         cl = clase.astype('u1'); L2 = (cv2.dilate(cl, k3) != cl) & A; q = cv2.GaussianBlur(d['n'] * A[..., None], (0, 0), 2.6); hondo = -(cv2.Sobel(q[..., 0], cv2.CV_32F, 1, 0, ksize=3) - cv2.Sobel(q[..., 2], cv2.CV_32F, 0, 1, ksize=3)) / 8
         lejos = cv2.distanceTransform((A & ~cv2.dilate(L1.astype('u1'), k3).astype(bool)).astype('u1'), cv2.DIST_L2, 3) > 9; L3 = skeletonize((hondo > s.HONDO) & lejos & ~cara)  # solo los pliegues que se hunden, a una línea
         def limpia(m, a): q, l, st, _ = cv2.connectedComponentsWithStats(m.astype('u1'), connectivity=8); return (st[:, 4] >= a)[l] & (l > 0)

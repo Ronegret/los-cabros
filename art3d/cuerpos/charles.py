@@ -5,6 +5,7 @@ for k, s in (('C', -1), ('L', 1)):
     J |= {'brazo' + k: V(-.03, s * .50, 2.12), 'antebrazo' + k: V(0, s * .70, 1.74), 'mano' + k: V(.20, s * .745, 1.37), 'muslo' + k: V(.02, s * .24, 1.12), 'pierna' + k: V(.02, s * .37, .72), 'pie' + k: V(-.05, s * .44, .26)}
 CABEZA = 1.22; MANO = 1.12; PINTADA = True; GIRO = -27; NEUTRA = {'normal', 'decidido'}; SEP = .50; ABRE = 7; GORDO = 1.03; DZ = .015
 OJO = dict(y=.10, z=2.66, r=.05, hondo=.04); CEJA = dict(y=.1, z=2.72, sy=.08, sz=.04); BOCA = dict(z=2.46, ancho=.08, bisagra=(-.06, 2.56), fondo=.16, dientes=.22)
+PLANA = dict(col=('f0b592', 'dda080', '5b3a26', '432a1b'), ojos=(225, 325, 500, 425), boca=(245, 500, 475, 640))
 MARCO = (.150, .205, 2.235, 2.29, 2.80, 2.86); CORTE = 2.585
 PELO = lambda c, v: (v[:, 0] > .13) & (v[:, 2] > 2.235) & (abs(v[:, 1]) < .24) & ((c.sum(-1) < 1.02) | (c[:, 0] - c[:, 2] > .30)) & ~((c[:, 0] > .45) & (c[:, 0] < .70) & (c[:, 0] - c[:, 2] > .2))
 FUERA = lambda c, v: (v[:, 2] < 2.56) & ((v[:, 0] < -.06) | (abs(v[:, 1]) > .235))  # capucha: va con el pecho
