@@ -130,6 +130,7 @@ export class ArenaSim extends Sim {
     const b = BAL[CHARACTERS[p.ch].id] || {}, g = { dmg, kx, ky };
     if (!this.antes(p, q, g)) return;
     this.push(q, g.dmg * (b.atk || 1) * (p.fx[3] > 0 ? ARENA.drunkHit : 1), g.kx * (b.kb || 1), g.ky * (b.kb || 1), p);
+    if (g.dmg && !this.op?.multi) { const n = Math.min(10, 2 + Math.round(Math.hypot(q.vx, q.vy) / 130)); q.hs = n; if (this.normal) p.hs = n; } // parón: el golpe pesa
     p.ki = Math.min(KI_MAX, p.ki + Math.min(ARENA.kiGolpe, g.dmg * 0.15));
     if (g.fuerza && !(q.arm > 0)) { q.vx *= g.fuerza; q.vy *= g.fuerza; }
     this.pel(q)?.duele?.(this, q, p, g);

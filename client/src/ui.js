@@ -1,4 +1,5 @@
 import { CHARACTERS, FX, WEAPONS, KI_MAX } from '../../shared/config.js';
+import { RACHA } from './racha.js';
 import { face } from './assets.js';
 import { lobby, frase, presenta } from './lobby.js';
 import { marcaArena, marcaDuelo, pintaArena, pintaDuelo, pintaMio, final, foto } from './marcador.js';
@@ -74,7 +75,7 @@ export class UI {
   toast(a, b, c) { const t = this.hudEl.querySelector('.toast'); if (!t) return; t.style.setProperty('--c', c); t.firstChild.textContent = a; t.lastChild.textContent = b; this.go(t); }
   big(s, ms) { const b = this.hudEl.querySelector('.big'); if (!b) return; b.textContent = s; this.go(b, ms); }
   feed(s) { const f = this.hudEl.querySelector('.feed'); if (!f) return; const e = document.createElement('span'); e.textContent = s; f.append(e); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => e.remove(), 4000); }
-  combo(p, n, v) { const c = this.hudEl.querySelector('.combo'); if (!c || !v) return; c.className = `combo cx ${p === v.a ? 'i' : 'd'}`; c.textContent = `${n} GOLPES`; this.go(c); clearTimeout(this.cT); this.cT = setTimeout(() => { c.textContent = ''; }, 1300); }
+  combo(p, n, v) { const c = this.hudEl.querySelector('.combo'); if (!c || !v) return; c.className = `combo cx ${p === v.a ? 'i' : 'd'}`; const R = RACHA.find(q => n >= q[0]); c.innerHTML = `<b>${n}</b> GOLPES${R ? `<i>${R[1]}</i>` : ''}`; c.style.setProperty('--n', Math.min(1.5, 1 + n * 0.035)); this.go(c); clearTimeout(this.cT); this.cT = setTimeout(() => { c.textContent = ''; }, 1300); }
   // Reacción del retrato del marcador
   gesto(pid, k) { const i = this.hudEl.querySelector(`[data-c="${pid}"] img`) || (pid === this.pid && this.hudEl.querySelector('.yo img')), m = this.r.members.find(q => q.pid === pid); if (!i || !m) return; i.src = face(CHARACTERS[m.ch].id, k); i.dataset.g = k; clearTimeout(i.t); i.t = setTimeout(() => { delete i.dataset.g; i.src = face(CHARACTERS[m.ch].id); }, 900); }
   hyper(c, col) { const h = this.hudEl.querySelector('.hyper'); h.style.setProperty('--c', col); h.firstChild.src = face(c.id); h.lastChild.textContent = CABROS[c.id].pelea?.nombres.super || c.spec.call; this.go(h); }

@@ -1,6 +1,7 @@
 // Marcador de las peleas («El que pierde, paga») y tique final. La apariencia está en marcador.css
 import { CHARACTERS, KI_MAX, FX } from '../../shared/config.js';
 import { CABROS } from '../../shared/cabros/index.js';
+import { COLEGA } from '../../shared/duel.js';
 import { MODES } from '../../shared/modes.js';
 import { pose, titulo, has, assets, face } from './assets.js';
 import { COLOR, esc } from './comun.js';
@@ -11,7 +12,7 @@ const cid = m => CHARACTERS[m.ch].id;
 const chapas = (n, t) => Array.from({ length: t }, (_, i) => `<span class="chapa${i < n ? '' : ' no'}"></span>`).join('');
 const txt = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 const x = (el, v) => { const t = `scaleX(${Math.max(0, Math.min(1, v)).toFixed(3)})`; if (el && el.dataset.v !== t) { el.dataset.v = t; el.style.transform = t; } };
-const MIO = '<div class="mio"><b class="t1"></b><b class="t2"></b><div class="fx"></div></div>';
+const MIO = '<div class="mio"><b class="t1"></b><b class="t2"></b><b class="t3"></b><div class="fx"></div></div>';
 
 export function marcaArena(who, s, pid) {
   return `<div class="mk"><div class="posa min"></div>${MIO}<div class="cuentas">${s.p.map(p => { const q = who(p.id); return q ? `<div class="cuenta${p.id === pid ? ' yo-soy' : ''}" data-a="${p.id}" style="--c:${COLOR[cid(q)]}"><img class="cara" src="${cara(cid(q))}" alt=""><div class="n">${esc(q.name)}</div><div class="e"></div><div class="vidas"></div><span class="trg"></span><div class="ki"><i></i></div></div>` : ''; }).join('')}</div></div><div class="arma cx"></div>`;
@@ -48,6 +49,7 @@ export function pintaMio(mk, m, me, P) {
   if (!m) return; const T = CABROS[cid(m)].pelea?.trago, dedo = input.control === 'tactil'; // en el móvil ya lo dicen los propios botones
   txt(mk.querySelector('.t1'), !dedo && T && me.tn > 0 && P?.s === 0 ? `${T.nombre}${me.tn > 1 ? ` x${me.tn}` : ''}: ${tecla('trago')}` : '');
   txt(mk.querySelector('.t2'), !dedo && me.ki >= 99.5 ? `¡Súper listo! ${tecla('super')}` : '');
+  txt(mk.querySelector('.t3'), P?.u.as !== undefined && P.s === 0 && !dedo ? `${CHARACTERS.find(c => c.id === COLEGA[cid(m)]).name} ${P.u.as > 0 ? `vuelve en ${P.u.as}` : `te ayuda: ${tecla('colega') || 'RB'}`}` : '');
   const fx = mk.querySelector('.fx'), h = me.fx.map((v, i) => (v > 0 ? `<span style="--c:${FX[i].color}">${FX[i].name} ${Math.ceil(v)}</span>` : '')).join(''); if (fx && fx.dataset.h !== h) { fx.dataset.h = h; fx.innerHTML = h; }
 }
 

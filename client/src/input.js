@@ -3,7 +3,7 @@ import { BTN, KI_MAX } from '../../shared/config.js';
 import { sondea, pad, vibraPad } from './mandos.js';
 import { store } from './net.js';
 
-const KEYS = { KeyA: BTN.L, ArrowLeft: BTN.L, KeyD: BTN.R, ArrowRight: BTN.R, KeyW: BTN.U, ArrowUp: BTN.U, KeyS: BTN.D, ArrowDown: BTN.D, Space: BTN.JUMP, KeyJ: BTN.ATK, KeyX: BTN.ATK, KeyK: BTN.DASH, KeyL: BTN.SPEC, KeyC: BTN.SPEC, ShiftLeft: BTN.DASH, ShiftRight: BTN.DASH };
+const KEYS = { KeyA: BTN.L, ArrowLeft: BTN.L, KeyD: BTN.R, ArrowRight: BTN.R, KeyW: BTN.U, ArrowUp: BTN.U, KeyS: BTN.D, ArrowDown: BTN.D, Space: BTN.JUMP, KeyJ: BTN.ATK, KeyX: BTN.ATK, KeyK: BTN.DASH, KeyU: BTN.COLEGA, KeyL: BTN.SPEC, KeyC: BTN.SPEC, ShiftLeft: BTN.DASH, ShiftRight: BTN.DASH };
 const PIDE = { KeyI: 'super', KeyV: 'super', KeyO: 'trago', KeyB: 'trago' };
 // yo: el muñeco propio tal y como lo predice el cliente. control: con qué se está jugando ahora mismo
 export const input = { btn: 0, tap: 0, weapon: 1, active: false, onSay: null, onPause: null, onSinKi: null, weapons: [0, 1], yo: null, control: 'teclado' };
@@ -15,8 +15,8 @@ export const alCambiar = f => oyentes.push(f);
 export function usa(c) { if (input.control === c) return; input.control = c; document.body.dataset.control = c; for (const f of oyentes) f(c); }
 
 // Nombre de cada acción con el control que se está usando
-const TECLAS = { mover: 'A D', salto: 'Espacio', golpe: 'J', poder: 'L', esquiva: 'K', super: 'I', trago: 'O', cubre: 'S', arma: 'Q E', burla: 'T', pausa: 'Esc', apunta: 'W' };
-const DEDO = { mover: 'Palanca', salto: 'SALTO', golpe: 'GOLPE', poder: 'ESPECIAL', esquiva: 'ESQUIVA', super: 'SÚPER', trago: 'TRAGO', cubre: 'CUBRE', arma: 'ARMA', burla: 'BURLA', pausa: 'Pausa', apunta: 'Palanca arriba' };
+const TECLAS = { mover: 'A D', salto: 'Espacio', golpe: 'J', poder: 'L', esquiva: 'K', super: 'I', trago: 'O', cubre: 'S', arma: 'Q E', burla: 'T', colega: 'U', pausa: 'Esc', apunta: 'W' };
+const DEDO = { mover: 'Palanca', salto: 'SALTO', golpe: 'GOLPE', poder: 'ESPECIAL', esquiva: 'ESQUIVA', super: 'SÚPER', trago: 'TRAGO', cubre: 'CUBRE', arma: 'ARMA', burla: 'BURLA', colega: 'COLEGA', pausa: 'Pausa', apunta: 'Palanca arriba' };
 export const tecla = (k, c = input.control) => (c === 'tactil' ? DEDO[k] : c === 'mando' ? pad.tecla(k) || { mover: 'Palanca', apunta: 'Palanca arriba' }[k] : TECLAS[k]);
 
 export const ajustes = { vibra: true, botones: 'normal', ...store.get('ajustes') };
@@ -33,7 +33,7 @@ function gesto(b) {
   if (!pide) return b; const m = input.yo, tarde = performance.now() > pide.t, es = pide.k === 'super';
   if (!input.pelea || !m || tarde) { if (tarde && input.pelea && es && !superListo(m)) input.onSinKi?.(); pide = null; return b; }
   const libre = m.stun <= 0 && m.anc <= 0 && m.dash <= 0 && !(m.pb & BTN.SPEC);
-  if (es ? !(superListo(m) && libre && m.sd <= 0) : !(m.tn > 0 && m.gr && libre && m.chg <= 0)) return b;
+  if (es ? !(superListo(m) && libre && (m.sd <= 0 || m.can > 0)) : !(m.tn > 0 && m.gr && libre && m.chg <= 0)) return b;
   pide = null; return es ? (b & ~BTN.D) | BTN.U | BTN.SPEC : (b & ~(BTN.U | BTN.JUMP)) | BTN.D | BTN.SPEC;
 }
 

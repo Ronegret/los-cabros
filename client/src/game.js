@@ -14,12 +14,15 @@ import { COLOR } from './comun.js';
 import { CARGA_MIN } from '../../shared/config.js';
 import { CABROS } from '../../shared/cabros/index.js';
 import { ESTILO } from './cabros/index.js';
+import * as F from './impacto.js';
+import { COLEGA } from '../../shared/duel.js';
 import { estilo, sucesos, puesto, fiesta, armas, nombres, RECTO, LISO, hondo } from './pelea.js';
 
 const Phaser = window.Phaser, lerp = (a, b, t) => a + (b - a) * t;
 const hex = c => parseInt(c.slice(1), 16);
-const makeRig = (scene, id, k = 1) => (hasAnim(scene, id) ? new Actor(scene, id, k) : hasPoses(id) && scene.textures.exists(`pose_${id}_win`) ? new PoseRig(scene, id, k) : new Rig(scene, id, k));
+export const makeRig = (scene, id, k = 1) => (hasAnim(scene, id) ? new Actor(scene, id, k) : hasPoses(id) && scene.textures.exists(`pose_${id}_win`) ? new PoseRig(scene, id, k) : new Rig(scene, id, k));
 const RESTOS = new Set(['cubito', 'maletin', 'cartel', 'tostada', 'tomate', 'palta', 'botella', 'dentadura', 'brava', 'barril', 'molotov']), DERECHO = new Set([...RECTO, 'llama']); // DERECHO: proyectiles que no dan vueltas
+const HS = MOVE_KEYS.indexOf('hs');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Ajusta la cámara para que siempre se vea lo mismo, sea móvil o monitor
@@ -50,9 +53,9 @@ export class GameScene extends Phaser.Scene {
 
   get touchy() { return input.control === 'tactil'; } // con los botones en pantalla el encuadre deja sitio abajo
   bgId() { const M = MODES[this.mode]; return M.versus ? this.levelId : ['barrio', 'kaiju', 'poligono'][M.level(this.levelId).world]; }
-  preload() { const M = MODES[this.mode], a = M.level(this.levelId).arena; preloadBg(this, this.bgId()); preload(this, (this.room()?.members || []).map(m => CHARACTERS[m.ch].id), a?.k); }
+  preload() { const M = MODES[this.mode], a = M.level(this.levelId).arena; preloadBg(this, this.bgId()); const ids = (this.room()?.members || []).map(m => CHARACTERS[m.ch].id); preload(this, [...new Set(this.mode === 'duelo' ? ids.flatMap(q => [q, COLEGA[q]]) : ids)], a?.k); }
   create() {
-    buildArt(this); this.M = MODES[this.mode]; this.versus = this.M.versus;
+    buildArt(this); F.pinta(this); this.cine = null; this.colegas = []; this.golpeZoom = 0; this.M = MODES[this.mode]; this.versus = this.M.versus;
     this.L = this.M.level(this.levelId); this.pal = PAL[this.L.world];
     Object.assign(this, { snaps: [], clock: 0, me: null, pend: [], outbox: [], seq: this.seq || 0, acc: 0, off: { x: 0, y: 0 }, prev: { x: 0, y: 0 }, pv: new Map(), ev: new Map(), sv: new Map(), dv: new Map(), items: [], bubbles: [], taken: [], shakeT: 0, fin: null, now: 0, bossId: 0, last: null });
     this.backdrop = addBackdrop(this, this.L.world, this.bgId());
@@ -141,6 +144,7 @@ export class GameScene extends Phaser.Scene {
   bounds() { if (this.L.bounds) return this.L.bounds; const a = this.L.arena; return this.last?.l ? [a.x0, a.x1] : [0, this.L.width]; }
   chOf(pid) { return this.room().members.find(m => m.pid === pid)?.ch ?? 0; }
   posOf(pid) { const v = this.pv.get(pid); return v ? { x: v.x, y: v.y } : { x: this.cam.x, y: this.cam.y }; }
+  empuje(k) { if (!calm) this.golpeZoom = Math.min(0.16, Math.max(this.golpeZoom, k)); } // la cámara da un tirón hacia el golpe
   near(x) { return Math.abs(x - this.cam.x) < 800; }
 
   onEvent(e) {
@@ -169,7 +173,7 @@ export class GameScene extends Phaser.Scene {
         const who = this.nameOf(e.p); this.ui.feed(e.by ? `${this.nameOf(e.by)} manda a ${who} a su casa` : `${who} se ha caído solo`); break;
       }
       case 'fuera': this.ui.feed(`${this.nameOf(e.p)}, eliminado`); break;
-      case 'lanza': case 'launch': snd('boom', e.x); this.flashImg('x_pum', e.x, e.y - 40, 0.15, 1.1, 220, { rot: Math.random() * 6 }); this.shake(7); break;
+      case 'lanza': case 'launch': snd('boom', e.x); this.empuje(0.08); this.aro(e.x, e.y, 16, 150, 0xffc62e, 300, 9); this.flashImg('x_pum', e.x, e.y - 40, 0.15, 1.1, 220, { rot: Math.random() * 6 }); this.shake(7); break;
       case 'vacia': if (mine) { this.ui.toast('Sin munición', 'Coge otra arma del cielo', '#8fdcff'); input.weapon = 1; } break;
       case 'cae': case 'chupito': break;
       case 'fin': { this.ui.big(e.p ? '¡SE ACABÓ!' : 'EMPATE', 1800); const q = this.pv.get(e.p); this.finish(q?.x, q?.y); break; }
@@ -178,8 +182,11 @@ export class GameScene extends Phaser.Scene {
       case 'golpe': if (v && !mine) v.rig.attack(1, e.k === 'lanza'); break;
       case 'block': this.flashImg('x_luz', e.x, e.y, 0.2, 0.9, 200, { add: true, tint: 0x8fdcff }); this.burst('chispa', e.x, e.y, 5, 0x8fdcff); snd('block', e.x); break;
       case 'guard': { const p = this.posOf(e.p); this.float(p.x, p.y - 110, '¡GUARDIA ROTA!', '#8fdcff', 24); this.shake(10); snd('crash', p.x); break; }
+      case 'muro': { const q = this.pv.get(e.p); if (q) q.luz = 0.1; this.flashImg('f_golpe', e.x, e.y, 0.4, 1.7, 260, { add: true }); this.aro(e.x, e.y, 20, 190, 0xffffff, 320, 12); this.burst('trozo', e.x, e.y, 14, 0xb9a58c); this.puff(e.x, e.y, 8, 0xd8c8b8); this.float(e.x + e.f * 60, e.y - 70, '¡CONTRA LA PARED!', '#ffc62e', 24); this.shake(18); this.empuje(0.1); snd('slam', e.x); break; }
+      case 'choque': this.flashImg('f_golpe', e.x, e.y, 0.3, 1.4, 260, { add: true }); this.aro(e.x, e.y, 10, 150, 0x8fdcff, 320, 9); this.burst('chispa', e.x, e.y, 16, 0xfff0a0); this.float(e.x, e.y - 40, '¡CHOQUE!', '#8fdcff', 24); this.shake(10); snd('parry', e.x); break;
+      case 'colega': F.colega(this, e, hex(COLOR[CHARACTERS[e.c].id])); break;
       case 'combo': this.ui.combo(e.p, e.n, this.last.v); break;
-      case 'rebota': this.puff(e.x, e.y, 6, 0xd8c8b8); this.shake(8); snd('slam', e.x); break;
+      case 'rebota': this.puff(e.x - 30, e.y, 6, 0xd8c8b8); this.puff(e.x + 30, e.y, 6, 0xd8c8b8); this.aro(e.x, e.y, 20, 170, 0xffe9a0, 340, 12, 0.26); this.burst('trozo', e.x, e.y, 9, 0xb9a58c); this.empuje(0.07); this.shake(16); snd('slam', e.x); break;
       case 'salida': break;
       case 'tiempo': this.ui.big('¡TIEMPO!', 1400); break;
       case 'perfect': this.ui.toast('¡PERFECTO!', `${this.nameOf(e.p)} sin un rasguño`, '#ffc62e'); break;
@@ -189,7 +196,7 @@ export class GameScene extends Phaser.Scene {
       case 'die': { const b = ENEMIES[e.k].boss, y = e.y - ENEMIES[e.k].h / 2, col = { croqueta: 0xe8ab55, croquetita: 0xe8ab55, paloma: 0x94a0b6, caja: 0xd8402c, tostadora: 0xdfe6ee, roomba: 0x4a5262 }[e.k] ?? 0xffc62e; this.burst('trozo', e.x, y, b ? 50 : 12, col); this.puff(e.x, y, b ? 26 : 7); snd('die', e.x); if (b) this.bossDown(e.x, y); break; }
       case 'boom': this.flashImg('x_pum', e.x, e.y, 0.15, e.r / 62, 340, { rot: Math.random() * 6 }); this.flashImg('x_luz', e.x, e.y, 0.5, e.r / 28, 420, { add: true, tint: 0xffb347 }); this.burst('fuego', e.x, e.y, 16); this.puff(e.x, e.y, 9, 0x6a6070); this.burst('trozo', e.x, e.y, 7, 0x8a7a78); snd('boom', e.x); if (this.near(e.x)) this.shake(e.r / 11); break;
       case 'crash': this.burst('trozo', e.x, e.y, RESTOS.has(e.k) ? 7 : 2, { cubito: 0xa8e6ff, maletin: 0x8fd18a, cartel: 0xfff6e0, tostada: 0xf2d09a, tomate: 0xff4b38, palta: 0x4faa3c }[e.k] ?? 0xffe9a0); snd('crash', e.x); break;
-      case 'hurt': this.float(e.x, e.y - 20, this.mode === 'arena' ? `+${e.d} €` : `-${e.d}`, mine ? '#ff5b45' : '#ffffff', 18 + Math.min(16, e.d / 2)); if (this.versus) { snd('hit', e.x); this.shake(2 + e.d / 6); } snd('hurt', e.x); this.burst('chispa', e.x, e.y + 20, 6, 0xff7a6a); if (mine) { this.shake(9); this.ui.hurt(); } break;
+      case 'hurt': this.float(e.x, e.y - 20, this.mode === 'arena' ? `+${e.d} €` : `-${e.d}`, mine ? '#ff5b45' : '#ffffff', 18 + Math.min(16, e.d / 2)); if (this.versus) { snd('hit', e.x); if (e.g > 8) snd('slam', e.x); F.golpe(this, e, v, hex(this.colOf(e.p))); } snd('hurt', e.x); this.burst('chispa', e.x, e.y + 20, 6, 0xff7a6a); if (mine) { this.shake(9); this.ui.hurt(); } break;
       case 'friend': if (this.versus) break; if (mine) this.ui.toast('¡Que es de los tuyos!', 'Le has dado a un amigo', '#ff5b45'); if (Math.random() < 0.6) this.say(`p${e.q}`, ['¡Oye, que soy yo!', '¿Pero tú de qué vas?', 'Esto lo hablamos luego.'][Math.floor(Math.random() * 3)]); break;
       case 'down': snd('down', e.x); this.puff(e.x, e.y - 20, 8); break;
       case 'up': this.flashImg('x_luz', e.x, e.y - 40, 0.3, 2.4, 500, { add: true, tint: 0x9dff6a }); snd('check', e.x); break;
@@ -229,8 +236,8 @@ export class GameScene extends Phaser.Scene {
   specFx(v, big, lv = 0) {
     if (!v) return; const c = CHARACTERS[v.ch], col = hex(this.colOf(v.id));
     if (lv > 0) { v.rig.special?.(); this.E(c.id).suelta(this, v, lv, col); this.float(v.x, v.y - 150, this.versus ? nombres(c.id).cargado : CABROS[c.id].carga.nombre, lv >= 1 ? '#ffc62e' : '#fff6e0', 22 + lv * 10); sfx('weapon'); if (lv >= 1) sfx('slam'); return; } if (!this.versus) v.rig.attack(c.spec.k === 'taladro' ? 1 : 2, c.spec.k === 'taladro'); v.rig.special?.();
-    this.flashImg('x_luz', v.x, v.y - 44, 0.4, big ? 5 : 2, big ? 600 : 320, { add: true, tint: big ? 0xffe07a : col }); this.float(v.x, v.y - 116, this.versus ? nombres(c.id)[big ? 'super' : 'especial'] : c.spec.call, big ? '#ffc62e' : '#fff6e0', big ? 34 : 23);
-    if (big) { this.ui.hyper(c, this.colOf(v.id)); this.shake(16); sfx('hyper'); } else sfx('weapon');
+    if (!(big && this.versus)) { this.flashImg('x_luz', v.x, v.y - 44, 0.4, big ? 5 : 2, big ? 600 : 320, { add: true, tint: big ? 0xffe07a : col }); this.float(v.x, v.y - 116, this.versus ? nombres(c.id)[big ? 'super' : 'especial'] : c.spec.call, big ? '#ffc62e' : '#fff6e0', big ? 34 : 23); }
+    if (big) { this.ui.hyper(c, this.colOf(v.id)); if (this.versus) F.cine(this, v, col); this.shake(16); sfx('hyper'); } else sfx('weapon');
   }
   // Quien entra con la partida empezada: se cargan sus dibujos y se rehace su muñeco
   lateArt(id, pid) {
@@ -238,7 +245,7 @@ export class GameScene extends Phaser.Scene {
     this.load.once('complete', () => { const v = this.pv.get(pid); if (v) { v.kill(); this.pv.delete(pid); } }); if (!this.load.isLoading()) this.load.start();
   }
   bossDown(x, y) { play(null); sfx('boom'); this.shake(22); this.cameras.main.flash(260, 255, 246, 224); for (let i = 1; i < 7; i++) this.time.delayedCall(i * 170, () => { const a = x + (Math.random() - 0.5) * 180, b = y + (Math.random() - 0.5) * 160; this.flashImg('x_pum', a, b, 0.2, 1.6, 340, { rot: Math.random() * 6 }); this.burst('fuego', a, b, 10); sfx('boom'); this.shake(12); }); this.time.delayedCall(1300, () => sfx('win')); this.ui.toast('¡Jefe derrotado!', 'Esta ronda la paga él', '#ffc62e'); }
-  jumpFx(v, n) { if (!v) return; v.rig.sq = -0.2; if (n >= 2) { v.rig.salto?.(n); this.E(CHARACTERS[v.ch].id).impulso(this, v, n, hex(this.colOf(v.id))); } else this.puff(v.x, v.y, 3); }
+  jumpFx(v, n) { if (!v) return; if (n === 4) { v.sube = 0.45; this.aro(v.x, v.y, 12, 110, 0xffffff, 300, 9, 0.3); this.puff(v.x, v.y, 7); return; } v.rig.sq = -0.2; if (n >= 2) { v.rig.salto?.(n); this.E(CHARACTERS[v.ch].id).impulso(this, v, n, hex(this.colOf(v.id))); } else this.puff(v.x, v.y, 3); }
   fireFx(v, w, up) {
     if (!v) return; v.rig.attack(w, up);
     if (w <= 1) { sfx('swing'); if (w === 1) { const f = v.face, i = this.add.image(v.x + f * 32, v.y - (up ? 86 : 46), 'x_arco').setDepth(30).setScale(0.5 * f, 0.5).setAlpha(0.95).setRotation(up ? -1.1 * f : -0.35 * f); this.tweens.add({ targets: i, rotation: i.rotation + 0.7 * f, alpha: 0, scaleX: 0.68 * f, scaleY: 0.68, duration: 190, onComplete: () => i.destroy() }); } }
@@ -279,22 +286,24 @@ export class GameScene extends Phaser.Scene {
         v?.kill(); const own = b.id === this.pid, col = this.colOf(b.id); v = { id: b.id, ch: mem.ch, rig: makeRig(this, CHARACTERS[mem.ch].id), face: 1, x: b.m[0], y: b.m[1] }; v.rig.box.setDepth(own ? 21 : 20); if (this.versus) { const id = CHARACTERS[mem.ch].id; v.rig.fists = armas.sin.has(id); v.rig.own = armas.de(id) || v.rig.own; } this.lateArt(CHARACTERS[mem.ch].id, b.id); v.sh = this.add.image(0, 0, 'x_sombra').setDepth(5).setScale(0.7, 1);
         v.tag = own ? this.add.image(0, 0, 'x_flecha').setScale(0.5).setTint(hex(col)).setDepth(46) : this.text(0, 0, mem.name, 15, col).setOrigin(0.5, 1).setDepth(46); v.arco = this.add.graphics().setDepth(45); v.kill = () => { v.rig.box.destroy(); v.arco.destroy(); v.gst?.destroy(); v.sh.destroy(); v.pul?.destroy(); v.tag.destroy(); }; this.pv.set(b.id, v);
       }
-      const own = b.id === this.pid, a = A.p.find(q => q.id === b.id) || b; let vx, vy, gr, fx, w, dash, stun, blk, chg, flt;
-      if (own && this.st === 0) { const m = this.me, q = this.acc / DT; v.x = lerp(this.prev.x, m.x, q) + this.off.x; v.y = lerp(this.prev.y, m.y, q) + this.off.y; v.face = m.face; ({ vx, vy } = m); gr = m.gr; fx = m.fx; w = m.w; dash = m.dash > 0; stun = m.stun > 0; blk = m.blk; ({ chg, flt } = m); }
-      else { const far = Math.hypot(b.m[0] - a.m[0], b.m[1] - a.m[1]) > 260; v.x = far ? b.m[0] : lerp(a.m[0], b.m[0], k); v.y = far ? b.m[1] : lerp(a.m[1], b.m[1], k); [, , vx, vy, gr, v.face] = b.m; fx = b.f; dash = b.m[9] > 0; stun = b.m[15] > 0; w = b.m[16]; blk = b.m[23]; chg = b.m[24]; flt = b.m[26]; }
+      const own = b.id === this.pid, a = A.p.find(q => q.id === b.id) || b; let vx, vy, gr, fx, w, dash, stun, blk, chg, flt, hs;
+      if (own && this.st === 0) { const m = this.me, q = this.acc / DT; v.x = lerp(this.prev.x, m.x, q) + this.off.x; v.y = lerp(this.prev.y, m.y, q) + this.off.y; v.face = m.face; ({ vx, vy } = m); gr = m.gr; fx = m.fx; w = m.w; dash = m.dash > 0; stun = m.stun > 0; blk = m.blk; ({ chg, flt, hs } = m); }
+      else { const far = Math.hypot(b.m[0] - a.m[0], b.m[1] - a.m[1]) > 260; v.x = far ? b.m[0] : lerp(a.m[0], b.m[0], k); v.y = far ? b.m[1] : lerp(a.m[1], b.m[1], k); [, , vx, vy, gr, v.face] = b.m; fx = b.f; dash = b.m[9] > 0; stun = b.m[15] > 0; w = b.m[16]; blk = b.m[23]; chg = b.m[24]; flt = b.m[26]; hs = b.m[HS]; }
       const V = this.last.v, idle = V && (V.cd > 0 || V.phase === 'cd'), won = V && (V.over ? V.win === b.id : V.phase === 'ko' || V.phase === 'end' ? V.winR === b.id : false);
+      const parado = hs > 0 && this.cine?.v !== v, dq = parado ? 0 : dt; v.luz = Math.max(0, (v.luz || 0) - dt); v.sube = Math.max(0, (v.sube || 0) - dt); if (!parado) v.tiembla = 0; if (v.sube > 0 && !parado && (v.esT = (v.esT || 0) - dt) < 0) { v.esT = 0.035; this.estela(v, hex(this.colOf(b.id)), 0.5, 260); }
       const dead = b.s === 1 && this.mode !== 'arena', t = this.now + b.id; const id = CHARACTERS[v.ch].id, E = this.E(id), col = hex(this.colOf(b.id)), lv = !dead && chg > CARGA_MIN ? Math.min(1, (chg - CARGA_MIN) / CABROS[id].carga.t) : -1, vuelo = !gr && flt > (v.flt || 0); v.flt = flt; if (vuelo) v.vuelo = 0.1; v.vuelo = Math.max(0, (v.vuelo || 0) - dt);
       this.vida(v, E, col, { vx, gr, lv, stun: stun && !idle, dead, hp: b.hp / b.mx, vy }, dt);
-      v.rig.pose({ chg: lv, vuelo: v.vuelo > 0, vx, vy, ground: !!gr, face: v.face, weapon: w, dash, block: blk > 0, win: won && !!gr, stun: stun && !dead && !idle, dead, drunk: fx[2] > 0, dt, t });
+      v.rig.pose({ chg: lv, vuelo: v.vuelo > 0, vx, vy, ground: !!gr, face: v.face, weapon: w, dash, block: blk > 0, win: won && !!gr, stun: stun && !dead && !idle, dead, drunk: fx[2] > 0, dt: dq, t }); v.rig.tint(v.luz > 0 ? 0xffffff : 0);
       if (this.versus && !dead) { const m = own && this.st === 0 ? this.me : Object.fromEntries(MOVE_KEYS.map((q, i) => [q, b.m[i]])); puesto(this, v, id, { e: b.u?.e, tr: b.u?.tr, act: m.act, vm: m.vm, vt: m.vt, tick: own ? this.last.n : this.clock }, dt); } else v.pul?.setVisible(false);
       if (this.versus && won && gr) fiesta(this, v, id, dt); else v.fiN = -1;
-      v.rig.box.setPosition(v.x, v.y + (dead ? -10 : 1)).setAlpha(dead ? 0.6 : b.i && !dash && Math.floor(t * 14) % 2 ? 0.45 : 1).setRotation(v.rig.box.rotation);
+      v.rig.box.setDepth(this.cine?.v === v ? 22 : own ? 21 : 20).setPosition(v.x + (parado && v.tiembla && !calm ? (Math.random() - 0.5) * 11 * v.tiembla : 0), v.y + (dead ? -10 : 1)).setAlpha(dead ? 0.6 : b.i && !dash && !(hs > 0) && Math.floor(t * 14) % 2 ? 0.45 : 1).setRotation(v.rig.box.rotation);
       const gy = this.groundBelow(v.x, v.y); v.sh.setPosition(v.x, gy).setAlpha(Math.max(0, 0.9 - (gy - v.y) / 300)); v.tag.setPosition(v.x, v.y - (own ? 108 + Math.sin(t * 4) * 3 : 98)).setVisible(!dead);
       if (dash && Math.random() < 0.8) { const g = this.add.image(v.x, v.y - 42, 'x_luz').setTint(hex(this.colOf(b.id))).setBlendMode(1).setScale(0.75, 0.55).setAlpha(0.5).setDepth(19); this.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() }); }
       v.fxT = (v.fxT || 0) - dt; if (v.fxT < 0 && !dead) { const on = fx.findIndex(f => f > 0); if (on >= 0) { v.fxT = 0.16; const q = fx.map((f, i) => (f > 0 ? i : -1)).filter(i => i >= 0), c = q[Math.floor(Math.random() * q.length)]; this.flashImg('x_chispa', v.x + (Math.random() - 0.5) * 40, v.y - 60 - Math.random() * 40, 0.3, 0.75, 420, { tint: hex(FX[c].color) }); } }
       v.st = b.s;
     }
-    for (const [id, v] of this.pv) if (!seen.has(id)) { v.kill(); this.pv.delete(id); }
+    for (const [id, v] of this.pv) if (!seen.has(id)) { if (this.cine?.v === v) this.cine.fin(); v.kill(); this.pv.delete(id); }
+    this.cine?.paso(dt); this.colegas = this.colegas.filter(q => q.paso(dt));
   }
   groundBelow(x, y) { let g = y + 900; for (const s of this.L.solids) if (!s.hazard && x > s.x && x < s.x + s.w && s.y >= y - 6 && s.y < g) g = s.y; return g; }
 
@@ -377,19 +386,21 @@ export class GameScene extends Phaser.Scene {
   cameraVersus(dt, tall) {
     const vs = [...this.pv.values()], duel = this.mode === 'duelo', c = this.cameras.main; if (!vs.length) return;
     const cl = Phaser.Math.Clamp, W = this.L.width, xs = vs.map(v => cl(v.x, -120, W + 120)), ys = vs.map(v => cl(v.y - 45, -60, 780)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const base = fitZoom(this, duel ? 430 : 560, tall ? 480 : 560), z = cl(Math.min(c.width / (x1 - x0 + (duel ? 300 : 380)), c.height / (y1 - y0 + (duel ? 330 : 400))), Math.min(base, c.width / (W + 260)), base), q = 1 - Math.exp(-dt * 4.5);
+    const base = fitZoom(this, duel ? 395 : 560, tall ? 440 : 560), z = cl(Math.min(c.width / (x1 - x0 + (duel ? 300 : 380)), c.height / (y1 - y0 + (duel ? 330 : 400))), Math.min(base, c.width / (W + 260)), base), q = 1 - Math.exp(-dt * 4.5);
     this.zoomNow = this.zoomNow ? lerp(this.zoomNow, z, q) : z; const vh = c.height / this.zoomNow, vw = c.width / this.zoomNow; let x = (x0 + x1) / 2; const b = duel ? this.bounds() : [-160, W + 160]; if (vw < b[1] - b[0]) x = cl(x, b[0] - 40 + vw / 2, b[1] + 40 - vw / 2); else x = (b[0] + b[1]) / 2;
     const y = Math.min((y0 + y1) / 2 - (duel ? 30 : this.touchy && !tall ? -55 : 0), 672 - vh * (duel ? 0.27 : this.touchy && !tall ? 0.08 : 0.2) + (tall ? -20 : 0)); this.cam.x = lerp(this.cam.x, x, q); this.cam.y = lerp(this.cam.y, y, q);
     const F = this.fin; if (F) { F.k = lerp(F.k || 0, F.t > -0.5 ? 1 : 0, 1 - Math.exp(-dt * (F.t > -0.5 ? 14 : 5))); if (F.t < -2) this.fin = null; const cx = this.cam.x, cy = this.cam.y; this.cam.x = lerp(cx, cl(F.x, 0, W), F.k * 0.8); this.cam.y = lerp(cy, F.y, F.k * 0.7); this.lens(this.zoomNow * (1 + F.k * 0.45), dt, tall); this.cam.x = cx; this.cam.y = cy; return; }
+    const N = this.cine; if (N?.k > 0 && duel && !calm) { const k = N.k; this.camS = [lerp(this.cam.x, N.v.x + N.v.face * 40, k), lerp(this.cam.y, N.v.y - 60, k)]; this.lens(this.zoomNow * (1 + 0.55 * k), dt, tall); this.camS = null; return; }
     this.lens(this.zoomNow, dt, tall);
   }
   lens(z, dt, tall) {
+    this.golpeZoom *= Math.exp(-dt * 9); z *= 1 + this.golpeZoom; const [cx, cy] = this.camS || [this.cam.x, this.cam.y];
     const c = this.cameras.main, vh = c.height / z;
     this.shakeT *= Math.exp(-dt * 8); const s = this.shakeT, drunk = this.me.fx[2] > 0 && this.st === 0 && !calm; this.dz = lerp(this.dz || 0, drunk ? 1 : 0, Math.min(1, dt * 3)); const t = this.now;
     c.setZoom(z * (1 + this.dz * (0.05 + Math.sin(t * 1.7) * 0.035))); c.setRotation(this.dz * Math.sin(t * 1.3) * 0.055);
     if (this.dz > 0.05 && !this.fxPost && this.game.renderer.type === Phaser.WEBGL) this.fxPost = c.postFX.addBarrel(1); if (this.fxPost) { this.fxPost.amount = 1 + this.dz * 0.09 * (1 + Math.sin(t * 2.4)); if (this.dz < 0.04) { c.postFX.clear(); this.fxPost = null; } }
     // En vertical se sube el encuadre para dejar sitio a los botones
-    c.centerOn(this.cam.x + (Math.random() - 0.5) * s, this.cam.y + (tall ? vh * 0.12 : 0) + (Math.random() - 0.5) * s); c.preRender();
+    c.centerOn(cx + (Math.random() - 0.5) * s, cy + (tall ? vh * 0.12 : 0) + (Math.random() - 0.5) * s); c.preRender();
   }
 }
 

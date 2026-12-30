@@ -3,8 +3,10 @@ import { CABROS } from './cabros/index.js';
 
 // Estado de movimiento que viaja en cada instantánea. El cliente lo carga y repite encima
 // sus entradas pendientes con ESTA MISMA función: por eso aquí no puede haber azar ni reloj.
-export const MOVE_KEYS = ['x', 'y', 'vx', 'vy', 'gr', 'face', 'jmp', 'coy', 'buf', 'dash', 'dcd', 'drop', 'wob', 'ki', 'cd', 'stun', 'w', 'pb', 'cut', 'one', 'belt', 'sd', 'slam', 'blk', 'chg', 'imp', 'flt', 'anc', 'act', 'tn', 'rev', 'vm', 'vt', 'res'];
+export const MOVE_KEYS = ['x', 'y', 'vx', 'vy', 'gr', 'face', 'jmp', 'coy', 'buf', 'dash', 'dcd', 'drop', 'wob', 'ki', 'cd', 'stun', 'w', 'pb', 'cut', 'one', 'belt', 'sd', 'slam', 'blk', 'chg', 'imp', 'flt', 'anc', 'act', 'tn', 'rev', 'vm', 'vt', 'res', 'hs', 'mb', 'can', 'cat', 'lz', 'sb'];
 // anc: segundos clavado en el sitio; act: por qué (1 trago, 2 burla, 3 otra cosa, 4 trago andando). tn: tragos que quedan.
+// hs: tics de parón por un impacto; mb: botones pulsados durante el parón. can: segundos para cancelar el golpe acertado (cat 1 en especial o súper, 2 solo en súper);
+// lz: segundos para subir detrás del rival lanzado; sb: especial pulsado un poco antes de tiempo.
 // rev: mandos al revés; vm: multiplicador de velocidad durante vt segundos; res: suelo resbaladizo.
 
 const overlaps = (x, y, hw, h, s) => x + hw > s.x && x - hw < s.x + s.w && y > s.y && y - h < s.y + s.h;
@@ -35,12 +37,14 @@ export function moveBody(b, hw, h, solids, dropping) {
 // Un paso (1/60 s) del jugador. Devuelve lo que ha ocurrido para que el servidor dispare y el cliente anime.
 export function stepPlayer(p, btn, weapon, unlocked, solids, bounds, rules = RULES.aventura) {
   const c = CHARACTERS[p.ch], cab = CABROS[c.id], fly = cab.vuelo, out = { lv: 0, fire: -1, jump: 0, dash: false, bounce: false, land: false, spec: false, hyper: false, slam: false, bebe: false, trago: false, mofa: false, burla: false };
-  const raw = btn, pel = rules.propio ? cab.pelea : null, pressed = btn & ~p.pb, clavado = p.anc;
+  if (p.hs > 0) { p.hs--; p.mb |= btn & ~p.pb; p.pb = btn; return out; }
+  const raw = btn, pel = rules.propio ? cab.pelea : null, pressed = btn & ~p.pb | p.mb, clavado = p.anc;
+  p.mb = 0;
   for (let i = 0; i < 4; i++) p.fx[i] = Math.max(0, p.fx[i] - DT);
-  for (const k of ['cd', 'coy', 'buf', 'dcd', 'drop', 'stun', 'sd', 'anc', 'rev', 'vt', 'res']) p[k] = Math.max(0, p[k] - DT);
+  for (const k of ['cd', 'coy', 'buf', 'dcd', 'drop', 'stun', 'sd', 'anc', 'rev', 'vt', 'res', 'can', 'lz', 'sb']) p[k] = Math.max(0, p[k] - DT);
   if (unlocked.includes(weapon)) p.w = weapon;
   if (p.vt <= 0) p.vm = 1;
-  if (p.stun > 0) { btn = 0; p.anc = p.act = 0; } // un golpe corta el trago y la burla
+  if (p.stun > 0) { btn = 0; p.anc = p.act = p.can = p.lz = 0; } // un golpe corta el trago y la burla
   if (clavado > 0 && p.anc <= 0) { if (p.act === 1 || p.act === 4) { p.tn = Math.max(0, p.tn - 1); out.trago = true; } else if (p.act === 2) out.burla = true; p.act = 0; }
   if (rules.propio && p.anc <= 0 && p.gr && p.stun <= 0 && p.dash <= 0 && p.chg <= 0) {
     if ((pressed & BTN.SPEC) && (btn & BTN.D) && p.tn > 0) { p.anc = GESTO.trago; p.act = pel?.trago?.anda ? 4 : 1; out.bebe = true; }
@@ -67,7 +71,7 @@ export function stepPlayer(p, btn, weapon, unlocked, solids, bounds, rules = RUL
 
   const puede = !quieto, costo = lv => (lv > 0 && rules.carga ? rules.carga : c.spec.ki);
   if (puede && (pressed & BTN.DASH) && p.dcd <= 0 && p.stun <= 0 && p.ki >= COST.dash * c.kiCost) {
-    p.ki -= COST.dash * c.kiCost; p.dash = PHYS.dashTime; p.dcd = PHYS.dashCd; p.chg = 0; out.dash = true;
+    p.ki -= COST.dash * c.kiCost; p.dash = PHYS.dashTime; p.dcd = PHYS.dashCd; p.chg = 0; out.dash = true; if (p.can > 0) p.cd = 0;
   }
   if (p.dash > 0) {
     p.dash -= DT; p.vx = p.face * PHYS.dashSpeed; p.vy = 0;
@@ -82,6 +86,8 @@ export function stepPlayer(p, btn, weapon, unlocked, solids, bounds, rules = RUL
   if ((btn & BTN.D) && p.gr && p.one) { p.drop = 0.18; p.gr = 0; }
   if (puede && (pressed & BTN.JUMP)) p.buf = PHYS.buffer;
   const boost = c.jump * (p.fx[0] > 0 ? 1.4 : 1);
+  // Tras lanzar al rival, golpe o salto suben detrás de él
+  if (p.lz > 0 && p.gr && puede && (pressed & (BTN.JUMP | BTN.ATK))) { p.vy = -850; p.vx = p.face * 110; p.gr = 0; p.coy = 0; p.jmp = 1; p.cut = 0; p.buf = 0; p.lz = 0; p.cd = 0.1; p.can = 0; out.jump = 4; }
   if (p.buf > 0 && p.stun <= 0) {
     if (p.gr || p.coy > 0) { p.vy = -PHYS.jump * boost; p.buf = 0; p.coy = 0; p.gr = 0; p.jmp = 1; p.cut = 1; p.dash = 0; out.jump = 1; }
     else if (p.jmp < 2 && p.ki >= COST.doubleJump * c.kiCost) {
@@ -92,7 +98,13 @@ export function stepPlayer(p, btn, weapon, unlocked, solids, bounds, rules = RUL
   }
   // Especial: toque corto, el de siempre; manteniendo el botón se carga y sale al soltarlo. Un golpe o esquivar pierden la carga.
   // Lo que mueve al jugador se resuelve aquí para poder predecirlo.
+  if (rules.combo && (pressed & BTN.SPEC)) p.sb = 0.16;
   if (p.stun > 0 || p.blk || p.anc > 0) p.chg = 0;
+  else if (p.sb > 0 && p.can > 0) { // cancelar un golpe acertado
+    if ((btn & BTN.U) && p.ki >= HYPER_KI - 0.5) { p.ki = Math.max(0, p.ki - HYPER_KI + 0.5); out.spec = out.hyper = true; }
+    else if (p.cat === 1 && p.ki >= c.spec.ki) { p.ki -= c.spec.ki; out.spec = true; }
+    if (out.spec) p.chg = p.sb = p.can = p.cd = 0;
+  }
   else if ((pressed & BTN.SPEC) && p.sd <= 0) {
     if (rules.hyper && (btn & BTN.U) && p.ki >= HYPER_KI - 0.5) { p.chg = 0; p.ki = Math.max(0, p.ki - HYPER_KI + 0.5); out.spec = out.hyper = true; }
     else if (p.ki >= Math.min(c.spec.ki, costo(1))) p.chg = DT;
@@ -136,5 +148,5 @@ export function stepPlayer(p, btn, weapon, unlocked, solids, bounds, rules = RUL
 
 export function newPlayer(id, ch, x, y) {
   const hp = CHARACTERS[ch].hp;
-  return { id, ch, x, y, vx: 0, vy: 0, gr: 0, face: 1, jmp: 0, coy: 0, buf: 0, dash: 0, dcd: 0, drop: 0, wob: 0, ki: 100, cd: 0, stun: 0, w: 1, pb: 0, cut: 0, one: false, belt: 0, sd: 0, slam: 0, blk: 0, chg: 0, imp: 0, flt: 0, anc: 0, act: 0, tn: 0, rev: 0, vm: 1, vt: 0, res: 0, fx: [0, 0, 0, 0], hp, mx: hp, inv: 1.5, st: 0 };
+  return { id, ch, x, y, vx: 0, vy: 0, gr: 0, face: 1, jmp: 0, coy: 0, buf: 0, dash: 0, dcd: 0, drop: 0, wob: 0, ki: 100, cd: 0, stun: 0, w: 1, pb: 0, cut: 0, one: false, belt: 0, sd: 0, slam: 0, blk: 0, chg: 0, imp: 0, flt: 0, anc: 0, act: 0, tn: 0, rev: 0, vm: 1, vt: 0, res: 0, hs: 0, mb: 0, can: 0, cat: 0, lz: 0, sb: 0, fx: [0, 0, 0, 0], hp, mx: hp, inv: 1.5, st: 0 };
 }

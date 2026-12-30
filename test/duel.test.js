@@ -38,25 +38,38 @@ test('la cadena de tres golpes pide ritmo; mantener pulsado no encadena', () => 
   const h = mk(); fight(h, 400); run(h, 100, { 1: BTN.ATK });
   assert.deepEqual([...new Set(has(h, 'golpe').slice(1).map(e => e.k))], ['suelto']);
 });
-test('W + ataque lanza, en el aire se sigue el combo y S + ataque remata contra el suelo', () => {
+test('W + ataque lanza, otro golpe sube detrás, el combo aéreo se encadena solo y remata contra el suelo', () => {
   const s = mk(), [a, b] = fight(s); tick(s, { 1: BTN.U | BTN.ATK });
-  assert.equal(has(s, 'launch').length, 1); assert.ok(b.vy < -600); let top = b.y;
-  for (let i = 0; i < 40; i++) {
-    const near = Math.abs(a.y - b.y) < 70 && a.gr === 0;
-    tick(s, { 1: i < 14 ? BTN.JUMP : near && i % 4 < 2 ? BTN.ATK | (a.combo > 1 ? BTN.D : 0) : 0 }); top = Math.min(top, b.y);
-  }
-  assert.ok(top < 14 * 48 - 110); assert.ok(a.stats.maxCombo >= 3, `combo ${a.stats.maxCombo}`);
-  run(s, 40); assert.equal(has(s, 'rebota').length, 1);
+  assert.equal(has(s, 'launch').length, 1); assert.ok(b.vy < -600); assert.ok(a.hs > 5 && b.hs > 5, 'el lanzamiento para a los dos'); const y0 = a.y;
+  for (let i = 0; i < 110 && !has(s, 'rebota').length; i++) tick(s, { 1: i % 6 < 3 ? BTN.ATK : 0 });
+  assert.ok(has(s, 'jump').some(e => e.n === 4), 'sube detrás'); assert.ok(a.stats.maxCombo >= 5, `combo ${a.stats.maxCombo}`);
+  assert.ok(has(s, 'golpe').some(e => e.k === 'aire3') && has(s, 'golpe').some(e => e.k === 'remate'), has(s, 'golpe').map(e => e.k).join());
+  assert.equal(has(s, 'rebota').length, 1); assert.ok(b.vy < 0 && y0 > 0, 'rebota y se puede seguir');
 });
-test('el daño escala hasta el 25 % y el combo tiene salida garantizada', () => {
-  const s = mk(), [a, b] = fight(s), d = [];
+test('el parón guarda lo que pulsas y un golpe acertado se cancela en especial y en súper', () => {
+  const s = mk([5, 1]), [a, b] = fight(s, 60); a.ki = 50; tick(s, { 1: BTN.ATK }); assert.ok(a.hs > 0 && a.can > 0); const x = b.x;
+  tick(s, { 1: BTN.SPEC }); assert.equal(b.x, x); assert.equal(has(s, 'spec').length, 0); run(s, 8); assert.equal(has(s, 'spec').length, 1, 'sale al soltarse el parón');
+  a.ki = 100; s.normal = null; s.con({}, () => s.strike(a, b, 10, 50, 0)); assert.equal(a.cat, 2); const h = b.hp;
+  tick(s, { 1: BTN.U | BTN.SPEC }); run(s, 14); assert.ok(has(s, 'spec').some(e => e.h)); assert.ok(s.pausa > 10 && b.hs > 0, 'todo se para con el súper'); const t = s.until - s.tick;
+  run(s, 5); assert.equal(s.until - s.tick, t, 'el reloj también'); run(s, 120); assert.ok(b.hp < h); assert.ok(a.pb === 0);
+});
+test('rebote en la pared una vez por combo, choque de proyectiles y ayuda del compañero', () => {
+  const s = mk(), [a, b] = fight(s); b.x = 1180; a.x = 1120; b.stun = 0.8; b.mur = 1; b.vx = 700; a.combo = 1; run(s, 12);
+  assert.equal(has(s, 'muro').length, 1); assert.ok(b.vx < 0);
+  const t = mk(), [c, d] = fight(t, 200); t.colega(c); assert.ok(c.as > 12); run(t, 70); assert.equal(has(t, 'colega').length, 1); assert.ok(c.stats.maxCombo >= 3 && d.hp < d.mx);
+  t.colega(c); run(t, 1); assert.equal(has(t, 'colega').length, 1, 'hay que esperar');
+  const u = mk(), [e] = fight(u, 300), base = { k: 'nota', t: 0, g: 0, hits: {}, vx: 0, vy: 0, r: 12, life: 1, dmg: 5, kx: 0, ky: 0 }; u.players.get(1).inv = u.players.get(2).inv = 2;
+  u.shots.push({ ...base, id: 901, own: 1, x: e.x + 150, y: e.y - 200, vx: 60 }, { ...base, id: 902, own: 2, x: e.x + 160, y: e.y - 200, vx: -60 }); run(u, 3); assert.equal(has(u, 'choque').length, 1);
+});
+test('el daño escala hasta el mínimo y el combo tiene salida garantizada', () => {
+  const s = mk(), [a, b] = fight(s), d = []; b.hp = b.mx = 900;
   for (let i = 0; i < DUELO.topeGolpes; i++) { const hp = b.hp; s.strike(a, b, 40, 10, 0); d.push(hp - b.hp); }
-  assert.ok(d[9] < d[0] * 0.3 && d[9] >= d[0] * 0.2, d.join()); assert.ok(b.inv > 0.9); assert.equal(a.combo, 0);
+  assert.ok(d.at(-1) < d[0] * 0.25 && d.at(-1) >= d[0] * 0.15, d.join()); assert.ok(b.inv > 0.9); assert.equal(a.combo, 0);
   const hp = b.hp; s.strike(a, b, 40, 10, 0); assert.equal(b.hp, hp);
   // También por tiempo
   const t = mk(), [c, e] = fight(t); let i = 0;
-  for (; i < 300 && !has(t, 'salida').length; i++) { if (i % 24 === 0) t.strike(c, e, 1, 10, 0); tick(t); }
-  assert.ok(has(t, 'salida').length === 1 && i < 200);
+  for (; i < 900 && !has(t, 'salida').length; i++) { if (i % 24 === 0) t.strike(c, e, 1, 10, 0); tick(t); }
+  assert.ok(has(t, 'salida').length === 1 && i < 60 * 7.5);
 });
 test('el Ki sube al golpear y al recibir, y el súper gasta la barra', () => {
   const s = mk(), [a, b] = fight(s), ka = a.ki, kb = b.ki; s.strike(a, b, 24, 100, 0); assert.ok(a.ki > ka && b.ki > kb);
@@ -103,7 +116,7 @@ test('quien entra tarde va a la cola', () => {
 });
 test('forma de la instantánea y escenarios', () => {
   const s = mk([0, 1, 2, 3, 4]); assert.equal(s.players.size, MAX_PLAYERS); run(s, 5); const n = s.snapshot();
-  assert.deepEqual(Object.keys(n.p[0].u).sort(), ['act', 'combo', 'e', 'sub', 'tr', 'wins']);
+  assert.deepEqual(Object.keys(n.p[0].u).sort(), ['act', 'as', 'combo', 'e', 'sub', 'tr', 'wins']);
   assert.deepEqual(Object.keys(n.v).sort(), ['a', 'b', 'cd', 'phase', 'queue', 'round', 'score', 't', 'winR']);
   assert.deepEqual(STAGES.map(q => q.world), [0, 1, 2]); for (const q of STAGES) assert.equal(stageLevel(q.id).id, q.id);
 });

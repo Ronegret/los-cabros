@@ -66,7 +66,7 @@ export class Sim {
       const [seq, btn, w] = it;
       if (!Number.isInteger(seq) || !Number.isInteger(btn) || !Number.isInteger(w)) continue;
       const last = p.queue.length ? p.queue[p.queue.length - 1][0] : p.ack;
-      if (seq > last && p.queue.length < 60) p.queue.push([seq, btn & 511, w]);
+      if (seq > last && p.queue.length < 60) p.queue.push([seq, btn & 1023, w]);
     }
   }
 
@@ -91,7 +91,7 @@ export class Sim {
   // Deja a cero todo lo que no debe pasar de una vida o de una ronda a la siguiente
   limpia(p) {
     const P = this.pel(p);
-    Object.assign(p, { anc: 0, act: 0, rev: 0, vm: 1, vt: 0, res: 0, tn: P?.trago ? P.trago.n || 1 : 0, tr: 0, arm: 0, flojo: 0, noAt: 0, mach: 0, paso: 0, pasoT: -99, z: {} });
+    Object.assign(p, { anc: 0, act: 0, rev: 0, vm: 1, vt: 0, res: 0, hs: 0, mb: 0, can: 0, lz: 0, sb: 0, tn: P?.trago ? P.trago.n || 1 : 0, tr: 0, arm: 0, flojo: 0, noAt: 0, mach: 0, paso: 0, pasoT: -99, z: {} });
     this.shots = this.shots.filter(s => s.own !== p.id || !s.suyo);
   }
   // Golpes con trato especial: { multi } forma parte de una ráfaga, { agarre } no se puede bloquear
@@ -177,10 +177,11 @@ export class Sim {
   advance(p, btn, w, b) {
     const P = this.pel(p);
     if (p.chg > 0) { if ((btn & BTN.ATK) && !(p.pb & BTN.ATK)) p.mach = Math.min(8, (p.mach || 0) + 1); } else p.mach = 0;
-    const mach = p.mach, out = stepPlayer(p, btn, w, this.weapons, this.level.solids, b, this.rules);
+    const mach = p.mach, parado = p.hs > 0, out = stepPlayer(p, btn, w, this.weapons, this.level.solids, b, this.rules);
+    if (parado) return;
     if (out.jump || out.dash || out.bounce) this.ev(out.dash ? 'dash' : out.bounce ? 'bounce' : 'jump', { p: p.id, x: r1(p.x), y: r1(p.y), n: out.jump });
     if (out.fire >= 0) this.fire(p, out.fire, btn);
-    if (out.spec) { p.fz = out.lv; this.ev('spec', { p: p.id, h: out.hyper ? 1 : 0, lv: Math.round(out.lv * 100) / 100, x: r1(p.x), y: r1(p.y) }); if (P) { if (out.hyper) { p.inv = Math.max(p.inv, 0.35); P.super(this, p, btn); } else if (out.lv > 0) P.cargado(this, p, btn, out.lv, mach); else P.especial(this, p, btn); } else if (out.hyper) hyper(this, p, btn); else if (out.lv > 0) CABROS[CHARACTERS[p.ch].id].lanza(this, p, btn, out.lv); else special(this, p, btn); }
+    if (out.spec) { p.fz = out.lv; this.ev('spec', { p: p.id, h: out.hyper ? 1 : 0, lv: Math.round(out.lv * 100) / 100, x: r1(p.x), y: r1(p.y) }); if (P) { if (out.hyper) { p.inv = Math.max(p.inv, 0.35); if (this.cine) this.cine(p, () => P.super(this, p, btn)); else P.super(this, p, btn); } else if (out.lv > 0) P.cargado(this, p, btn, out.lv, mach); else P.especial(this, p, btn); } else if (out.hyper) hyper(this, p, btn); else if (out.lv > 0) CABROS[CHARACTERS[p.ch].id].lanza(this, p, btn, out.lv); else special(this, p, btn); }
     if (out.bebe) this.ev('bebe', { p: p.id });
     if (out.trago) this.bebe(p);
     if (out.mofa) this.ev('say', { p: p.id, b: 1, s: P?.frase || CHARACTERS[p.ch].lines[0] });
