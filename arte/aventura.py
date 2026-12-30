@@ -2,7 +2,7 @@
 import json,subprocess,sys,os,io,pathlib
 from PIL import Image
 R=pathlib.Path(__file__).resolve().parent;SAL=R.parent/'client/assets/aventura';TMP=pathlib.Path(os.environ.get('TMP_ARTE','/tmp/arte-aventura'));TMP.mkdir(parents=True,exist_ok=True);SAL.mkdir(parents=True,exist_ok=True)
-sys.path.insert(0,str(R));QUE=sys.argv[1:] or ['bichos','costa','feriantes','calle','poligono','paseo','feria']
+sys.path.insert(0,str(R));QUE=sys.argv[1:] or ['bichos','costa','feriantes','calle','poligono','paseo','feria','mapa']
 font=(R.parent/'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2').resolve()
 def pinta(D): # D: {nombre: (ancho px, alto px, svg)}
     L=[{'n':n,'w':w,'h':h} for n,(w,h,s) in D.items()]
@@ -36,3 +36,4 @@ if 'paseo' in QUE:from paseo_calle import C;L|=C
 if 'feria' in QUE:from feria_calle import C;L|=C
 if L:
     for n,q in pinta(L).items():q.save(SAL/f'{n}.webp',quality=86,method=6);print(n,q.size,(SAL/f'{n}.webp').stat().st_size//1000,'KB')
+if 'mapa' in QUE:import aventura_mapa as MP;MP.monta(pinta(MP.C)) # el último, porque usa los edificios ya dibujados

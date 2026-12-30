@@ -12,6 +12,7 @@ import { Cabro, Suelto, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon } from '
 import { Mundo, preload as cargaMundo } from './mundo.js';
 import { Marca } from './marca.js';
 import { MUNDOS } from './mundos.js';
+import { apuntaPrueba } from './mapa.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`, AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], ORO = [0xe07a0c, 0xffcd46, 0xfff6c8];
@@ -79,7 +80,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'ola': if (e.k > 1) { this.ui.big('¡VIENEN MÁS!', 700); sfx('weapon'); } break;
       case 'sigue': this.ui.big(this.E.limpia, 900); this.marca.ve(true); this.time.delayedCall(4200, () => this.marca?.ve(false)); sfx('win', 1.2, 0.5); break;
       case 'punto': this.mundo.punto(e.k); this.rotulo(x, -120, '¡A SALVO!', '#ffcd46'); X.destello(x + 12, -90, 150, ORO); sfx('check'); break;
-      case 'gana': this.gana(); break;
+      case 'gana': if (window.__ETAPA__) apuntaPrueba(this.levelId, s.n / 60); this.gana(); break;
       case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs?.length && cerca && Math.abs(v.x - this.cam.x) < 400) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, yo ? 0.45 : 0.22); break; }
       case 'da': this.impacto(e, x, y, v, b, yo); break;
       case 'dale': this.recibe(e, x, y, v, yo); break;

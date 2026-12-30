@@ -4,10 +4,10 @@ import { ahora } from './decorado.js';
 
 const ent = Math.trunc;
 export const ENCARGOS = {
-  megafonos: { titulo: '¡CALLA LOS MEGÁFONOS!', txt: 'Megáfonos', pide: z => z.reto.xs.length },
-  camion: { titulo: '¡CARGA EL CAMIÓN!', txt: 'Bultos', pide: (z, n) => 4 + n * 2 },
-  marea: { titulo: '¡QUE SUBE LA MAREA!', txt: 'Olas aguantadas', pide: () => 4 },
-  baile: { titulo: '¡CONCURSO DE BAILE!', txt: 'Pasos', pide: (z, n) => 9 + n * 4 },
+  megafonos: { titulo: '¡CALLA LOS MEGÁFONOS!', txt: 'Megáfonos', corto: 'Romper los megáfonos', pide: z => z.reto.xs.length },
+  camion: { titulo: '¡CARGA EL CAMIÓN!', txt: 'Bultos', corto: 'Cargar el camión', pide: (z, n) => 4 + n * 2 },
+  marea: { titulo: '¡QUE SUBE LA MAREA!', txt: 'Olas aguantadas', corto: 'Aguantar la marea', pide: () => 4 },
+  baile: { titulo: '¡CONCURSO DE BAILE!', txt: 'Pasos', corto: 'Ganar el concurso de baile', pide: (z, n) => 9 + n * 4 },
 };
 export const pide = (s, z) => ENCARGOS[z.reto.k].pide(z, Math.max(1, s.a.length));
 // La marea: avisa, sube, se queda y baja
