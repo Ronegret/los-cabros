@@ -3,5 +3,6 @@ import rodrigo from './anim-rodrigo.js';
 import charles from './anim-charles.js';
 import tono from './anim-tono.js';
 import { LISTOS } from '../../../shared/lucha/golpes.js';
-const TODOS = { rodrigo, charles, tono };
+import { figurin, NUEVE } from './nueve/clips.js';
+const TODOS = { rodrigo, charles, tono, ...Object.fromEntries(NUEVE.map((id, i) => [id, i % 2 ? figurin('charles', charles) : figurin('rodrigo', rodrigo)])) };
 export const ANIM = Object.fromEntries(Object.keys(LISTOS).map(id => [id, TODOS[id]])); // los provisionales no se cargan

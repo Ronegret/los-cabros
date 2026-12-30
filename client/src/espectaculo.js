@@ -47,15 +47,15 @@ export const PODERES = {
     const g = [-1, 1].map(d => X.obj('luis_chupito', b.x + d * 330, b.y - 105, 200)); await Promise.all(g.map((o, i) => X.a(o, { x: b.x + (i ? 58 : -58), angle: i ? -14 : 14 }, 250, 'Quad.in'))); X.pixeles(b.x, b.y - 150, 60, [0xffd040, 0xff5a4a, 0x4ac0ff, 0x8aff6a]); X.destello(b.x, b.y - 150, 500); X.columna(b.x, b.y, 330, 130, 800); X.grieta(b.x, b.y, 300); da(3); await X.t(420); g.forEach(o => X.a(o, { alpha: 0 }, 200).then(() => o.destroy())); await X.t(300); } },
   isa: { n: 'LOS OTROS SIETE', c: [0xe02080, 0xff80b8, 0xffeaf4], s: [0xff1a7a, 0xff8ac0, 0xffffff], tiro: 'isa_gato_naranja', mot: 'isa_pata', async acto(X, a, b, da) {
     X.aura(a, X.s, 2700, 1.2); a.clip?.('burla'); await X.t(200); for (let i = 0; i < 7; i++) { const d = i % 2 ? -a.face : a.face, o = X.obj(i % 2 ? 'isa_gato_negro' : 'isa_gato_naranja', b.x - d * 260, b.y - az(40, 100), 80); o.setFlipX(d < 0); X.a(o, { x: b.x + d * 280, y: b.y - az(30, 130) }, 300).then(() => o.destroy()); X.t(130).then(() => { for (const k of [-16, 0, 16]) X.arco(b.x + k, b.y - 50 + k, .8 * d, 110, d); da(1); }); await X.t(125); } await X.t(230);
-    const p = X.obj('isa_pata', b.x, b.y - 600, 300); p.setFlipY(true); X.sombra(b.x, b.y, 300, 300); await X.t(150); await X.a(p, { y: b.y - 130 }, 170, 'Quad.in'); X.grieta(b.x, b.y, 380); X.onda(b.x, b.y, 260, 420, .3); da(3); await X.t(480); X.a(p, { y: b.y - 600 }, 260, 'Quad.in').then(() => p.destroy()); await X.t(260); } },
+    const p = X.obj('isa_pata', b.x, b.y - 600, 300); X.sombra(b.x, b.y, 300, 300); await X.t(150); await X.a(p, { y: b.y - 130 }, 170, 'Quad.in'); X.grieta(b.x, b.y, 380); X.onda(b.x, b.y, 260, 420, .3); da(3); await X.t(480); X.a(p, { y: b.y - 600 }, 260, 'Quad.in').then(() => p.destroy()); await X.t(260); } },
   jano: { n: 'PUNTO DE PARTIDO', c: [0x4aa800, 0xb6f030, 0xfbffd0], s: [0xff6a00, 0xc8ff30, 0xffffe0], tiro: 'jano_pelota', mot: 'jano_pelota', async acto(X, a, b, da) {
     X.aura(a, X.s, 2700, 1.2); a.clip?.('golpe'); const o = X.obj('jano_pelota', a.x + a.face * 30, a.y - 70, 26), l = X.sigueLuz(o, X.c, .6), R = [[1, -150], [-1, -30], [.4, -230], [1, -60], [-1, -170], [.2, -20], [1, -210]];
     for (const [dx, dy] of R) { X.traza(o, 90); await X.a(o, { x: b.x + az(-8, 8), y: b.y - az(35, 75) }, 62); X.estrella(o.x, o.y, 120); da(1); X.traza(o, 90); await X.a(o, { x: b.x + dx * 170, y: b.y + dy }, 72); X.onda(o.x, o.y, 34, 180); }
     await X.a(o, { x: a.x + a.face * 26, y: a.y - 150 }, 200, 'Quad.out'); a.clip?.('golpe'); const r = X.obj('jano_raqueta', a.x - a.face * 10, a.y - 120, 170); r.setAlpha(.9).setFlipX(a.face < 0); X.a(r, { angle: 110 * a.face, x: a.x + a.face * 50 }, 170).then(() => X.a(r, { alpha: 0 }, 150)).then(() => r.destroy()); await X.t(110); l(); o.destroy();
-    X.haz(a.x + a.face * 50, a.y - 70, a.face, 460, 96, 640); const f = X.obj('jano_pelota_fuego', a.x + a.face * 60, a.y - 70, 90); f.setFlipX(a.face > 0); await X.a(f, { x: b.x, y: b.y - 55 }, 90); f.destroy(); X.grieta(b.x, b.y, 280); X.columna(b.x, b.y, 280, 90, 600); da(3); await X.t(620); } },
+    X.haz(a.x + a.face * 50, a.y - 70, a.face, 460, 96, 640); const f = X.obj('jano_pelota_fuego', a.x + a.face * 60, a.y - 70, 90); f.setFlipX(a.face < 0); await X.a(f, { x: b.x, y: b.y - 55 }, 90); f.destroy(); X.grieta(b.x, b.y, 280); X.columna(b.x, b.y, 280, 90, 600); da(3); await X.t(620); } },
   peter: { n: 'SIESTA', c: [0x0a8ad0, 0x50dcff, 0xecffff], s: [0x0060e0, 0x40e8ff, 0xffffff], tiro: 'peter_dentadura', mot: 'peter_muela', async acto(X, a, b, da) {
     X.rotuloMundo('Z Z Z', a.x + 20, a.y - 120, 0xffffff); a.tumba?.(true); await X.t(620); X.destello(a.x, a.y - 60, 300); a.tumba?.(false); X.aura(a, X.s, 2300, 1.4); a.clip?.('embiste');
-    const t = X.obj('peter_torno_gigante', a.x + a.face * 60, a.y - 58, 130); t.setFlipX(a.face > 0); X.haz(a.x + a.face * 90, a.y - 56, a.face, 380, 60, 1050); X.a(t, { x: b.x - a.face * 70 }, 260); for (let i = 0; i < 8; i++) { X.onda(b.x - a.face * az(0, 60), b.y - 55, 60, 200, 1.6); X.rayo(t.x, t.y, b.x + az(-40, 40), b.y - az(10, 100), 3); da(1); await X.t(105); }
+    const t = X.obj('peter_torno_gigante', a.x + a.face * 60, a.y - 58, 130); t.setFlipX(a.face < 0); X.haz(a.x + a.face * 90, a.y - 56, a.face, 380, 60, 1050); X.a(t, { x: b.x - a.face * 70 }, 260); for (let i = 0; i < 8; i++) { X.onda(b.x - a.face * az(0, 60), b.y - 55, 60, 200, 1.6); X.rayo(t.x, t.y, b.x + az(-40, 40), b.y - az(10, 100), 3); da(1); await X.t(105); }
     const m = X.obj('peter_dentadura', b.x, b.y - 330, 230); await X.a(m, { y: b.y - 90 }, 190, 'Quad.in'); X.columna(b.x, b.y, 330, 120, 700); X.grieta(b.x, b.y, 300); da(3); await X.t(450); for (const o of [m, t]) X.a(o, { alpha: 0 }, 180).then(() => o.destroy()); await X.t(260); } },
   sammy: { n: 'RUEDA DE CASINO', c: [0xe01020, 0xff7040, 0xfff0c0], s: [0xff1030, 0xffb020, 0xfffbd8], tiro: 'sammy_maracas', mot: 'sammy_maracas', async acto(X, a, b, da) {
     X.aura(a, X.s, 2800, 1.2); const x0 = a.x, y0 = a.y; let n = 0; const j = X.obj('sammy_jarra', a.x, a.y - 80, 34);
@@ -66,16 +66,16 @@ export const PODERES = {
 const OBJETOS = {
   rodrigo: ['rodrigo_lata', 'rodrigo_lata_rota', 'rodrigo_pesa', 'rodrigo_pesa_rojo', 'rodrigo_petaca'],
   charles: ['charles_lata', 'charles_mando', 'charles_pausa'],
-  migue: ['migue_notas', 'migue_sombrero'],
-  polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_ventanas'],
+  migue: ['migue_notas', 'migue_onda', 'migue_sombrero'],
+  polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_reves', 'polonio_ventanas'],
   tono: ['tono_bloques', 'tono_cochecito', 'tono_humo', 'tono_patito', 'tono_unicornio'],
   vegano: ['vegano_berenjena', 'vegano_calabaza', 'vegano_lechuga'],
   carreno: ['carreno_electrodos', 'carreno_movil'],
   luis: ['luis_chupito', 'luis_chupito_fuego'],
-  isa: ['isa_gato_naranja', 'isa_gato_negro', 'isa_pata'],
+  isa: ['isa_gato_gordo', 'isa_gato_naranja', 'isa_gato_negro', 'isa_pata'],
   jano: ['jano_pelota', 'jano_pelota_fuego', 'jano_raqueta'],
-  peter: ['peter_dentadura', 'peter_muela', 'peter_torno_gigante'],
-  sammy: ['sammy_jarra', 'sammy_maracas'],
+  peter: ['peter_charco', 'peter_dentadura', 'peter_jeringa', 'peter_muela', 'peter_pasta', 'peter_torno', 'peter_torno_gigante'],
+  sammy: ['migue_notas', 'sammy_jarra', 'sammy_maracas', 'sammy_onda'],
 };
 export const COSAS_TEX = ['cosa_platano', 'cosa_cascara', 'cosa_barril', 'cosa_vino', 'cosa_sorpresa', 'cosa_botella', 'cosa_taburete', 'cosa_jamon', 'cosa_bocata', 'cosa_tabla', 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_unicornio', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_cristal', 'jarra_espuma'];
 export const TODOS = Object.keys(PODERES);

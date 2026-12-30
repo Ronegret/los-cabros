@@ -2,13 +2,14 @@
 // a (gana) y b (pierde) son Vistas en modo suelto, como en los actos del súper. X es el Espectaculo.
 // o: { son(nombre, tono), sacude(k), foco(v|null, zoom), anima(segundos), nombre(id) }. Todas son opcionales.
 import { sfx } from '../audio.js';
+import { REMATES } from './nueve/index.js';
 const Phaser = window.Phaser, PI = Math.PI, INK = 0x240f08, az = (a, b) => a + Math.random() * (b - a), calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ORO = [0xe88c14, 0xffcd46, 0xfffaeb], TINTO = [0x7c1638, 0xb3284f, 0xff9db4];
 export const COSAS = ['platano', 'cascara', 'barril', 'vino', 'sorpresa', 'botella', 'jamon', 'taburete', 'bocata', 'tabla'].map(n => 'cosa_' + n);
 const PIEZAS = [...COSAS, 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_unicornio', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_espuma', 'jarra_cristal'];
 // url: función que da la dirección de poderes/obj/<nombre>.webp
 export const preload = (g, url) => { for (const k of PIEZAS) if (!g.textures.exists('o_' + k)) g.load.image('o_' + k, url(`poderes/obj/${k}.webp`)); };
-export const TITULO = { rodrigo: 'LA ÚLTIMA RONDA', charles: 'PARTIDA BORRADA', tono: 'SIESTA ETERNA' };
+export const TITULO = { rodrigo: 'LA ÚLTIMA RONDA', charles: 'PARTIDA BORRADA', tono: 'SIESTA ETERNA', ...Object.fromEntries(Object.entries(REMATES).map(([k, r]) => [k, r.titulo])) };
 // Baile de cada uno, un gesto por tiempo: [clip, dibujo, espejo, salto]. Solo con dibujos que ya existen
 const BAILE = {
   rodrigo: [['gancho', 1, 0, 1], ['cubrebajo', 0, 0, 0], ['gancho', 1, 1, 1], ['cubrebajo', 0, 1, 0], ['patadagiro', 0, 0, 0], ['patadagiro', 1, 0, 1], ['patadafrontal', 1, 0, 0], ['directo', 1, 1, 1]],
@@ -51,7 +52,7 @@ export class Cabrotiti {
   // ---------- Remates ----------
   async remate(a, b) {
     const X = this.X; this.para = false; this.jarra?.fin(); X.colores(a.id); X.e = X.s; a.suelto = b.suelto = true; a.y = b.y = 0; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; this.k0 = b.k; this.a = a; this.b = b;
-    X.ui.blanco(150, 0xffffff, 0.8); this.o.son('hyper'); this.o.anima(9); this.cartel(TITULO[a.id] || 'CABROTITI', 1000, 0.29, 9); await (this[a.id] ? this[a.id](a, b) : this.rodrigo(a, b)); X.e = X.c; this.fin = true;
+    X.ui.blanco(150, 0xffffff, 0.8); this.o.son('hyper'); this.o.anima(9); this.cartel(TITULO[a.id] || 'CABROTITI', 1000, 0.29, 9); await (REMATES[a.id] ? REMATES[a.id].remate(this, X, a, b) : this[a.id] ? this[a.id](a, b) : this.rodrigo(a, b)); X.e = X.c; this.fin = true;
   }
   // La última ronda: gancho al techo, barril abajo, espera con la lata en la mano y el rival cae de cabeza dentro
   async rodrigo(a, b) {
@@ -100,7 +101,7 @@ export class Cabrotiti {
 }
 
 // ---------- Lo que llama la escena del duelo ----------
-const nombres = { rodrigo: 'Rodrigo', charles: 'Charles', tono: 'Toño' };
+const nombres = { rodrigo: 'Rodrigo', charles: 'Charles', tono: 'Toño', migue: 'Migue', polonio: 'Polonio', vegano: 'El Vegano', carreno: 'El Carreño', luis: 'Luis', isa: 'Isa', jano: 'Jano', peter: 'Peter', sammy: 'Sammy' };
 const pega = (g, extra = {}) => ({ son: (n, t = 1) => sfx(n, t), sacude: k => g.sacude?.(k), anima: s => { if (g.bar) g.bar.animo = Math.max(g.bar.animo || 0, s); }, nombre: id => nombres[id] || id, ...extra });
 const tactil = matchMedia('(pointer: coarse)').matches;
 // «¡Hazle un CABROTITI!» y la jarra que se vacía en ms. mio: juega aquí el que gana, y se le dice qué pulsar
@@ -117,7 +118,7 @@ export async function cabrotiti(g, a, b, extra) {
 const B = 0.468, COL = [0xff4f7b, 0xffd21f, 0x3aa8ff, 0x46e06a];
 // El baile, un gesto por tiempo. Las luces y el confeti salen solos y se quitan cuando deja de llamarse
 export function baila(v, t) {
-  const P = BAILE[v.id] || BAILE.otro, q = t / B, n = Math.floor(q), k = q % 1, [c0, m, esp, sal] = P[n % P.length], c = v.A.clips[c0] ? c0 : 'reposo', L = v.A.clips[c].f.length;
+  const P = BAILE[v.id] || REMATES[v.id]?.baile || BAILE.otro, q = t / B, n = Math.floor(q), k = q % 1, [c0, m, esp, sal] = P[n % P.length], c = v.A.clips[c0] ? c0 : 'reposo', L = v.A.clips[c].f.length;
   v.pon(c, (Math.min(m, L - 1) + 0.5) / L); v.giro = esp ? -1 : 1; v.bote = sal ? Math.sin(k * PI) * 20 : 0; v.sq = (sal ? -0.12 : 0.15) * Math.exp(-k * B * 13); v.ang = calma ? 0 : Math.sin(q * PI) * 0.07;
   const f = v.fiesta?.luz.active ? v.fiesta : (v.fiesta = fiesta(v)); f.t = t; f.visto = v.g.time.now; if (f.n !== n) { f.n = n; if (!sal) v.g.X.humo(v.x + az(-20, 20), -3, 16, 0xe8d8cc); }
 }
