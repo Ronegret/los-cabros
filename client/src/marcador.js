@@ -41,7 +41,7 @@ export function pintaDuelo(mk, s) {
     const p = s.p.find(q => q.id === id), j = mk.querySelector(`[data-j="${id}"]`); if (!p || !j) continue;
     const hp = p.hp / p.mx, d = mk.querySelector(`[data-l="${id}"]`), k = mk.querySelector(`[data-k2="${id}"]`);
     x(j.querySelector('.pierde'), (p.u.sub || p.hp) / p.mx); x(j.querySelector('.birra'), hp); j.querySelector('.espuma').style.left = `${hp * 100}%`; j.classList.toggle('poca', hp < 0.25);
-    if (d.v !== p.u.wins) { d.v = p.u.wins; d.querySelector('.rondas').innerHTML = chapas(p.u.wins, 2); }
+    if (d.v !== p.u.wins) { d.v = p.u.wins; d.querySelector('.rondas').innerHTML = chapas(p.u.wins, v.m || 2); }
     x(k.firstChild, p.m[13] / KI_MAX); k.classList.toggle('lleno', p.m[13] >= 99.5); trago(d.querySelector('.trg'), { ch: +d.dataset.ch }, p);
   }
 }
@@ -74,8 +74,8 @@ function datos(R) {
 export function final(R, host) {
   const D = datos(R), g = D.gana, c = g && cid(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid);
   const tit = c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>';
-  return `<div class="mk final${R.rows.length > 4 ? ' n5' : ''}" style="--k:${c ? COLOR[c] : '#3a2a4a'}"><i class="rayos"></i><div class="escena">
-    <div class="gan">${tit}${c ? `<img class="pj" src="${gano(R.mode, c)}" alt="">` : ''}${g && !g.bot && g.name !== CHARACTERS[g.ch].name ? `<p>${esc(g.name)}</p>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}</div>
+  return `<div class="mk final${R.rows.length > 3 ? ' n5' : ''}" style="--k:${c ? COLOR[c] : '#3a2a4a'}"><i class="rayos"></i><div class="escena">
+    <div class="gan">${tit}${c ? `<img class="pj" src="${gano(R.mode, c)}" alt="">` : ''}${g && !g.bot && g.name !== CHARACTERS[g.ch].name ? `<p>${esc(g.name)}</p>` : ''}${g && MODES[R.mode].torneo ? '<p class="campeon cx">Campeón del torneo</p>' : ''}${premio && !MODES[R.mode].torneo ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}</div>
     <div class="tique"><h4>LA CUENTA</h4><p class="donde">${esc(D.sub)}</p>${D.filas.map(m => `<div class="f"><img src="${cara(cid(m))}" alt=""><span><b>${esc(nom(m))}</b>${linea(m)}</span><span class="eu">${Math.round(m.paga || 0)} €</span></div>`).join('')}<div class="tot"><span>TOTAL</span><span>${D.total} €</span></div>${D.paga ? `<div class="sello cae">PAGA ${esc(nom(D.paga)).toUpperCase()}</div>` : ''}</div></div>
     <div class="bajo">${host ? '<button class="btn pri gor" data-k="otra">Revancha</button>' : ''}<button class="btn" data-k="foto">Guardar foto</button>${host ? '<button class="btn" data-k="lobby">Volver al lobby</button><button class="btn" data-k="modalidad">Otro modo</button>' : '<span class="nota">El anfitrión decide qué viene ahora</span>'}</div></div>`;
 }

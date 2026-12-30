@@ -13,6 +13,7 @@ const CARTEL = {
   duelo: { who: [['migue', 'attack'], ['sammy', 'attack']], tag: 'Uno contra uno', txt: 'Combos, bloqueo y golpe final', n: '2 a 5, por turnos' },
   lucha: { who: [['rodrigo', 'attack'], ['charles', 'attack']], tag: 'Rodrigo contra Charles', txt: 'La pelea rehecha desde cero', n: '2, los demás miran' },
   parejas: { who: [['charles', 'special'], ['rodrigo', 'special']], tag: 'Con relevo y ayuda', txt: 'Dos cabros por equipo, y el que descansa se recupera', n: '2, los demás miran' },
+  torneo: { who: [['rodrigo', 'win'], ['charles', 'win']], tag: 'Cuadro y campeón', txt: 'Duelos seguidos con sorteo, eliminatorias y final', n: '3 a 5' },
   aventura: { who: [['vegano', 'jump'], ['luis', 'win'], ['isa', 'special']], tag: 'Todos juntos', txt: '9 niveles, 3 jefes y 7 cabros por desbloquear', n: '1 a 5' },
 };
 const MAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>';

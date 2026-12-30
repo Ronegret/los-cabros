@@ -39,7 +39,7 @@ export class UI {
   // ---------- Partida ----------
   game(on, mode) {
     const L = esLucha(mode); this.mode = L ? 'duelo' : mode; document.body.dataset.modo = L ? 'lucha' : mode || ''; input.sinColega = L; input.parejas = mode === 'parejas'; this.versus = mode !== 'aventura'; this.scr.onclick = null; if (on) { this.scr.innerHTML = ''; this.view = 'game'; this.layer(); }
-    this.hudEl.hidden = !on; this.hudEl.classList.toggle('pelea', this.mode !== 'aventura'); this.touch.classList.toggle('si', !!on); input.active = !!on; this.paused = false; limpia(); if (!on) { input.yo = null; return; } input.modo = this.mode; input.onSinKi = () => this.noKi();
+    this.hudEl.hidden = !on; this.hudEl.classList.remove('acabado'); this.hudEl.classList.toggle('pelea', this.mode !== 'aventura'); this.touch.classList.toggle('si', !!on); input.active = !!on; this.paused = false; limpia(); if (!on) { input.yo = null; return; } input.modo = this.mode; input.onSinKi = () => this.noKi();
     this.cache = {}; this.hudEl.innerHTML = `<div class="golpeado"></div><div class="hyper"><img alt=""><b class="cx"></b></div><div class="marcador"></div><div class="feed"></div><div class="toast"><b class="cx"></b><span></span></div><div class="impacto"></div><div class="big cx"></div><div class="combo cx"></div><div class="dcha"><span class="chapas cx"></span><button class="ico" aria-label="Pausa">${I.pausa}</button></div>`;
     this.hudEl.querySelector('.ico').onclick = () => this.pause(); chuleta(this); giraMovil(this);
   }
@@ -98,7 +98,7 @@ export class UI {
   result(R, pid) {
     this.view = 'result'; input.active = false; this.touch.classList.remove('si'); const host = this.r.host === pid, V = R.mode !== 'aventura', win = V && R.rows.find(r => r.pid === R.winner), nm = r => esc(r.name), n = v => Math.round(v || 0);
     const cols = R.mode !== 'arena' && V ? [['Combates', 'wins'], ['Rondas', 'rounds'], ['Mejor combo', 'maxCombo'], ['Daño', 'dmg']] : R.mode === 'arena' ? [['KO', 'kills'], ['Caídas', 'deaths'], ['Daño', 'dmg', 1]] : [['Bajas', 'kills'], ['Daño', 'dmg'], ['Copas', 'drinks'], ['Caídas', 'deaths', 1]];
-    if (V) { this.top.innerHTML = final(R, host); this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => (b.dataset.k === 'foto' ? foto(R) : this.act({ otra: 'empezar' }[b.dataset.k] || b.dataset.k, R.level)))); return; }
+    if (V) { this.hudEl.classList.add('acabado'); this.top.innerHTML = final(R, host); this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => (b.dataset.k === 'foto' ? foto(R) : this.act({ otra: 'empezar' }[b.dataset.k] || b.dataset.k, R.level)))); return; }
     this.layer(`<h2 class="cx">${V ? (win ? `Gana ${nm(win)}` : 'Empate') : `${R.level} superado`}</h2>${V ? '' : `<p>Tiempo: ${clock(R.time)}${R.record ? '. ¡Récord de la sala!' : ''}</p>`}
       ${R.unlocked?.length ? `<div class="elegido">${R.unlocked.map(i => `<img src="${face(CHARACTERS[i].id)}" alt=""><b class="cx">¡${CHARACTERS[i].name} se une a la pandilla!</b><p>${CHARACTERS[i].spec.desc}.</p>`).join('')}</div>` : ''}
       <table class="tabla"><tr><th>Jugador</th>${cols.map(c => `<th class="${c[2] ? 'op' : ''}">${c[0]}</th>`).join('')}</tr>${R.rows.map(r => `<tr><td><img src="${face(CHARACTERS[r.ch].id)}" alt="">${nm(r)}</td>${cols.map(c => `<td class="${c[2] ? 'op' : ''}">${n(r[c[1]])}</td>`).join('')}</tr>`).join('')}</table>

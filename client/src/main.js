@@ -8,10 +8,11 @@ import { loadManifest } from './assets.js';
 import { unlock, play, sfx } from './audio.js';
 import { Fluidez } from './fluidez.js';
 import { llenaMovil, despierta } from './ayuda.js';
+import { Cuadro } from './lucha/cuadro.js';
 import { entrada } from './lucha/entrada.js';
 
 const Phaser = window.Phaser, params = new URLSearchParams(location.search);
-let net = null, ses = null, pid = 0, room = null, result = null;
+let net = null, ses = null, pid = 0, room = null, result = null, cuadro = null;
 await loadManifest();
 await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
 
@@ -40,13 +41,20 @@ function home(msg) {
   if (!game.scene.isActive('menu')) scene('menu');
   ui.offline(false); if (window.__DUELO__) { entrada(ui, duelo); return; } ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
 }
+// Prepara la escena para una pelea. En un torneo se hace una vez por duelo, detrás del cuadro
+function pelea(n, l) {
+  const g = game.scene.getScene('lucha'), nueva = esLucha(l.mode); ses = nueva ? new Sesion({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g) g.v = [];
+  scene(nueva ? 'lucha' : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses });
+}
 function wire(n) {
   net = window.__red = n;
   n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
-  n.on('level', l => { result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); fluidez.nueva(); const g = game.scene.getScene('lucha'), nueva = esLucha(l.mode); ses = nueva ? new Sesion({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g) g.v = []; scene(nueva ? 'lucha' : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); });
-  n.on('l', m => { const g = game.scene.getScene('lucha'); if (!ses) return; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
+  n.on('level', l => { result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); if (!MODES[l.mode].torneo) ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); fluidez.nueva(); cuadro?.quita(); cuadro = MODES[l.mode].torneo ? new Cuadro(ui) : null; pelea(n, l); });
+  n.on('l', m => {
+    if (m.t && cuadro) { cuadro.pon(m.t, room, pid); if (m.t.j !== ses?.j && m.t.j < m.t.p.length) { if (ses?.j !== undefined) pelea(n, { id: room.level, mode: room.mode }); ses.j = m.t.j; } } if (m.j !== undefined && ses && ses.j === undefined) n.emit('in', 'E'); if (!m.o || (m.j !== undefined && m.j !== ses?.j)) return; // torneo: cada pelea empieza de cero
+    const g = game.scene.getScene('lucha'); if (!ses) return; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
   n.on('s', s => { const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
-  n.on('result', r => { result = r; play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
+  n.on('result', r => { result = r; cuadro?.quita(); play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
 }
 async function enter(Kind, ev, data) {
@@ -58,8 +66,8 @@ async function enter(Kind, ev, data) {
   return true;
 }
 // Página de prueba del duelo nuevo: sin lobby, de la elección a la pelea
-async function duelo(ch, level, donde = 'bar', par = false) {
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', par ? 'parejas' : 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !par; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
+async function duelo(ch, level, donde = 'bar', forma = 0) {
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', ['lucha', 'parejas', 'torneo'][forma]); await n.ask('char', ch); for (let k = forma === 2 ? 3 : 1; k--;) await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !forma; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 async function act(a, d) {
   if (window.__DUELO__ && ['lobby', 'modalidad'].includes(a)) return home();
