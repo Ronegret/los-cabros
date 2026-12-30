@@ -56,7 +56,7 @@ export const CABROS = {
     },
   },
   charles: {
-    vida: 1110, anda: 2.8, atras: 2.3, corre: 7.2, salto: 10.9, avance: 3.4, peso: 1.12, ancho: 27, alto: 92,
+    vida: 1080, anda: 2.8, atras: 2.3, corre: 7.2, salto: 10.9, avance: 3.4, peso: 1.12, ancho: 27, alto: 92,
     trago: { nombre: 'Energética', ki: 25, rojo: 1, rap: 300, baja: 100 },
     golpes: {
       ...cuerpo({ i: 1, d: 114, l: 4 }, { hombro: G(8, 9, 20, [0, 54, 10, 92], { clip: 'hombro', or: 3, arm: [1, 16], d: 86, p: 13, at: 30, cu: 19, em: 10.5, vy: 5, pared: 1, g: 18, peso: 3, mov: [[0, 6.4], [17, 1.5], [21, 0]] }) }),
