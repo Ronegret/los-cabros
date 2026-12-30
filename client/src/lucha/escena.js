@@ -1,6 +1,6 @@
 // La lucha en pantalla: cámara, impactos, súper, marcador y sonido. Las reglas y el online están en shared/lucha.
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
-import { CABROS } from '../../../shared/lucha/golpes.js';
+import { CABROS, tiroDe } from '../../../shared/lucha/golpes.js';
 import { COSAS, RITMO } from '../../../shared/cosas.js';
 import { ocupado, REMATE } from '../../../shared/lucha/motor.js';
 import { assets } from '../assets.js';
@@ -15,11 +15,11 @@ import { Bar, ANCHO, preload as cargaBar } from './bar.js';
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
 const nombre = c => CHARACTERS.find(q => q.id === c).name;
-const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30] };
+const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30], patito: ['tono_patito', 36], coche: ['tono_cochecito', 30], bloques: ['tono_bloques', 28] };
 const VINO = [0x7c1638, 0xb3284f, 0xff9db4], CERVEZA = [0xe88c14, 0xffcd46, 0xfffaeb], MADERA = [0xa8662c, 0xe0a050, 0xffe6b8];
-const COLOR = { vino: VINO, botella: VINO, barril: CERVEZA }, SUENA = { platano: 'bounce', bocata: 'bounce', botella: 'block', jamon: 'slam' }, MANOS = { barril: 1, vino: 1, sorpresa: 1, taburete: 1 };
+const COLOR = { vino: VINO, botella: VINO, barril: CERVEZA }, SUENA = { platano: 'bounce', bocata: 'bounce', patito: 'bounce', bloques: 'block', botella: 'block', jamon: 'slam' }, MANOS = { barril: 1, vino: 1, sorpresa: 1, taburete: 1 };
 // Rastro de tinta de cada golpe con peso: giro, largo, alto sobre los pies y avance
-const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
+const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], guantazo: [-0.15, 90, 66, 40], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
 
 export class LuchaScene extends Phaser.Scene {
   constructor() { super('lucha'); }
@@ -35,7 +35,7 @@ export class LuchaScene extends Phaser.Scene {
     for (const id in ANIM) this.textures.get(`r_${id}`).lucha = 1;
     this.bar = new Bar(this);
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
-    Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [] });
+    Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], nube: null, noche: null, tose: false });
     this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play('duelo'); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
     this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
   }
@@ -97,11 +97,11 @@ export class LuchaScene extends Phaser.Scene {
       case 'cae': v.sq = 0.1; X.humo(x - 18, -4, 34, 0xe8d8cc); X.humo(x + 18, -4, 34, 0xe8d8cc); sfx('slam', 1.25, 0.6); this.sacude(3); break;
       case 'rebota': X.grieta(x, 0, 170, PODERES[this.v[1 - e.p].id].c); sfx('slam'); this.sacude(9); this.golpeZ = 0.05; break;
       case 'muro': X.onda(x, y, 110, 260, 1.7, PODERES[this.v[1 - e.p].id].c); X.explota(x, y, 46, PODERES[this.v[1 - e.p].id].c); sfx('slam', 0.9); this.sacude(10); break;
-      case 'tira': sfx('throw'); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
+      case 'tira': if (e.k === 'humo') { X.calada(v, 5); sfx('beam', 0.6, 0.5); break; } sfx('throw'); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
       case 'clava': X.humo(x, -4, 26, 0xe8d8cc); sfx('slam', 1.4, 0.45); break;
       case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.5); break;
       case 'choque': X.golpe(x, y, 1, 2, [0xff9a2e, 0xffe08a, 0xffffff]); sfx('crash'); break;
-      case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!' }[v.id], hex(col[1])); sfx('drink'); break;
+      case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', tono: '¡JUGUETES DOBLES!' }[v.id], hex(col[1])); sfx('drink'); break;
       case 'cine': this.empiezaCine(v); break;
       case 'acto': this.acto(v, this.v[e.q], e.n); break;
       case 'finacto': if (this.cine) this.cine.fin(); else this.sueltaDobles(); break;
@@ -112,6 +112,7 @@ export class LuchaScene extends Phaser.Scene {
       case 'gana': this.ui.big(`GANA ${nombre(v.id).toUpperCase()}`, 1500); X.destello(v.x, v.y - 60, 200, col); this.fin = { v, t: 0, k: this.fin?.k || 0, dura: 2.2, z: 0.35 }; sfx('win'); break;
       case 'cosa': sfx('flash', 1.3, 0.5); break;
       case 'bota': X.humo(x, y - 4, 22, 0xe8d8cc); sfx(SUENA[e.k] || 'slam', az(1.2, 1.4), 0.4); break;
+      case 'pisa': X.golpe(x, -10, 1, 1, [0xe8322c, 0xffd21f, 0xffffff]); this.rotulo(x, -78, '¡AY, LA PIEZA!', '#ffe23a'); sfx('crash', 1.4); for (let i = 0; i < 3; i++) X.trozo('tono_bloques', x, -16, 16); break;
       case 'coge': sfx('weapon', 1.1, 0.6); X.destello(v.x + v.face * 20, v.y - 40, 60, col); break;
       case 'lanza': sfx('throw', e.k && MANOS[e.k] ? 0.8 : 1.05); break;
       case 'devuelve': X.golpe(x, y, v.face, 1, col); this.rotulo(x, y - 60, '¡DEVUELTO!', '#8dff7a'); sfx('parry', 1.1); this.sacude(4); break;
@@ -170,10 +171,20 @@ export class LuchaScene extends Phaser.Scene {
 
   // ---------- Proyectiles ----------
   dibujaTiros(s, k, dt) {
-    const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const [t, h] = TIRO[p.k], x = p.x / 100, y = -p.y / 100; if (!o) { o = { i: this.X.obj(t, x, y, h), x, y, n: s.n, k: p.k, d: Math.sign(p.vx) }; o.i.setDepth(21); this.tiros.set(p.id, o); }
-      const q = p.q || p.hs ? 0 : k - 1; o.i.setPosition(x + p.vx / 100 * q, p.q ? -14 : y + -p.vy / 100 * q).setDepth(p.q ? 18 : 21); if (p.k === 'pausa') o.i.setScale(h / o.i.height * (1 + Math.sin(this.now * 18) * 0.08)); else if (!p.q) o.i.rotation += p.vx / 100 * dt * 1.6; else o.i.rotation = 0;
+    this.humareda(s, dt); const hay = new Set(); for (const p of s.pr) { if (p.k === 'humo') continue; hay.add(p.id); let o = this.tiros.get(p.id); const [t, h] = TIRO[p.k], x = p.x / 100, y = -p.y / 100; if (!o) { o = { i: this.X.obj(t, x, y, h), x, y, n: s.n, k: p.k, d: Math.sign(p.vx) }; o.i.setDepth(21); this.tiros.set(p.id, o); }
+      const q = p.q || p.hs ? 0 : k - 1; o.i.setPosition(x + p.vx / 100 * q, p.q ? (p.k === 'bloques' ? -13 : -14) : y + -p.vy / 100 * q).setDepth(p.q ? 18 : 21); if (p.k === 'pausa') o.i.setScale(h / o.i.height * (1 + Math.sin(this.now * 18) * 0.08)); else if (p.k === 'coche') o.i.setFlipX(p.vx < 0).setRotation(Math.sin(this.now * 34) * 0.05); else if (p.k === 'bloques' && p.q) o.i.setRotation(0).setVisible(p.t < tiroDe(p).vida - 90 || p.t % 12 < 7); else if (!p.q) o.i.rotation += p.vx / 100 * dt * 1.6; else o.i.rotation = 0;
       if (p.on && !calma && s.n - (o.e || 0) > 2) { o.e = s.n; const col = PODERES[p.c].c, g = this.add.image(o.i.x, o.i.y, o.i.texture.key).setScale(o.i.scaleX).setRotation(o.i.rotation).setTintFill(col[1]).setAlpha(0.5).setDepth(19); this.tweens.add({ targets: g, alpha: 0, duration: 160, onComplete: () => g.destroy() }); } }
-    for (const [id, o] of this.tiros) if (!hay.has(id)) { if (o.k === 'lata') { sfx('drink', 1.4, 0.6); this.X.rompeLata(o.i.x, o.i.y, o.d, 0); } o.i.destroy(); this.tiros.delete(id); }
+    for (const [id, o] of this.tiros) if (!hay.has(id)) { if (o.k === 'patito' || o.k === 'coche') this.X.trozo(TIRO[o.k][0], o.i.x, o.i.y, TIRO[o.k][1]); if (o.k === 'lata') { sfx('drink', 1.4, 0.6); this.X.rompeLata(o.i.x, o.i.y, o.d, 0); } o.i.destroy(); this.tiros.delete(id); }
+  }
+
+  // El humo de Toño: bolas de cómic donde la ha soltado y el bar a oscuras mientras dura
+  humareda(s, dt) {
+    const X = this.X, p = s.pr.find(q => q.k === 'humo'), v = p && this.v[p.p], negro = !!p && !this.escena && !this.cine;
+    if (negro && !this.noche && !v.suelto && v.y === 0) { X.tinieblas(v); if (X.ti) this.noche = v; } else if (!negro && this.noche) { X.tinieblas(this.noche, false); this.noche = null; }
+    if (p && this.nube?.id !== p.id) { this.nube?.fin(); const B = [[-66, -44, 88, 18], [2, -66, 104, 18], [66, -42, 92, 18], [-32, -18, 58, 22], [46, -16, 54, 22]].map(([x, y, r, d], i) => ({ c: X.obj('tono_humo', 0, 0, 10).setDepth(d).setFlipX(!!(i % 2)), x, y, r, i })); let k = 0;
+      this.nube = { id: p.id, x: p.x / 100, paso: (dt, t) => { k = Math.min(1, k + dt * 5); const q = k * Math.min(1, (tiroDe(p).vida - t) / 24); for (const b of B) b.c.setPosition(this.nube.x + b.x * (0.4 + 0.6 * k) + Math.sin(this.now * 1.3 + b.i * 2) * 5, b.y + Math.sin(this.now * 1.7 + b.i) * 4).setScale(Math.max(0.01, b.r / 220 * q * (1 + Math.sin(this.now * 2.1 + b.i * 1.4) * 0.05))).setAlpha(b.c.depth > 20 ? 0.78 : 0.96); }, fin: () => { B.forEach(b => b.c.destroy()); } }; }
+    if (this.nube) { if (p) { this.nube.x = p.x / 100; this.nube.paso(dt, p.t); } else { this.nube.fin(); this.nube = null; } }
+    if (p) { const f = s.a[1 - p.p], r = this.v[1 - p.p], dentro = Math.abs(f.x - p.x) < 10500 && f.y < 13000; if (dentro && !this.tose) this.rotulo(r.x, r.y - 112, '¡COF, COF!', '#dfe5e4'); this.tose = dentro; } else this.tose = false;
   }
 
   // ---------- Objetos: caen del techo, esperan en el suelo, van en la mano, vuelan o hacen de trampa ----------

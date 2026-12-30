@@ -3,7 +3,7 @@ import { RULES } from './config.js';
 import { Sim } from './sim.js';
 import { ArenaSim, STAGES as ARENAS, arenaLevel, think as arenaThink } from './arena.js';
 import { LuchaSim } from './lucha/red.js';
-import { CABROS as LUCHAN } from './lucha/golpes.js';
+import { LISTOS as LUCHAN } from './lucha/golpes.js';
 import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './duel.js';
 
 // Registro de modos. Para añadir otro estilo de juego basta con una subclase de Sim y una entrada aquí.

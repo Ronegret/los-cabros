@@ -68,7 +68,7 @@ const OBJETOS = {
   charles: ['charles_lata', 'charles_mando', 'charles_pausa'],
   migue: ['migue_notas', 'migue_sombrero'],
   polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_ventanas'],
-  tono: ['tono_cochecito', 'tono_patito', 'tono_unicornio'],
+  tono: ['tono_bloques', 'tono_cochecito', 'tono_humo', 'tono_patito', 'tono_unicornio'],
   vegano: ['vegano_berenjena', 'vegano_calabaza', 'vegano_lechuga'],
   carreno: ['carreno_electrodos', 'carreno_movil'],
   luis: ['luis_chupito', 'luis_chupito_fuego'],
@@ -179,9 +179,9 @@ export class Espectaculo {
 
   // ---- el humo de Toño ----
   // Una calada: bolas de humo que suben desde la boca
-  calada(f, n = 3) { for (let i = 0; i < n; i++) this.g.time.delayedCall(i * 110, () => this.humo(f.x + f.face * (20 + i * 9), f.y - 80 - i * 5, 12 + i * 5, 0xe6e2da)); }
+  calada(f, n = 3) { for (let i = 0; i < n; i++) this.g.time.delayedCall(i * 110, () => this.humo(f.x + f.face * (20 + i * 9), f.y - 66 - i * 6, 12 + i * 5, 0xe6e2da)); }
   // El humo apaga el escenario. Va detrás de los luchadores y del marcador; Toño queda en sombra con la brasa encendida. boca: desplazamiento desde los pies
-  tinieblas(f, on = true, boca = [14, -78]) {
+  tinieblas(f, on = true, boca = [10, -62]) {
     const g = this.g; if (!on) { const T = this.ti; this.ti = null; if (T) { T.e.remove(); f.im?.clearTint(); g.tweens.add({ targets: T.o, alpha: 0, duration: 320, onComplete: () => T.o.forEach(z => z.destroy()) }); } return; } if (this.ti) return; const y0 = f.y;
     const v = g.cameras.main.worldView, b = g.add.rectangle(v.centerX, v.centerY, v.width * 3, v.height * 3, 0x0c1418).setDepth(16.2).setAlpha(0), l = this.im('luz', f.x, f.y, 0xff7a20, 21), p = g.add.circle(f.x, f.y, 2.6, 0xffb040).setStrokeStyle(1.4, TINTA).setDepth(21.1); g.tweens.add({ targets: b, alpha: .8, duration: 260 });
     // Dos bancos de humo a ras de suelo, a distinta velocidad
