@@ -36,7 +36,7 @@ export class Mundo {
     for (const q of E.vigas) im('viga', q.x - 21.7, -q.y - 992 * S, 15.6);
     const X = E.pisos.filter(q => q.mv?.b), V = new Map(X.map(q => [q.mv.a, q])); this.vias = [...V.values()].map(q => { const { a, b } = q.mv, P = [a, b].map(x => { im('portal5', x - 55, ATRAS - 553 * S, -5.5); return g.add.circle(x, -156, 9, 0x3a2028).setStrokeStyle(3, 0x1c0d10).setDepth(-5.4); }); return { q, P, s: q.k === 'tren' && g.add.rectangle(a, -1, b - a, 9, 0xffcd46).setOrigin(0, 0).setDepth(-4.9).setAlpha(0) }; });
     { const q = E.pisos.find(q => q.k === 'peldano'); if (q) im('mecanica', q.x0 - 17, -q.y - 880 * S, -8.2); }
-    if (E.mundo === 'metro') { const z = E.zonas.find(q => q.jefe); g.add.rectangle(z.x0 - 30, -236, z.x1 - z.x0 + 60, 7, 0xffcd46).setOrigin(0, 0.5).setStrokeStyle(2.4, 0x1c0d10).setDepth(-9); } // la barra de la que se cuelga el Revisor
+    if (E.mundo === 'metro') { const z = E.zonas.find(q => q.jefe); g.add.rectangle(z.x0 - 30, -236, z.x1 - z.x0 + 60, 6, 0x9aa4b8).setOrigin(0, 0.5).setStrokeStyle(2.4, 0x1c0d10).setDepth(-9); } // la barra de la que se cuelga el Revisor
     this.montaReto();
     this.luz = g.add.image(0, ATRAS + 44, 'e_luz').setTint(M.luz).setBlendMode('ADD').setAlpha(0.3).setDepth(-3); // luz cálida en la acera, bajo los que pelean
   }
