@@ -63,7 +63,7 @@ class Estudio:
         w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.75, .62, .50, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .30
         def luz(n, pos, e, col, t):
             l = bpy.data.lights.new(n, 'AREA'); l.energy = e; l.color = col; l.size = t; o = bpy.data.objects.new(n, l); sc.collection.objects.link(o); o.location = pos; import mathutils; o.rotation_euler = (mathutils.Vector((0, 0, 1.5)) - o.location).to_track_quat('-Z', 'Y').to_euler()
-        luz('clave', (1.6, -4.2, 4.6), 250, (1, .94, .86), 1.8); luz('relleno', (-4.2, -2.6, 1.6), 40, (1, .82, .6), 3); luz('oro', (3.0, 3.6, 3.0), 850, (1, .60, .16), 1.0); luz('contra', (-3.4, 3.2, 3.4), 850, (1, .62, .18), 1.0)
+        luz('clave', (1.6, -4.2, 4.6), 235, (1, .93, .84), 1.8); luz('relleno', (-4.2, -2.6, 1.6), 40, (1, .82, .6), 3); luz('oro', (2.2, 4.8, 3.0), 950, (1, .60, .16), 1.0); luz('contra', (-3.4, 3.2, 3.4), 850, (1, .62, .18), 1.0)
         c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = 4.4; o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); a = np.radians(5); o.location = (0, -10 * np.cos(a), 1.5 + 10 * np.sin(a)); o.rotation_euler = (np.pi / 2 - a, 0, 0); sc.camera = o; s.cam = c
         r = sc.render; r.engine = 'CYCLES'; r.resolution_x = r.resolution_y = tam; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 15; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = .35
         cy = sc.cycles; cy.samples = muestras; cy.use_denoising = True; cy.max_bounces = 4; cy.use_adaptive_sampling = True; r.use_persistent_data = True

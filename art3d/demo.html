@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Rodrigo en movimiento</title>
-<meta name="claude:search" content="Banco de pruebas de animación de un personaje de videojuego: un luchador calvo y barbudo en 3D que corre, salta, vuela, pega con un barril y se burla. Se maneja con teclado o con botones táctiles, y cada movimiento se puede ver por separado y a cámara lenta. Fondo oscuro con luz dorada.">
+<meta name="claude:search" content="Banco de pruebas de animación de un personaje de videojuego: un luchador calvo y barbudo en 3D que corre, salta, vuela, pega con una pesa rusa y se burla. Se maneja con teclado o con botones táctiles, y cada movimiento se puede ver por separado y a cámara lenta. Fondo oscuro con luz dorada.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Semi+Condensed:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -20,19 +20,21 @@ section{max-width:1240px;margin:auto;padding:30px 16px}
 #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:16px}
 #lento{display:block;margin:14px auto 0}
 .caras{background:#7a2416}#caras{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}
-figure{margin:0;text-align:center;font-weight:700}figure i{display:block;aspect-ratio:1;background:url(caras.webp) 0 0/800% 100%}
-@media(max-width:600px){#mando{padding:10px 8px;gap:6px}#mando div{gap:5px;flex-wrap:nowrap}#mando button{min-width:44px;font-size:15px}#lista{grid-template-columns:repeat(3,minmax(0,1fr))}#lista button{font-size:15px;padding:6px 4px}#caras{grid-template-columns:repeat(4,minmax(0,1fr))}#esc{height:52vh}#mando button{padding:8px 9px}}
+figure{margin:0;text-align:center;font-weight:700}figure i{display:block;aspect-ratio:1;background:url(caras.webp) 0 0}
+#par{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}#par img{width:100%;display:block;border-radius:8px}#par figcaption{padding-top:4px}#caras figure i{background-size:800% 100%;aspect-ratio:1/2}
+@media(max-width:600px){#par{grid-template-columns:repeat(2,minmax(0,1fr))}#mando{padding:10px 8px;gap:6px}#mando div{gap:5px;flex-wrap:nowrap}#mando button{min-width:44px;font-size:15px}#lista{grid-template-columns:repeat(3,minmax(0,1fr))}#lista button{font-size:15px;padding:6px 4px}#caras{grid-template-columns:repeat(4,minmax(0,1fr))}#esc{height:52vh}#mando button{padding:8px 9px}}
 </style></head><body>
 <header><h1>Rodrigo en movimiento</h1><p>Muévelo tú, o toca un movimiento de la lista para verlo repetido. Teclado: A y D corren, espacio salta, J pega, L carga y T se burla.</p></header>
 <div id="esc"><canvas id="cv"></canvas><div id="nom" aria-live="polite">Cargando…</div></div>
 <div id="mando"><div><button data-k="izq" aria-label="Correr a la izquierda">◀</button><button data-k="der" aria-label="Correr a la derecha">▶</button></div><div><button data-k="salto">Saltar</button><button data-k="pega">Pegar</button><button data-k="carga">Cargar</button><button data-k="burla">Burla</button></div></div>
 <section><h2>Movimiento a movimiento</h2><div id="lista"></div><button id="lento" aria-pressed="false">Cámara lenta</button></section>
-<div class="caras"><section><h2>Sus caras</h2><div id="caras"></div></section></div>
+<section><h2>Al lado del dibujo</h2><div id="par"><figure><img src="dibujo1.webp" alt="Lámina aprobada: Rodrigo de pie"><figcaption>Dibujo</figcaption></figure><figure><img src="juego1.webp" alt="Personaje animado de pie con su pesa"><figcaption>En el juego</figcaption></figure><figure><img src="dibujo2.webp" alt="Lámina aprobada: Rodrigo corriendo"><figcaption>Dibujo</figcaption></figure><figure><img src="juego2.webp" alt="Personaje animado corriendo"><figcaption>En el juego</figcaption></figure></div></section>
+<div class="caras"><section><h2>Sus caras: arriba la pintada, abajo la del juego</h2><div id="caras"></div></section></div>
 <script type="module">
 import A from './rodrigo.js';
 const $ = s => document.querySelector(s), cv = $('#cv'), g = cv.getContext('2d'), im = new Image(), C = A.clips;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const NOMBRE = { reposo: 'En guardia', corre: 'Correr', frena: 'Frenar', salto: 'Saltar', doble: 'Doble salto', impulso: 'Impulso', vuelo: 'Volar', aterriza: 'Aterrizar', puno: 'Puñetazo', golpe: 'Barrilazo', golpeup: 'Barrilazo arriba', carga: 'Cargar poder', suelta: 'Soltar poder', embiste: 'Esquivar', bloqueo: 'Bloquear', dano: 'Recibir golpe', victoria: 'Victoria', burla: 'Burla' };
+const NOMBRE = { reposo: 'En guardia', corre: 'Correr', frena: 'Frenar', salto: 'Saltar', doble: 'Doble salto', impulso: 'Impulso', vuelo: 'Volar', aterriza: 'Aterrizar', puno: 'Puñetazo', golpe: 'Golpe de pesa', golpeup: 'Pesa arriba', carga: 'Cargar poder', suelta: 'Soltar poder', embiste: 'Esquivar', bloqueo: 'Bloquear', dano: 'Recibir golpe', victoria: 'Victoria', burla: 'Burla' };
 const CARAS = ['decidido', 'furia', 'grito', 'susto', 'dolor', 'risa', 'burla', 'mareo'], CARA = ['Decidido', 'Furia', 'Grito', 'Susto', 'Dolor', 'Risa', 'Burla', 'Mareo'];
 $('#lista').innerHTML = Object.keys(NOMBRE).map(k => `<button data-c="${k}" aria-pressed="false">${NOMBRE[k]}</button>`).join('');
 $('#caras').innerHTML = CARAS.map((c, i) => `<figure><i style="background-position-x:${i * 100 / 7}%"></i>${CARA[i]}</figure>`).join('');
