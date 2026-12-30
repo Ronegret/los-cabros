@@ -149,3 +149,5 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 @media(max-aspect-ratio:9/10){.escuela{top:calc(150px + var(--sa-t));max-width:92vw}}
 .final .gan h1.eqt{width:auto;white-space:nowrap;font-size:calc(var(--u)*4.5);line-height:1.3;-webkit-text-stroke:calc(var(--u)*.7) #240F08;paint-order:stroke fill}
 @media(max-aspect-ratio:9/10){.final .gan:has(.eqt){width:calc(var(--u)*39)}.final .gan h1.eqt{font-size:calc(var(--u)*4.1)}}
+/* Lección en móviles bajos en vertical: una tira que no tapa a los cabros */
+@media(max-aspect-ratio:9/10) and (max-height:780px){.escuela{top:calc(136px + var(--sa-t));width:92vw;padding:5px 8px 8px 12px;grid-template-columns:1fr auto;align-items:center;gap:1px 10px}.escuela small{display:none}.escuela b{font-size:18px;grid-column:1}.escuela p{font-size:14px;line-height:1.45;grid-column:1}.escuela .btn{grid-column:2;grid-row:1/3;margin:0;min-height:44px}.escuela .puntos{position:absolute;right:10px;bottom:-9px}.escuela .puntos i{background:#FFF0D8}}

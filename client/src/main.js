@@ -102,7 +102,9 @@ async function act(a, d) {
     case 'cerrado': ui.layer(); if (result) ui.result(result, pid); return;
     case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
-    case 'empezar': case 'lobby': case 'mode': case 'dif': case 'reparto': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
+    case 'aprender': { await net.ask('mode', 'lucha'); if (room.members.length < 2) await net.ask('bot', {}); net.escuela = true; const r = await net.ask('start', d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
+    case 'empezar': net.escuela = false; // sin interrupción: sigue abajo
+    case 'lobby': case 'mode': case 'dif': case 'reparto': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
   }
 }
 
