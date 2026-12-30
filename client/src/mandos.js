@@ -25,7 +25,7 @@ const NOMBRES = {
   play: { salto: '✕', esquiva: '○', golpe: '□', poder: '△', super: 'R2', trago: 'L2', cubre: 'L1', arma: 'R1', burla: 'Create', pausa: 'Options' },
   switch: { salto: 'B', esquiva: 'A', golpe: 'Y', poder: 'X', super: 'ZR', trago: 'ZL', cubre: 'L', arma: 'R', burla: '−', pausa: '+' },
 };
-export const pad = { hay: false, tipo: 'xbox', idx: -1, tecla: k => NOMBRES[pad.tipo][k] };
+export const pad = { hay: false, tipo: 'xbox', idx: -1, tecla: k => NOMBRES[pad.tipo][k === 'colega' ? 'arma' : k] };
 
 // Con varios mandos enchufados manda el último que se tocó
 export function sondea() {

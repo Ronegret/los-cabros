@@ -8,7 +8,7 @@ const filas = modo => { const V = modo !== 'aventura'; return [
   ['mover', 'Moverse'], ['salto', 'Saltar. Otra vez en el aire: doble salto; sigue pulsando para volar'], ['golpe', V ? 'Golpear' : 'Golpear o disparar'],
   ['poder', V ? 'Golpe especial. Mantén para cargarlo y suelta' : 'Especial, gasta Ki. Mantén para cargarlo y suelta'], ['esquiva', 'Esquivar'],
   ...(V ? [['super', 'Súper, con el Ki lleno'], ['trago', 'Echar un trago: cada cabro tiene el suyo']] : []),
-  ['cubre', modo === 'duelo' ? 'Cubrirse mientras lo mantienes' : 'Bajar de una plataforma'], ['burla', V ? 'Burlarse: da Ki, pero te quedas vendido' : 'Burlarse'], ...(modo === 'duelo' ? [] : [['apunta', 'Apuntar hacia arriba'], ['arma', 'Cambiar de arma']])]; };
+  ['cubre', modo === 'duelo' ? 'Cubrirse mientras lo mantienes' : 'Bajar de una plataforma'], ...(modo === 'duelo' ? [['colega', 'Llamar a tu compañero: entra, pega y se va. Tarda en volver']] : []), ['burla', V ? 'Burlarse: da Ki, pero te quedas vendido' : 'Burlarse'], ...(modo === 'duelo' ? [] : [['apunta', 'Apuntar hacia arriba'], ['arma', 'Cambiar de arma']])]; };
 export function ayuda(modo, c) {
   const ver = ['teclado', 'mando', 'tactil'].filter(q => q === c || q === input.control || (q === 'mando' && pad.hay) || (q === 'teclado' && !matchMedia('(pointer: coarse)').matches) || q === 'mando');
   return `<div class="pestanas">${ver.map(q => `<button class="btn min" data-k="ver-${q}" aria-pressed="${q === c}">${NOMBRE[q]}</button>`).join('')}</div>
@@ -18,7 +18,7 @@ export function ayuda(modo, c) {
 // Las dos primeras peleas con cada control se recuerdan los botones durante la cuenta atrás
 export function chuleta(ui) {
   if (!ui.versus || input.control === 'tactil') return; const k = `visto-${input.control}`, n = store.get(k) || 0; if (n >= 2) return; store.set(k, n + 1);
-  const d = document.createElement('div'); d.className = 'chuleta'; d.innerHTML = [['mover', 'Mover'], ['salto', 'Saltar'], ['golpe', 'Golpe'], ['poder', 'Especial'], ['esquiva', 'Esquivar'], ['super', 'Súper'], ['trago', 'Trago'], ...(ui.mode === 'duelo' ? [['cubre', 'Cubrirse']] : [])].map(([q, t]) => `<span><kbd data-ctl="${q}">${tecla(q)}</kbd>${t}</span>`).join('');
+  const d = document.createElement('div'); d.className = 'chuleta'; d.innerHTML = [['mover', 'Mover'], ['salto', 'Saltar'], ['golpe', 'Golpe'], ['poder', 'Especial'], ['esquiva', 'Esquivar'], ['super', 'Súper'], ['trago', 'Trago'], ...(ui.mode === 'duelo' ? [['cubre', 'Cubrirse'], ['colega', 'Compañero']] : [])].map(([q, t]) => `<span><kbd data-ctl="${q}">${tecla(q)}</kbd>${t}</span>`).join('');
   ui.hudEl.append(d); setTimeout(() => d.remove(), 9000);
 }
 alCambiar(() => { for (const k of document.querySelectorAll('.chuleta [data-ctl]')) k.textContent = tecla(k.dataset.ctl); });

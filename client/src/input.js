@@ -54,7 +54,8 @@ function leeMando() {
   const a = antes || p; antes = p; if (p.btn & ~a.btn) usa('mando');
   input.tap |= p.btn & ~a.btn & ~suelta & ~15; mando = p.btn; if (p.btn & 3) lado = p.btn & 3;
   for (const k of ['super', 'trago']) if (p[k] && !a[k]) { usa('mando'); pideGesto(k); }
-  if (p.arma && !a.arma) cycle(1); if (p.burla && !a.burla) burla();
+  if (input.modo === 'duelo') { if (p.arma) { mando |= BTN.COLEGA; if (!a.arma) { usa('mando'); if (!(suelta & BTN.COLEGA)) input.tap |= BTN.COLEGA; } } } else if (p.arma && !a.arma) cycle(1);
+  if (p.burla && !a.burla) burla();
 }
 
 export function setupInput() {
