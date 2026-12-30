@@ -4,7 +4,7 @@ import { PELEA } from '../../shared/pelea/index.js';
 import { CHARACTERS, MAX_PLAYERS, UNLOCKS } from '../../shared/config.js';
 import { MODES } from '../../shared/modes.js';
 import { LEVELS, levelIndex } from '../../shared/levels.js';
-import { face, pose, titulo } from './assets.js';
+import { assets, face, pose, titulo } from './assets.js';
 import { sound, toggleSound } from './audio.js';
 import { COLOR, esc, I } from './comun.js';
 
@@ -102,7 +102,7 @@ function modo(ui, r, me, host, local) {
 // ---------- Presentación antes de pelear ----------
 export function presenta(ui, r, mode, lugar, ms) {
   const duel = mode === 'duelo' || mode === 'lucha', L = duel ? r.members.slice(0, 2) : r.members, cola = duel ? r.members.slice(2) : [], d = document.createElement('div');
-  d.className = `presenta p-${mode === 'lucha' ? 'duelo' : mode}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `Arena en ${esc(lugar)}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
+  d.className = `presenta p-${mode === 'lucha' ? 'duelo p-lucha' : mode}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${mode === 'lucha' ? assets.url(`lucha/cara/${CHARACTERS[m.ch].id}.webp`) : pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `Arena en ${esc(lugar)}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
   ui.hudEl.append(d); setTimeout(() => d.remove(), ms);
 }

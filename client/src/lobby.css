@@ -91,11 +91,13 @@
 .m-lucha { --m: #12805a; --r: #0b5c40; --mt: var(--papel); }
 
 /* Entrada directa al duelo (página de prueba) */
+.p-lucha .lado img, .p-lucha .lado:nth-of-type(2) img { height: min(74%, 48vw); bottom: 15%; } .p-lucha .lado img { left: 24%; } .p-lucha .lado:nth-of-type(2) img { left: 77%; }
+@media (orientation: portrait) { .p-lucha .lado img, .p-lucha .lado:nth-of-type(2) img { height: 74vw; max-height: 40%; left: 50%; bottom: 45%; } .p-lucha .lado:nth-of-type(2) img { bottom: 0; } }
 .eligeduelo { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: clamp(6px, 1.8vh, 16px); padding: calc(10px + var(--sa-t)) calc(14px + var(--sa-r)) calc(12px + var(--sa-b)) calc(14px + var(--sa-l)); background: linear-gradient(#1a0c12b8, #1a0c12e8), var(--bar) center / cover #2c0c12; text-align: center; }
 .eligeduelo h1 { margin: 0; line-height: 0; } .eligeduelo h1 img { height: clamp(64px, 21vh, 190px); max-width: 86vw; object-fit: contain; }
 .eligeduelo h2 { margin: 0; color: var(--papel); font-size: clamp(20px, 4.4vh, 38px); }
 .eligeduelo .dos { display: flex; justify-content: center; gap: clamp(12px, 3vw, 34px); width: 100%; }
-.eligeduelo .dos button { position: relative; flex: 0 1 360px; min-width: 0; padding: 0 0 10px; border: var(--linea); border-radius: 10px; background: var(--papel); color: var(--tinta); box-shadow: 5px 6px 0 var(--tinta); overflow: hidden; cursor: pointer; font: inherit; transition: transform .12s; }
+.eligeduelo .dos button { position: relative; display: flex; flex-direction: column; align-items: stretch; flex: 0 1 360px; min-width: 0; padding: 0 0 10px; border: var(--linea); border-radius: 10px; background: var(--papel); color: var(--tinta); box-shadow: 5px 6px 0 var(--tinta); overflow: hidden; cursor: pointer; font: inherit; transition: transform .12s; }
 .eligeduelo .dos img { display: block; width: 100%; height: min(36vh, 44vw, 320px); object-fit: contain; object-position: bottom; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 75%); border-bottom: var(--linea); padding-top: 8px; box-sizing: border-box; }
 .eligeduelo .dos b { display: block; font-size: clamp(24px, 5vh, 42px); line-height: 1.15; margin-top: 6px; } .eligeduelo .dos span { display: block; padding: 0 8px; font-size: 16px; }
 .eligeduelo .dos button:hover, .eligeduelo .dos button:focus-visible { transform: translateY(-5px); outline: 4px solid var(--ambar); }
