@@ -19,6 +19,7 @@ export class PoseRig {
   hay(p) { return this.im.scene.textures.exists(`pose_${this.id}_${p}`); }
   attack(w, up) { this.atk = 0; this.up = up; this.atkW = w; this.atkDur = w === 3 ? 0.4 : 0.28; }
   special() { this.spec = 0; }
+  clip(c, ms) { if (!c) return; if (/golpe|puno|embiste/.test(c)) this.attack(1, c === 'golpeup'); else if (/carga|suelta/.test(c)) this.special(); else if (c === 'burla') this.burla(); }
   burla() { this.bur = 0; } // hasta que cada uno tenga la suya
   salto() { this.giro = 0; } // voltereta del doble salto y de cada impulso
   tint(c) { if (this.lt === c) return; this.lt = c; for (const i of [this.im, this.weapon]) if (c) i.setTintFill(c); else i.clearTint(); }

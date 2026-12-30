@@ -2,6 +2,7 @@
 // Todo son dibujos propios hechos aquí; las reglas viven en shared/duel.js.
 import { CHARACTERS } from '../../shared/config.js';
 import { makeRig } from './game.js';
+import { PODERES } from './espectaculo.js';
 import { sfx } from './audio.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,34 +16,51 @@ export function pinta(s) {
   });
   // Tajo de luz: el rastro que deja un golpe
   lienzo(s, 'f_tajo', 320, 64, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.6, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, h / 2); c.quadraticCurveTo(w * 0.6, 0, w, h / 2); c.quadraticCurveTo(w * 0.6, h, 0, h / 2); c.fill(); });
-  // Líneas de velocidad en corona, con el centro limpio
-  lienzo(s, 'f_lineas', 1024, 1024, (c, w) => {
-    c.translate(w / 2, w / 2); let r = 7; const n = () => (r = r * 16807 % 2147483647) / 2147483647;
-    for (let i = 0; i < 120; i++) { const a = i / 120 * Math.PI * 2 + n() * 0.05, q = 0.004 + n() * 0.016, d = w * (0.2 + n() * 0.16), g = c.createRadialGradient(0, 0, d, 0, 0, w / 2); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${0.35 + n() * 0.6})`); c.fillStyle = g; c.beginPath(); c.moveTo(Math.cos(a) * d, Math.sin(a) * d); c.lineTo(Math.cos(a - q) * w * 0.72, Math.sin(a - q) * w * 0.72); c.lineTo(Math.cos(a + q) * w * 0.72, Math.sin(a + q) * w * 0.72); c.fill(); }
-  });
 }
 
 // Impacto: g es el parón en tics (2 a 14), f el lado hacia el que sale el golpeado
-export function golpe(G, e, v, col) {
+export function golpe(G, e, v, col, de) {
   const q = Math.min(1, (e.g || 3) / 11), x = e.x, y = e.y + 18, f = e.f || 1; if (v) { v.luz = 0.05 + q * 0.06; v.tiembla = q; }
-  G.flashImg('f_golpe', x, y, 0.16 + q * 0.2, 0.42 + q * 0.75, 130 + q * 130, { rot: Math.random() * 6, add: true }); G.flashImg('f_golpe', x, y, 0.1 + q * 0.2, 0.3 + q * 0.5, 170 + q * 120, { rot: Math.random() * 6, tint: q > 0.6 ? 0xffc62e : 0xffe9a0 });
-  G.burst('chispa', x, y, 5 + Math.round(q * 16), q > 0.6 ? 0xffd75a : 0xffe9a0);
+  if (G.X?.enActo) { G.shake(18); return; }
+  if (G.X) { const c = PODERES[de]?.c || PODERES.rodrigo.c, n = e.g > 11 || e.d >= 60 ? 3 : e.g > 7 ? 2 : e.g > 3 ? 1 : 0; G.X.golpe(x, y, f, G.cine ? Math.min(2, n) : n, c); }
+  else { G.flashImg('f_golpe', x, y, 0.16 + q * 0.2, 0.42 + q * 0.75, 130 + q * 130, { rot: Math.random() * 6, add: true }); G.burst('chispa', x, y, 5 + Math.round(q * 16), 0xffe9a0); }
   const t = G.add.image(x - f * 30, y, 'f_tajo').setDepth(42).setBlendMode(1).setScale(f * (0.4 + q * 0.7), 0.5 + q * 0.6).setRotation((Math.random() - 0.5) * 0.9); G.tweens.add({ targets: t, x: x + f * (50 + q * 90), scaleY: 0, duration: 150 + q * 90, onComplete: () => t.destroy() });
-  if (q > 0.6) { G.aro(x, y, 14, 90 + q * 60, 0xffffff, 260, 9); G.aro(x, y, 6, 60 + q * 50, col, 340, 6); G.empuje(0.05 + q * 0.05); }
-  G.shake(2 + q * 13);
+  if (q > 0.6) { G.aro(x, y, 14, 90 + q * 60, 0xffffff, 260, 9); G.empuje(0.05 + q * 0.05); }
+  G.shake(2 + q * 11);
 }
 
-// Súper: se apaga el fondo, la cámara va a quien lo lanza y corren las líneas de velocidad
-export function cine(G, v, col) {
-  G.cine?.fin(); const c = G.cameras.main, neg = G.add.rectangle(0, 0, 4000, 3000, 0x07040f, 1).setDepth(17).setAlpha(0), lin = G.add.image(0, 0, 'f_lineas').setDepth(18).setBlendMode(1).setTint(col).setAlpha(0), luz = G.add.image(0, 0, 'x_luz').setDepth(18).setBlendMode(1).setTint(col).setAlpha(0);
-  const o = { v, t: 0, k: 0, paso(dt) {
-    o.t += dt; const q = o.t < 0.72 ? Math.min(1, o.t / 0.1) : Math.max(0, 1 - (o.t - 0.72) / 0.35); o.k = o.t < 0.66 ? Math.min(1, o.t / 0.16) : Math.max(0, 1 - (o.t - 0.66) / 0.22);
-    neg.setPosition(c.midPoint.x, c.midPoint.y).setAlpha(q * 0.78); lin.setPosition(v.x, v.y - 48).setScale((1.5 + Math.random() * 0.12) * 1.2).setRotation(calm ? 0 : Math.floor(o.t * 24) * 1.7).setAlpha(q * (calm ? 0.25 : 0.55)); luz.setPosition(v.x, v.y - 48).setScale(3 + Math.sin(o.t * 40) * 0.4).setAlpha(q * 0.7);
-    if (o.t < 0.6) { v.aur = (v.aur || 0) - dt; if (v.aur < 0) { v.aur = 0.09; G.aro(v.x, v.y - 48, 150, 12, col, 260, 5); G.burst('chispa', v.x + (Math.random() - 0.5) * 60, v.y - 10, 3, col); } }
-    if (o.t > 1.1) o.fin();
-  }, fin() { neg.destroy(); lin.destroy(); luz.destroy(); if (G.cine === o) G.cine = null; } };
-  v.rig.special?.(); G.cine = o; setTimeout(() => { if (!G.dead && G.cine === o) { G.empuje(0.12); G.shake(16); G.aro(v.x, v.y - 48, 20, 260, 0xffffff, 380, 12); G.flashImg('f_golpe', v.x, v.y - 48, 0.4, 2, 240, { add: true, tint: col }); sfx('boom'); } }, 690);
+// Doble de escena: durante un acto el muñeco se mueve con el espectáculo y no con las posiciones del servidor
+class Doble {
+  constructor(v, h) { Object.assign(this, { v, x: v.x, y: v.y, face: v.face, h, ang: 0 }); }
+  get im() { const q = this.v.rig.im, b = this.v.rig.box; return q && { texture: q.texture, frame: q.frame, originX: q.originX, originY: q.originY, scaleX: q.scaleX * b.scaleX, scaleY: q.scaleY * b.scaleY }; }
+  clip(n, ms) { this.v.rig.clip?.(n, ms); }
+  tumba(on) { this.ang = on ? -1.3 * this.face : 0; }
 }
+const baja = (G, v) => { const d = v?.doble; if (!d) return; v.doble = null; v.res = { x: d.x - v.x, y: d.y - v.y }; v.rig.clip?.(null); };
+
+// Súper en el duelo: carga con la cámara encima, retrato y, si acierta, el acto. En la arena, versión corta porque los demás siguen jugando
+export function cine(G, v, col) {
+  const X = G.X, id = CHARACTERS[v.ch].id; if (!X) return; G.cine?.fin(); X.colores(id); const duelo = G.mode === 'duelo', A = X.aura(v, X.s, duelo ? 0 : 1300, 1.5); X.destello(v.x, v.y - 58, 420, X.s); sfx('hyper');
+  if (!duelo) { X.onda(v.x, v.y - 50, 170, 420, 1, X.s); X.grieta(v.x, v.y, 170, X.s); G.empuje(0.06); return; }
+  X.gris(true); v.rig.clip?.('carga', 1500); G.shake(12);
+  const o = { v, t: 0, k: 0, paso(dt) { o.t += dt; o.k = o.t < 0.4 && !o.ya ? Math.min(1, o.t / 0.14) : Math.max(0, o.k - dt * 5); if (o.t > 6) o.fin(); },
+    fin() { X.gris(false); X.apaga(A); X.fondo(false); X.enActo = false; X.e = X.c; o.ya = true; baja(G, o.v); baja(G, o.r); if (G.cine === o) G.cine = null; } };
+  G.cine = o; o.retrato = X.t(330).then(() => { if (!G.dead && G.cine === o) return X.ui.retrato(id, X.s, v.face); }); // a oscuras hasta saber si acierta
+}
+export async function acto(G, e) {
+  const X = G.X, v = G.pv.get(e.p), r = G.pv.get(e.q); if (!X || !v || !r) return; if (G.cine?.v !== v) { cine(G, v); } const o = G.cine; if (!o) return; o.retrato = null; o.ya = true; o.r = r; X.gris(false);
+  const id = CHARACTERS[v.ch].id, f = Math.sign(r.x - v.x) || v.face; v.face = f; r.face = -f; X.colores(id); X.e = X.s; X.enActo = true; X.n = e.n || 0; X.auras.forEach(A => X.apaga(A)); X.fondo(true); X.ui.blanco(160, 0xffffff, 0.7);
+  const a = v.doble = new Doble(v), b = r.doble = new Doble(r), lado = G.last?.v?.a === e.p ? 1 : -1; let fin = false;
+  try { await PODERES[id].acto(X, a, b, n => { if (G.dead || fin) return; X.n++; r.luz = 0.06; r.rig.clip?.('dano', 420); sfx(n === 3 ? 'boom' : 'hit'); if (n === 3) { fin = true; sfx('slam'); } X.golpe(b.x + (Math.random() - 0.5) * 20, b.y - 38 - Math.random() * 28, f, n); X.ui.combo(X.n, X.s, lado); if (n !== 3) b.x += f * 3; }); }
+  catch (err) { if (!G.dead) console.warn('acto', err); } finally { if (!G.dead && G.cine === o) o.fin(); }
+}
+// Lo cubrieron o no llegó: descarga corta y vuelta a la pelea
+export function falla(G, e) {
+  const X = G.X, v = G.pv.get(e.p), r = G.pv.get(e.q); if (!X || !v) return; const d = r ? Math.min(380, Math.max(120, Math.abs(r.x - v.x))) : 260; G.cine?.fin(); X.colores(CHARACTERS[v.ch].id); v.rig.clip?.('suelta');
+  X.haz(v.x + v.face * 30, v.y - 54, v.face, d, 60, 420, X.s); G.shake(9); sfx('beam'); if (e.c && r) { X.golpe(r.x - v.face * 20, r.y - 50, v.face, 2, X.s); G.float(r.x, r.y - 120, '¡CUBIERTO!', '#8fdcff', 28); } else if (r) G.float(v.x, v.y - 130, '¡FALLÓ!', '#fff6e0', 26);
+}
+// El servidor ya dio el remate: los muñecos vuelven a sus posiciones
+export function finActo(G, e) { const o = G.cine; if (o) setTimeout(() => { if (!G.dead && G.cine === o) o.fin(); }, 750); baja(G, G.pv.get(e.p)); baja(G, G.pv.get(e.q)); }
 
 // El compañero entra corriendo desde detrás, pega la ráfaga, lanza hacia arriba y se despide
 export function colega(G, e, col) {

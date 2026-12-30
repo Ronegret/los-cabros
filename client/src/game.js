@@ -15,6 +15,7 @@ import { CARGA_MIN } from '../../shared/config.js';
 import { CABROS } from '../../shared/cabros/index.js';
 import { ESTILO } from './cabros/index.js';
 import * as F from './impacto.js';
+import { Espectaculo, PODERES, preload as cargaPoderes, hay as hayPoderes } from './espectaculo.js';
 import { COLEGA } from '../../shared/duel.js';
 import { estilo, sucesos, puesto, fiesta, armas, nombres, RECTO, LISO, hondo } from './pelea.js';
 
@@ -53,9 +54,9 @@ export class GameScene extends Phaser.Scene {
 
   get touchy() { return input.control === 'tactil'; } // con los botones en pantalla el encuadre deja sitio abajo
   bgId() { const M = MODES[this.mode]; return M.versus ? this.levelId : ['barrio', 'kaiju', 'poligono'][M.level(this.levelId).world]; }
-  preload() { const M = MODES[this.mode], a = M.level(this.levelId).arena; preloadBg(this, this.bgId()); const ids = (this.room()?.members || []).map(m => CHARACTERS[m.ch].id); preload(this, [...new Set(this.mode === 'duelo' ? ids.flatMap(q => [q, COLEGA[q]]) : ids)], a?.k); }
+  preload() { const M = MODES[this.mode], a = M.level(this.levelId).arena; preloadBg(this, this.bgId()); const ids = (this.room()?.members || []).map(m => CHARACTERS[m.ch].id); preload(this, [...new Set(this.mode === 'duelo' ? ids.flatMap(q => [q, COLEGA[q]]) : ids)], a?.k); if (M.versus) cargaPoderes(this, ids); }
   create() {
-    buildArt(this); F.pinta(this); this.cine = null; this.colegas = []; this.golpeZoom = 0; this.M = MODES[this.mode]; this.versus = this.M.versus;
+    buildArt(this); F.pinta(this); this.cine = null; this.colegas = []; this.golpeZoom = 0; this.M = MODES[this.mode]; this.versus = this.M.versus; this.X = this.versus && hayPoderes() && this.textures.exists('e_luz') ? new Espectaculo(this) : null; this.X?.ui.limpia();
     this.L = this.M.level(this.levelId); this.pal = PAL[this.L.world];
     Object.assign(this, { snaps: [], clock: 0, me: null, pend: [], outbox: [], seq: this.seq || 0, acc: 0, off: { x: 0, y: 0 }, prev: { x: 0, y: 0 }, pv: new Map(), ev: new Map(), sv: new Map(), dv: new Map(), items: [], bubbles: [], taken: [], shakeT: 0, fin: null, now: 0, bossId: 0, last: null });
     this.backdrop = addBackdrop(this, this.L.world, this.bgId());
@@ -183,9 +184,10 @@ export class GameScene extends Phaser.Scene {
       case 'block': this.flashImg('x_luz', e.x, e.y, 0.2, 0.9, 200, { add: true, tint: 0x8fdcff }); this.burst('chispa', e.x, e.y, 5, 0x8fdcff); snd('block', e.x); break;
       case 'guard': { const p = this.posOf(e.p); this.float(p.x, p.y - 110, '¡GUARDIA ROTA!', '#8fdcff', 24); this.shake(10); snd('crash', p.x); break; }
       case 'muro': { const q = this.pv.get(e.p); if (q) q.luz = 0.1; this.flashImg('f_golpe', e.x, e.y, 0.4, 1.7, 260, { add: true }); this.aro(e.x, e.y, 20, 190, 0xffffff, 320, 12); this.burst('trozo', e.x, e.y, 14, 0xb9a58c); this.puff(e.x, e.y, 8, 0xd8c8b8); this.float(e.x + e.f * 60, e.y - 70, '¡CONTRA LA PARED!', '#ffc62e', 24); this.shake(18); this.empuje(0.1); snd('slam', e.x); break; }
+      case 'acto': F.acto(this, e); break; case 'finacto': F.finActo(this, e); break; case 'falla': F.falla(this, e); break;
       case 'choque': this.flashImg('f_golpe', e.x, e.y, 0.3, 1.4, 260, { add: true }); this.aro(e.x, e.y, 10, 150, 0x8fdcff, 320, 9); this.burst('chispa', e.x, e.y, 16, 0xfff0a0); this.float(e.x, e.y - 40, '¡CHOQUE!', '#8fdcff', 24); this.shake(10); snd('parry', e.x); break;
       case 'colega': F.colega(this, e, hex(COLOR[CHARACTERS[e.c].id])); break;
-      case 'combo': this.ui.combo(e.p, e.n, this.last.v); break;
+      case 'combo': if (!this.X) this.ui.combo(e.p, e.n, this.last.v); else if (!this.X.enActo) this.X.ui.combo(e.n, PODERES[CHARACTERS[this.chOf(e.p)].id].c, this.last.v?.a === e.p ? 1 : -1); break;
       case 'rebota': this.puff(e.x - 30, e.y, 6, 0xd8c8b8); this.puff(e.x + 30, e.y, 6, 0xd8c8b8); this.aro(e.x, e.y, 20, 170, 0xffe9a0, 340, 12, 0.26); this.burst('trozo', e.x, e.y, 9, 0xb9a58c); this.empuje(0.07); this.shake(16); snd('slam', e.x); break;
       case 'salida': break;
       case 'tiempo': this.ui.big('¡TIEMPO!', 1400); break;
@@ -196,7 +198,7 @@ export class GameScene extends Phaser.Scene {
       case 'die': { const b = ENEMIES[e.k].boss, y = e.y - ENEMIES[e.k].h / 2, col = { croqueta: 0xe8ab55, croquetita: 0xe8ab55, paloma: 0x94a0b6, caja: 0xd8402c, tostadora: 0xdfe6ee, roomba: 0x4a5262 }[e.k] ?? 0xffc62e; this.burst('trozo', e.x, y, b ? 50 : 12, col); this.puff(e.x, y, b ? 26 : 7); snd('die', e.x); if (b) this.bossDown(e.x, y); break; }
       case 'boom': this.flashImg('x_pum', e.x, e.y, 0.15, e.r / 62, 340, { rot: Math.random() * 6 }); this.flashImg('x_luz', e.x, e.y, 0.5, e.r / 28, 420, { add: true, tint: 0xffb347 }); this.burst('fuego', e.x, e.y, 16); this.puff(e.x, e.y, 9, 0x6a6070); this.burst('trozo', e.x, e.y, 7, 0x8a7a78); snd('boom', e.x); if (this.near(e.x)) this.shake(e.r / 11); break;
       case 'crash': this.burst('trozo', e.x, e.y, RESTOS.has(e.k) ? 7 : 2, { cubito: 0xa8e6ff, maletin: 0x8fd18a, cartel: 0xfff6e0, tostada: 0xf2d09a, tomate: 0xff4b38, palta: 0x4faa3c }[e.k] ?? 0xffe9a0); snd('crash', e.x); break;
-      case 'hurt': this.float(e.x, e.y - 20, this.mode === 'arena' ? `+${e.d} €` : `-${e.d}`, mine ? '#ff5b45' : '#ffffff', 18 + Math.min(16, e.d / 2)); if (this.versus) { snd('hit', e.x); if (e.g > 8) snd('slam', e.x); F.golpe(this, e, v, hex(this.colOf(e.p))); } snd('hurt', e.x); this.burst('chispa', e.x, e.y + 20, 6, 0xff7a6a); if (mine) { this.shake(9); this.ui.hurt(); } break;
+      case 'hurt': this.float(e.x, e.y - 20, this.mode === 'arena' ? `+${e.d} €` : `-${e.d}`, mine ? '#ff5b45' : '#ffffff', 18 + Math.min(16, e.d / 2)); if (this.versus) { snd('hit', e.x); if (e.g > 8) snd('slam', e.x); F.golpe(this, e, v, hex(this.colOf(e.p)), this.quienPega(e.p)); } snd('hurt', e.x); this.burst('chispa', e.x, e.y + 20, 6, 0xff7a6a); if (mine) { this.shake(9); this.ui.hurt(); } break;
       case 'friend': if (this.versus) break; if (mine) this.ui.toast('¡Que es de los tuyos!', 'Le has dado a un amigo', '#ff5b45'); if (Math.random() < 0.6) this.say(`p${e.q}`, ['¡Oye, que soy yo!', '¿Pero tú de qué vas?', 'Esto lo hablamos luego.'][Math.floor(Math.random() * 3)]); break;
       case 'down': snd('down', e.x); this.puff(e.x, e.y - 20, 8); break;
       case 'up': this.flashImg('x_luz', e.x, e.y - 40, 0.3, 2.4, 500, { add: true, tint: 0x9dff6a }); snd('check', e.x); break;
@@ -224,6 +226,7 @@ export class GameScene extends Phaser.Scene {
       case 'fall': break;
     }
   }
+  quienPega(pid) { const V = this.last?.v, o = V && V.a !== undefined ? (V.a === pid ? V.b : V.a) : null; return o ? CHARACTERS[this.chOf(o)].id : CHARACTERS[this.chOf(pid)].id; }
   colOf(pid) { return COLOR[CHARACTERS[this.chOf(pid)].id]; }
   nameOf(pid) { return this.room().members.find(m => m.pid === pid)?.name || 'Alguien'; }
   // Remate: fogonazo, cámara encima del golpe y medio segundo largo a cámara lenta
@@ -237,7 +240,7 @@ export class GameScene extends Phaser.Scene {
     if (!v) return; const c = CHARACTERS[v.ch], col = hex(this.colOf(v.id));
     if (lv > 0) { v.rig.special?.(); this.E(c.id).suelta(this, v, lv, col); this.float(v.x, v.y - 150, this.versus ? nombres(c.id).cargado : CABROS[c.id].carga.nombre, lv >= 1 ? '#ffc62e' : '#fff6e0', 22 + lv * 10); sfx('weapon'); if (lv >= 1) sfx('slam'); return; } if (!this.versus) v.rig.attack(c.spec.k === 'taladro' ? 1 : 2, c.spec.k === 'taladro'); v.rig.special?.();
     if (!(big && this.versus)) { this.flashImg('x_luz', v.x, v.y - 44, 0.4, big ? 5 : 2, big ? 600 : 320, { add: true, tint: big ? 0xffe07a : col }); this.float(v.x, v.y - 116, this.versus ? nombres(c.id)[big ? 'super' : 'especial'] : c.spec.call, big ? '#ffc62e' : '#fff6e0', big ? 34 : 23); }
-    if (big) { this.ui.hyper(c, this.colOf(v.id)); if (this.versus) F.cine(this, v, col); this.shake(16); sfx('hyper'); } else sfx('weapon');
+    if (big) { if (!this.X || this.mode === 'arena') this.ui.hyper(c, this.colOf(v.id)); if (this.versus) F.cine(this, v, col); this.shake(16); sfx('hyper'); } else { sfx('weapon'); if (this.X) { const P = PODERES[c.id].c, X = this.X; X.destello(v.x + v.face * 26, v.y - 54, 170, P); X.onda(v.x, v.y - 48, 90, 260, 1, P); X.aura(v, P, 420, 0.9); } }
   }
   // Quien entra con la partida empezada: se cargan sus dibujos y se rehace su muñeco
   lateArt(id, pid) {
@@ -284,19 +287,20 @@ export class GameScene extends Phaser.Scene {
       let v = this.pv.get(b.id);
       if (!v || v.ch !== mem.ch) {
         v?.kill(); const own = b.id === this.pid, col = this.colOf(b.id); v = { id: b.id, ch: mem.ch, rig: makeRig(this, CHARACTERS[mem.ch].id), face: 1, x: b.m[0], y: b.m[1] }; v.rig.box.setDepth(own ? 21 : 20); if (this.versus) { const id = CHARACTERS[mem.ch].id; v.rig.fists = armas.sin.has(id); v.rig.own = armas.de(id) || v.rig.own; } this.lateArt(CHARACTERS[mem.ch].id, b.id); v.sh = this.add.image(0, 0, 'x_sombra').setDepth(5).setScale(0.7, 1);
-        v.tag = own ? this.add.image(0, 0, 'x_flecha').setScale(0.5).setTint(hex(col)).setDepth(46) : this.text(0, 0, mem.name, 15, col).setOrigin(0.5, 1).setDepth(46); v.arco = this.add.graphics().setDepth(45); v.kill = () => { v.rig.box.destroy(); v.arco.destroy(); v.gst?.destroy(); v.sh.destroy(); v.pul?.destroy(); v.tag.destroy(); }; this.pv.set(b.id, v);
+        v.tag = own ? this.add.image(0, 0, 'x_flecha').setScale(0.5).setTint(hex(col)).setDepth(46) : this.text(0, 0, mem.name, 15, col).setOrigin(0.5, 1).setDepth(46); v.arco = this.add.graphics().setDepth(45); v.kill = () => { if (v.aura) this.X?.apaga(v.aura); v.rig.box.destroy(); v.arco.destroy(); v.gst?.destroy(); v.sh.destroy(); v.pul?.destroy(); v.tag.destroy(); }; this.pv.set(b.id, v);
       }
       const own = b.id === this.pid, a = A.p.find(q => q.id === b.id) || b; let vx, vy, gr, fx, w, dash, stun, blk, chg, flt, hs;
       if (own && this.st === 0) { const m = this.me, q = this.acc / DT; v.x = lerp(this.prev.x, m.x, q) + this.off.x; v.y = lerp(this.prev.y, m.y, q) + this.off.y; v.face = m.face; ({ vx, vy } = m); gr = m.gr; fx = m.fx; w = m.w; dash = m.dash > 0; stun = m.stun > 0; blk = m.blk; ({ chg, flt, hs } = m); }
       else { const far = Math.hypot(b.m[0] - a.m[0], b.m[1] - a.m[1]) > 260; v.x = far ? b.m[0] : lerp(a.m[0], b.m[0], k); v.y = far ? b.m[1] : lerp(a.m[1], b.m[1], k); [, , vx, vy, gr, v.face] = b.m; fx = b.f; dash = b.m[9] > 0; stun = b.m[15] > 0; w = b.m[16]; blk = b.m[23]; chg = b.m[24]; flt = b.m[26]; hs = b.m[HS]; }
+      if (v.res) { v.res.x *= Math.exp(-dt * 9); v.res.y *= Math.exp(-dt * 9); if (Math.hypot(v.res.x, v.res.y) < 1) v.res = null; else { v.x += v.res.x; v.y += v.res.y; } } const D2 = v.doble; if (D2) { v.x = D2.x; v.y = D2.y; v.face = D2.face; }
       const V = this.last.v, idle = V && (V.cd > 0 || V.phase === 'cd'), won = V && (V.over ? V.win === b.id : V.phase === 'ko' || V.phase === 'end' ? V.winR === b.id : false);
       const parado = hs > 0 && this.cine?.v !== v, dq = parado ? 0 : dt; v.luz = Math.max(0, (v.luz || 0) - dt); v.sube = Math.max(0, (v.sube || 0) - dt); if (!parado) v.tiembla = 0; if (v.sube > 0 && !parado && (v.esT = (v.esT || 0) - dt) < 0) { v.esT = 0.035; this.estela(v, hex(this.colOf(b.id)), 0.5, 260); }
       const dead = b.s === 1 && this.mode !== 'arena', t = this.now + b.id; const id = CHARACTERS[v.ch].id, E = this.E(id), col = hex(this.colOf(b.id)), lv = !dead && chg > CARGA_MIN ? Math.min(1, (chg - CARGA_MIN) / CABROS[id].carga.t) : -1, vuelo = !gr && flt > (v.flt || 0); v.flt = flt; if (vuelo) v.vuelo = 0.1; v.vuelo = Math.max(0, (v.vuelo || 0) - dt);
       this.vida(v, E, col, { vx, gr, lv, stun: stun && !idle, dead, hp: b.hp / b.mx, vy }, dt);
-      v.rig.pose({ chg: lv, vuelo: v.vuelo > 0, vx, vy, ground: !!gr, face: v.face, weapon: w, dash, block: blk > 0, win: won && !!gr, stun: stun && !dead && !idle, dead, drunk: fx[2] > 0, dt: dq, t }); v.rig.tint(v.luz > 0 ? 0xffffff : 0);
+      v.rig.pose({ chg: lv, vuelo: v.vuelo > 0, vx, vy, ground: !!gr, face: v.face, weapon: w, dash, block: blk > 0, win: won && !!gr, stun: stun && !dead && !idle, dead, drunk: fx[2] > 0, dt: dq, real: dt, t }); v.rig.tint(v.luz > 0 ? 0xffffff : 0);
       if (this.versus && !dead) { const m = own && this.st === 0 ? this.me : Object.fromEntries(MOVE_KEYS.map((q, i) => [q, b.m[i]])); puesto(this, v, id, { e: b.u?.e, tr: b.u?.tr, act: m.act, vm: m.vm, vt: m.vt, tick: own ? this.last.n : this.clock }, dt); } else v.pul?.setVisible(false);
       if (this.versus && won && gr) fiesta(this, v, id, dt); else v.fiN = -1;
-      v.rig.box.setDepth(this.cine?.v === v ? 22 : own ? 21 : 20).setPosition(v.x + (parado && v.tiembla && !calm ? (Math.random() - 0.5) * 11 * v.tiembla : 0), v.y + (dead ? -10 : 1)).setAlpha(dead ? 0.6 : b.i && !dash && !(hs > 0) && Math.floor(t * 14) % 2 ? 0.45 : 1).setRotation(v.rig.box.rotation);
+      v.rig.box.setDepth(this.cine?.v === v ? 22 : own ? 21 : 20).setPosition(v.x + (parado && v.tiembla && !calm ? (Math.random() - 0.5) * 11 * v.tiembla : 0), v.y + (dead ? -10 : 1)).setAlpha(dead ? 0.6 : b.i && !dash && !(hs > 0) && Math.floor(t * 14) % 2 ? 0.45 : 1).setRotation(D2 ? D2.ang : 0);
       const gy = this.groundBelow(v.x, v.y); v.sh.setPosition(v.x, gy).setAlpha(Math.max(0, 0.9 - (gy - v.y) / 300)); v.tag.setPosition(v.x, v.y - (own ? 108 + Math.sin(t * 4) * 3 : 98)).setVisible(!dead);
       if (dash && Math.random() < 0.8) { const g = this.add.image(v.x, v.y - 42, 'x_luz').setTint(hex(this.colOf(b.id))).setBlendMode(1).setScale(0.75, 0.55).setAlpha(0.5).setDepth(19); this.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() }); }
       v.fxT = (v.fxT || 0) - dt; if (v.fxT < 0 && !dead) { const on = fx.findIndex(f => f > 0); if (on >= 0) { v.fxT = 0.16; const q = fx.map((f, i) => (f > 0 ? i : -1)).filter(i => i >= 0), c = q[Math.floor(Math.random() * q.length)]; this.flashImg('x_chispa', v.x + (Math.random() - 0.5) * 40, v.y - 60 - Math.random() * 40, 0.3, 0.75, 420, { tint: hex(FX[c].color) }); } }
@@ -319,9 +323,10 @@ export class GameScene extends Phaser.Scene {
       if (!v) {
         if (b.k === 'rayo') { v = this.add.container(0, 0, [this.add.image(0, 0, 'x_rayo').setOrigin(0, 0.5).setBlendMode(1).setDisplaySize(b.w, b.r * 5).setAlpha(0.6), this.add.image(0, 0, 'x_rayo').setOrigin(0, 0.5).setDisplaySize(b.w, b.r * 2.6)]).setDepth(28); }
         else { v = this.add.image(b.x, b.y, `s_${b.k}`).setScale(1 / S * (b.k === 'cartel' ? 0.95 : 1) * (b.e || 1)).setDepth(hondo(b.k)); if (b.k === 'humo') v.setScale(1.05 / 1.5); if (b.k === 'calabaza') v.setScale(1.05 / S); v.k0 = v.scaleX; if (b.q) v.aim = this.add.image(b.x, 670, 'x_diana').setDepth(6).setScale(0.5, 0.2); }
+        if (this.X && b.p) { const P = PODERES[CHARACTERS[this.chOf(b.p)]?.id]?.c; if (P && !b.q) { v.gl = [this.X.im('luz', b.x, b.y, P[0], 27).setScale(0.9), this.X.im('luz', b.x, b.y, P[1], 27).setScale(0.55)]; v.gc = P; } }
         this.sv.set(b.id, v);
       }
-      const x = lerp(a.x, b.x, k), y = lerp(a.y, b.y, k); v.setPosition(x, y);
+      const x = lerp(a.x, b.x, k), y = lerp(a.y, b.y, k); v.setPosition(x, y); if (v.gl) { const pu = 1 + Math.sin(this.now * 30) * 0.12; v.gl[0].setPosition(x, y).setScale(0.9 * pu); v.gl[1].setPosition(x, y).setScale(0.55 * pu); if (Math.hypot(b.vx, b.vy) > 140 && (v.ge = (v.ge || 0) + 1) % 2) this.X.luz(x, y, v.gc[1], 44, 230, 0.45); }
       if (b.k === 'rayo') { v.setAlpha(0.8 + Math.random() * 0.2); if (Math.random() < 0.6) this.burst('chispa', x + Math.random() * b.w, y, 2, 0xb8ff8a); continue; }
       if (v.aim) { const gy = this.groundBelow(b.x, 640); v.aim.setPosition(b.x, gy).setAlpha(0.5 + Math.sin(this.now * 18) * 0.4); }
       if (b.q) { v.setAlpha(0.85).x += Math.sin(this.now * 50) * 2; continue; } v.setAlpha(1);
@@ -330,7 +335,7 @@ export class GameScene extends Phaser.Scene {
       else if (b.k === 'onda') { v.setOrigin(0.5, 0.72).setFlipX(b.vx < 0); v.scaleY = 1 / S * (1 + Math.sin(this.now * 34) * 0.16); if (Math.random() < 0.4) this.puff(x, y + 14, 1, 0xd8c8b8); } else if (LISO.has(b.k)) { if (b.vx) v.setFlipX(b.vx < 0); v.rotation = 0; if (b.k === 'humo') { v.setAlpha(0.8 + Math.sin(this.now * 2 + b.id) * 0.12).x += Math.sin(this.now * 1.3 + b.id) * 5; } }
       else if (DERECHO.has(b.k)) { v.setFlipX(b.vx < 0 && b.k !== 'nota' && b.k !== 'ventana'); v.rotation = b.k === 'llama' ? 0 : Math.sin(this.now * 12 + b.id) * 0.14; } else v.rotation += dt * (b.k === 'chancla' ? 22 : 11) * Math.sign(b.vx || 1);
     }
-    for (const [id, v] of this.sv) if (!seen.has(id)) { v.aim?.destroy(); v.destroy(); this.sv.delete(id); }
+    for (const [id, v] of this.sv) if (!seen.has(id)) { v.aim?.destroy(); v.gl?.forEach(q => q.destroy()); v.destroy(); this.sv.delete(id); }
   }
   drawItems(A, B, k) {
     const t = this.now; for (const v of this.items) if (v.visible && Math.abs(v.x - this.cam.x) < 900) { v.y = v.y0 + Math.sin(t * 3 + v.x) * 4; if (v.k === 'chapa') v.im.scaleX = Math.cos(t * 3.4 + v.x * 0.01) / S * 0.9; }
@@ -353,6 +358,7 @@ export class GameScene extends Phaser.Scene {
       if (o.lv >= 1 && !v.full) { v.full = true; E.lista(this, v, col); this.gesto(v, 'furia', 0.8); if (this.near(v.x)) sfx('lista'); }
       const y = v.y + 9, w = 27; v.arco.fillStyle(0x1a1420, 0.85).fillRoundedRect(v.x - w - 3, y - 3, w * 2 + 6, 11, 5).fillStyle(o.lv >= 1 && Math.floor(this.now * 14) % 2 ? 0xffffff : col).fillRoundedRect(v.x - w, y, Math.max(5, w * 2 * o.lv), 5, 2.5);
     } else v.cg = false;
+    if (this.X) { if (o.lv >= 0 && !v.aura) v.aura = this.X.aura(v, PODERES[CHARACTERS[v.ch].id].c, 0, 0.6); if (v.aura) { if (o.lv < 0) { this.X.apaga(v.aura); v.aura = null; } else v.aura.k = 0.55 + o.lv * 0.55; if (v.aura) v.aura.S.forEach((s, i) => { s.q = v.aura.k * [1.35, 1.05, 1][i] * 0.72; }); } }
     if (o.stun && !o.dead && Math.hypot(o.vx, o.vy) < 420) this.gesto(v, 'mareo', 0.15); else if (!o.gr && !o.dead && (o.vy > 760 || (this.mode === 'arena' && v.y > 740))) this.gesto(v, 'susto', 0.25); else if (this.mode !== 'arena' && !o.dead && o.hp < 0.2 && cada('tMiedo', 2.6)) this.gesto(v, 'susto', 1);
     if (v.gst) { v.gT -= dt; const q = Math.min(1, v.gT * 6), s = v.gst.k * q * (1 + Math.sin(this.now * 16) * 0.07); v.gst.setPosition(v.x + (v.gk === 'mareo' ? 0 : v.face * -26), v.y - (v.gst.cara ? 122 : 102)).setScale(s); if (v.gT <= 0) { v.gst.destroy(); v.gst = null; v.gk = null; } }
   }
@@ -386,7 +392,7 @@ export class GameScene extends Phaser.Scene {
   cameraVersus(dt, tall) {
     const vs = [...this.pv.values()], duel = this.mode === 'duelo', c = this.cameras.main; if (!vs.length) return;
     const cl = Phaser.Math.Clamp, W = this.L.width, xs = vs.map(v => cl(v.x, -120, W + 120)), ys = vs.map(v => cl(v.y - 45, -60, 780)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const base = fitZoom(this, duel ? 395 : 560, tall ? 440 : 560), z = cl(Math.min(c.width / (x1 - x0 + (duel ? 300 : 380)), c.height / (y1 - y0 + (duel ? 330 : 400))), Math.min(base, c.width / (W + 260)), base), q = 1 - Math.exp(-dt * 4.5);
+    const base = fitZoom(this, duel ? 292 : 560, tall ? 330 : 560), z = cl(Math.min(c.width / (x1 - x0 + (duel ? 190 : 380)), c.height / (y1 - y0 + (duel ? 225 : 400))), Math.min(base, c.width / (W + 260)), base), q = 1 - Math.exp(-dt * 4.5);
     this.zoomNow = this.zoomNow ? lerp(this.zoomNow, z, q) : z; const vh = c.height / this.zoomNow, vw = c.width / this.zoomNow; let x = (x0 + x1) / 2; const b = duel ? this.bounds() : [-160, W + 160]; if (vw < b[1] - b[0]) x = cl(x, b[0] - 40 + vw / 2, b[1] + 40 - vw / 2); else x = (b[0] + b[1]) / 2;
     const y = Math.min((y0 + y1) / 2 - (duel ? 30 : this.touchy && !tall ? -55 : 0), 672 - vh * (duel ? 0.27 : this.touchy && !tall ? 0.08 : 0.2) + (tall ? -20 : 0)); this.cam.x = lerp(this.cam.x, x, q); this.cam.y = lerp(this.cam.y, y, q);
     const F = this.fin; if (F) { F.k = lerp(F.k || 0, F.t > -0.5 ? 1 : 0, 1 - Math.exp(-dt * (F.t > -0.5 ? 14 : 5))); if (F.t < -2) this.fin = null; const cx = this.cam.x, cy = this.cam.y; this.cam.x = lerp(cx, cl(F.x, 0, W), F.k * 0.8); this.cam.y = lerp(cy, F.y, F.k * 0.7); this.lens(this.zoomNow * (1 + F.k * 0.45), dt, tall); this.cam.x = cx; this.cam.y = cy; return; }

@@ -28,7 +28,7 @@ class Estudio2(Estudio):
         # orientación de reposo de cada hueso: lleva el canónico (colgando hacia -Z) a la malla
         def A(a, b): u = V(0, 0, -1); w = (b - a) / norm(b - a); c = np.cross(u, w); k = np.array([[0, -c[2], c[1]], [c[2], 0, -c[0]], [-c[1], c[0], 0]]); return np.eye(3) + k + k @ k / (1 + u @ w)
         J = s.J; s.A = {b: np.eye(3) for b in ORDEN}
-        for k in 'CL': s.A['brazo' + k] = A(J['brazo' + k], J['antebrazo' + k]); s.A['antebrazo' + k] = s.A['mano' + k] = A(J['antebrazo' + k], J['mano' + k]); s.A['muslo' + k] = A(J['muslo' + k], J['pierna' + k]); s.A['pierna' + k] = A(J['pierna' + k], J['pie' + k])
+        for k in 'CL': s.A['brazo' + k] = A(J['brazo' + k], J['antebrazo' + k]); s.A['antebrazo' + k] = A(J['antebrazo' + k], J['mano' + k]); s.A['mano' + k] = A(J['mano' + k], s.nudillos(k)); s.A['muslo' + k] = A(J['muslo' + k], J['pierna' + k]); s.A['pierna' + k] = A(J['pierna' + k], J['pie' + k])
         im = np.array(__import__('PIL.Image').Image.open(tex).convert('RGB')) / 255.; o = s.C.OJO; i = np.argmin(norm(s.v[s.t].mean(1) - V(.25, o['y'] * 1.15, o['z'] - .075))); q = d['uv'][i].mean(0); piel = im[int((1 - q[1]) * (im.shape[0] - 1)), int(q[0] * (im.shape[1] - 1))]; s.piel = piel ** 2.2 * 1.45; print('piel', piel)
         nt = s.mat['cuerpo'].node_tree; b = nt.nodes['Principled BSDF']; a = b.inputs['Base Color'].links[0].from_socket; mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'iguala'; mx.inputs[7].default_value = (*(s.piel * V(.92, .84, .80)), 1); nt.links.new(at.outputs['Fac'], mx.inputs[0]); nt.links.new(a, mx.inputs[6]); nt.links.new(mx.outputs[2], b.inputs['Base Color']); at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'tinte'; hs = [n for n in nt.nodes if n.type == 'HUE_SAT'][0]; hs.inputs['Value'].default_value = 1; hs.inputs['Saturation'].default_value = 1; mu = nt.nodes.new('ShaderNodeMix'); mu.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; mu.inputs[0].default_value = 1; mu.clamp_result = False; nt.links.new(hs.outputs[0], mu.inputs[6]); nt.links.new(at.outputs['Color'], mu.inputs[7]); nt.links.new(mu.outputs[2], mx.inputs[6]); s.ob['cuerpo'].data.attributes.new('tinte', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.c_[s.tinte, np.ones(len(s.tinte))].astype('f4').ravel()); s.ob['cuerpo'].data.attributes.new('iguala', 'FLOAT', 'POINT').data.foreach_set('value', s.iguala.astype('f4'))
         # cara pintada del gesto, proyectada de frente sobre la malla en reposo
@@ -39,6 +39,9 @@ class Estudio2(Estudio):
         # superficie de la cara: x en (y, z)
         f = s.v[(s.v[:, 0] > .05) & (s.v[:, 2] > J['cabeza'][2])]; s.xcara = lambda y, z: f[np.argsort((f[:, 1] - y) ** 2 + (f[:, 2] - z) ** 2)[:6], 0].max()
         s.xojo = {k: s.xcara(q * o['y'], o['z']) - o['hondo'] for k, q in (('C', -1), ('L', 1))}
+    def nudillos(s, k):
+        """Hacia dónde apunta el puño en la malla (sale colgando de la postura en A): sirve para ponerlo recto con el antebrazo."""
+        o = s.J['mano' + k]; q = s.v[s.w['mano' + k][:, 0] > .95] - o; a = q.mean(0); a /= norm(a); return o + q[np.argsort(q @ a)[-max(60, len(q) // 5):]].mean(0)
     def huesos(s, P):
         J, L1, L2 = s.J, norm(s.J['muslo' + 'C'] - s.J['piernaC']), norm(s.J['piernaC'] - s.J['pieC']); P = dict(P); g = lambda k, d=0: P.get(k, d); C = {}; R3 = lambda a: rot('z', a[1]) @ rot('y', a[0]) @ rot('x', a[2]); T = {}
         C['pelvis'] = R3(g('pelvis', (0, 0, 0))); o0 = J['pelvis'] + V(g('x', 0), 0, g('z', 0)); alt = J['pieC'][2]
@@ -49,7 +52,7 @@ class Estudio2(Estudio):
             P['muslo' + k] = (np.degrees(-f), np.degrees(b) * s_); P['rodilla' + k] = np.degrees(th); P['pie' + k] = gi + g('pelvis', (0, 0, 0))[0] + np.degrees(f + th)
         C['pecho'] = C['pelvis'] @ R3(g('pecho', (0, 0, 0))); cb = g('cabeza', (0, 0, 0)); C['cabeza'] = C['pecho'] @ R3((cb[0], cb[1] + getattr(s.C, 'GIRO', 0), cb[2]))
         for k, s_ in (('C', -1), ('L', 1)):
-            b = g('brazo' + k, (0, 12, 0)); m = g('muneca' + k, (0, 0)); u = g('muslo' + k, (0, 4))
+            b = g('brazo' + k, (0, 12, 0)); m = g('muneca' + k, (0, 0)); m = (m[0] + s.C.__dict__.get('MUNECA', 17), m[1]); u = g('muslo' + k, (0, 4))
             C['brazo' + k] = C['pecho'] @ rot('y', -b[0]) @ rot('x', (b[1] + getattr(s.C, 'ABRE', 0)) * s_) @ rot('z', b[2] * s_); C['antebrazo' + k] = C['brazo' + k] @ rot('y', -g('codo' + k, 15)); C['mano' + k] = C['antebrazo' + k] @ rot('z', m[1] * s_) @ rot('y', -m[0])
             C['muslo' + k] = C['pelvis'] @ rot('y', -u[0]) @ rot('x', u[1] * s_); C['pierna' + k] = C['muslo' + k] @ rot('y', g('rodilla' + k, 3)); C['pie' + k] = C['pierna' + k] @ rot('y', -g('pie' + k, 0))
         for b in ORDEN:

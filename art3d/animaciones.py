@@ -17,10 +17,10 @@ def catmull(t, pts):  # pts periódicos [(t, vector)]
     (a, A), (b, B), (c, C), (d, D) = g(i - 1), g(i), g(i + 1), g(i + 2); u = (t0 - b) / (c - b); m1 = (C - A) / (c - a) * (c - b); m2 = (D - B) / (d - b) * (c - b); u2, u3 = u * u, u ** 3; return (2 * u3 - 3 * u2 + 1) * B + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * C + (u3 - u2) * m2
 
 # Guardia: peso repartido, puños arriba, pecho fuera
-G0 = dict(pelvis=(2, 0, 0), pecho=(2, 6, 0), cabeza=(0, -4, 0), z=-.07, x=0, sueloC=(-.16, 0, 0, .34), sueloL=(.20, 0, 0, .30), brazoC=(-8, 24, 0), codoC=62, brazoL=(24, 20, 0), codoL=78, munecaC=(0, 0), munecaL=(0, 0), gesto='decidido')
+G0 = dict(pelvis=(2, 0, 0), pecho=(2, 6, 0), cabeza=(0, -4, 0), z=-.10, x=0, sueloC=(-.24, 0, 0, .38), sueloL=(.26, 0, 0, .34), brazoC=(4, 26, 0), codoC=92, brazoL=(20, 20, 0), codoL=104, munecaC=(0, 0), munecaL=(0, 0), gesto='decidido')
 def reposo(t):
     b = sin(2 * pi * t); b2 = sin(2 * pi * t - .8); g = 'cerrado' if .80 < t < .90 else 'decidido'
-    return con(G0, giro=-12, z=-.075 + .022 * b, pecho=(2 - 2.2 * b, 6, 0), cabeza=(1.5 * b2, -4 + 2 * sin(2 * pi * t), 0), brazoC=(-8 + 4 * b2, 24 + 3 * b2, 0), brazoL=(14 + 4 * b2, 26 + 3 * b2, 0), codoC=62 - 5 * b2, codoL=70 - 5 * b2, aplasta=1 + .008 * b, gesto=g)
+    return con(G0, giro=-12, z=-.105 + .022 * b, pecho=(2 - 2.2 * b, 6, 0), cabeza=(1.5 * b2, -4 + 2 * sin(2 * pi * t), 0), brazoC=(4 + 4 * b2, 26 + 3 * b2, 0), brazoL=(16 + 4 * b2, 22 + 3 * b2, 0), codoC=92 - 5 * b2, codoL=104 - 5 * b2, aplasta=1 + .008 * b, gesto=g)
 
 APOYO = .26; PASO = .56  # fracción de ciclo con el pie clavado y medio paso; de aquí sale la velocidad sin patinar
 def pie_corre(f):  # f=0 contacto del talón
@@ -29,7 +29,7 @@ def pie_corre(f):  # f=0 contacto del talón
 def corre(t):
     c, l = pie_corre(t % 1), pie_corre((t + .5) % 1); w = cos(2 * pi * (t - .02)); h = cos(4 * pi * (t - .13))
     return dict(pelvis=(8, 9 * w, 3 * sin(2 * pi * t)), pecho=(13 - 2 * h, -21 * w, -3 * sin(2 * pi * t)), cabeza=(-15 + 3 * h, 10 * w, 0), x=-.02, z=-.155 - .075 * h,
-        sueloC=(*c, .15), sueloL=(*l, .15), brazoC=(-4 - 58 * w, 18 + 5 * w, 0), codoC=92 - 14 * w, brazoL=(-4 + 58 * w, 18 - 5 * w, 0), codoL=92 + 14 * w, gesto='furia' if .0 <= t % 1 < .5 else 'decidido')
+        sueloC=(*c, .15), sueloL=(*l, .15), brazoC=(-6 - 62 * w, 18 + 5 * w, 0), codoC=88 - 24 * w, brazoL=(-6 + 62 * w, 18 - 5 * w, 0), codoL=88 + 24 * w, gesto='furia' if .0 <= t % 1 < .5 else 'decidido')
 
 SUBE = dict(pelvis=(4, 0, 0), pecho=(6, -10, 0), cabeza=(-14, 6, 0), musloC=(-22, 6), rodillaC=48, pieC=-35, musloL=(92, 8), rodillaL=96, pieL=-15, brazoC=(150, 22, 0), codoC=30, brazoL=(-38, 34, 0), codoL=60, gesto='grito')
 CIMA = dict(pelvis=(8, 0, 0), pecho=(12, 0, 0), cabeza=(-8, 0, 0), musloC=(70, 14), rodillaC=112, pieC=-20, musloL=(98, 12), rodillaL=118, pieL=-15, brazoC=(62, 58, 0), codoC=52, brazoL=(62, 58, 0), codoL=52, gesto='decidido')
@@ -51,16 +51,16 @@ def suelta(t):
     B = con(carga(0), pelvis=(16, 0, 0), pecho=(30, 0, 0), cabeza=(-30, 0, 0), z=-.30, x=.10, sueloC=(-.46, 0, -26, .36), sueloL=(.42, 0, 0, .36), brazoC=(84, 14, 0), brazoL=(84, 14, 0), codoC=8, codoL=8, munecaC=(30, 0), munecaL=(30, 0), gesto='grito'); return claves(t, [(0, A), (.12, A), (.32, B), (.62, con(B, z=-.33)), (1, con(G0, manos=('abierta', 'abierta')))])
 def puno(t):
     A = con(G0, pelvis=(0, -16, 0), pecho=(-4, -30, 0), cabeza=(0, 34, 0), brazoC=(-56, 26, 0), codoC=112, brazoL=(50, 14, 0), codoL=80, x=-.06, gesto='furia')
-    B = con(G0, pelvis=(8, 24, 0), pecho=(14, 34, 0), cabeza=(-14, -46, 0), brazoC=(116, 2, 0), codoC=2, brazoL=(-30, 26, 0), codoL=105, x=.16, z=-.16, sueloC=(-.42, 0, -34, .30), sueloL=(.40, 0, 0, .30), escala={'manoC': 1.45}, gesto='grito'); return claves(t, [(0, con(A, escala={'manoC': 1})), (.17, con(A, escala={'manoC': 1})), (.36, B), (.60, con(B, x=.19)), (1, con(G0, escala={'manoC': 1}))])
+    B = con(G0, pelvis=(8, 24, 0), pecho=(14, 34, 0), cabeza=(-14, -46, 0), brazoC=(116, 2, 0), codoC=2, brazoL=(-34, 24, 0), codoL=112, x=.16, z=-.26, sueloC=(-.58, 0, -30, .34), sueloL=(.46, 0, 0, .34), escala={'manoC': 1.45}, gesto='grito'); return claves(t, [(0, con(A, escala={'manoC': 1})), (.17, con(A, escala={'manoC': 1})), (.36, B), (.60, con(B, x=.19)), (1, con(G0, escala={'manoC': 1}))])
 def golpe(t):  # barrilazo de arriba abajo
-    A = con(G0, pelvis=(-4, -12, 0), pecho=(-16, -22, 0), cabeza=(6, 24, 0), brazoC=(176, 20, 0), codoC=60, munecaC=(-20, 0), brazoL=(66, 20, 0), codoL=60, x=-.08, z=-.05, gesto='furia')
-    B = con(G0, pelvis=(16, 14, 0), pecho=(26, 26, 0), cabeza=(-28, -34, 0), brazoC=(104, 6, 0), codoC=6, munecaC=(-34, 0), brazoL=(-34, 34, 0), codoL=70, x=.14, z=-.26, sueloC=(-.44, 0, -32, .32), sueloL=(.42, 0, 0, .32), gesto='grito'); return claves(t, [(0, A), (.20, con(A, pecho=(-22, -26, 0))), (.45, B), (.72, con(B, z=-.29)), (1, con(G0, brazoC=(20, 20, 0), codoC=60))])
+    A = con(G0, pelvis=(-4, -12, 0), pecho=(-16, -22, 0), cabeza=(6, 24, 0), brazoC=(192, 24, 0), codoC=26, munecaC=(0, 0), brazoL=(66, 20, 0), codoL=60, x=-.08, z=-.05, gesto='furia')
+    B = con(G0, pelvis=(16, 14, 0), pecho=(26, 26, 0), cabeza=(-28, -34, 0), brazoC=(104, 6, 0), codoC=6, munecaC=(-20, 0), brazoL=(-34, 34, 0), codoL=70, x=.14, z=-.26, sueloC=(-.44, 0, -32, .32), sueloL=(.42, 0, 0, .32), gesto='grito'); return claves(t, [(0, A), (.20, con(A, pecho=(-22, -26, 0))), (.45, B), (.72, con(B, z=-.29)), (1, con(G0, brazoC=(20, 20, 0), codoC=60))])
 def golpeup(t):
     A = con(G0, pelvis=(12, -10, 0), pecho=(18, -24, 0), cabeza=(-24, 20, 0), brazoC=(-46, 22, 0), codoC=20, z=-.32, gesto='furia'); B = con(G0, pelvis=(-4, -4, 0), pecho=(-14, -14, 0), cabeza=(-14, 0, 0), brazoC=(180, 20, 0), codoC=4, munecaC=(0, 0), brazoL=(-30, 34, 0), codoL=60, z=.0, sueloC=(-.24, 0, -36, .32), sueloL=(.24, 0, -18, .32), gesto='grito'); return claves(t, [(0, A), (.18, A), (.46, B), (.74, B), (1, con(G0, brazoC=(60, 20, 0)))])
 def dano(t):
     A = con(G0, pelvis=(-10, 0, 0), pecho=(-26, 14, 4), cabeza=(8, -14, 10), brazoC=(10, 74, 0), codoC=24, brazoL=(78, 62, 0), codoL=24, x=-.10, z=-.10, sueloC=(-.34, 0, 0, .32), sueloL=(.34, .16, 30, .32), gesto='dolor', manos=('abierta', 'abierta')); return claves(t, [(0, A), (.5, con(A, pecho=(-20, 8, -3), cabeza=(14, -18, -8), z=-.13)), (1, con(A, pecho=(-10, 4, 0), cabeza=(2, 0, 0), brazoC=(40, 46, 0), brazoL=(48, 46, 0), sueloL=(.28, .02, 6, .32), z=-.16))])
 def bloqueo(t): return con(G0, pelvis=(6, -6, 0), pecho=(14, -8, 0), cabeza=(8, 8, 0), z=-.24 + .01 * sin(2 * pi * t), brazoC=(34, 16, 0), codoC=96, brazoL=(66, 2, 0), codoL=92, sueloC=(-.26, 0, 0, .36), sueloL=(.24, 0, 0, .36), gesto='dolor')
-def embiste(t): return dict(pelvis=(26, -14, 0), pecho=(26, -26, 0), cabeza=(-38, 34, 0), z=-.30, x=.12, sueloC=(-.74 - .04 * t, .10, -52, .2), sueloL=(.40, .20 + .05 * t, -6, .2), brazoC=(52, 24, 0), codoC=112, brazoL=(-66, 26, 0), codoL=30, gesto='furia')
+def embiste(t): return dict(pelvis=(26, -14, 0), pecho=(26, -26, 0), cabeza=(-38, 34, 0), z=-.30, x=.12, sueloC=(-.74 - .04 * t, .10, -52, .2), sueloL=(.40, .20 + .05 * t, -6, .2), brazoC=(52, 24, 0), codoC=112, brazoL=(-48, 30, 0), codoL=64, gesto='furia')
 def frena(t): return con(G0, pelvis=(-14, 8, 0), pecho=(-12, 10, 0), cabeza=(18, -12, 0), z=-.26, x=-.26, sueloC=(.10, 0, 0, .30), sueloL=(.56, 0, 20 - 4 * t, .26), brazoC=(6, 78, 0), codoC=24, brazoL=(-30, 66, 0), codoL=24, gesto='susto', manos=('abierta', 'abierta'))
 CUELGA = dict(brazoC=(-14, 40, 0), codoC=26, munecaC=(0, 0), lleva={'pesa': 'C'})  # pesa colgando a un lado
 def victoria(t):

@@ -181,7 +181,7 @@ export class Sim {
     if (parado) return;
     if (out.jump || out.dash || out.bounce) this.ev(out.dash ? 'dash' : out.bounce ? 'bounce' : 'jump', { p: p.id, x: r1(p.x), y: r1(p.y), n: out.jump });
     if (out.fire >= 0) this.fire(p, out.fire, btn);
-    if (out.spec) { p.fz = out.lv; this.ev('spec', { p: p.id, h: out.hyper ? 1 : 0, lv: Math.round(out.lv * 100) / 100, x: r1(p.x), y: r1(p.y) }); if (P) { if (out.hyper) { p.inv = Math.max(p.inv, 0.35); if (this.cine) this.cine(p, () => P.super(this, p, btn)); else P.super(this, p, btn); } else if (out.lv > 0) P.cargado(this, p, btn, out.lv, mach); else P.especial(this, p, btn); } else if (out.hyper) hyper(this, p, btn); else if (out.lv > 0) CABROS[CHARACTERS[p.ch].id].lanza(this, p, btn, out.lv); else special(this, p, btn); }
+    if (out.spec) { p.fz = out.lv; this.ev('spec', { p: p.id, h: out.hyper ? 1 : 0, lv: Math.round(out.lv * 100) / 100, x: r1(p.x), y: r1(p.y) }); if (P) { if (out.hyper) { p.inv = Math.max(p.inv, 0.35); if (this.cine) this.cine(p); else P.super(this, p, btn); } else if (out.lv > 0) P.cargado(this, p, btn, out.lv, mach); else P.especial(this, p, btn); } else if (out.hyper) hyper(this, p, btn); else if (out.lv > 0) CABROS[CHARACTERS[p.ch].id].lanza(this, p, btn, out.lv); else special(this, p, btn); }
     if (out.bebe) this.ev('bebe', { p: p.id });
     if (out.trago) this.bebe(p);
     if (out.mofa) this.ev('say', { p: p.id, b: 1, s: P?.frase || CHARACTERS[p.ch].lines[0] });

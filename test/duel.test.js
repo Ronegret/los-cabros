@@ -51,7 +51,7 @@ test('el parón guarda lo que pulsas y un golpe acertado se cancela en especial 
   tick(s, { 1: BTN.SPEC }); assert.equal(b.x, x); assert.equal(has(s, 'spec').length, 0); run(s, 8); assert.equal(has(s, 'spec').length, 1, 'sale al soltarse el parón');
   a.ki = 100; s.normal = null; s.con({}, () => s.strike(a, b, 10, 50, 0)); assert.equal(a.cat, 2); const h = b.hp;
   tick(s, { 1: BTN.U | BTN.SPEC }); run(s, 14); assert.ok(has(s, 'spec').some(e => e.h)); assert.ok(s.pausa > 10 && b.hs > 0, 'todo se para con el súper'); const t = s.until - s.tick;
-  run(s, 5); assert.equal(s.until - s.tick, t, 'el reloj también'); run(s, 120); assert.ok(b.hp < h); assert.ok(a.pb === 0);
+  run(s, 5); assert.equal(s.until - s.tick, t, 'el reloj también'); run(s, 260); assert.ok(b.hp < h); assert.ok(a.pb === 0);
 });
 test('rebote en la pared una vez por combo, choque de proyectiles y ayuda del compañero', () => {
   const s = mk(), [a, b] = fight(s); b.x = 1180; a.x = 1120; b.stun = 0.8; b.mur = 1; b.vx = 700; a.combo = 1; run(s, 12);
@@ -73,7 +73,13 @@ test('el daño escala hasta el mínimo y el combo tiene salida garantizada', () 
 });
 test('el Ki sube al golpear y al recibir, y el súper gasta la barra', () => {
   const s = mk(), [a, b] = fight(s), ka = a.ki, kb = b.ki; s.strike(a, b, 24, 100, 0); assert.ok(a.ki > ka && b.ki > kb);
-  a.ki = 100; b.stun = 0; const hp = b.hp; tick(s, { 1: BTN.U | BTN.SPEC }); assert.ok(a.ki < 15); assert.equal(has(s, 'spec')[0].h, 1); run(s, 90); assert.ok(b.hp < hp);
+  a.ki = 100; b.stun = 0; const hp = b.hp; tick(s, { 1: BTN.U | BTN.SPEC }); assert.ok(a.ki < 15); assert.equal(has(s, 'spec')[0].h, 1); run(s, 100); assert.equal(has(s, 'acto').length, 1); run(s, 150); assert.equal(has(s, 'finacto').length, 1); assert.ok(b.hp < hp);
+});
+test('el súper se puede cubrir o esquivar, y si acierta encadena los golpes de su acto', () => {
+  const c = mk(), [a, b] = fight(c, 120); a.ki = b.ki = 100; const h = b.hp; tick(c, { 1: BTN.U | BTN.SPEC }); run(c, 100, { 2: BTN.D });
+  assert.equal(has(c, 'falla')[0]?.c, 1); assert.equal(has(c, 'acto').length, 0); assert.ok(b.hp < h && b.hp > h - 70 && b.ki < 70);
+  const l = mk(), [d, e] = fight(l, 500); d.ki = 100; const h2 = e.hp; tick(l, { 1: BTN.U | BTN.SPEC }); run(l, 100); assert.equal(has(l, 'falla').length, 1); assert.equal(e.hp, h2);
+  const s = mk(), [p, q] = fight(s, 120); p.ki = 100; const h3 = q.hp; tick(s, { 1: BTN.U | BTN.SPEC }); run(s, 260); assert.ok(p.stats.maxCombo >= 4); assert.ok(h3 - q.hp > 100 && h3 - q.hp < 190, `daño ${h3 - q.hp}`);
 });
 test('al mejor de tres: KO, perfecto, celebración, recolocación y final', () => {
   const s = mk(); fight(s); kill(s, 2); tick(s);

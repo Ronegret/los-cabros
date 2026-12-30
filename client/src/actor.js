@@ -18,6 +18,8 @@ export class Actor {
   special() { this.spec = 0; this.bur = 9; }
   salto(n = 2) { this.giro = 0; this.nSalto = n; }
   burla() { this.bur = 0; }
+  // Orden de escena: manda sobre todo lo demás hasta que acaba (null la quita)
+  clip(c, ms) { this.fz = c && this.A.clips[c] ? { c, t: 0, d: ms ? ms / 1000 : this.A.clips[c].d } : null; }
   tint(c) { if (this.lt === c) return; this.lt = c; for (const i of [this.im, this.weapon]) if (c) i.setTintFill(c); else i.clearTint(); }
   pon(c, q) { // q: 0..1 dentro del clip
     const { f, l } = this.A.clips[c], n = f.length, i = l ? Math.floor((((q % 1) + 1) % 1) * n) : Math.min(n - 1, Math.max(0, Math.floor(q * n))), a = f[i];
@@ -31,8 +33,9 @@ export class Actor {
     if (corre) this.ph += dt * v / (this.A.paso * this.k); // un ciclo por cada zancada recorrida: el pie clavado no patina
     this.piso = corre && Math.floor(this.ph * 2) !== Math.floor(ph0 * 2);
     if (corre || !o.ground || o.stun || o.dead || o.block || o.dash || o.chg >= 0) this.bur = 9;
-    const hit = this.atk < this.atkDur, spec = this.spec < C.suelta.d; let rot = 0, x = 0, w = hit ? this.atkW : o.weapon || 0, libre = false;
-    if (o.win) this.pon('victoria', this.t / C.victoria.d);
+    const hit = this.atk < this.atkDur, spec = this.spec < C.suelta.d; let rot = 0, x = 0, w = hit ? this.atkW : o.weapon || 0, libre = false; if (this.fz && (this.fz.t += o.real ?? dt) > this.fz.d) this.fz = null;
+    if (this.fz) { const c = this.fz.c; w = 0; this.pon(c, C[c].l ? this.fz.t / C[c].d : this.fz.t / this.fz.d); }
+    else if (o.win) this.pon('victoria', this.t / C.victoria.d);
     else if (o.dead || o.stun) this.pon('dano', this.dol / C.dano.d);
     else if (spec) this.pon('suelta', this.spec / C.suelta.d);
     else if (o.chg >= 0) { this.pon('carga', this.t / C.carga.d * (1 + o.chg * 0.8)); x = Math.sin(this.t * 61) * 1.6 * o.chg; }
