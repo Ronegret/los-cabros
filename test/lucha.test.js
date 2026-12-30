@@ -6,6 +6,7 @@ import { mente, piensa } from '../shared/lucha/cpu.js';
 import { CABROS } from '../shared/lucha/golpes.js';
 import { BTN } from '../shared/config.js';
 import { Room } from '../shared/room.js';
+import { COSAS } from '../shared/cosas.js';
 import { MODES } from '../shared/modes.js';
 
 const lista = (a = 'rodrigo', b = 'charles', dx = 50) => { const s = crea(a, b); for (let i = 0; i < 152; i++) paso(s, 0, 0); s.a[0].x = -dx * 50; s.a[1].x = dx * 50; s.log = []; return s; };
@@ -58,4 +59,22 @@ test('en la sala: el modo reparte a los dos que pelean, los demás miran y sale 
   assert.ok((await r.handle('a', 'mode', 'lucha')).ok); assert.equal(new Set(r.members.map(m => m.ch)).size, 3); assert.ok((await r.handle('a', 'start', MODES.lucha.stages[0].id)).ok);
   assert.deepEqual(r.sim.orden, [1, 2]); for (let i = 0; i < 400; i++) r.tick(); assert.ok(visto.c.n > 50); assert.ok(!visto.a.s); await r.handle('c', 'in', [500, 32, 32]);
   r.leave('b'); r.tick(); assert.equal(r.state, 'result'); assert.equal(visto.c.result.winner, 1);
+});
+
+const deja = (s, k, x, o = {}) => { s.cs.push({ id: 900, k, x: x * 100, y: COSAS[k].r * 100, vx: 0, vy: 0, e: 1, t: 0, p: -1, ...o }); s.prox = 1e6; };
+test('los objetos caen, se recogen con puño y se tiran con puño', () => {
+  let s = lista('rodrigo', 'charles', 300); s.prox = 1; run(s, 120); assert.equal(son(s, 'cosa').length, 1); assert.equal(s.cs[0].e, 1);
+  for (const k in COSAS) { const D = k === 'platano' ? 420 : 220; s = lista('rodrigo', 'charles', D); s.a[0].hp = 700; deja(s, k, -D / 2 + 2); if (COSAS[k].que === 'cura') { run(s, 20, i => (i < 3 ? BTN.ATK : 0)); assert.ok(s.a[0].hp > 700); continue; } run(s, 30, i => (i < 3 ? BTN.ATK : 0)); assert.equal(s.a[0].ob, 900, k); run(s, 70, i => (i < 3 ? BTN.ATK : 0)); assert.equal(son(s, 'lanza').length, 1, k); assert.equal(s.a[0].ob, 0); if (k === 'platano') assert.ok(s.cs.some(p => p.e === 4)); else assert.equal(son(s, 'da').length, 1, k); }
+});
+test('si te pegan se cae lo que llevas; un golpe devuelve el barril que viene', () => {
+  let s = lista('rodrigo', 'charles', 58); deja(s, 'vino', 0, { e: 2, p: 1 }); s.a[1].ob = 900; run(s, 20, i => (i < 3 ? BTN.ATK : 0)); assert.equal(s.a[1].ob, 0); assert.equal(s.cs.length, 1); assert.equal(s.cs[0].e, 0);
+  s = lista('rodrigo', 'charles', 400); deja(s, 'barril', -90, { e: 3, p: 1, vx: -720 }); run(s, 90, toca(BTN.ATK)); assert.ok(son(s, 'devuelve').length); assert.equal(son(s, 'da').filter(e => e.q === 1).length, 1);
+});
+test('el plátano tumba a quien lo pisa, también a su dueño, y no a quien se queda quieto', () => { for (const [b, n] of [[BTN.L, 1], [0, 0]]) { const s = lista('rodrigo', 'charles', 120); deja(s, 'platano', n ? 45 : 60, { e: 4, p: 0, t: 20 }); run(s, 40, 0, b); assert.equal(son(s, 'resbala').length, n); } });
+test('la caja sorpresa se abre de un golpe y suelta algo', () => { for (let q = 1; q < 9; q++) { const s = lista('rodrigo', 'charles', 400); s.sem = q * 7919; s.a[0].hp = 500; deja(s, 'sorpresa', -165); run(s, 20, i => (i < 3 ? BTN.PATADA : 0)); assert.equal(son(s, 'rompe').length, 1); assert.ok(s.cs.length === 1 || son(s, 'premio').length === 1); } });
+const gana = () => { const s = lista(); s.a[0].vic = 1; s.a[1].hp = 1; run(s, 300, i => (i < 3 ? BTN.ATK : 0)); return s; };
+test('al ganar el combate hay unos segundos para el CABROTITI', () => {
+  let s = gana(); assert.equal(s.fase, 'remate'); assert.equal(s.a[1].e, 'mareo'); run(s, 700, i => (i < 3 ? BTN.SPEC : 0), BTN.ATK); assert.equal(son(s, 'cabrotiti').length, 1); assert.equal(son(s, 'fincabro').length, 1); assert.equal(s.fase, 'fin'); assert.equal(s.a[0].e, 'victoria'); assert.equal(s.gana, 0);
+  s = gana(); run(s, 700); assert.equal(son(s, 'tarde').length, 1); assert.equal(s.fase, 'fin'); assert.equal(s.a[1].e, 'tirado');
+  s = gana(); run(s, 700, toca(BTN.ATK)); assert.equal(s.fase, 'fin'); assert.equal(son(s, 'cabrotiti').length, 0);
 });

@@ -11,7 +11,7 @@ const inline = s => s.replace(/<\/script/gi, '<\\/script');
 
 const suelto = /^lucha\/[^/]+\.webp$/; // hojas de fotogramas: en archivos aparte para que la página pese poco
 const files = {}, D = process.argv[2] === 'duelo', SALE = D ? 'dist-duelo' : 'dist'; // «duelo»: solo la pelea nueva, para probarla antes de publicarla
-const vale = k => !D || /^(lucha|sfx)\/|^poderes\/fx\/|^poderes\/obj\/(rodrigo|charles)|^titulos\/(a-pelear|gana-(rodrigo|charles)|ko|vs)|^marcador\/|^img\/(cara|ficha)-(rodrigo|charles)|^characters\/(rodrigo|charles)\/(special|idle)\.webp|^music\/(duelo|victory|menu)\.mp3|loops/.test(k);
+const vale = k => !D || /^(lucha|sfx)\/|^poderes\/fx\/|^poderes\/obj\/(rodrigo|charles|cosa|cabro|jarra)_|^titulos\/(a-pelear|gana-(rodrigo|charles)|ko|vs)|^marcador\/|^img\/(cara|ficha)-(rodrigo|charles)|^characters\/(rodrigo|charles)\/(special|idle)\.webp|^music\/(duelo|victory|menu)\.mp3|loops/.test(k);
 for (const f of (await readdir(at('client/img'))).filter(f => f.endsWith('.webp') && vale(`img/${f}`))) files[`img/${f}`] = await data(at('client/img', f));
 for (const f of await readdir(at('client/assets'), { recursive: true }).catch(() => [])) if (MIME[path.extname(f).slice(1)]) { const k = f.split(path.sep).join('/'); if (vale(k)) files[k] = /^music\/.*mp3$/.test(k) || (D && suelto.test(k)) ? k : await data(at('client/assets', f)); } // la música va en archivos aparte
 for (const f of ['h.jpg', 'v.jpg', 'logo.webp']) files[`portada/${f}`] = await data(at('client/portada', f));
