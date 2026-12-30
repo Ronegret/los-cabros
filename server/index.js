@@ -62,7 +62,7 @@ export function startServer({ port = 3000, savesDir = path.join(ROOT, 'saves'), 
       r.restore(String(d.saveCode).toUpperCase(), data);
       return enter(r, d.name);
     }));
-    for (const ev of ['char', 'start', 'lobby', 'save', 'mode', 'bot']) socket.on(ev, limited(d => room?.handle(socket.id, ev, d) ?? { error: 'No estás en ninguna sala.' }));
+    for (const ev of ['char', 'start', 'lobby', 'save', 'mode', 'bot', 'ready', 'step', 'vote', 'kick']) socket.on(ev, limited(d => room?.handle(socket.id, ev, d) ?? { error: 'No estás en ninguna sala.' }));
     for (const ev of ['in', 'say']) socket.on(ev, d => room?.handle(socket.id, ev, d));
     socket.on('leave', () => { room?.leave(socket.id); room = null; });
     socket.on('disconnect', () => { clearInterval(refill); room?.drop(socket.id); });

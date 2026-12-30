@@ -21,5 +21,8 @@ export function preload(scene, ids = [], boss, poses = POSES) {
 const add = (scene, key, f) => { if (!scene.textures.exists(key)) scene.load.image(key, assets.url(f)); };
 export const hasBoss = id => BOSS_POSES.every(p => has(`bosses/${id}/${p}.webp`));
 export const face = id => img(`img/cara-${id}.webp`);
-export const card = id => img(`img/ficha-${id}.webp`);
+// Dibujo de cuerpo entero para el lobby; sin poses, la ficha de siempre
+export const pose = (id, p) => (has(`characters/${id}/${p}.webp`) ? assets.url(`characters/${id}/${p}.webp`) : img(`img/ficha-${id}.webp`));
+export const bgUrl = id => (has(`backgrounds/${id}.jpg`) ? assets.url(`backgrounds/${id}.jpg`) : '');
 export const preloadBg = (scene, id) => { if (has(`backgrounds/${id}.jpg`)) add(scene, `bg_${id}`, `backgrounds/${id}.jpg`); };
+export const titulo = id => (has(`titulos/${id}.webp`) ? assets.url(`titulos/${id}.webp`) : '');

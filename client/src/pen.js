@@ -19,7 +19,7 @@ export class Pen {
   l(d, color, lw = 2) { return this.d(d, null, lw, color); }
   clip(d, fn) { this.g.save(); const p = typeof d === 'string' ? new Path2D(d) : d; this.g.clip(p); fn(this); this.g.restore(); return this; }
   a(alpha, fn) { this.g.save(); this.g.globalAlpha *= alpha; fn(this); this.g.restore(); return this; }
-  t(s, x, y, size, color, { font = 'Bangers', align = 'center', rot = 0, line = 0, lc = INK } = {}) {
+  t(s, x, y, size, color, { font = 'Anton', align = 'center', rot = 0, line = 0, lc = INK } = {}) {
     const g = this.g; g.save(); g.translate(x, y); g.rotate(rot); g.font = `${size}px "${font}", Impact, sans-serif`; g.textAlign = align; g.textBaseline = 'middle';
     if (line) { g.strokeStyle = lc; g.lineWidth = line; g.strokeText(s, 0, 0); } g.fillStyle = color; g.fillText(s, 0, 0); g.restore(); return this;
   }

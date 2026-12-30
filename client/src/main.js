@@ -1,13 +1,14 @@
 import { GameScene, MenuScene } from './game.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
+import { MODES } from '../../shared/modes.js';
 import { loadManifest } from './assets.js';
 import { unlock, play, sfx } from './audio.js';
 
 const Phaser = window.Phaser, params = new URLSearchParams(location.search);
 let net = null, pid = 0, room = null, result = null;
 await loadManifest();
-await Promise.all(['20px Bangers', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
+await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
 
 // El lienzo se dibuja a la densidad real de la pantalla (hasta x2) y se escala por CSS
 const dpr = () => Math.min(2, window.devicePixelRatio || 1);
@@ -32,10 +33,10 @@ function home(msg) {
 function wire(n) {
   net = n;
   n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu', 'juego'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
-  n.on('level', l => { result = null; ui.r = room; ui.pid = pid; ui.game(true, l.mode); scene('juego', 'menu', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room }); });
+  n.on('level', l => { result = null; ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); scene('juego', 'menu', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room }); });
   n.on('s', s => { const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
   n.on('result', r => { result = r; play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
-  n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m));
+  n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
 }
 async function enter(Kind, ev, data) {
   net?.close(); const n = new Kind(); pid = 0; wire(n); const r = await n.ask(ev, data);
@@ -54,12 +55,14 @@ async function act(a, d) {
     case 'crear': return enter(Online, 'create', { name });
     case 'unir': return enter(Online, 'join', { name, code: d.code });
     case 'cargar': if (await enter(Online, 'load', { name, saveCode: d.saveCode, copia: store.get('copia') ?? undefined })) { store.set('codigo', d.saveCode); await net.ask('mode', 'aventura'); } return;
+    case 'modalidad': await net.ask('lobby'); for (const m of room.members) if (!m.ready) return; await net.ask('step', 'modo'); return;
+    case 'say': net.emit('say'); return;
     case 'salir': params.delete('sala'); if (!window.__DEMO__) history.replaceState(null, '', location.pathname); return home();
     case 'pausa': if (net?.local) net.paused = d; return;
     case 'cerrado': ui.layer(); if (result) ui.result(result, pid); return;
-    case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y pelea.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
+    case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
-    case 'empezar': case 'lobby': case 'mode': case 'char': case 'bot': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
+    case 'empezar': case 'lobby': case 'mode': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
   }
 }
 

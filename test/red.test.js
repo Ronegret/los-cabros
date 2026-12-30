@@ -28,6 +28,8 @@ test('partida completa por red: salas, permisos del Host, sincronización, recon
   assert.match((await guests[0].ask('start', '1-1')).error, /Host/);
   assert.match((await guests[0].ask('save')).error, /Host/);
   assert.match((await guests[0].ask('char', 0)).error, /cogido/);
+  assert.match((await host.ask('start', '1-1')).error, /Falta que se prepare Amigo 1/);
+  for (const g of guests) assert.ok((await g.ask('ready', true)).ok);
   assert.match((await host.ask('start', '3-3')).error, /bloqueado/);
   assert.ok((await host.ask('start', '1-1')).ok);
 
@@ -81,4 +83,33 @@ test('arena y duelo contra la máquina, de principio a fin en una sala', async (
     assert.equal(r.state, 'result', mode); assert.ok(got.result.winner && got.result.winner !== 1); assert.ok(got.s.v);
     r.leave('yo'); assert.equal(r.size, 0);
   }
+});
+
+test('lobby: se reúne el grupo, se prepara, vota la modalidad y vuelve junto', async () => {
+  const { Room } = await import('../shared/room.js');
+  const got = [], r = new Room('X', (id, e, d) => { got.push([id, e, d]); }, {}), H = (id, e, d) => r.handle(id, e, d);
+  for (const id of ['a', 'b', 'c']) r.join(id, id.toUpperCase(), id);
+  assert.equal(r.step, 'grupo');
+  assert.ok((await H('b', 'char', 11)).ok, 'con el grupo reunido se elige cualquiera');
+  assert.match((await H('b', 'step', 'modo')).error, /Host/);
+  assert.match((await H('a', 'step', 'modo')).error, /B, C/);
+  assert.ok((await H('b', 'vote', 'duelo')).error, 'aún no se vota');
+  await H('b', 'ready', true); await H('c', 'ready', true);
+  assert.ok((await H('a', 'step', 'modo')).ok);
+  await H('a', 'vote', 'arena'); await H('b', 'vote', 'duelo'); assert.equal(r.mode, 'arena', 'el empate lo decide el Host');
+  await H('c', 'vote', 'duelo'); assert.equal(r.mode, 'duelo');
+  for (const bad of ['toString', 5, null, {}]) assert.ok((await H('c', 'vote', bad)).error);
+  // La aventura cambia al bloqueado y se lo devuelve al salir de ella
+  await H('b', 'vote', 'aventura'); await H('c', 'vote', 'aventura');
+  assert.equal(r.mode, 'aventura'); assert.ok(r.member('b').ch < 5); assert.equal(new Set(r.members.map(m => m.ch)).size, 3);
+  await H('a', 'bot', {}); await H('c', 'vote', 'arena'); assert.equal(r.mode, 'arena'); assert.equal(r.member('b').ch, 11); assert.equal(r.size, 4);
+  // Quien llega tarde tiene que prepararse, o el Host lo saca
+  r.join('d', 'D', 'd'); assert.match((await H('a', 'start', 'azotea')).error, /prepare D/);
+  assert.ok((await H('b', 'kick', r.member('d').pid)).error); assert.ok((await H('a', 'kick', r.member('d').pid)).ok);
+  assert.ok(got.some(([id, e]) => id === 'd' && e === 'fuera'));
+  await H('b', 'say'); // recién creada la sala aún no ha pasado el margen entre frases
+  assert.ok((await H('a', 'start', 'azotea')).ok); assert.ok(r.wait > 0); r.tick(); assert.equal(r.sim.tick, 0, 'espera a la presentación');
+  await H('a', 'lobby'); assert.equal(r.step, 'grupo'); assert.equal(r.humans.length, 3); assert.equal(r.pending().length, 2);
+  // Si se va el Host, el voto y la sala pasan a otra persona
+  r.leave('a'); assert.equal(r.host, r.member('b').pid); assert.equal(r.pending().length, 1);
 });

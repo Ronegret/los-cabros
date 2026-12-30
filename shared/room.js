@@ -3,6 +3,7 @@ import { LEVELS, levelIndex } from './levels.js';
 import { newStats } from './sim.js';
 import { MODES } from './modes.js';
 
+const PRESENTA = Math.round(2.6 * TICK); // presentación antes de una pelea
 const GRACE = 45 * TICK; // tiempo para reconectar antes de perder el sitio
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
 
@@ -10,15 +11,28 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').
 // send(memberId, evento, datos) entrega; store.save(code|null, data) guarda y devuelve el código de partida.
 export class Room {
   constructor(code, send, store) {
-    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'arena', botLevel: 2, wins: {} });
+    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'arena', botLevel: 2, wins: {}, step: 'grupo', votes: {}, wait: 0 });
     this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {} };
   }
   get size() { return this.members.length; }
   member(id) { return this.members.find(m => m.id === id); }
   get humans() { return this.members.filter(m => !m.bot); }
-  // Personajes disponibles: todos en pelea; en la aventura, los iniciales y los ganados
-  chars() { return CHARACTERS.map((_, i) => i).filter(i => this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
+  // Personajes disponibles: todos en pelea y mientras se reúne el grupo; en la aventura, los iniciales y los ganados
+  chars() { return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
   freeChar() { const used = this.members.map(m => m.ch); return this.chars().find(i => !used.includes(i)); }
+  // Cada persona conserva el personaje que pidió (want); si el modo no lo permite, juega con otro libre y lo recupera después
+  fit() {
+    const ok = this.chars(), used = new Set(), give = (m, c) => { m.ch = c; used.add(c); };
+    const rest = this.humans.filter(m => (ok.includes(m.want) && !used.has(m.want) ? (give(m, m.want), false) : true));
+    for (const m of rest) give(m, ok.find(c => !used.has(c)));
+    for (const m of this.members) if (m.bot) give(m, used.has(m.ch) ? CHARACTERS.findIndex((_, c) => !used.has(c) && !this.members.some(q => q.bot && q !== m && q.ch === c)) : m.ch);
+  }
+  // Manda la modalidad más votada; en un empate decide el Host
+  count() {
+    const n = {}; for (const m of this.humans) { const v = this.votes[m.pid]; if (v) n[v] = (n[v] || 0) + (m.pid === this.host ? 1.5 : 1); }
+    const [best] = Object.entries(n).sort((a, b) => b[1] - a[1]); if (best) this.mode = best[0];
+  }
+  pending() { return this.humans.filter(m => m.on && !m.ready && m.pid !== this.host); }
   broadcast(ev, data) { for (const m of this.members) if (m.on && !m.bot) this.send(m.id, ev, data); }
 
   join(id, name, token) {
@@ -28,7 +42,7 @@ export class Room {
       this.sim?.removePlayer(this.members[b].pid); this.members.splice(b, 1);
     }
     const ch = this.freeChar();
-    const m = { id, pid: this.nextPid++, name: clean(name, 14) || CHARACTERS[ch].name, token, ch, on: true, left: 0 };
+    const m = { id, pid: this.nextPid++, name: clean(name, 14) || CHARACTERS[ch].name, token, ch, want: ch, on: true, left: 0, ready: false };
     this.members.push(m);
     this.host ??= m.pid;
     if (this.sim) this.sim.addPlayer(m.pid, ch);
@@ -52,19 +66,20 @@ export class Room {
     const i = this.members.findIndex(m => m.id === id);
     if (i < 0) return;
     const [m] = this.members.splice(i, 1);
-    this.sim?.removePlayer(m.pid);
+    this.sim?.removePlayer(m.pid); delete this.votes[m.pid];
     if (this.host === m.pid) {
       this.host = (this.humans.find(q => q.on) || this.humans[0])?.pid ?? null;
       this.saveCode = null; // el código de guardado es del Host que se va: el nuevo creará el suyo
     }
     if (!this.humans.length) this.members.length = 0;
+    if (this.state === 'lobby') { this.count(); this.fit(); }
     this.sync();
   }
 
   sync() {
     this.broadcast('room', {
-      code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: this.chars(), botLevel: this.botLevel, wins: this.wins,
-      members: this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, on: m.on, bot: !!m.bot })),
+      code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: this.chars(), botLevel: this.botLevel, wins: this.wins, step: this.step, votes: this.votes, wait: Math.ceil(this.wait / TICK * 1000),
+      members: this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, ready: !!m.bot || m.pid === this.host || !!m.ready })),
     });
   }
 
@@ -84,18 +99,22 @@ export class Room {
         const taken = this.members.find(q => q !== who && q.ch === ch);
         if (taken?.bot && !who.bot) taken.ch = who.ch; // la máquina cede el sitio
         else if (taken) return { error: 'Ese personaje ya está cogido.' };
-        who.ch = ch; this.sync(); return { ok: true };
+        who.ch = ch; if (!who.bot) who.want = ch; this.sync(); return { ok: true };
       }
       case 'say': {
-        if (this.ticks - (m.said ?? -999) < 90 || !this.sim) return;
+        if (this.ticks - (m.said ?? -999) < 90) return;
         m.said = this.ticks;
-        const l = CHARACTERS[m.ch].lines; this.sim.ev('say', { p: m.pid, s: l[Math.floor(Math.random() * l.length)] }); return;
+        const l = CHARACTERS[m.ch].lines, s = l[Math.floor(Math.random() * l.length)];
+        if (this.sim) this.sim.ev('say', { p: m.pid, s }); else this.broadcast('frase', { pid: m.pid, s });
+        return;
       }
       case 'start': {
         if (!isHost) return { error: 'Solo el Host puede empezar.' };
         if (this.state === 'playing') return { error: 'Ya hay una partida en marcha.' };
         const M = MODES[this.mode], id = String(data ?? '');
         if (!M.stages.some(q => q.id === id)) return { error: 'Ese escenario no existe.' };
+        const wait = this.state === 'lobby' ? this.pending() : [];
+        if (wait.length) return { error: `Falta que se prepare ${wait.map(q => q.name).join(', ')}.` };
         if (M.versus && this.size < 2) return { error: 'Hace falta al menos un rival. Invita a alguien o añade a la máquina.' };
         if (!M.versus && levelIndex(id) > this.progress.unlocked) return { error: 'Ese nivel sigue bloqueado.' };
         this.start(id); return { ok: true };
@@ -103,14 +122,30 @@ export class Room {
       case 'mode': {
         if (!isHost) return { error: 'Solo el Host cambia el modo.' };
         if (this.state !== 'lobby' || !Object.hasOwn(MODES, data)) return { error: 'Modo no válido.' };
-        this.mode = data;
-        if (!MODES[data].versus) this.members = this.members.filter(q => !q.bot);
-        for (const q of this.members) if (!this.chars().includes(q.ch)) { q.ch = -1; q.ch = this.freeChar(); }
-        this.sync(); return { ok: true };
+        this.mode = data; this.votes = { [m.pid]: data }; this.step = 'modo'; this.fit(); this.sync(); return { ok: true };
+      }
+      case 'ready': // el Host siempre cuenta como preparado
+        if (this.state !== 'lobby') return { error: 'Ahora no se puede.' };
+        m.ready = data === true; this.sync(); return { ok: true };
+      case 'step': {
+        if (!isHost) return { error: 'Solo el Host puede avanzar.' };
+        if (this.state !== 'lobby' || !['grupo', 'modo'].includes(data)) return { error: 'Ahora no se puede.' };
+        const wait = data === 'modo' ? this.pending() : [];
+        if (wait.length) return { error: `Falta que se prepare ${wait.map(q => q.name).join(', ')}.` };
+        this.step = data; this.fit(); this.sync(); return { ok: true };
+      }
+      case 'vote': {
+        if (this.state !== 'lobby' || this.step !== 'modo' || typeof data !== 'string' || !Object.hasOwn(MODES, data)) return { error: 'Ahora no se puede votar.' };
+        this.votes[m.pid] = data; this.count(); this.fit(); this.sync(); return { ok: true };
+      }
+      case 'kick': {
+        const q = this.humans.find(h => h.pid === data);
+        if (!isHost || !q || q === m) return { error: 'Solo el Host puede sacar a alguien.' };
+        this.send(q.id, 'fuera', 'El Host te ha sacado de la sala.'); this.leave(q.id); return { ok: true };
       }
       case 'bot': { // añade, quita o cambia la dificultad de los rivales de la máquina
         if (!isHost) return { error: 'Solo el Host añade rivales.' };
-        if (this.state !== 'lobby' || !MODES[this.mode].versus) return { error: 'Ahora no se puede.' };
+        if (this.state !== 'lobby') return { error: 'Ahora no se puede.' };
         if (data?.level) this.botLevel = Math.max(1, Math.min(3, Math.floor(Number(data.level)) || 2));
         else if (data?.del) this.members = this.members.filter(q => !(q.bot && q.pid === data.del));
         else {
@@ -122,7 +157,9 @@ export class Room {
       }
       case 'lobby':
         if (!isHost) return { error: 'Solo el Host puede volver al mapa.' };
-        this.sim = null; this.state = 'lobby'; this.levelId = null; this.result = null; this.sync(); return { ok: true };
+        this.sim = null; this.state = 'lobby'; this.step = 'grupo'; this.votes = {}; this.wait = 0; this.levelId = null; this.result = null;
+        for (const q of this.humans) q.ready = false;
+        this.fit(); this.sync(); return { ok: true };
       case 'save': return this.save(isHost);
       default: return;
     }
@@ -130,7 +167,9 @@ export class Room {
 
   start(id) {
     const M = MODES[this.mode];
-    this.levelId = id; this.state = 'playing'; this.result = null;
+    this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = M.versus ? PRESENTA : 0;
+    if (!M.versus) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
+    this.fit();
     this.sim = M.make(id, M.versus ? {} : { weapons: this.progress.weapons });
     for (const m of this.members) this.sim.addPlayer(m.pid, m.ch);
     // La vida de los enemigos depende de cuántos sois
@@ -164,6 +203,7 @@ export class Room {
     this.ticks++;
     for (const m of [...this.members]) if (!m.on && this.ticks - m.left > GRACE) this.leave(m.id);
     if (this.state !== 'playing' || !this.humans.some(m => m.on)) return;
+    if (this.wait > 0) { this.wait--; return; }
     this.think();
     this.sim.step();
     if (this.ticks % SNAP_EVERY === 0) this.broadcast('s', this.sim.snapshot());

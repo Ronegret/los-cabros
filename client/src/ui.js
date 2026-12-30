@@ -1,17 +1,10 @@
-import { CHARACTERS, FX, WEAPONS, MAX_PLAYERS, KI_MAX, UNLOCKS } from '../../shared/config.js';
-import { MODES } from '../../shared/modes.js';
-import { WORLDS, LEVELS, levelIndex } from '../../shared/levels.js';
-import { DUELO } from '../../shared/duel.js';
-import { face, card } from './assets.js';
+import { CHARACTERS, FX, WEAPONS, KI_MAX } from '../../shared/config.js';
+import { face } from './assets.js';
+import { lobby, frase, presenta, podio } from './lobby.js';
+import { COLOR, esc, clock, I } from './comun.js';
 import { setupInput, input } from './input.js';
 import { sfx, sound, toggleSound } from './audio.js';
 
-export const TEAM = ['#ffce3d', '#7be0a1', '#8fdcff', '#ff8fc0', '#ff9a5a'];
-const colorOf = pid => TEAM[(pid - 1) % 5];
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const MCOL = { arena: '#dd3a26', duelo: '#2458a6', aventura: '#3f9a5a' }, WCOL = [['#c8703a', '#7a2f3a'], ['#d8452e', '#5a1a2c'], ['#4f8a5e', '#1c4a4c']];
-const I = { son: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q4 4 0 8M18.500 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2.400"/></svg>', mudo: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.600"/></svg>', pausa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' };
-const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export class UI {
   constructor(root, act) {
@@ -36,8 +29,8 @@ export class UI {
     this.scr.innerHTML = `<main class="portada"><h1 class="logo cx">LOS<br>CABROS</h1><p class="lema">Arena, duelo y aventura para pegaros con vuestros amigos. O contra ellos.</p>
       <form><label class="campo">Tu nombre<input class="txt" name="n" maxlength="14" autocomplete="nickname" value="${esc(name || '')}" placeholder="Como te llaman"></label>
       ${this.demo ? '<button class="btn pri gor" data-a="solo">Jugar</button>' : `
-      <div class="fila"><button class="btn pri gor" data-a="crear">Crear sala</button><button class="btn gor" data-a="solo" type="button">Jugar solo</button></div>
-      <div class="fila"><input class="txt cod" name="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Código de sala" placeholder="CÓDIGO" value="${esc(code || '')}"><button class="btn" data-a="unir" type="button">Unirse a una sala</button></div>`}
+      <div class="fila"><button class="btn ${code ? '' : 'pri'} gor" data-a="crear" type="${code ? 'button' : 'submit'}">Crear sala</button><button class="btn gor" data-a="solo" type="button">Jugar solo</button></div>
+      <div class="fila"><input class="txt cod" name="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Código de sala" placeholder="CÓDIGO" value="${esc(code || '')}"><button class="btn ${code ? 'pri' : ''}" data-a="unir" type="${code ? 'submit' : 'button'}">Unirse a una sala</button></div>`}
       ${saves.solo ? '<button class="btn min" data-a="seguirsolo" type="button">Continuar mi aventura en solitario</button>' : ''}
       ${this.demo ? '<p class="nota">Versión de prueba para un jugador, contra la máquina. El juego completo tiene salas online para cinco.</p>' : `<button class="btn min" data-a="cargar" type="button">Continuar una partida guardada</button>`}</form></main>`;
     const f = this.q('form'), go = a => { const n = f.n.value.trim(); if (a === 'unir' && f.c.value.trim().length !== 4) { this.note('El código de sala tiene 4 letras.'); f.c.focus(); return; } if (a === 'cargar') this.askLoad(n, saves.online); else this.act(a, { name: n, code: f.c?.value }); };
@@ -49,36 +42,15 @@ export class UI {
   }
 
   // ---------- Sala ----------
-  lobby(r, pid, local) {
-    this.r = r; this.pid = pid; const host = r.host === pid, me = r.members.find(m => m.pid === pid); if (!me) return;
-    const keep = this.view === 'lobby' ? this.q('.cuerpo')?.scrollTop : 0; if (this.view !== 'lobby') { this.layer(); this.game(false); } this.view = 'lobby';
-    const M = MODES[r.mode], st = this.stage[r.mode] ??= M.versus ? M.stages[0].id : LEVELS[r.progress.unlocked].id, c = CHARACTERS[me.ch], hostName = r.members.find(m => m.pid === r.host)?.name;
-    const mine = this.forBot && r.members.find(m => m.pid === this.forBot && m.bot); if (!mine) this.forBot = null; const tgt = mine || me, tc = CHARACTERS[tgt.ch];
-    this.scr.innerHTML = `<div class="sala"><header class="barra"><h1 class="cx">${local ? 'Los Cabros' : `Sala <span class="cod">${r.code}</span>`}</h1>${local ? '' : '<button class="btn min" data-a="compartir">Invitar</button>'}<button class="ico" data-a="sonido" aria-label="Sonido">${sound.on ? I.son : I.mudo}</button><button class="btn min" data-a="salir">Salir</button></header>
-    <main class="cuerpo">
-      <section><h2 class="cx">Modo</h2><div class="modos">${Object.values(MODES).map(m => `<button class="modo" style="--c:${MCOL[m.id]}" data-modo="${m.id}" aria-pressed="${m.id === r.mode}" ${host ? '' : 'disabled'}><b>${m.name}</b><span>${m.tag}</span></button>`).join('')}</div><p style="margin-top:11px;max-width:65ch">${M.desc}</p></section>
-      <section><h2 class="cx">Jugadores <small>${r.members.length} de ${MAX_PLAYERS}</small></h2><div class="equipo">${r.members.map(m => `<div class="ficha ${m.on ? '' : 'off'}" style="--c:${colorOf(m.pid)}"><img src="${face(CHARACTERS[m.ch].id)}" alt=""><div>${esc(m.bot ? CHARACTERS[m.ch].name : m.name)}<small>${m.bot ? 'Máquina' : !m.on ? 'Reconectando' : m.pid === r.host ? 'Host' : CHARACTERS[m.ch].name}${r.wins[m.pid] ? ` · ${r.wins[m.pid]} ${r.wins[m.pid] > 1 ? 'victorias' : 'victoria'}` : ''}</small></div>${m.bot && host ? `<button data-quitar="${m.pid}" aria-label="Quitar rival">×</button>` : ''}</div>`).join('')}
-        ${M.versus && host ? `${r.members.length < MAX_PLAYERS ? '<button class="btn min" data-a="bot">Añadir rival</button>' : ''}${r.members.some(m => m.bot) ? `<div class="dif" role="group" aria-label="Dificultad">${['Fácil', 'Normal', 'Difícil'].map((n, i) => `<button data-dif="${i + 1}" aria-pressed="${r.botLevel === i + 1}">${n}</button>`).join('')}</div>` : ''}` : ''}</div></section>
-      <section><h2 class="cx">${mine ? 'Personaje del rival' : 'Tu personaje'}</h2>${host && r.members.some(m => m.bot) ? `<div class="dif" style="margin-bottom:10px"><button data-para="0" aria-pressed="${!mine}">Yo</button>${r.members.filter(m => m.bot).map((m, i) => `<button data-para="${m.pid}" aria-pressed="${mine?.pid === m.pid}">Rival ${i + 1}</button>`).join('')}</div>` : ''}
-        <div class="reja">${CHARACTERS.map((q, i) => { const o = r.members.find(m => m.ch === i && m !== tgt && !m.bot), lock = !r.chars.includes(i), at = Object.entries(UNLOCKS).find(([, v]) => v === i)?.[0]; return `<button class="pj" data-ch="${i}" aria-pressed="${tgt.ch === i}" aria-label="${q.name}" ${o || lock ? 'disabled' : ''}><img src="${card(q.id)}" alt="" loading="lazy">${lock ? `<em>Supera el ${at}</em>` : o ? `<em>${esc(o.name)}</em>` : ''}</button>`; }).join('')}</div>
-        <div class="elegido"><img src="${face(tc.id)}" alt=""><b class="cx">${tc.name}: ${tc.spec.call}</b><p>${tc.spec.desc}. ${tc.perk}.</p></div></section>
-      <section><h2 class="cx">${M.versus ? 'Escenario' : 'Nivel'}</h2>${M.versus ? `<div class="mapas">${M.stages.map(s => this.map(s.id, s.name, s.sub, s.world, st === s.id, host)).join('')}</div>` : WORLDS.map(w => `<div class="mundo"><h3>${w.name}. ${w.sub}</h3><div class="mapas">${LEVELS.filter(l => l.world === w.id).map(l => { const i = levelIndex(l.id), t = r.progress.clears[l.id]; return this.map(l.id, `${l.id} ${l.name}`, i > r.progress.unlocked ? 'Bloqueado' : t ? `Superado en ${clock(t)}` : l.arena ? 'Jefe' : 'Sin superar', w.id, st === l.id, host && i <= r.progress.unlocked); }).join('')}</div></div>`).join('')}
-        ${!M.versus && host ? `<div class="equipo"><button class="btn min" data-a="guardar">Guardar partida</button><span>${r.dirty ? 'Hay progreso sin guardar.' : r.savedAt ? 'Todo guardado.' : 'Solo el Host puede guardar.'}</span></div>` : ''}</section>
-    </main><footer class="pie"><p>${host ? (M.versus && r.members.length < 2 ? 'Añade un rival o invita a alguien.' : `${M.name}: ${esc(M.versus ? M.stages.find(s => s.id === st).name : `${st} ${M.level(st).name}`)}`) : `Esperando a que ${esc(hostName)} empiece.`}</p>${host ? `<button class="btn pri gor" data-a="empezar">¡A jugar!</button>` : ''}</footer></div>`;
-    this.q('.cuerpo').scrollTop = keep || 0;
-    this.scr.onclick = e => {
-      const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-      if (d.modo) this.act('mode', d.modo); else if (d.ch) this.act('char', mine ? { ch: +d.ch, pid: mine.pid } : +d.ch); else if (d.mapa) { this.stage[r.mode] = d.mapa; this.lobby(this.r, pid, local); } else if (d.quitar) this.act('bot', { del: +d.quitar }); else if (d.dif) this.act('bot', { level: +d.dif }); else if (d.para !== undefined) { this.forBot = +d.para || null; this.lobby(this.r, pid, local); }
-      else if (d.a === 'empezar') this.act('empezar', this.stage[r.mode]); else if (d.a === 'sonido') { b.innerHTML = toggleSound() ? I.son : I.mudo; } else if (d.a) this.act(d.a);
-    };
-  }
-  map(id, n, sub, w, on, ok) { return `<button class="mapa" data-mapa="${id}" style="--a:${WCOL[w][0]};--b:${WCOL[w][1]}" aria-pressed="${on}" ${ok ? '' : 'disabled'}><b>${n}</b><span>${sub}</span></button>`; }
+  lobby(r, pid, local) { lobby(this, r, pid, local); }
+  phrase(d) { frase(this, d.pid, d.s); }
+  present(mode, lugar) { if (this.r?.wait > 300) { presenta(this, this.r, mode, lugar, this.r.wait); sfx('hyper'); } }
 
   // ---------- Partida ----------
   game(on, mode) {
     this.mode = mode; this.scr.onclick = null; if (on) { this.scr.innerHTML = ''; this.view = 'game'; this.layer(); }
     this.hudEl.hidden = !on; this.touch.classList.toggle('si', !!on); input.active = !!on; this.paused = false; if (!on) return;
-    this.cache = {}; this.hudEl.innerHTML = `<div class="golpeado"></div><div class="hyper"><img alt=""><b class="cx"></b></div><div class="marcador"></div><div class="feed"></div><div class="toast"><b class="cx"></b><span></span></div><div class="big cx"></div><div class="combo cx"></div><div class="dcha"><span class="chapas cx"></span><button class="ico" aria-label="Pausa">${I.pausa}</button></div>`;
+    this.cache = {}; this.hudEl.innerHTML = `<div class="golpeado"></div><div class="hyper"><img alt=""><b class="cx"></b></div><div class="marcador"></div><div class="feed"></div><div class="toast"><b class="cx"></b><span></span></div><div class="impacto"></div><div class="big cx"></div><div class="combo cx"></div><div class="dcha"><span class="chapas cx"></span><button class="ico" aria-label="Pausa">${I.pausa}</button></div>`;
     this.hudEl.querySelector('.ico').onclick = () => this.pause();
   }
   // Reescribe solo si algo ha cambiado
@@ -95,7 +67,7 @@ export class UI {
       if (this.mode === 'duelo') {
         const L = (id, d) => { const q = who(id); return q ? `<div class="l ${d}" data-l="${id}"><img src="${face(CHARACTERS[q.ch].id)}" alt=""><div>${bar('hp', 1, '#ffb52e', '', 1)}${bar('ki', 1, '#35b8e8', '')}<small></small></div></div>` : '<div></div>'; };
         h = `<div class="vs">${L(s.v?.a, 'i')}<div class="rel cx"></div>${L(s.v?.b, 'd')}</div>`;
-      } else if (this.mode === 'arena') h = `${myKi}<div class="reloj cx"></div><div class="arena">${s.p.map(p => { const q = who(p.id); return q ? `<div style="--c:${colorOf(p.id)}" data-a="${p.id}"><img src="${face(CHARACTERS[q.ch].id)}" alt=""><span><b class="cx"></b><small>${esc(q.name)}</small><span class="vd"></span></span></div>` : ''; }).join('')}</div><div class="arma cx"></div>`;
+      } else if (this.mode === 'arena') h = `${myKi}<div class="reloj cx"></div><div class="arena">${s.p.map(p => { const q = who(p.id); return q ? `<div style="--c:${COLOR[CHARACTERS[q.ch].id]}" data-a="${p.id}"><img src="${face(CHARACTERS[q.ch].id)}" alt=""><span><b class="cx"></b><small>${esc(q.name)}</small><span class="vd"></span></span></div>` : ''; }).join('')}</div><div class="arma cx"></div>`;
       else h = `${myKi}<div class="colegas">${s.p.filter(p => p.id !== pid).map(p => { const q = who(p.id); return q ? `<div data-c="${p.id}"><img src="${face(CHARACTERS[q.ch].id)}" alt=""><span>${esc(q.name)}${bar('hp', 1, '#e2402b', '')}</span></div>` : ''; }).join('')}</div>${boss ? `<div class="jefe"><b class="cx">${this.bossName || ''}</b>${bar('hp', 1, '#dd3a26', '')}</div>` : ''}<div class="arma cx"></div>`;
       mk.innerHTML = h;
     }
@@ -109,6 +81,7 @@ export class UI {
     if (s.z >= 0 && this.mode === 'aventura' && s.z !== this.z) { this.z = s.z; if (s.z > 0 && s.z <= 9 && s.p.length > 1) this.feed(`Cierran en ${s.z}`); }
   }
   noKi() { const b = this.hudEl.querySelector('.ki'); if (b && !(this.kT > performance.now())) { this.kT = performance.now() + 900; b.classList.remove('vacia'); void b.offsetWidth; b.classList.add('vacia'); } }
+  impact() { this.go(this.hudEl.querySelector('.impacto')); }
   hurt() { this.go(this.hudEl.querySelector('.golpeado')); }
   toast(a, b, c) { const t = this.hudEl.querySelector('.toast'); if (!t) return; t.style.setProperty('--c', c); t.firstChild.textContent = a; t.lastChild.textContent = b; this.go(t); }
   big(s, ms) { const b = this.hudEl.querySelector('.big'); if (!b) return; b.textContent = s; this.go(b, ms); }
@@ -129,6 +102,7 @@ export class UI {
   result(R, pid) {
     this.view = 'result'; input.active = false; this.touch.classList.remove('si'); const host = this.r.host === pid, V = R.mode !== 'aventura', win = V && R.rows.find(r => r.pid === R.winner), nm = r => esc(r.name), n = v => Math.round(v || 0);
     const cols = R.mode === 'duelo' ? [['Combates', 'wins'], ['Rondas', 'rounds'], ['Mejor combo', 'maxCombo'], ['Daño', 'dmg']] : R.mode === 'arena' ? [['KO', 'kills'], ['Caídas', 'deaths'], ['Daño', 'dmg', 1]] : [['Bajas', 'kills'], ['Daño', 'dmg'], ['Copas', 'drinks'], ['Caídas', 'deaths', 1]];
+    if (V) { this.top.innerHTML = podio(R, host); this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => this.act({ otra: 'empezar' }[b.dataset.k] || b.dataset.k, R.level))); return; }
     this.layer(`<h2 class="cx">${V ? (win ? `Gana ${nm(win)}` : 'Empate') : `${R.level} superado`}</h2>${V ? '' : `<p>Tiempo: ${clock(R.time)}${R.record ? '. ¡Récord de la sala!' : ''}</p>`}
       ${R.unlocked?.length ? `<div class="elegido">${R.unlocked.map(i => `<img src="${face(CHARACTERS[i].id)}" alt=""><b class="cx">¡${CHARACTERS[i].name} se une a la pandilla!</b><p>${CHARACTERS[i].spec.desc}.</p>`).join('')}</div>` : ''}
       <table class="tabla"><tr><th>Jugador</th>${cols.map(c => `<th class="${c[2] ? 'op' : ''}">${c[0]}</th>`).join('')}</tr>${R.rows.map(r => `<tr><td><img src="${face(CHARACTERS[r.ch].id)}" alt="">${nm(r)}</td>${cols.map(c => `<td class="${c[2] ? 'op' : ''}">${n(r[c[1]])}</td>`).join('')}</tr>`).join('')}</table>
