@@ -4,9 +4,9 @@ import { CHARACTERS, DT } from './config.js';
 export function special(sim, p, btn, mul = 1) {
   const c = CHARACTERS[p.ch], f = p.face, y = p.y - 44, up = !!(btn & 4), o = (dmg, x) => ({ own: p.id, dmg: dmg * mul, ...x });
   switch (c.spec.k) {
-    case 'barril': sim.shoot('barril', p.x + f * 30, y - 16, f * 470, up ? -620 : -160, o(44 * c.melee, { g: 1500, r: 20, splash: 98, life: 1.9, roll: true })); break;
+    case 'barril': sim.shoot('barril', p.x + f * 30, y - 16, f * 470, up ? -620 : -160, o(38 * c.melee, { g: 1500, r: 20, splash: 98, life: 1.9, roll: true })); break;
     case 'panzazo': break; // el golpe llega al caer (slam)
-    case 'nota': for (const a of [-0.28, 0, 0.28]) sim.shoot('nota', p.x + f * 26, y, Math.cos(a) * f * 560, Math.sin(a) * 560 - (up ? 260 : 0), o(17 * c.range, { r: 16, life: 1.1, pierce: true, hits: {} })); break;
+    case 'nota': for (const a of [-0.28, 0, 0.28]) sim.shoot('nota', p.x + f * 26, y, Math.cos(a) * f * 560, Math.sin(a) * 560 - (up ? 260 : 0), o(13 * c.range, { r: 16, life: 1.1, pierce: true, hits: {} })); break;
     case 'bachata': p.rush = 0.36; p.rushN = 0; p.rushDmg = 11 * c.melee * mul; p.rushR = 58; break;
     case 'taladro': p.rush = 0.42; p.rushN = 0; p.rushDmg = 10 * c.melee * mul; p.rushR = 52; break;
     case 'molotov': sim.shoot('molotov', p.x + f * 20, y - 8, f * (up ? 300 : 500), up ? -760 : -300, o(24 * c.range, { g: 1400, r: 13, splash: 70, fire: true })); break;

@@ -51,7 +51,7 @@ export class PoseRig {
     const m = E.extra?.(o, this); if (m) { rot += m.rot || 0; y += m.y || 0; sx *= m.sx ?? 1; br += (m.sy ?? 1) - 1; }
     const key = `pose_${this.id}_${p}`; if (this.im.texture.key !== key) this.im.setTexture(key);
     // Gira alrededor de la cintura, no de los pies, para que la voltereta no se vaya de sitio
-    const R = Math.abs(rot) > 0.6 ? 44 : 0; x += Math.sin(rot) * R; y += (Math.cos(rot) - 1) * R;
+    const R = Math.abs(rot) > 0.6 ? 44 : 0; x -= Math.sin(rot) * R; y += (Math.cos(rot) - 1) * R;
     this.im.setPosition(x, y).setRotation(rot).setScale(this.k * (1 - br) * sx, this.k * (1 + br));
 
     // Arma: al hombro por detrás en reposo y en el puño al golpear. En la pose especial el objeto ya viene dibujado.

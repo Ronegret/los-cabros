@@ -24,9 +24,9 @@ Para jugar con amigos, crea una sala y comparte el enlace. En la misma wifi bast
 | Tecla | Acción |
 |---|---|
 | A D | Moverse |
-| Espacio | Saltar y doble salto |
+| Espacio | Saltar, doble salto y después impulsos para volar; mantenido, planea |
 | J o clic | Golpear o disparar |
-| L | Especial. En arena y duelo, W + L con el Ki lleno lanza el súper |
+| L | Especial. Mantenido se carga y al soltarlo sale el poder propio del personaje. En arena y duelo, W + L con el Ki lleno lanza el súper |
 | K o Mayús | Esquivar |
 | W / S | Apuntar arriba / bajar de plataformas (en duelo, bloquear) |
 | Q E | Cambiar de arma |
@@ -68,3 +68,7 @@ Necesita un proceso Node siempre encendido y WebSocket; un alojamiento solo de p
     docker build -t los-cabros . && docker run -d -p 3000:3000 -v cabros:/datos los-cabros
 
 Variables: `PORT`, `SAVES_DIR`, `MAX_ROOMS`, `SAVE_SECRET`. Delante hace falta un proxy con HTTPS. `/salud` responde si está vivo. Las salas viven en memoria, así que se usa una sola instancia.
+
+## Poderes y movimiento de cada personaje
+
+Cada cabro tiene un archivo en `shared/cabros/` (juego) y otro en `client/src/cabros/` (dibujo). El contrato está en `shared/cabros/GUIA.md`.

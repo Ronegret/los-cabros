@@ -17,6 +17,7 @@ import { ESTILO } from './cabros/index.js';
 const Phaser = window.Phaser, lerp = (a, b, t) => a + (b - a) * t;
 const hex = c => parseInt(c.slice(1), 16);
 const makeRig = (scene, id, k = 1) => (hasPoses(id) && scene.textures.exists(`pose_${id}_win`) ? new PoseRig(scene, id, k) : new Rig(scene, id, k));
+const RESTOS = new Set(['cubito', 'maletin', 'cartel', 'tostada', 'tomate', 'palta', 'botella', 'dentadura', 'brava', 'barril', 'molotov']), DERECHO = new Set(['nota', 'llama', 'gato']); // DERECHO: proyectiles que no dan vueltas
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Ajusta la cámara para que siempre se vea lo mismo, sea móvil o monitor
@@ -180,7 +181,7 @@ export class GameScene extends Phaser.Scene {
       case 'hit': { this.float(e.x + (Math.random() - 0.5) * 24, e.y - 24, e.d, e.d >= 40 ? '#ffc62e' : '#ffffff', Math.min(34, 17 + e.d / 5)); this.burst('chispa', e.x, e.y, 7, 0xffe9a0); snd('hit', e.x); if (this.near(e.x)) this.shake(3); break; }
       case 'die': { const b = ENEMIES[e.k].boss, y = e.y - ENEMIES[e.k].h / 2, col = { croqueta: 0xe8ab55, croquetita: 0xe8ab55, paloma: 0x94a0b6, caja: 0xd8402c, tostadora: 0xdfe6ee, roomba: 0x4a5262 }[e.k] ?? 0xffc62e; this.burst('trozo', e.x, y, b ? 50 : 12, col); this.puff(e.x, y, b ? 26 : 7); snd('die', e.x); if (b) this.bossDown(e.x, y); break; }
       case 'boom': this.flashImg('x_pum', e.x, e.y, 0.15, e.r / 62, 340, { rot: Math.random() * 6 }); this.flashImg('x_luz', e.x, e.y, 0.5, e.r / 28, 420, { add: true, tint: 0xffb347 }); this.burst('fuego', e.x, e.y, 16); this.puff(e.x, e.y, 9, 0x6a6070); this.burst('trozo', e.x, e.y, 7, 0x8a7a78); snd('boom', e.x); if (this.near(e.x)) this.shake(e.r / 11); break;
-      case 'crash': this.burst('trozo', e.x, e.y, 7, { cubito: 0xa8e6ff, maletin: 0x8fd18a, cartel: 0xfff6e0, tostada: 0xf2d09a }[e.k] ?? 0xffffff); snd('crash', e.x); break;
+      case 'crash': this.burst('trozo', e.x, e.y, RESTOS.has(e.k) ? 7 : 2, { cubito: 0xa8e6ff, maletin: 0x8fd18a, cartel: 0xfff6e0, tostada: 0xf2d09a, tomate: 0xff4b38, palta: 0x4faa3c }[e.k] ?? 0xffe9a0); snd('crash', e.x); break;
       case 'hurt': this.float(e.x, e.y - 20, this.mode === 'arena' ? `${e.d}%` : `-${e.d}`, mine ? '#ff5b45' : '#ffffff', 18 + Math.min(16, e.d / 2)); if (this.versus) { snd('hit', e.x); this.shake(2 + e.d / 6); } snd('hurt', e.x); this.burst('chispa', e.x, e.y + 20, 6, 0xff7a6a); if (mine) { this.shake(9); this.ui.hurt(); } break;
       case 'friend': if (this.versus) break; if (mine) this.ui.toast('¡Que es de los tuyos!', 'Le has dado a un amigo', '#ff5b45'); if (Math.random() < 0.6) this.say(`p${e.q}`, ['¡Oye, que soy yo!', '¿Pero tú de qué vas?', 'Esto lo hablamos luego.'][Math.floor(Math.random() * 3)]); break;
       case 'down': snd('down', e.x); this.puff(e.x, e.y - 20, 8); break;
@@ -219,7 +220,7 @@ export class GameScene extends Phaser.Scene {
   }
   specFx(v, big, lv = 0) {
     if (!v) return; const c = CHARACTERS[v.ch], col = hex(this.colOf(v.id));
-    if (lv > 0) { v.rig.special?.(); ESTILO[c.id].suelta(this, v, lv, col); this.float(v.x, v.y - 116, CABROS[c.id].carga.nombre, lv >= 1 ? '#ffc62e' : '#fff6e0', 22 + lv * 10); sfx('weapon'); if (lv >= 1) sfx('slam'); return; } v.rig.attack(c.spec.k === 'taladro' ? 1 : 2, c.spec.k === 'taladro'); v.rig.special?.();
+    if (lv > 0) { v.rig.special?.(); ESTILO[c.id].suelta(this, v, lv, col); this.float(v.x, v.y - 150, CABROS[c.id].carga.nombre, lv >= 1 ? '#ffc62e' : '#fff6e0', 22 + lv * 10); sfx('weapon'); if (lv >= 1) sfx('slam'); return; } v.rig.attack(c.spec.k === 'taladro' ? 1 : 2, c.spec.k === 'taladro'); v.rig.special?.();
     this.flashImg('x_luz', v.x, v.y - 44, 0.4, big ? 5 : 2, big ? 600 : 320, { add: true, tint: big ? 0xffe07a : col }); this.float(v.x, v.y - 116, c.spec.call, big ? '#ffc62e' : '#fff6e0', big ? 34 : 23);
     if (big) { this.ui.hyper(c, this.colOf(v.id)); this.shake(16); sfx('hyper'); } else sfx('weapon');
   }
@@ -307,7 +308,7 @@ export class GameScene extends Phaser.Scene {
       if (b.q) { v.setAlpha(0.85).x += Math.sin(this.now * 50) * 2; continue; } v.setAlpha(1);
       if (b.k === 'cohete' || b.k === 'misil') { v.rotation = Math.atan2(b.vy, b.vx); this.P.cola.emitParticleAt(x - Math.cos(v.rotation) * 20, y - Math.sin(v.rotation) * 20, 1); }
       else if (b.k === 'brava') { v.rotation += dt * 7; this.P.cola.emitParticleAt(x, y - 14, 1); } else if (b.k === 'cartel') v.rotation = Math.sin(this.now * 10) * 0.12;
-      else if (b.k === 'onda') { v.setOrigin(0.5, 0.72).setFlipX(b.vx < 0); v.scaleY = 1 / S * (1 + Math.sin(this.now * 34) * 0.16); if (Math.random() < 0.4) this.puff(x, y + 14, 1, 0xd8c8b8); } else v.rotation += dt * (b.k === 'chancla' ? 22 : 11) * Math.sign(b.vx || 1);
+      else if (b.k === 'onda') { v.setOrigin(0.5, 0.72).setFlipX(b.vx < 0); v.scaleY = 1 / S * (1 + Math.sin(this.now * 34) * 0.16); if (Math.random() < 0.4) this.puff(x, y + 14, 1, 0xd8c8b8); } else if (DERECHO.has(b.k)) { v.setFlipX(b.vx < 0 && b.k !== 'nota'); v.rotation = b.k === 'llama' ? 0 : Math.sin(this.now * 12 + b.id) * 0.14; } else v.rotation += dt * (b.k === 'chancla' ? 22 : 11) * Math.sign(b.vx || 1);
     }
     for (const [id, v] of this.sv) if (!seen.has(id)) { v.aim?.destroy(); v.destroy(); this.sv.delete(id); }
   }

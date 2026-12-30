@@ -23,8 +23,8 @@ const GOLPES = {
 };
 // Equilibrio propio del duelo: [vida, daño] por personaje, encima de los valores de config.js
 export const AJUSTE = {
-  rodrigo: [0.89, 0.89], charles: [0.91, 0.91], migue: [1.04, 1.04], polonio: [0.86, 0.86], tono: [1.06, 1.06], vegano: [1.05, 1.05],
-  carreno: [1.09, 1.09], luis: [1.09, 1.09], isa: [0.88, 0.88], jano: [1.09, 1.09], peter: [1.02, 1.02], sammy: [1.08, 1.08],
+  rodrigo: [0.90, 0.90], charles: [0.90, 0.90], migue: [1.08, 1.08], polonio: [0.87, 0.87], tono: [1.06, 1.06], vegano: [1.03, 1.03],
+  carreno: [1.10, 1.10], luis: [1.09, 1.09], isa: [0.85, 0.85], jano: [1.08, 1.08], peter: [1.02, 1.02], sammy: [1.08, 1.08],
 };
 
 // ---------- Escenarios ----------

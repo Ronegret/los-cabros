@@ -20,8 +20,8 @@ export const ARENA = {
 };
 // Ajuste por personaje (solo en este modo): atk multiplica el daño que hace, kb el empujón que da.
 export const BAL = {
-  rodrigo: { atk: 0.9 }, charles: { atk: 1.01 }, migue: { atk: 1.2 }, polonio: { atk: 0.77 }, tono: { atk: 1.21 }, vegano: { atk: 0.95 },
-  carreno: { atk: 0.9 }, luis: { atk: 1.03 }, isa: { atk: 0.91 }, jano: { atk: 1.15 }, peter: { atk: 0.91 }, sammy: { atk: 1.09 },
+  rodrigo: { atk: 0.87 }, charles: { atk: 1.01 }, migue: { atk: 1.17 }, polonio: { atk: 0.84 }, tono: { atk: 1.12 }, vegano: { atk: 0.85 },
+  carreno: { atk: 0.96 }, luis: { atk: 1.04 }, isa: { atk: 0.88 }, jano: { atk: 1.14 }, peter: { atk: 1.00 }, sammy: { atk: 1.14 },
 };
 const DROPS = [['burger', 22], ['semilla', 12], ['cerveza', 9], ['chupito', 8], ['agua', 9], ['w2', 15], ['w3', 9], ['w4', 13]];
 
