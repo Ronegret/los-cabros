@@ -50,3 +50,5 @@ body.nav { cursor: none; } body.nav button { cursor: none; }
 .facil .pista { position: absolute; left: 50%; top: 4px; translate: -50% 0; margin: 0; padding: 6px 14px; border-radius: 8px; background: #240f08d9; color: #fff1cf; font-weight: 700; font-size: 16px; white-space: nowrap; } .pista:empty, .tactil:not(.facil) .pista { display: none; }
 @media (max-aspect-ratio: 9/10) { .facil { --b: 1.08; } .facil:not(.ambar) .b-poder:not(.on), .facil :is(.b-salto, .b-compa):not(.on) { background: #240f08d9; opacity: .92; } .facil.chico { --b: .92; } .facil.grande { --b: 1.22; } .facil .pista { top: auto; bottom: 236px; } }
 @media (prefers-reduced-motion: reduce) { .facil.ambar .b-poder { animation: none; } }
+/* Consejos con el móvil tumbado: abajo, entre la palanca y los botones, sin tapar los letreros */
+@media(max-height:480px) and (min-aspect-ratio:9/10){.facil .pista{top:auto;bottom:calc(14px + var(--sa-b,0px))}}
