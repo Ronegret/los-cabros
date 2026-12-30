@@ -2,6 +2,7 @@
 // un cabro que tenga allí los suyos entra aquí solo. Distancias en px; el motor las pasa a centésimas.
 import { CABROS } from '../lucha/golpes.js';
 import { CHARACTERS } from '../config.js';
+import { COSAS as DUELO } from '../cosas.js';
 
 // El tejado es macizo hasta abajo (hay pared a los lados) y las tablas se atraviesan desde abajo.
 export const ESCENARIOS = {
@@ -34,14 +35,7 @@ export const LUCHADOR = Object.fromEntries(CHARACTERS.map(q => {
   const k = cuerpoDe(q.id), C = CABROS[k], propio = k === q.id, v = propio ? 1 : q.speed, p = propio ? C.peso : Math.round(Math.pow(q.hp / 110, 0.4) * 100) / 100;
   return [q.id, { ...C, id: q.id, cuerpo: k, anda: C.anda * v, corre: C.corre * v * 0.8, salto: C.salto * 1.12 * (propio ? 1 : q.jump), peso: p, golpes: BASE[k] }];
 }));
-// Lo que cae del cielo y lo a menudo que sale. Las bebidas se cogen al pasar; el resto se recoge con Golpe y se tira.
-// usa: resbala (se queda en el suelo), rueda, revienta (a todos los de alrededor, r2 px) o sorpresa (suelta otra cosa). Provisional hasta que exista shared/cosas.js
-const tira = o => { o.u = uni(o); return o; };
-export const COSAS = {
-  jarra: { sale: 14 }, chupito: { sale: 12 }, petaca: { sale: 10 },
-  platano: { sale: 18, usa: 'resbala', vx: 9, vy: 3.5, gr: 0.42, r: 13, d: 30, p: 7, em: 3, at: 20, cu: 10, g: 5, peso: 0 },
-  barril: { sale: 16, usa: 'rueda', vx: 7.6, vy: 3, gr: 0.5, r: 24, d: 120, p: 13, em: 6, vyg: 6.5, at: 30, cu: 20, g: 24, peso: 2, aguanta: 3 },
-  vino: { sale: 16, usa: 'revienta', vx: 9.6, vy: 4.2, gr: 0.44, r: 21, r2: 78, d: 150, p: 14, em: 6.5, vyg: 6, at: 30, cu: 22, g: 26, peso: 2 },
-  sorpresa: { sale: 14, usa: 'sorpresa', vx: 9, vy: 4.5, gr: 0.44, r: 20, d: 70, p: 9, em: 4.5, vyg: 4, at: 24, cu: 14, g: 10, peso: 1 },
-};
-for (const o of Object.values(COSAS)) if (o.usa) tira(o);
+// Lo que cae del cielo y lo a menudo que sale. Las bebidas y el bocata se toman al pasar; el resto se recoge con Golpe y se tira.
+// Los objetos son los mismos del duelo (shared/cosas.js): usa = su `que`, y sus golpes con las cuentas de la arena
+const COMIDA = { jarra: { sale: 13, baja: 300 }, chupito: { sale: 11 }, petaca: { sale: 8 } };
+export const COSAS = { ...COMIDA, ...Object.fromEntries(Object.entries(DUELO).map(([k, o]) => [k, o.que === 'cura' ? { sale: 8, baja: 200 } : { ...o.golpe, sale: o.peso * 5, usa: o.que, r: o.r, vx: o.vx, vy: o.vy, gr: o.gr, d: Math.round(o.golpe.d * 1.4), aguanta: o.aguanta || 3, r2: o.que === 'revienta' ? (k === 'botella' ? 44 : 78) : 0, u: uni(o.golpe) }])) };

@@ -37,7 +37,7 @@ export class VistaBronca extends Vista {
     const luz = this.luz > 0 || (f.ca > 8 && f.e === 'golpe' && Math.floor(this.t * 14) % 2), c = luz ? 0xffffff : this.prov ? this.sil : f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : f.fue > 0 && Math.floor(this.t * 8) % 2 ? 0xffc9a0 : 0xffffff, modo = luz || this.prov ? 1 : 0; if (this.luz > 0) this.luz -= dt;
     if (this.tin !== c || this.modo !== modo) { this.tin = c; this.modo = modo; this.im.clearTint(); if (modo) this.im.setTintFill(c); else if (c !== 0xffffff) this.im.setTint(c); }
     const al = this.apagado ? 0.25 : f.inv > 14 && ['salto', 'quieto', 'anda', 'corre', 'baja'].includes(f.e) && Math.floor(this.t * 14) % 2 ? 0.55 : 1; this.im.setAlpha(al);
-    this.borde?.forEach(b => b.setPosition(this.im.x + b.x0, this.im.y + b.y0).setScale(this.im.scaleX, this.im.scaleY).setRotation(ang).setAlpha(al));
+    this.borde?.forEach(b => b.setDepth(this.im.depth - 0.005).setPosition(this.im.x + b.x0, this.im.y + b.y0).setScale(this.im.scaleX, this.im.scaleY).setRotation(ang).setAlpha(al));
     if (suelo === null || f.e === 'cuelga' || f.e === 'trepa') this.som.setAlpha(0); else { const h = Math.min(1, Math.max(0, -this.y - suelo) / 260); this.som.setPosition(this.x, 1 - suelo).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6); }
     if (this.tag) this.tag.setPosition(this.x, this.y - 112 - (f.lo ? 34 : 0));
   }

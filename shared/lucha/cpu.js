@@ -8,6 +8,7 @@ export function piensa(s, i, m, nivel = 2) {
   const f = s.a[i], r = s.a[1 - i], L = N[nivel] || N[2], hacia = r.x > f.x ? BTN.R : BTN.L, fuera = hacia ^ 3, d = Math.abs(r.x - f.x) / 100, sal = b => { m.ult = b; return b; };
   if (m.cola.length) { if (f.e === 'dano' || f.e === 'vuela' || f.e === 'mareo') m.cola.length = 0; else return sal(m.cola.shift()); }
   const toca = (b, n = 3, tras = 1) => { m.cola = [...Array(n - 1).fill(b), ...Array(tras).fill(0)]; return sal(b); };
+  if (s.fase === 'remate' && !s.acto && s.gana === i) { if (s.ft === 2) m.rem = azar(m) < [0, 0.4, 0.7, 0.9][nivel] ? 60 + Math.floor(azar(m) * 90) : 0; return sal(m.rem && s.ft > m.rem ? (m.ult ? 0 : BTN.SPEC) : s.ft > 40 && d > 110 ? hacia : 0); } // a veces se le pasa el CABROTITI
   if (s.fase !== 'lucha' || s.acto) return sal(0);
   // De pie o agachado según venga el golpe, si lo ha leído bien
   const G = r.m && CABROS[r.c].golpes[r.m], cubre = () => sal(G && f.y === 0 && (m.lee ? G.gs[0]?.bajo : r.y === 0 && !G.gs[0]?.alto && m.vio.length % 2) ? fuera | BTN.D : fuera);
@@ -23,8 +24,14 @@ export function piensa(s, i, m, nivel = 2) {
     }
     if (f.co === 2 && (f.m === 'g1' || f.m === 'p1') && m.sigue && !m.ult) return toca(azar(m) < 0.5 ? BTN.D | BTN.PATADA : BTN.ATK); return sal(0);
   }
+  // Objetos: salta el barril o lo devuelve, tira lo que lleva y va a por lo que tenga cerca
+  const vuela = s.cs.find(p => p.e === 3 && p.p !== i && (f.x - p.x) * p.vx > 0);
+  if (vuela && f.y === 0 && Math.abs(vuela.x - f.x) < 9000 && !m.ojo) { m.ojo = 1; const q = azar(m); if (q < 0.12 * nivel) return toca(BTN.PATADA); if (q < 0.3 * nivel) return toca(BTN.JUMP); } else if (!vuela) m.ojo = 0;
+  if (f.y === 0 && s.cs.some(p => p.e === 4 && Math.abs(p.x - f.x) < 6500 && (p.x - f.x) * (hacia === BTN.R ? 1 : -1) > 0) && azar(m) < 0.05 * nivel) return toca(hacia | BTN.JUMP);
+  if (f.ob && d > 70 && r.e !== 'tirado' && azar(m) < 0.03 + 0.03 * nivel) return toca(azar(m) < 0.25 ? BTN.U | BTN.ATK : BTN.ATK);
+  const obj = !f.ob && f.y === 0 && s.cs.find(p => p.e === 1 && Math.abs(p.x - f.x) < 16000); if (obj && d > 78 && !(r.e === 'golpe' && d < 130) && azar(m) < 0.35) { const q = obj.x - f.x; if (Math.abs(q) < 3600) return toca(BTN.ATK); return sal(q > 0 ? BTN.R : BTN.L); }
   // Defensa: reacciona a lo que ve tras un retraso
-  const peligro = (r.e === 'golpe' && r.m !== 'burla' && r.m !== 'trago' && d < 150) || s.pr.some(p => p.p !== i && p.on && Math.abs(p.x - f.x) < 15000) || s.pausa > 0;
+  const peligro = (r.e === 'golpe' && r.m !== 'burla' && r.m !== 'trago' && d < 150) || s.pr.some(p => p.p !== i && p.on && Math.abs(p.x - f.x) < 15000) || s.pausa > 0 || (vuela && Math.abs(vuela.x - f.x) < 15000);
   const firma = r.e + (r.m || '') + (peligro ? 1 : 0); if (firma !== m.vio) { m.vio = firma; m.cub = peligro && azar(m) < L.cubre ? 1 : 0; m.lee = azar(m) < L.cubre ? 1 : 0; m.desde = s.n; }
   if (peligro && m.cub && s.n - (m.desde || 0) > L.ve / 2 && (f.y === 0 || f.e === 'salto')) { if (f.y === 0 && s.pr.some(p => p.p !== i && p.on) && d > 90 && azar(m) < 0.03 * nivel) return toca(hacia | BTN.D | BTN.DASH); return cubre(); }
   if (f.y > 0) { if (d < 70 && Math.abs(f.y - r.y) < 7000 && (r.e === 'vuela' || f.vy < 100 && f.y < 9000) && !(m.ult & (BTN.ATK | BTN.PATADA | BTN.SPEC)) && azar(m) < L.combo * 0.35) return toca((q => (q < 0.2 && f.vy < 0 ? BTN.SPEC : q < 0.4 ? BTN.D | BTN.PATADA : q < 0.65 ? BTN.PATADA : BTN.ATK))(azar(m))); return sal(m.ult & 3 ? m.ult & 3 : hacia); }

@@ -15,8 +15,8 @@ const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
 const LIBRES = new Set(['quieto', 'anda', 'corre', 'cubre']), AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], NARANJA = [0xff9a2e, 0xffe08a, 0xffffff], VINO = [0x5a0a20, 0xa81c3c, 0xffb0b8], BIRRA = [0xc87a10, 0xffc43a, 0xfff6d8];
 // Objetos: textura, alto y dónde se llevan (en la mano o sobre la cabeza)
-const COSA = { jarra: ['sammy_jarra', 34], chupito: ['luis_chupito', 26], petaca: ['rodrigo_petaca', 32], platano: ['cosa_platano', 28, 1], barril: ['cosa_barril', 50], vino: ['cosa_vino', 44], sorpresa: ['cosa_sorpresa', 46] };
-const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPER LISTO!', '#8dff7a'], chupito: ['¡ACELERADO!', '#c8e4ff', '¡MÁS FUERTE!', '#ffb27a', '¡MÁS FUERTE!', '#ffb27a', '¡QUÉ MAREO!', '#d8a8ff'] };
+const COSA = { jarra: ['sammy_jarra', 34], chupito: ['luis_chupito', 26], petaca: ['rodrigo_petaca', 32], platano: ['cosa_platano', 28, 1], barril: ['cosa_barril', 50], vino: ['cosa_vino', 44], sorpresa: ['cosa_sorpresa', 46], botella: ['cosa_botella', 38, 1], taburete: ['cosa_taburete', 50], jamon: ['cosa_jamon', 40, 1], bocata: ['cosa_bocata', 24] };
+const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPER LISTO!', '#8dff7a'], bocata: ['¡LA CUENTA BAJA 20 €!', '#8dff7a'], chupito: ['¡ACELERADO!', '#c8e4ff', '¡MÁS FUERTE!', '#ffb27a', '¡MÁS FUERTE!', '#ffb27a', '¡QUÉ MAREO!', '#d8a8ff'] };
 
 export class BroncaScene extends LuchaScene {
   constructor() { super('bronca'); }
@@ -26,10 +26,11 @@ export class BroncaScene extends LuchaScene {
     this.elenco = [...new Set((this.room()?.members || []).map(m => CHARACTERS[m.ch].id))]; const usan = new Set(this.elenco.map(c => LUCHADOR[c].cuerpo));
     for (const id of usan) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${id}${hd ? '-hd' : ''}-${h}.webp`);
     for (const id of this.elenco) if (ANIM[id]) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
+    for (const id of this.elenco) if (!ANIM[id]) { const k = `r_${id}`; if (this.textures.exists(k) && !this.textures.get(k).busto) this.textures.remove(k); pon(k, `lucha/busto/${id}.webp`); }
     cargaAzotea(this); cargaPoderes(this, this.elenco); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
   }
   create() {
-    for (const id of this.elenco) if (ANIM[id]) this.textures.get(`r_${id}`).lucha = 1; this.telita();
+    for (const id of this.elenco) this.textures.get(`r_${id}`)[ANIM[id] ? 'lucha' : 'busto'] = 1; this.telita();
     this.bar = new Azotea(this); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5;
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0 });
     input.pelea = true; input.weapon = 1; play('arena'); this.calienta(); this.cameras.main.setVisible(false);
@@ -92,7 +93,7 @@ export class BroncaScene extends LuchaScene {
       case 'clava': X.humo(x, y - 4, 24, 0xe8d8cc); sfx('slam', 1.4, 0.35); break;
       case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.4); break;
       case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, v.id === 'charles' ? '¡ACELERADO!' : '¡LA CUENTA BAJA 20 €!', hex(col[1])); sfx('drink'); break;
-      case 'coge': if (COSAS[e.k].usa) { sfx('check', 1.3, 0.5); if (e.p === yo && !this.sabe) { this.sabe = 1; this.rotulo(x, y - 150, '¡PUÑO PARA TIRARLO!', '#fff6e0'); } } else { const B = BEBE[e.k]; X.destello(x, y - 60, 120, BIRRA); this.rotulo(x, y - 120, B[e.n * 2], B[e.n * 2 + 1]); sfx('drink'); } break;
+      case 'coge': if (COSAS[e.k].usa) { sfx('check', 1.3, 0.5); if (e.p === yo && !this.sabe) { this.sabe = 1; this.rotulo(x, y - 150, '¡PUÑO PARA TIRARLO!', '#fff6e0'); } } else { const B = BEBE[e.k]; X.destello(x, y - 60, 120, BIRRA); this.rotulo(x, y - 120, B[e.n * 2], B[e.n * 2 + 1]); sfx(e.k === 'bocata' ? 'eat' : 'drink'); } break;
       case 'llega': sfx('ui', 0.8, 0.6); break;
       case 'rompe': this.rompe(e, x, y); break;
       case 'resbala': X.humo(x, y - 6, 34, 0xffe88a); this.rotulo(x, y - 80, '¡RESBALÓN!', '#ffe04a'); sfx('throw', 1.6); this.sacude(3); break;
@@ -117,8 +118,9 @@ export class BroncaScene extends LuchaScene {
   }
   rompe(e, x, y) {
     const X = this.X; if (e.k === 'sorpresa') { X.pixeles(x, y - 20, 22, [0xff5a7a, 0xffd040, 0x5ad0ff, 0x8aff6a]); X.estrella(x, y - 20, 90, NARANJA); this.rotulo(x, y - 60, '¡SORPRESA!', '#ffd45a'); sfx('crash', 1.3, 0.7); return; }
-    const vino = e.k === 'vino', C = vino ? VINO : BIRRA, h = X.dibujo('salpica', x, y - 14, C, 31).setScale(vino ? 0.62 : 0.5); h.last.once('animationcomplete', () => h.destroy()); X.onda(x, y - 12, vino ? 78 : 56, 260, 1, C); X.pixeles(x, y - 16, 10, C);
-    for (let i = 0; i < 4; i++) X.trozo('cosa_tabla', x, y - 18, 11); if (vino) for (let i = 0; i < 2; i++) X.trozo('cosa_botella', x, y - 24, 22); sfx('crash', vino ? 1.2 : 0.8); sfx('drink', 1.3, 0.4); this.sacude(6);
+    if (e.k === 'jamon' || e.k === 'taburete') { X.estrella(x, y - 16, 80, NARANJA); for (let i = 0; i < 4; i++) X.trozo(e.k === 'jamon' ? 'cosa_jamon' : 'cosa_tabla', x, y - 18, 12); sfx('crash'); return; }
+    const vino = e.k === 'vino' || e.k === 'botella', C = vino ? VINO : BIRRA, h = X.dibujo('salpica', x, y - 14, C, 31).setScale(vino ? 0.62 : 0.5); h.last.once('animationcomplete', () => h.destroy()); X.onda(x, y - 12, vino ? 78 : 56, 260, 1, C); X.pixeles(x, y - 16, 10, C);
+    if (e.k !== 'botella') for (let i = 0; i < 4; i++) X.trozo('cosa_tabla', x, y - 18, 11); if (e.k === 'vino') for (let i = 0; i < 2; i++) X.trozo('cosa_botella', x, y - 24, 22); sfx('crash', vino ? 1.2 : 0.8); sfx('drink', 1.3, 0.4); this.sacude(6);
   }
   // Alguien sale por el borde de la pantalla: estallido donde ha salido, dentro de lo que se ve
   alVacio(e, x, y) {

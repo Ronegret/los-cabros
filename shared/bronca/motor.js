@@ -37,7 +37,9 @@ export function paso(s, B, ev = []) {
   if (s.fase === 'lucha') {
     const q = s.a.filter(f => f.vi > 0); if (q.length < 2) acaba(s, q.length ? q[0].i : -1, ev);
     else if (--s.reloj <= 0) { s.reloj = 0; ev.push({ t: 'tiempo' }); const [a, b] = [...q].sort((x, y) => y.vi - x.vi || x.pc - y.pc); acaba(s, a.vi === b.vi && a.pc === b.pc ? -1 : a.i, ev); }
-  } else if (s.fase === 'ko' && s.ft > 230) { s.fase = 'fin'; s.ft = 0; ev.push({ t: 'fin', p: s.gana }); }
+  } else if (s.fase === 'ko' && s.ft === 50 && s.gana >= 0 && !s.a[s.gana].g) { // si ha ganado cayéndose, vuelve al tejado a bailar
+    const f = s.a[s.gana]; entra(f, 'salto'); Object.assign(f, { x: lim(f.x, -30000, 30000), y: Math.max(f.y, 26000), vx: 0, vy: -500, sal: 0, hs: 0 });
+  } else if (s.fase === 'ko' && s.ft > 340) { s.fase = 'fin'; s.ft = 0; ev.push({ t: 'fin', p: s.gana }); }
   return ev;
 }
 function acaba(s, g, ev) { s.fase = 'ko'; s.ft = 0; s.gana = g; s.lenta = 45; ev.push({ t: 'final', p: g }); }
@@ -95,7 +97,7 @@ function mueve(s, f, ev) {
   if (f.e === 'fuera') return; const C = cab(f), lucha = s.fase === 'lucha', vel = f.rap > 0 ? 125 : f.rap < 0 ? 82 : 100, d = lucha ? dir(f) : 0; f.t++;
   if (f.inv > 0) f.inv--; if (f.rap > 0) { if (--f.rap === 0 && C.trago.baja) f.rap = -C.trago.baja; } else if (f.rap < 0) f.rap++; if (f.fue > 0) f.fue--; if (f.le > 0) f.le--; if (f.ba > 0) f.ba--;
   if (f.gu < GUARDIA && !cubierto(f) && s.n % 5 === 0) f.gu++;
-  if (lucha && f.ki < KI && s.n % 6 === 0 && vivo(f)) f.ki = Math.min(KI, f.ki + 14);
+  if (lucha && f.ki < KI && s.n % 6 === 0 && vivo(f)) f.ki = Math.min(KI, f.ki + 10);
   if (!['dano', 'vuela', 'tirado', 'mareo', 'preso'].includes(f.e)) f.cx = 0;
   switch (f.e) {
     case 'quieto': case 'anda': case 'corre': case 'cubre': {
@@ -243,7 +245,7 @@ function golpea(s, f, r, h, x, y, ev, tiro) {
   }
   if (r.ar > 0) { r.ar--; suma(s, f, r, ent(d0 * 0.6)); r.hs = f.hs = h.p; ev.push({ t: 'aguanta', p: r.i, x, y }); return 1; }
   const contra = r.e === 'golpe' && !r.co ? 1 : 0; r.cx++; f.max = Math.max(f.max, r.cx); const q = suma(s, f, r, Math.max(1, ent(d0 * (contra ? 115 : 100) * Math.max(45, 104 - r.cx * 8) / 10000)));
-  f.ki = Math.min(KI, f.ki + Math.max(60, d0 * 8)); r.ki = Math.min(KI, r.ki + d0 * 6); r.m = null; r.t = 0; r.ar = 0; r.su = 0; r.f = -d;
+  const K = s.a.length > 2 ? 0.36 : 0.75; f.ki = Math.min(KI, f.ki + ent(Math.max(60, d0 * 8) * K)); r.ki = Math.min(KI, r.ki + ent(d0 * 5 * K)); r.m = null; r.t = 0; r.ar = 0; r.su = 0; r.f = -d;
   const [a, b] = FUERZA[Math.min(3, h.peso || 0)], v = (a + r.pc / 10 * b) * (carga + 200) / 300 * (contra ? 1.06 : 1) / cab(r).peso, [ux, uy] = h.u, vuela = v > 7.2 || h.vy || h.vyg || !r.g; // px por tic
   const P = h.p + (v > 17 ? 7 : v > 12 ? 3 : 0); r.hs = P; if (!tiro) f.hs = P; r.st = Math.max(10, Math.round((9 + v * 1.75) * Math.max(0.5, 1.04 - r.cx * 0.05)));
   if (vuela) { r.e = 'vuela'; r.vx = Math.round(ux * v * 100) * d; r.vy = Math.round(uy * v * 100); if (r.g && r.vy < 300) r.vy = Math.max(300, ent(-r.vy * 0.75)); if (h.l && r.cx < 4) r.vy = Math.max(r.vy, 1050); r.g = 0; r.y += 1; if (!tiro && !f.g && r.vy > 0 && !gol(f).cae) f.vy = Math.max(f.vy, 180); }
@@ -302,19 +304,19 @@ function cosas(s, ev) {
     if (o.p >= 0) { const f = s.a[o.p]; o.x = f.x; o.y = f.y + 9000; continue; }
     if (!o.q) {
       const y0 = o.y; if (o.pa) o.vy = -230; else o.vy = Math.max(o.vy - c2(T.gr || 0.4), -1500); o.x += o.vx; o.y += o.vy; const h = o.vy <= 0 ? sobre(s, o.x, y0, o.y) : null;
-      if (h !== null) { o.y = h; o.pa = 0; if (o.on && T.usa === 'revienta') { revienta(s, o, ev); continue; } if (o.on && T.usa === 'sorpresa') { abre(s, o, ev); continue; } if (o.vy < -500) ev.push({ t: 'clava', p: Math.max(0, o.d), x: o.x, y: h }); o.vy = 0; o.q = 1; o.h = h; if (o.on && T.usa === 'rueda') { o.vx = Math.sign(o.vx || 1) * 560; } else { o.vx = 0; o.t = 0; } }
+      if (h !== null) { o.y = h; o.pa = 0; if (o.on && T.usa === 'revienta') { revienta(s, o, ev); continue; } if (o.on && T.usa === 'sorpresa') { abre(s, o, ev); continue; } if (o.vy < -500) ev.push({ t: 'clava', p: Math.max(0, o.d), x: o.x, y: h }); o.vy = 0; o.q = 1; o.h = h; if (o.on && T.usa === 'rueda') { o.vx = Math.sign(o.vx || 1) * 560; } else { o.vx = 0; o.t = 0; } if (T.usa === 'queda' && o.on) { o.on = 0; if (o.n >= T.aguanta) { o.fin = 1; ev.push({ t: 'rompe', k: o.k, x: o.x, y: o.y }); continue; } } }
     } else if (o.on && T.usa === 'rueda') { o.x += o.vx; if (sobre(s, o.x, o.y, o.y) === null) o.q = 0; }
     if (Math.abs(o.x) > F.x * 100 || o.y < F.abajo * 100 || (o.q && o.t > (o.on && T.usa === 'rueda' ? 260 : 900))) { o.fin = 1; continue; }
     if (s.fase !== 'lucha') continue;
     for (const f of s.a) {
       if (!vivo(f) || f.e === 'baja') continue;
-      if (!T.usa) { if (NADA.includes(f.e) || Math.abs(f.x - o.x) > 3600 || o.y > f.y + 9500 || o.y + 3000 < f.y) continue; o.fin = 1; f.beb++; let n = 0; if (o.k === 'jarra') f.pc = Math.max(0, f.pc - 300); else if (o.k === 'petaca') f.ki = KI; else { n = azar(s, 4); if (n === 0) f.rap = 420; else if (n < 3) f.fue = 480; else if (f.g) { suelta(s, f); entra(f, 'mareo'); f.st = 70; } else f.rap = -200; } ev.push({ t: 'coge', p: f.i, k: o.k, n, x: f.x, y: f.y }); break; }
+      if (!T.usa) { if (NADA.includes(f.e) || Math.abs(f.x - o.x) > 3600 || o.y > f.y + 9500 || o.y + 3000 < f.y) continue; o.fin = 1; f.beb++; let n = 0; if (T.baja) f.pc = Math.max(0, f.pc - T.baja); else if (o.k === 'petaca') f.ki = KI; else { n = azar(s, 4); if (n === 0) f.rap = 420; else if (n < 3) f.fue = 480; else if (f.g) { suelta(s, f); entra(f, 'mareo'); f.st = 70; } else f.rap = -200; } ev.push({ t: 'coge', p: f.i, k: o.k, n, x: f.x, y: f.y }); break; }
       if (!o.on || o.gi & (1 << f.i) || (f.i === o.d && !(T.usa === 'resbala' && o.q && o.t > 30))) continue;
       const B = cuerpo(f), A = [o.x - R, o.x + R, o.y, o.y + R * 2]; if (!cruza(A, B)) continue;
       if (T.usa === 'resbala' && o.q) { if (!f.g || f.inv > 0 || NADA.includes(f.e)) continue; suelta(s, f); suma(s, s.a[o.d], f, 40); f.vx = 500 * f.f; entra(f, 'tirado'); f.vx = 520 * f.f; o.fin = 1; ev.push({ t: 'resbala', p: f.i, x: f.x, y: f.y }); break; }
       if (T.usa === 'revienta') { if (f.inv > 0) continue; revienta(s, o, ev); break; }
       const z = golpea(s, s.a[o.d], f, T, ...punto(A, B), ev, o.vx >= 0 ? 1 : -1); if (!z) continue; o.gi |= 1 << f.i;
-      if (T.usa === 'sorpresa') { abre(s, o, ev); break; } if (T.usa === 'resbala') { o.vx = ent(-o.vx * 0.3); o.vy = 400; break; } if (++o.n >= T.aguanta) { o.fin = 1; ev.push({ t: 'rompe', k: o.k, x: o.x, y: o.y }); break; }
+      if (T.usa === 'sorpresa') { abre(s, o, ev); break; } if (T.usa === 'resbala') { o.vx = ent(-o.vx * 0.3); o.vy = 400; break; } if (++o.n >= T.aguanta && T.usa !== 'queda') { o.fin = 1; ev.push({ t: 'rompe', k: o.k, x: o.x, y: o.y }); break; } if (T.usa === 'queda') { o.vx = ent(-o.vx * 0.3); o.vy = 450; break; }
     }
   }
   if (s.ob.some(o => o.fin)) s.ob = s.ob.filter(o => !o.fin);

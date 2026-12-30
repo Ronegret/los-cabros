@@ -74,6 +74,7 @@ export const CABROS = {
 // Comunes a todos
 const COMUN = {
   trago: G(0, 0, 38, null, { clip: 'trago', or: 9 }), burla: G(0, 0, 66, null, { clip: 'burla', or: 9 }),
+  coge: G(6, 1, 8, null, { clip: 'agachado', or: 9 }), tira: G(9, 2, 15, null, { clip: 'dosmanos', or: 9 }), tiraA: G(7, 2, 14, null, { clip: 'aire3', aire: 1, or: 9 }),
   super: G(6, 8, 34, [0, 330, 0, 140], { clip: 'suelta', or: 6, inv: [0, 14], super: 1, d: 0, p: 6, at: 30, cu: 26, em: 6, ch: 1, g: 30, peso: 3 }),
   contra: G(5, 5, 24, [-6, 74, 6, 110], { clip: 'directo', or: 8, inv: [0, 14], d: 50, p: 13, at: 30, cu: 14, em: 11, vy: 6, tumba: 1, g: 0, peso: 2 }),
 };
