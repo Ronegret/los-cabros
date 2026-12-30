@@ -33,11 +33,11 @@ export class LuchaScene extends Phaser.Scene {
     const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil' && this.scale.height > 900, pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
     for (const id in ANIM) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${ANIM[id].de || id}${hd ? '-hd' : ''}-${h}.webp`);
     for (const id in ANIM) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
-    cargaBar(this); cargaPoderes(this, Object.keys(ANIM), true); for (const id in ANIM) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`);
+    cargaBar(this, this.levelId); cargaPoderes(this, Object.keys(ANIM), true); for (const id in ANIM) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`);
   }
   create() {
     for (const id in ANIM) this.textures.get(`r_${id}`).lucha = 1;
-    this.bar = new Bar(this); this.son = new Sonido();
+    this.bar = new Bar(this, this.levelId); this.son = new Sonido();
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: new Map(), nube: null, noche: null, tose: false });
     this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play('duelo'); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están

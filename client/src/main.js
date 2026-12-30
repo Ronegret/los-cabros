@@ -58,8 +58,8 @@ async function enter(Kind, ev, data) {
   return true;
 }
 // Página de prueba del duelo nuevo: sin lobby, de la elección a la pelea
-async function duelo(ch, level) {
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0; pid = r.pid; const q = await n.ask('start', 'bar'); if (q?.error) ui.note(q.error);
+async function duelo(ch, level, donde = 'bar') {
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 async function act(a, d) {
   if (window.__DUELO__ && ['lobby', 'modalidad'].includes(a)) return home();
