@@ -73,5 +73,11 @@ def burla(t):  # la pesa colgando, trago de petaca, se seca, saca la lengua y ll
 
 CLIPS = dict(reposo=(12, 1.6, 1, reposo), corre=(16, .50, 1, corre), salto=(9, 1, 0, salto), aterriza=(4, .16, 0, aterriza), doble=(11, .36, 0, doble), impulso=(4, .22, 0, impulso), vuelo=(8, .7, 1, vuelo), carga=(8, .55, 1, carga), suelta=(8, .42, 0, suelta), puno=(8, .28, 0, puno), golpe=(9, .32, 0, golpe), golpeup=(8, .30, 0, golpeup), dano=(5, .30, 0, dano), bloqueo=(3, .6, 1, bloqueo), embiste=(3, .2, 0, embiste), frena=(2, .2, 0, frena), victoria=(12, 1.0, 1, victoria), burla=(28, 1.9, 0, burla))
 BARRIL = {'golpe', 'golpeup'}
+# Cada cabro cambia los clips que quiera en cabros3d/<id>.py: CLIPS propios; los objetos 'pesa' y 'petaca' pasan a ser su ARMA y su VASO
+def viste(id_):
+    import importlib; C = importlib.import_module('cuerpos.' + id_)
+    if id_ == 'rodrigo': return
+    import propias; global CAMBIA; CAMBIA = {'pesa': C.ARMA, 'petaca': C.VASO}; CLIPS.update(propias.CLIPS.get(id_, {})); CLIPS.update({k: v for k, v in propias.COMUN.items() if k not in propias.CLIPS.get(id_, {})})
+CAMBIA = {}
 def pose(clip, i):
-    n, _, bucle, f = CLIPS[clip]; P = dict(f(i / n if bucle else i / max(1, n - 1))); g = P.pop('gesto', 'normal'); m = P.pop('manos', ('puno', 'puno')); b = P.pop('lleva', {'pesa': 'C'} if clip in BARRIL else None); return P, g, m, b
+    n, _, bucle, f = CLIPS[clip]; P = dict(f(i / n if bucle else i / max(1, n - 1))); g = P.pop('gesto', 'normal'); m = P.pop('manos', ('puno', 'puno')); b = P.pop('lleva', {'pesa': 'C'} if clip in BARRIL else None); return P, g, m, b and {CAMBIA.get(n, n): k for n, k in b.items()}

@@ -2,6 +2,7 @@ import { CHARACTERS, FX, WEAPONS, KI_MAX } from '../../shared/config.js';
 import { face } from './assets.js';
 import { lobby, frase, presenta } from './lobby.js';
 import { marcaArena, marcaDuelo, pintaArena, pintaDuelo, pintaMio, final, foto } from './marcador.js';
+import { portada } from './portada.js';
 import { esc, clock, I } from './comun.js';
 import { CABROS } from '../../shared/cabros/index.js';
 import { setupInput, input, limpia, vibra, ajustes, ajusta } from './input.js';
@@ -23,19 +24,7 @@ export class UI {
   note(s, ok) { this.top.querySelector('.aviso')?.remove(); const d = document.createElement('div'); d.className = `aviso${ok ? ' ok' : ''}`; d.setAttribute('role', 'status'); d.textContent = s; this.top.append(d); setTimeout(() => d.remove(), 4000); }
 
   // ---------- Portada ----------
-  title({ name, saves, code }) {
-    this.view = 'title'; this.game(false); this.layer();
-    this.scr.innerHTML = `<main class="portada"><h1 class="logo cx">LOS<br>CABROS</h1><p class="lema">Arena, duelo y aventura para pegaros con vuestros amigos. O contra ellos.</p>
-      <form><label class="campo">Tu nombre<input class="txt" name="n" maxlength="14" autocomplete="nickname" value="${esc(name || '')}" placeholder="Como te llaman"></label>
-      ${this.demo ? '<button class="btn pri gor" data-a="solo">Jugar</button>' : `
-      <div class="fila"><button class="btn ${code ? '' : 'pri'} gor" data-a="crear" type="${code ? 'button' : 'submit'}">Crear sala</button><button class="btn gor" data-a="solo" type="button">Jugar solo</button></div>
-      <div class="fila"><input class="txt cod" name="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Código de sala" placeholder="CÓDIGO" value="${esc(code || '')}"><button class="btn ${code ? 'pri' : ''}" data-a="unir" type="${code ? 'submit' : 'button'}">Unirse a una sala</button></div>`}
-      ${saves.solo ? '<button class="btn min" data-a="seguirsolo" type="button">Continuar mi aventura en solitario</button>' : ''}
-      ${this.demo ? '<p class="nota">Versión de prueba para un jugador, contra la máquina. El juego completo tiene salas online para cinco.</p>' : `<button class="btn min" data-a="cargar" type="button">Continuar una partida guardada</button>`}</form></main>`;
-    const f = this.q('form'), go = a => { const n = f.n.value.trim(); if (a === 'unir' && f.c.value.trim().length !== 4) { this.note('El código de sala tiene 4 letras.'); f.c.focus(); return; } if (a === 'cargar') this.askLoad(n, saves.online); else this.act(a, { name: n, code: f.c?.value }); };
-    f.addEventListener('submit', e => { e.preventDefault(); go(e.submitter?.dataset.a || (code ? 'unir' : f.querySelector('[data-a]').dataset.a)); });
-    f.querySelectorAll('button[type=button]').forEach(b => b.addEventListener('click', () => go(b.dataset.a)));
-  }
+  title(d) { this.view = 'title'; this.game(false); this.layer(); portada(this, d, this.act); }
   askLoad(name, last) {
     this.layer(`<h2 class="cx">Partida guardada</h2><p>Escribe el código que recibiste al guardar. Tiene 12 letras y números.</p><input class="txt cod" maxlength="14" autocomplete="off" aria-label="Código de partida" placeholder="XXXX-XXXX-XXXX" value="${esc(last || '')}"><div class="acc"><button class="btn pri" data-k="ok">Continuar partida</button><button class="btn" data-k="no">Cancelar</button></div>`, k => { if (k === 'no') this.layer(); else this.act('cargar', { name, saveCode: this.top.querySelector('input').value }); });
   }

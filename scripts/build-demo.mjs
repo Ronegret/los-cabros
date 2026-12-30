@@ -12,8 +12,9 @@ const inline = s => s.replace(/<\/script/gi, '<\\/script');
 const files = {};
 for (const f of (await readdir(at('client/img'))).filter(f => f.endsWith('.webp'))) files[`img/${f}`] = await data(at('client/img', f));
 for (const f of await readdir(at('client/assets'), { recursive: true }).catch(() => [])) if (MIME[path.extname(f).slice(1)]) { const k = f.split(path.sep).join('/'); files[k] = /^music\/.*mp3$/.test(k) ? k : await data(at('client/assets', f)); } // la música va en archivos aparte
+for (const f of ['h.jpg', 'v.jpg', 'logo.webp']) files[`portada/${f}`] = await data(at('client/portada', f));
 
-let css = await readFile(at('client/src/estilo.css'), 'utf8') + await readFile(at('client/src/lobby.css'), 'utf8') + await readFile(at('client/src/marcador.css'), 'utf8') + await readFile(at('client/src/controles.css'), 'utf8');
+let css = await readFile(at('client/src/estilo.css'), 'utf8') + await readFile(at('client/src/lobby.css'), 'utf8') + await readFile(at('client/src/marcador.css'), 'utf8') + await readFile(at('client/src/portada.css'), 'utf8') + await readFile(at('client/src/controles.css'), 'utf8');
 for (const [m, f] of css.matchAll(/url\(\/fonts\/([^)]+)\)/g)) css = css.replace(m, `url(${await data(at('node_modules/@fontsource', f))})`);
 const js = (await build({ entryPoints: [at('client/src/main.js')], bundle: true, format: 'esm', write: false, target: 'es2022' })).outputFiles[0].text;
 const phaser = await readFile(at('node_modules/phaser/dist/phaser.min.js'), 'utf8');

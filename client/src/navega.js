@@ -11,7 +11,7 @@ export function setupNavega(ui) {
   const raiz = () => top.querySelector('.capa') || top.querySelector('.final') || scr.querySelector('.selector') || scr;
   const lista = (r = raiz()) => [...r.querySelectorAll('button, input')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
   const elige = e => { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = e.getBoundingClientRect(); ult = { f: firma(e), x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-  const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .juega')) || l.find(e => e.tagName === 'BUTTON') || l[0];
+  const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .oro, .juega')) || l.find(e => e.tagName === 'BUTTON') || l[0];
   const actual = () => { const a = document.activeElement; return a && a !== body && raiz().contains(a) && a.matches('button, input') ? a : null; };
 
   function mueve([dx, dy]) {
