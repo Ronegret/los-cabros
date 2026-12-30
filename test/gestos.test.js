@@ -49,3 +49,7 @@ test('el Especial cambia según el momento', () => {
   const q = juega(duelo(), 400, toca('poder', 0)); assert.equal(q.golpes[0], 'e'); assert.deepEqual(q.pide, []);
   const [s, y, p] = duelo(); s.a[0].ki = 10000; assert.deepEqual(juega([s, y, p], 200, toca('poder', 0)).pide, ['super']);
 });
+test('cayendo fuera del tejado, el Especial solo ya es el golpe que te salva', () => {
+  const [s, , p] = arena(); Object.assign(s.a[0], { x: -(B.borde(s, 1)[1] + 9000), y: -3000, vy: 0, g: 0, e: 'salto' }); const y = z => ({ ...yoB(z), cae: 1 });
+  assert.equal(poder(y(s)), 'cae'); const q = juega([s, y, p], 200, { 0: (g, i, t) => { g.mueve(R | AB, i, t); g.baja('poder', i, t); }, 100: g => g.sube('poder') }); assert.equal(q.golpes[0], 'eb');
+});

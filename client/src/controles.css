@@ -40,6 +40,7 @@ body.nav { cursor: none; } body.nav button { cursor: none; }
 /* Mandos fáciles (modos nuevos): Golpe protagonista, Salto y Especial discretos. Ámbar solo cuando el Especial es otra cosa */
 .facil .tb { display: none; border: 0; box-shadow: none; background: #240f0899; color: #fff1cf; opacity: .85; transition: opacity .12s; }
 .facil :is(.b-golpe, .b-salto, .b-poder), .facil.con-compa .b-compa { display: grid; }
+.facil.sin-golpe .b-golpe, .facil.sin-salto .b-salto, .facil.sin-poder .b-poder, .facil.sin-compa .b-compa { display: none; }
 .facil .b-golpe { --t: 88; --x: 68; --y: 4; background: #fff1cf; color: #240f08; border: 4px solid #240f08; box-shadow: 0 5px 0 #240f08; opacity: .9; }
 .facil .b-salto { --t: 68; --x: 0; --y: 66; } .facil .b-poder { --t: 68; --x: 84; --y: 108; } .facil .b-compa { --t: 58; --x: 168; --y: 66; }
 .facil .tb svg { filter: none; width: calc(var(--t) * var(--b) * .46px); height: calc(var(--t) * var(--b) * .46px); } .facil .tb span { display: none; text-shadow: none; } .facil:is(.letras) .tb span, .facil.ambar .b-poder span { display: block; }

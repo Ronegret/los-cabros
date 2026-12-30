@@ -15,8 +15,9 @@ const DIBU = {
 };
 const BOTON = [['salto', 'Salto'], ['golpe', 'Golpe'], ['poder', 'Especial'], ['esquiva', 'Esquiva'], ['super', 'Súper'], ['trago', 'Trago'], ['cubre', 'Cubre'], ['burla', 'Burla'], ['arma', 'Arma'], ['colega', 'Colega'], ['compa', 'Compa']];
 const FIJO = { salto: BTN.JUMP, golpe: BTN.ATK, poder: BTN.SPEC, esquiva: BTN.DASH, cubre: BTN.D, colega: BTN.COLEGA };
+// input.solo = ['golpe', 'salto'] deja a la vista solo esos (las pruebas de la fiesta); null, los de siempre.
 // Los modos nuevos usan los mandos fáciles: tres botones y el Especial cambia de cara según lo que toque
-const CARA = { poder: ['poder', 'Especial'], super: ['super', 'Súper'], trago: ['trago', 'Trago'], remate: ['super', 'Cabrotiti'] }, ahora = () => performance.now(), facil = () => !!input.sinColega;
+const CARA = { poder: ['poder', 'Especial'], super: ['super', 'Súper'], trago: ['trago', 'Trago'], remate: ['super', 'Cabrotiti'], cae: ['salto', 'Sálvate'] }, ahora = () => performance.now(), facil = () => !!input.sinColega;
 const PISTAS = ['Palanca abajo: te cubres', 'Mantén Golpe: golpe único', 'Dos empujones de palanca: esquivar'];
 export const htmlTactil = () => `<div class="tactil" aria-hidden="true"><p class="pista"></p><div id="palanca"><i></i></div>${BOTON.map(([k, n]) => `<div class="tb b-${k}" data-tb="${k}">${DIBU[k]}<span>${n}</span></div>`).join('')}</div>`;
 
@@ -54,7 +55,7 @@ export function setupTactil(capa) {
     const si = capa.classList.contains('si'), m = input.yo, k = poder(m, gestos.d);
     if (si && !jugando) { veces = store.get('dedo-peleas') || 0; store.set('dedo-peleas', veces + 1); if (veces < 2) PISTAS.forEach((t, i) => setTimeout(() => { if (jugando && !input.yo?.guia) pista.textContent = t; /* la aventura ya lleva sus consejos */ }, 400 + i * 3600)); setTimeout(() => { pista.textContent = ''; }, 11200); } jugando = si;
     if (k !== cara) { cara = k; const [d, n] = CARA[k]; bp.innerHTML = `${DIBU[d]}<span>${n}</span>`; }
-    const c = ['tactil facil', si ? 'si' : '', veces < 3 ? 'letras' : '', k === 'poder' ? '' : 'ambar', m?.co > 0 ? 'con-compa' : '', ajustes.botones].filter(Boolean).join(' '); if (capa.className !== c) capa.className = c;
+    const c = ['tactil facil', si ? 'si' : '', veces < 3 ? 'letras' : '', k === 'poder' ? '' : 'ambar', m?.co > 0 ? 'con-compa' : '', ...(input.solo ? ['golpe', 'salto', 'poder', 'compa'].filter(b => !input.solo.includes(b)).map(b => `sin-${b}`) : []), ajustes.botones].filter(Boolean).join(' '); if (capa.className !== c) capa.className = c;
   };
   const col = capa.querySelector('.b-colega'), cuenta = col.querySelector('span'); let ultimo = ''; const ver = () => {
     if (facil()) { verFacil(); return; } if (cara) { cara = ''; bp.innerHTML = `${DIBU.poder}<span>Especial</span>`; }
