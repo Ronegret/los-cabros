@@ -22,8 +22,8 @@ export class LuchaScene extends Phaser.Scene {
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, mode: d.mode, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false }); }
   preload() {
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
-    const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 8192 && input.control !== 'tactil', pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
-    for (const id in ANIM) pon(`l_${id}`, `lucha/${id}${hd ? '-hd' : ''}.webp`);
+    const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil', pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
+    for (const id in ANIM) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${id}${hd ? '-hd' : ''}-${h}.webp`);
     for (const id in ANIM) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
     cargaBar(this); cargaPoderes(this, Object.keys(ANIM));
   }

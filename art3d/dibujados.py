@@ -18,7 +18,8 @@ CLAVES = {
     'levanta': [0, 1, 2, 4], 'mareo': [0, 2, 4, 6], 'trago': [0, 2, 4, 7], 'carga': [0, 2], 'suelta': [0, 2, 5], 'embiste': [1], 'golpe': [0, 2, 5], 'golpeup': [0, 3, 5],
     'puno': [0, 2, 4], 'victoria': [0, 3, 6, 9], 'burla': [0, 4, 9, 13, 17],
     'jab': '0|1|3', 'gancho': '0|2|5', 'barrido': '0|2|5', 'lanza': '0|2|5', 'directo': '0|2|4', 'aire1': '0|1|3', 'aire2': '1|2|4', 'aire3': '0|3|6', 'agarre': '0|1 2 3|5',
-    'pesazo': '0 2|3 5|7', 'lanzapesa': '0 2|4|7', 'balanceo': '0|3 5 7|10', 'arranque': '0|2 4|6', 'plomo': '0|3|6'}
+    'pesazo': '0 2|3 5|7', 'lanzapesa': '0 2|4|7', 'balanceo': '0|3 5 7|10', 'arranque': '0|2 4|6', 'plomo': '0|3|6',
+    'barrigazo': '0 2|4|7', 'pausa': '0 2|3|6', 'machaca': '0|2 4 7|11', 'panzazo': '1|3|7'}
 
 def claves(c):
     v = CLAVES[c]

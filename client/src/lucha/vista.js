@@ -5,13 +5,13 @@ import { ANIM } from './anim.js';
 const lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k;
 export class Vista {
   constructor(g, i, id) {
-    this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], tx = g.textures.get(`l_${id}`), q = this.q = tx.source[0].width / A.w;
-    if (!tx.has('reposo0')) for (const c in A.clips) A.clips[c].f.forEach((f, n) => tx.add(c + n, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q));
-    this.k = 100 / A.alto / q; this.som = g.add.ellipse(0, 0, 64, 13, 0x120a10, 0.42).setDepth(16.5); this.im = g.add.image(0, 0, `l_${id}`, 'reposo0').setDepth(20 + i * 0.1);
+    this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
+    for (const c in A.clips) A.clips[c].f.forEach((f, n) => T[f[8]].has(c + n) || T[f[8]].add(c + n, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q));
+    this.k = 100 / A.alto / q; this.som = g.add.ellipse(0, 0, 64, 13, 0x120a10, 0.42).setDepth(16.5); this.im = g.add.image(0, 0, `l_${id}_${A.clips.reposo.f[0][8]}`, 'reposo0').setDepth(20 + i * 0.1);
     this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null;
   }
   // Fotograma n del clip c
-  foto(c, n) { const k = c + n; if (this.fot === k) return; this.fot = k; const a = this.A.clips[c].f[n]; this.im.setFrame(k).setOrigin(a[4] / a[2], a[5] / a[3]); }
+  foto(c, n) { const k = c + n; if (this.fot === k) return; this.fot = k; const a = this.A.clips[c].f[n]; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
   pon(c, q) { const C = this.A.clips[c], n = C.f.length; this.foto(c, C.l ? Math.floor((((q % 1) + 1) % 1) * n) : lim(Math.floor(q * n), 0, n - 1)); }
   // Clips de golpe: tienen contados los fotogramas de preparar, dar y recoger, y cada tramo dura lo que diga el motor
   fase(c, t, i, a, r) { const C = this.A.clips[c]; if (!C.p) { this.pon(c, t / (i + a + r)); return; } const [p, d, z] = C.p; this.foto(c, t < i ? Math.min(p - 1, Math.floor(t / i * p)) : t < i + a ? p + Math.min(d - 1, Math.floor((t - i) / a * d)) : p + d + Math.min(z - 1, Math.floor((t - i - a) / r * z))); }
