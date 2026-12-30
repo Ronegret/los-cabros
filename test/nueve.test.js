@@ -14,7 +14,7 @@ const TRAGO = pulsa(BTN.D | BTN.SPEC), E = pulsa(BTN.SPEC), EA = pulsa(BTN.R | B
 
 test('los nueve están, ocultos hasta tener dibujos', () => { for (const c of NUEVE) { assert.ok(CABROS[c], c); assert.ok(!LISTOS[c], c); } });
 test('su cadena de puños entra entera y todos sus golpes gastan lo mismo a los dos lados', () => {
-  for (const c of NUEVE) { const H = [1, -1].map(m => { const s = lista(c); if (m < 0) { s.a.forEach(f => { f.x = -f.x; f.f = -f.f; }); } run(s, 70, i => (i % 8 < 4 ? BTN.ATK : 0)); assert.ok(son(s, 'da').length >= 3, `${c} ${son(s, 'da').length}`); assert.equal(s.a[1].e === 'vuela' || s.a[1].e === 'tirado', true, c); return s.a[1].hp; }); assert.equal(H[0], H[1], c); }
+  for (const c of NUEVE) { const H = [1, -1].map(m => { const s = lista(c); if (m < 0) { s.a.forEach(f => { f.x = -f.x; f.f = -f.f; }); } run(s, 70, i => (i % 8 < 4 ? BTN.ATK : 0)); assert.ok(son(s, 'da').length >= 3, `${c} ${son(s, 'da').length}`); assert.equal(['vuela', 'tirado', 'levanta'].includes(s.a[1].e), true, c); return s.a[1].hp; }); assert.equal(H[0], H[1], c); }
 });
 test('Migue: a compás pega más y con el tequila acierta siempre', () => {
   const da = k => { const s = lista('migue'); while (enCompas(s.n + 1) !== k || enCompas(s.n + 2) !== k) paso(s, 0, 0); run(s, 14, pulsa(BTN.ATK)); return falta(s); }; assert.ok(da(true) > da(false) * 1.4, `${da(true)} ${da(false)}`);
@@ -33,7 +33,7 @@ test('El Vegano: la lechuga corta al ir y al volver, y la berenjena crece al car
   const s = lista('vegano', 'charles', 170); run(s, 90, E); assert.equal(son(s, 'da').length, 2); assert.equal(s.pr.length, 0);
   const g = n => { const t = lista('vegano', 'charles', 125); run(t, 90, pulsa(BTN.R | BTN.SPEC, n)); return t; }; assert.ok(falta(g(60)) > 100, `${falta(g(60))}`); const c = lista('vegano', 'charles', 60); run(c, 30, EA); assert.ok(falta(c) < 90);
 });
-test('El Vegano: el batido cura', () => { const s = lista('vegano', 'charles', 300); s.a[0].hp = s.a[0].rojo = 400; run(s, 45, TRAGO); assert.ok(s.a[0].hp >= 400 + 138); });
+test('El Vegano: el batido cura', () => { const s = lista('vegano', 'charles', 300); s.a[0].hp = s.a[0].rojo = 400; run(s, 45, TRAGO); assert.ok(s.a[0].hp >= 400 + Math.trunc(CABROS.vegano.vida * 0.15)); });
 test('El Carreño: electrodos que descargan al soltar, y otra vez desde lejos si siguen puestos', () => {
   let s = lista('carreno'); run(s, 60, pulsa(BTN.R | BTN.SPEC, 24)); assert.deepEqual(son(s, 'golpe').map(e => e.k), ['ea', 'chispa']); assert.equal(s.a[1].par, 0);
   s = lista('carreno', 'charles', 330); s.a[1].par = 200; run(s, 40, EA); assert.equal(son(s, 'da').length, 1); assert.equal(s.a[1].par, 0);

@@ -20,7 +20,12 @@ export const REMATES = { migue, polonio, vegano, carreno, luis, isa, jano, peter
 export const TIROS = { nota: ['migue_notas', 34], onda: ['migue_onda', 30], ventana: ['polonio_ventanas', 38], lechuga: ['vegano_lechuga', 32], naranja: ['isa_gato_naranja', 38], negro: ['isa_gato_negro', 36], gordo: ['isa_gato_gordo', 46], pelota: ['jano_pelota', 24], saque: ['jano_pelota', 24], dentadura: ['peter_dentadura', 32], pasta: ['peter_pasta', 32], torno: ['peter_torno', 26], azucar: ['sammy_onda', 48] };
 export const FRASES = { migue: ['Güiro, tacón y compás', '#c65a12'], polonio: ['Salsa, agarres y errores', '#a87800'], vegano: ['Rápido como una lechuga', '#2447D8'], carreno: ['Masaje, corriente y selfi', '#7d2ab0'], luis: ['Pose, pañuelo y chupitos', '#c2392c'], isa: ['Escudo y gatos con opinión', '#b83a73'], jano: ['Saque, revés y pelota viva', '#54790a'], peter: ['Anestesia, torno y siesta', '#157f97'], sammy: ['Salsa sin derramar una gota', '#b0161f'] };
 export const TRAGOS = { migue: '¡SIEMPRE A COMPÁS!', polonio: '¡BRAZOS LARGOS!', vegano: '¡MÁS VIDA!', carreno: '¡EMPUJÓN DOBLE!', isa: '¡GATOS DOBLES!', jano: '¡TRES QUE VUELVEN!', peter: '¡PEGA MÁS!', sammy: '¡SIN DERRAMAR!' };
-const LUZ = [0x1c4bff, 0x8fdcff, 0xffffff], VERDE = [0x1f9a3a, 0x8dff7a, 0xffffff], CHUPITO = ['', '¡PEGA MÁS!', '¡CORRE MÁS!', '¡SALTA MÁS!'], calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Rótulos de cada uno: la escena los prepara al empezar, para no crear textos en plena pelea
+export const AVISA = {
+  luis: [...['¡PEGA MÁS!', '¡CORRE MÁS!', '¡SALTA MÁS!'].map(k => [k, '#ffb27a']), ['¿TÚ SABES QUIÉN SOY YO?', '#ffe08a']], polonio: [['¡ERROR DE MANDOS!', '#8dff7a']], sammy: [['¡AZÚCAR!', '#ffb13a'], ['¡MI CERVEZA!', '#ffcd46']],
+  peter: [['¡CARA DORMIDA!', '#8fdcff'], ['Z Z Z', '#dfeaff'], ['¡LA CREMALLERA!', '#8fdcff']], isa: [['¡MIAU!', '#ff9ec6'], ['PASA DE TI', '#ffd6e6']], carreno: [['¡SONRÍE!', '#f0c8ff']]
+};
+const LUZ = [0x1c4bff, 0x8fdcff, 0xffffff], VERDE = [0x1f9a3a, 0x8dff7a, 0xffffff], CHUPITO = ['', '¡PEGA MÁS!', '¡CORRE MÁS!', '¡SALTA MÁS!'];
 const SIN_GIRO = new Set(['onda', 'ventana', 'naranja', 'negro', 'gordo', 'azucar', 'torno', 'nota']);
 
 export class Extras {
@@ -46,7 +51,7 @@ export class Extras {
   }
   // Coloca un proyectil propio después de que la escena lo haya puesto donde toca
   tiro(p, o, s) {
-    const T = TIROS[p.k]; if (!T) return; const i = o.i, d = Math.sign(p.vx) || o.d || 1, y0 = -T[1] / 2 + 1, esc = T[1] / i.height; if (SIN_GIRO.has(p.k)) i.setRotation(0).setFlipX(p.k === 'naranja' || p.k === 'negro' || p.k === 'gordo' || p.k === 'torno' ? d < 0 : false);
+    const T = TIROS[p.k]; if (!T) return; const i = o.i, d = Math.sign(p.vx) || o.d || 1, y0 = -T[1] / 2 + 1, esc = T[1] / i.height; if (SIN_GIRO.has(p.k)) i.setRotation(0).setFlipX(p.k === 'naranja' || p.k === 'negro' || p.k === 'gordo' || p.k === 'torno' || p.k === 'azucar' ? d < 0 : false);
     switch (p.k) {
       case 'onda': i.setY(y0); i.setScale(esc * (1 + Math.sin(s.n * 0.9) * 0.08), esc); break;
       case 'nota': i.setY(-p.y / 100 + Math.sin(s.n * 0.35 + p.id) * 7).setRotation(Math.sin(s.n * 0.2 + p.id) * 0.2); break;
@@ -87,6 +92,6 @@ export class Extras {
     if (e.k === 'chispa') { const r = g.v[1 - v.i]; for (let i = 0; i < 2; i++) X.rayo(v.x + f * 26, v.y - 60, r.x, r.y - 40 - i * 24, 4, PODERES.carreno.s); sfx('beam', 1.3, 0.6); }
     else if (v.id === 'carreno' && e.k === 'e') g.time.delayedCall(230, () => { if (!g.dead) X.haz(v.x + f * 30, v.y - 74, f, 230, 90, 130, [0xc060ff, 0xffffff, 0xffffff]); });
     else if (e.k === 'cremallera') g.rotulo(v.x, v.y - 118, '¡LA CREMALLERA!', '#8fdcff'); else if (e.k === 'derrama') g.rotulo(v.x, v.y - 118, '¡MI CERVEZA!', '#ffcd46');
-    if (v.id === 'vegano' && e.k === 'ea') X.arco(v.x + f * 30, v.y - 60, -0.4 * f, 90, f, VERDE); void calma;
+    if (v.id === 'vegano' && e.k === 'ea') X.arco(v.x + f * 30, v.y - 60, -0.4 * f, 90, f, VERDE);
   }
 }

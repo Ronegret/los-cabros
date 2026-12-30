@@ -3,8 +3,10 @@ import { CABROS } from '../../../shared/lucha/golpes.js';
 import { RONDAS } from '../../../shared/lucha/motor.js';
 import { baila } from './cabrotiti.js';
 import { ANIM } from './anim.js';
+import { mueve } from './movimiento.js';
 
 const lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k;
+const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Vista {
   constructor(g, i, id) {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
@@ -13,7 +15,12 @@ export class Vista {
     this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0;
   }
   // Fotograma n del clip c
-  foto(c, n) { const k = c + n; if (this.fot === k) return; this.fot = k; const a = this.A.clips[c].f[n]; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
+  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
+  // El dibujo anterior se apaga en tres o cuatro fotogramas detrás del nuevo: el ojo une los dos y no se ve el salto
+  rastro() {
+    const i = this.im; if (this.suelto || calma) return; if (!this.ant) { this.ant = this.g.add.image(0, 0, i.texture.key, i.frame.name).setVisible(false); i.once('destroy', () => this.ant.destroy()); }
+    this.ant.setTexture(i.texture.key, i.frame.name).setOrigin(i.originX, i.originY).setPosition(i.x, i.y).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setDepth(i.depth - 0.05).setAlpha(this.va = 0.5).setVisible(true);
+  }
   pon(c, q) { const C = this.A.clips[c], n = C.f.length; this.foto(c, C.l ? Math.floor((((q % 1) + 1) % 1) * n) : lim(Math.floor(q * n), 0, n - 1)); }
   // Clips de golpe: tienen contados los fotogramas de preparar, dar y recoger, y cada tramo dura lo que diga el motor
   fase(c, t, i, a, r) { const C = this.A.clips[c]; if (!C.p) { this.pon(c, t / (i + a + r)); return; } const [p, d, z] = C.p; this.foto(c, t < i ? Math.min(p - 1, Math.floor(t / i * p)) : t < i + a ? p + Math.min(d - 1, Math.floor((t - i) / a * d)) : p + d + Math.min(z - 1, Math.floor((t - i - a) / r * z))); }
@@ -36,8 +43,10 @@ export class Vista {
     if (!this.orden) { if (f.e === 'victoria' && f.vic >= RONDAS) baila(this, this.tb = (this.tb || 0) + dt); else this.estado(s, f, r, Math.abs(this.x - x0)); }
     // Temblor del que recibe mientras dura el parón
     const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) && !this.suelto ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0, K = this.k;
-    this.im.setPosition(this.x + T, this.y - this.bote).setScale(K * this.face * this.giro * (1 + this.sq), K * (1 - this.sq)).setRotation(this.ang);
+    const M = mueve(this, f, f.e === 'golpe' ? CABROS[f.c]?.golpes?.[f.m] : null, this.face, dt);
+    this.im.setPosition(this.x + T + M.x, this.y - this.bote + M.y).setScale(K * this.face * this.giro * (1 + this.sq) * M.sx, K * (1 - this.sq) * M.sy).setRotation(this.ang + M.a);
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
+    if (this.va > 0) { this.va -= dt * 7.5; if (this.va > 0 && !this.suelto) this.ant.setAlpha(this.va); else { this.va = 0; this.ant.setVisible(false); } }
     const h = Math.min(1, -this.y / 260); this.som.setPosition(this.x, 1).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6);
   }
   estado(s, f, r, d) {
@@ -58,7 +67,7 @@ export class Vista {
       case 'preso': this.pon('dano', 0.4); break;
       case 'vuela': this.pon('vuela', f.hs > 0 ? 0.05 : 0.5 - f.vy / 2600); break;
       case 'tirado': this.pon('tirado', f.t / 8); break;
-      case 'levanta': this.pon('levanta', f.t / 17); break;
+      case 'levanta': this.pon('levanta', f.t / 13); break;
       case 'victoria': this.pon('victoria', this.t / D.victoria.d); break;
       default: if (this.alerta(s, f, r)) this.pon('cubre', 1); else this.pon('reposo', this.t / D.reposo.d);
     }
