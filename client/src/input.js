@@ -2,6 +2,7 @@
 import { BTN, KI_MAX } from '../../shared/config.js';
 import { sondea, pad, vibraPad } from './mandos.js';
 import { store } from './net.js';
+import { Gestos } from './gestos.js';
 
 const KEYS = { KeyA: BTN.L, ArrowLeft: BTN.L, KeyD: BTN.R, ArrowRight: BTN.R, KeyW: BTN.U, ArrowUp: BTN.U, KeyS: BTN.D, ArrowDown: BTN.D, Space: BTN.JUMP, KeyJ: BTN.ATK, KeyX: BTN.ATK, KeyK: BTN.DASH, KeyU: BTN.COLEGA, KeyH: BTN.ATK | BTN.PATADA, KeyE: BTN.COMPA, KeyQ: BTN.COMPA, KeyL: BTN.SPEC, KeyC: BTN.SPEC, ShiftLeft: BTN.DASH, ShiftRight: BTN.DASH };
 const PIDE = { KeyI: 'super', KeyV: 'super', KeyO: 'trago', KeyB: 'trago' };
@@ -17,7 +18,9 @@ export function usa(c) { if (input.control === c) return; input.control = c; doc
 // Nombre de cada acción con el control que se está usando
 const TECLAS = { mover: 'A D', salto: 'Espacio', golpe: 'J', poder: 'L', esquiva: 'K', super: 'I', trago: 'O', cubre: 'S', arma: 'Q E', burla: 'T', colega: 'U', patada: 'U', sello: 'H', compa: 'E', pausa: 'Esc', apunta: 'W' };
 const DEDO = { mover: 'Palanca', salto: 'SALTO', golpe: 'GOLPE', poder: 'ESPECIAL', esquiva: 'ESQUIVA', super: 'SÚPER', trago: 'TRAGO', cubre: 'CUBRE', arma: 'ARMA', burla: 'BURLA', colega: 'COLEGA', patada: 'PATADA', sello: 'ÚNICO', compa: 'COMPA', pausa: 'Pausa', apunta: 'Palanca arriba' };
-export const tecla = (k, c = input.control) => (c === 'tactil' ? (input.sinColega && { golpe: 'PUÑO', esquiva: input.bronca ? 'CUBRE' : 'CORRE', cubre: 'ABAJO' }[k]) || DEDO[k] : c === 'mando' ? pad.tecla(k) || { mover: 'Palanca', apunta: 'Palanca arriba' }[k] : TECLAS[k]);
+// Con los mandos fáciles, casi todo sale de la palanca y de Golpe
+const FACIL = { patada: 'GOLPE', sello: 'mantener GOLPE', esquiva: 'dos empujones de palanca', cubre: 'palanca abajo', super: 'ESPECIAL en ámbar', trago: 'palanca abajo + ESPECIAL', burla: 'dos toques en la pantalla' };
+export const tecla = (k, c = input.control) => (c === 'tactil' ? (input.sinColega && FACIL[k]) || DEDO[k] : c === 'mando' ? pad.tecla(k) || { mover: 'Palanca', apunta: 'Palanca arriba' }[k] : TECLAS[k]);
 
 export const ajustes = { vibra: true, botones: 'normal', ...store.get('ajustes') };
 export function ajusta(k, v) { ajustes[k] = v; store.set('ajustes', ajustes); }
@@ -28,6 +31,7 @@ export function vibra(ms, fuerza = 0.6) {
 
 // Súper y trago con un solo botón: esperan un instante a que se pueda, para no perder la pulsación
 export function pideGesto(k) { pide = { k, t: performance.now() + 420 }; }
+export const gestos = new Gestos(pideGesto); // mandos fáciles del móvil en los modos nuevos
 export const superListo = m => !!m && m.ki >= KI_MAX - 0.5;
 function gesto(b) {
   if (!pide) return b; const m = input.yo, tarde = performance.now() > pide.t, es = pide.k === 'super';
@@ -40,11 +44,11 @@ function gesto(b) {
 // tap recuerda pulsaciones más cortas que un fotograma para no perderlas
 export function readButtons() {
   leeMando(); let k = 0; for (const c of abajo) k |= KEYS[c]; if ((k & 3) === 3) k = (k & ~3) | lado; // con las dos direcciones pulsadas manda la última
-  suelta &= mando; const b = k | dedo.btn | mouse | (mando & ~suelta) | input.tap; input.tap = 0; return gesto((b & 3) === 3 ? b & ~3 | (lado || 0) : b);
+  suelta &= mando; const b = k | dedo.btn | (input.sinColega ? gestos.lee(input.yo, performance.now()) : 0) | mouse | (mando & ~suelta) | input.tap; input.tap = 0; return gesto((b & 3) === 3 ? b & ~3 | (lado || 0) : b);
 }
 export function cycle(d = 1) { const w = [...input.weapons].sort(), i = w.indexOf(input.weapon); input.weapon = w[(i + d + w.length) % w.length]; }
 // Al cerrar un menú: lo que siga apretado no cuenta hasta soltarlo
-export function limpia() { abajo.clear(); dedo.btn = mouse = input.tap = 0; pide = null; suelta = mando = sondea()?.btn || 0; }
+export function limpia() { abajo.clear(); dedo.btn = mouse = input.tap = 0; pide = null; gestos.limpia(); suelta = mando = sondea()?.btn || 0; }
 
 // En las peleas la burla es un movimiento más; en la aventura solo se dice la frase
 export const burla = () => { if (input.pelea) input.tap |= BTN.BURLA; else input.onSay?.(); };
@@ -73,7 +77,7 @@ export function setupInput() {
     if (e.code === 'KeyE') cycle(1); if (e.code === 'KeyQ') cycle(-1); if (e.code === 'KeyT') burla();
   });
   addEventListener('keyup', e => abajo.delete(e.code));
-  addEventListener('blur', () => { abajo.clear(); dedo.btn = mouse = 0; });
+  addEventListener('blur', () => { abajo.clear(); dedo.btn = mouse = 0; gestos.limpia(); });
   addEventListener('pointerdown', e => { if (e.pointerType === 'touch') usa('tactil'); }, true);
   const cv = document.getElementById('juego');
   cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && input.active) { usa('teclado'); const b = e.button === 2 ? BTN.DASH : BTN.ATK; mouse |= b; input.tap |= b; } });
