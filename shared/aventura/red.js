@@ -21,7 +21,7 @@ export class EtapaSim {
 }
 
 // Sucesos que solo cuentan cuando los confirma el servidor
-const FIRMES = new Set(['etapa', 'zona', 'ola', 'sigue', 'gana', 'punto', 'ko', 'todos', 'otravez', 'muere', 'jefeko', 'coge', 'cincuenta', 'arriba', 'vuelve', 'zanja', 'jefe', 'rota', 'boom', 'prensa', 'cosa', 'rompecosa', 'premio', 'resbala', 'ados', 'calla', 'cumplido', 'carga', 'paso', 'compas', 'marea', 'mareaviene', 'aupa', 'empuja', 'atropella', 'coscorron']);
+const FIRMES = new Set(['etapa', 'zona', 'ola', 'sigue', 'gana', 'punto', 'ko', 'todos', 'otravez', 'muere', 'jefeko', 'coge', 'cincuenta', 'arriba', 'vuelve', 'zanja', 'jefe', 'rota', 'boom', 'prensa', 'cosa', 'rompecosa', 'premio', 'resbala', 'ados', 'calla', 'cumplido', 'carga', 'paso', 'compas', 'marea', 'mareaviene', 'aupa', 'empuja', 'atropella', 'coscorron', 'fuera', 'planta10', 'sobrepeso', 'paga', 'escote', 'frie']);
 export class SesionEtapa {
   constructor({ manda, suceso }) { Object.assign(this, { manda, suceso, s: null, yo: 0, sec: 0, pend: [], vistos: new Map(), ritmo: 0, margen: 2, sin: 0 }); }
   avisa(ev, n, firme) { for (const e of ev) { if (FIRMES.has(e.t) && !firme) continue; const k = `${e.t}|${e.p ?? ''}|${e.k ?? ''}|${e.q ?? e.e ?? e.i ?? ''}|${e.n ?? ''}`, u = this.vistos.get(k); if (u !== undefined && Math.abs(u - n) <= 12) continue; this.vistos.set(k, n); this.suceso(e); } }

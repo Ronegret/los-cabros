@@ -8,8 +8,10 @@ export const ENCARGOS = {
   camion: { titulo: '¡CARGA EL CAMIÓN!', txt: 'Bultos', corto: 'Cargar el camión', pide: (z, n) => 4 + n * 2 },
   marea: { titulo: '¡QUE SUBE LA MAREA!', txt: 'Olas aguantadas', corto: 'Aguantar la marea', pide: () => 4 },
   empuja: { titulo: '¡EMPUJAD EL VAGÓN!', txt: 'Empujón', corto: 'Empujar el vagón averiado', pide: () => 10 },
+  peso: { titulo: '¡SOBREPESO!', txt: 'Planta', corto: 'Subir en el montacargas', pide: () => 10 },
   baile: { titulo: '¡CONCURSO DE BAILE!', txt: 'Pasos', corto: 'Ganar el concurso de baile', pide: (z, n) => 9 + n * 4 },
 };
+export const PISO = 105; // tics por planta
 export const pide = (s, z) => ENCARGOS[z.reto.k].pide(z, Math.max(1, s.a.length));
 // La marea: avisa, sube, se queda y baja
 export const MAREA = { ciclo: 330, avisa: 90, sube: 190, tope: 210, baja: 290, alto: 46 };
@@ -22,7 +24,14 @@ export const baldosaDe = (z, x) => Math.floor((x / 100 - z.x0) / ((z.x1 - z.x0) 
 // El vagón averiado: avanza si alguien empuja por detrás, más rápido cuantos más; quien se ponga delante lo frena, y si nadie empuja se va hacia atrás
 export const VAGON = { largo: 170 };
 export const vagon = (s, z) => { const x = z.reto.a * 100 + s.rq; return { x, d: x + VAGON.largo * 100, frena: s.en.filter(e => e.z && e.hp > 0 && e.y < 3000 && !['vuela', 'tirado', 'muere'].includes(e.e) && e.x > x + VAGON.largo * 100 - 2500 && e.x < x + VAGON.largo * 100 + 6500), empuja: s.a.filter(p => p.hp > 0 && p.gr && p.y < 400 && ['anda', 'corre', 'dash'].includes(p.e) && p.b & 2 && p.x > x - 5000 && p.x < x + 1500) }; };
+// El montacargas: solo sube si no va cargado de más. Los grandes pesan por tres; de un buen golpe salen por la puerta
+export const peso = (s, z) => { const n = s.en.filter(e => e.z && e.hp > 0 && !['vuela', 'muere'].includes(e.e) && !M_LIGERO.has(e.k)).reduce((a, e) => a + (GORDO.has(e.k) ? 3 : 1), 0), tope = 2 + Math.floor(s.a.length / 3); return { n, tope, pasa: n > tope }; };
+const M_LIGERO = new Set(['dron']), GORDO = new Set(['hucha', 'corbata']);
 const RETO = {
+  peso: {
+    empieza() {},
+    paso(s, z, M) { const P = peso(s, z); if (P.pasa) { if (s.rj % 60 === 0) M.ev({ t: 'sobrepeso', x: (z.x0 + z.x1) * 50, y: 0, k: s.rj / 60 }); return; } if (++s.rq >= PISO) { s.rq = 0; s.rt++; M.ev({ t: 'planta10', n: s.rt }); } },
+  },
   empuja: {
     empieza() {},
     paso(s, z, M) { const V = vagon(s, z), n = V.empuja.length, L = (z.reto.b - z.reto.a) * 100, N = s.a.filter(p => p.hp > 0).length || 1, v = n ? Math.max(20, (N < 2 ? 95 : ent(75 * Math.sqrt(n / N))) - V.frena.length * 30) : -15; for (const p of V.empuja) p.x = Math.min(p.x, V.x - 1300); s.rq = Math.max(ent(s.rt * L / 10), Math.min(L, s.rq + v)); /* lo ganado no se pierde */ const u = ent(s.rq * 10 / L); if (u > s.rt) M.ev({ t: 'empuja', n: u, x: V.x, y: 0 }); s.rt = Math.max(s.rt, u); },
@@ -63,7 +72,7 @@ export function encargo(s, z, M) {
   const R = RETO[z.reto.k], n = s.a.length;
   if (s.ze > 0) { if (--s.ze === 0) { s.ze = -1; s.rt = 0; s.rq = 0; R.empieza(s, z, M); } return false; }
   R.paso(s, z, M); if (s.rt >= pide(s, z)) return true;
-  const O = z.olas.flat(); if (s.rj % 80 === 0 && s.en.filter(e => e.z && e.hp > 0 && !M.poste(e)).length < 1 + Math.min(4, n)) { M.refuerzo(s, z, O[s.ol % O.length], 0); s.ol++; } return false;
+  const O = z.olas.flat(); if (s.rj % 80 === 0 && s.en.filter(e => e.z && e.hp > 0 && !M.poste(e)).length < 1 + Math.min(4, n) + (z.reto.k === 'peso' ? 1 : 0)) { M.refuerzo(s, z, O[s.ol % O.length], 0); s.ol++; } return false;
 }
 // Adónde tiene que ir un cabro de la máquina para ayudar con el encargo
 export function ayuda(s, z, f) {
