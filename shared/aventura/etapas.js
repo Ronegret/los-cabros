@@ -1,12 +1,18 @@
 // Etapas de la aventura. Medidas en px desde el principio de la calle; las alturas van hacia arriba y la acera está en 0.
 // Pisos: 'suelo' es la calle (los huecos son zanjas); los demás se atraviesan saltando desde abajo y se dejan con abajo + salto.
 class Obra {
-  constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], chorros: [], luces: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], tirables: [], casas: [], cosas: [], salida: 160 }); }
+  constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], chorros: [], luces: [], vigas: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], tirables: [], casas: [], cosas: [], salida: 160 }); }
   calle(...t) { for (const [a, b] of t) this.pisos.push({ k: 'suelo', x0: a, x1: b, y: 0 }); return this; }
   piso(k, x, w, y) { this.pisos.push({ k, x0: x, x1: x + w, y }); return this; }
   cinta(x, w, y, v) { this.pisos.push({ k: 'cinta', x0: x, x1: x + w, y, v }); return this; } // v: lo que arrastra, en centésimas de px por tic
   // Pisos que se mueven: ax y ay, lo que se apartan de su sitio; per, tics que tarda la vuelta. Con las dos a la vez, dan vueltas como una noria
   mueve(k, x, w, y, ax, ay, per, fase = 0) { this.pisos.push({ k, x0: x, x1: x + w, y, mv: { ax, ay, per, fase } }); return this; }
+  // Un tren que cruza de a a b cada cierto tiempo; dir -1, hacia la izquierda
+  tren(a, b, { largo = 420, per = 600, fase = 0, dir = 1 } = {}) { const L = b - a + largo, x0 = dir > 0 ? a - largo : b; this.pisos.push({ k: 'tren', x0, x1: x0 + largo, y: 92, mv: { lx: L * dir, ly: 0, per, fase, sale: per - Math.ceil(L / 14), a, b } }); return this; }
+  // Vagones abiertos que cruzan un foso, uno detrás de otro
+  vagon(a, b, n, vel = 3.2, w = 300) { const per = Math.round((b - a + w) / vel); for (let i = 0; i < n; i++) this.pisos.push({ k: 'vagon', x0: a - w, x1: a, y: 14, mv: { lx: b - a + w, ly: 0, per, fase: Math.round(per * i / n), a, b } }); return this; }
+  mecanica(x, y, lx, ly, n = 6, per = 260) { for (let i = 0; i < n; i++) this.pisos.push({ k: 'peldano', x0: x, x1: x + 46, y, mv: { lx, ly, per, fase: Math.round(per * i / n) } }); return this; }
+  viga(...l) { for (const [x, y = 86] of l) this.vigas.push({ x, y }); return this; }
   chorro(...l) { for (const [x, y, alto, fase] of l) this.chorros.push({ x, y, alto, fase }); return this; }
   luz(x, n, w = 90, y = 0) { this.luces.push({ x, n, w, y }); return this; } // pista de baile: n baldosas que se encienden por turnos
   prensa(...l) { for (const [x, y, fase] of l) this.prensas.push({ x, y, fase }); return this; }
@@ -111,5 +117,27 @@ export const ETAPAS = [
     .punto(7040).i('semilla', 7090).i('burger', 7140).cartel(7060, 'batidora').jefe('batidora', 7220, 7950)
     .casa(['taquilla', 20], ['tombola', 520], ['churreria', 1090], ['tiro', 1950], ['noria', 2590], ['tombola', 3290], ['bruja', 4150], ['taquilla', 5530], ['churreria', 6000], ['tiro', 6530], ['escenario', 7585])
     .cosa('poste', 260, 1040, 1700, 1940, 3270, 3930, 4870, 5520, 6380, 7120).cosa('globos', 430, 2520, 4160, 6420).cosa('caballito', 1420, 3620, 5880).cosa('vallaf', 1500, 4700, 7030),
+  new Obra('metro', 'El último metro', 'A Luis lo han pillado con traje y sin billete. El Revisor lo tiene retenido en cocheras.', 8130)
+    .es({ mundo: 'metro', musica: 'duelo', libera: 'luis', fin: '¡Fin de trayecto!', limpia: '¡VÍA LIBRE!', hoyo: '¡A LA VÍA!' })
+    .tira(['taburete', 520], ['botella', 860], ['barril', 1260], ['platano', 1560], ['vino', 2120], ['sorpresa', 2420, 206], ['barril', 3560], ['jamon', 3900], ['taburete', 4040], ['botella', 5340], ['barril', 5480], ['vino', 5900], ['bocata', 6440], ['taburete', 7120])
+    .calle([-400, 1720], [1860, 4160], [5240, 8700])
+    // El vestíbulo: maletas sueltas y la señora que quiere sentarse
+    .ch(400, 40, 5).cartel(620, 'maleta').e('maleta', 780, 1000).e('barril', 900).i('burger', 980).e('senora', 1120)
+    .zona(1180, 1700, [['maleta', 1], ['maleta', 0], ['senora', 1]], [['musico', 1], ['maleta', 0], ['maleta', 0.5]])
+    // Escaleras mecánicas: por arriba hay premio
+    .ch(1735, 90, 4, 32, 40).cartel(1930, 'mecanica').mecanica(2010, 14, 250, 192).piso('pasarela', 2246, 380, 206).ch(2280, 242, 9).i('chupito', 2590, 206).e('paloma', [2430, 330]).cartel(2360, 'musico').e('musico', 2520).e('maleta', 2400).e('barril', 2160, 2200).punto(2640)
+    // La primera vía
+    .cartel(2720, 'tren').tren(2800, 3460, { per: 520 }).ch(2830, 132, 12, 50).e('maleta', 3010, 3140).e('senora', 3260).i('agua', 3500)
+    .zona(3520, 4140, [['mochila', 1], ['maleta', 0], ['maleta', 0.4]], [['musico', 1], ['senora', 0], ['patinete', 1], ['maleta', 0.6]])
+    // De vagón en vagón
+    .punto(4060).cartel(4080, 'vagon').vagon(4160, 5240, 3).viga([4500], [4760], [5010]).ch(4240, 40, 7, 36).ch(4560, 40, 5, 36).ch(4830, 40, 5, 36).ch(5070, 40, 4, 36).e('paloma', [4700, 330])
+    .punto(5300).i('burger', 5330).i('cerveza', 5420)
+    .zona(5560, 6420, [['maleta', 1], ['senora', 1], ['maleta', 0]], [['mochila', 1], ['musico', 1]], [['maleta', 1], ['maleta', 1], ['senora', 0], ['bombona', 1]]).reto('empuja', { a: 5700, b: 6200 }).cartel(5490, 'empuja')
+    // La segunda vía, con gente en medio
+    .cartel(6480, 'aupa').ch(6470, 368, 4).tren(6620, 7100, { per: 430, fase: 200 }).ch(6640, 132, 9, 50).e('mochila', 6820).e('maleta', 6720, 6960).e('senora', 7040).i('cerveza', 7110)
+    // Cocheras
+    .punto(7160).i('semilla', 7210).i('burger', 7260).cartel(7180, 'revisor').jefe('revisor', 7330, 8080).tren(7330, 8080, { per: 900, fase: 500, dir: -1 })
+    .casa(['boca', 20], ['tornos', 560], ['maquinas', 1080], ['quiosco', 1560], ['plano', 2060], ['anden', 2640], ['parado', 3140], ['quiosco', 3780], ['tunel', 4180], ['tunel', 4700], ['maquinas', 5300], ['anden', 5760], ['tornos', 6260], ['parado', 6720], ['cocheras', 7700])
+    .cosa('relojp', 300, 1500, 2680, 4020, 5500, 7150).cosa('banco', 460, 1330, 3540, 5380, 6060).cosa('vending', 700, 2060, 3940, 6500).cosa('conos', 1690, 4110, 6560),
 ];
 export const etapa = id => ETAPAS.find(e => e.id === id);

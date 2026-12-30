@@ -5,7 +5,7 @@ import { BTN } from '../config.js';
 import { CABROS, COSTE } from './cabros.js';
 import { ETAPAS, etapa } from './etapas.js';
 import { ENEMIGOS, piensa, LEMAS } from './enemigos.js';
-import { ahora, REBOTA, arrastra, chorros, luces } from './decorado.js';
+import { ahora, REBOTA, arrastra, chorros, luces, trenes, vigas } from './decorado.js';
 import { aMano, mueveCosas, reparte, recoge, lanza, pon as poncosa, suelta as sueltaCosa } from './objetos.js';
 import { ajuste, AYUDA, PREDETERMINADO } from './dificultad.js';
 import { encargo } from './retos.js';
@@ -20,7 +20,9 @@ export const OBJETOS = {
 export const COPAS = [null, { id: 'salto', nombre: 'Piernas de muelle' }, { id: 'lento', nombre: 'Resaca exprés' }, { id: 'borracho', nombre: 'Efecto borrachera' }, { id: 'amigos', nombre: 'Mal beber: pegas a tus amigos' }, { id: 'frio', nombre: 'Tiritando: vas lento' }];
 export const TIRO_E = { papel: { r: 13, d: 75, g: 17, flojo: 1 }, regalo: { r: 10, d: 50, g: 26, flojo: 1 }, onda: { r: 15, d: 90, g: 0, vida: 95, suelo: 1 }, cartel: { r: 24, d: 100, g: 46 }, llave: { r: 11, d: 65, g: 17, flojo: 1 }, cubito: { r: 13, d: 70, g: 17, flojo: 1 }, pez: { r: 12, d: 105, g: 0, vida: 90 },
   // La costa y la feria. deja: lo que queda en el suelo; vuelve: lo que frena por tic hasta dar la vuelta
-  plato: { r: 11, d: 60, g: 4, vida: 110, flojo: 1 }, alioli: { r: 14, d: 85, g: 17, deja: 'charco' }, charco: { r: 15, d: 45, g: 0, vida: 210, suelo: 1, flojo: 1, queda: 1 }, lazo: { r: 13, d: 70, g: 0, vida: 130, vuelve: 13, flojo: 1 }, disco: { r: 14, d: 95, g: 0, vida: 170, vuelve: 12 } };
+  plato: { r: 11, d: 60, g: 4, vida: 110, flojo: 1 }, alioli: { r: 14, d: 85, g: 17, deja: 'charco' }, charco: { r: 15, d: 45, g: 0, vida: 210, suelo: 1, flojo: 1, queda: 1 }, lazo: { r: 13, d: 70, g: 0, vida: 130, vuelve: 13, flojo: 1 }, disco: { r: 14, d: 95, g: 0, vida: 170, vuelve: 12 },
+  // El metro
+  multa: { r: 12, d: 65, g: 0, vida: 130, flojo: 1 }, nota: { r: 12, d: 45, g: 0, vida: 170, flojo: 1 } };
 
 const jugador = (pid, c, x) => ({ pid, c, x, y: 0, vx: 0, vy: 0, f: 1, e: 'quieto', t: 0, m: '', gr: 1, hp: CABROS[c].vida, ki: 5000, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, co: 0, inv: 60, ar: 0, tn: 1, du: 0, rap: 0, sin: 0, al: 0, alt: 0, cx: 0, cxt: 0, sx: x, sy: 0, rev: 0, baj: 0, tq: [], ob: 0, dt: 0, ba: 0, ko: 0, cp: 0, mc: 0 });
 export function crea(id, semilla = 7, df = PREDETERMINADO) { return { n: 0, et: id, df, fase: 'entra', ft: 0, pausa: 0, cine: 0, zo: -1, ol: 0, ze: 0, zh: 0, cp: -1, ch: 0, cg: [0, 0, 0, 0], ig: 0, ev: 0, ev2: 0, sem: semilla, id: 1, vac: 0, rj: 0, it: 0, prox: 150, rt: 0, rq: 0, a: [], en: [], pr: [], ob: [], cs: [] }; }
@@ -75,7 +77,7 @@ export function paso(s, bs, salida = []) {
   if (s.fase === 'juega') { aparece(s); oleadas(s); }
   for (const p of s.a) { if (p.hs > 0) { p.hs--; continue; } mueve(s, p); }
   for (const e of s.en) { if (e.hs > 0) { e.hs--; continue; } mueveE(s, e); }
-  if (s.fase === 'juega') aupa(s); separa(s); prensas(s); chorros(s, MC); if (s.fase === 'juega') luces(s, MC); tiros(s); if (s.fase === 'juega') reparte(s, etapa(s.et), zona(s), MC); mueveCosas(s, MC); objetos(s);
+  if (s.fase === 'juega') aupa(s); separa(s); prensas(s); chorros(s, MC); if (s.fase === 'juega') { luces(s, MC); vigas(s, MC); } trenes(s, MC); tiros(s); if (s.fase === 'juega') reparte(s, etapa(s.et), zona(s), MC); mueveCosas(s, MC); objetos(s);
   for (const p of s.a) if (p.e === 'golpe' && p.hs <= 0) pega(s, p);
   if (s.fase === 'juega') for (const e of s.en) if (e.hs <= 0) hiere(s, e);
   if (s.en.some(e => e.q === 9)) s.en = s.en.filter(e => e.q !== 9);
@@ -209,7 +211,7 @@ function curso(s, f) {
 }
 
 const MR = { ev: e => ev(e), nace, tira, vivo, azar, recibe: (...a) => recibe(...a), sacude: (...a) => sacude(...a), cae: (...a) => poncosa(...a), refuerzo, poste: e => ENEMIGOS[e.k].quieto };
-const MC = { ev, debajo, cruza, punto, cuerpoE, da: (...a) => da(...a), cinta, suelta: (...a) => sueltaCosa(...a), pasa, vivo, recibe: (...a) => recibe(...a), vida: f => cab(f).vida, grande: e => ENEMIGOS[e.k].grande, quieto: e => ENEMIGOS[e.k].quieto };
+const MC = { ev, debajo, cruza, punto, cuerpoE, da: (...a) => da(...a), cinta, suelta: (...a) => sueltaCosa(...a), pasa, vivo, recibe: (...a) => recibe(...a), vida: f => cab(f).vida, grande: e => ENEMIGOS[e.k].grande, quieto: e => ENEMIGOS[e.k].quieto, jefe: e => ENEMIGOS[e.k].jefe, sacude: (...a) => sacude(...a), cuerpo: f => cuerpo(f) };
 
 // ---------- Golpes del cabro ----------
 function pega(s, f) {
@@ -229,7 +231,7 @@ function da(s, f, e, h, x, y, d, tiro) {
   if (e.hp <= 0) return 0;
   if (D.chispa && e.e === 'ataca' && !tiro && f.m !== 'super') { if (f.inv <= 0) recibe(s, f, { d: 60, fijo: 1 }, Math.sign(f.x - e.x) || 1, x, y); return 0; } // encendida, tocarla da calambre: con un objeto o esperando
   if (e.e === 'aspira' && h.cosa) { ev({ t: 'traga', q: e.id, x: e.x, y: e.y + D.al * 70 }); e.hp = Math.max(1, e.hp - ent(h.d * 1.6)); e.gu = D.dura; pasa(e, 'mareo'); e.st = 210; e.vx = 0; return 1; } // se atraganta con lo que le tiren
-  const contra = e.e === 'ataca' ? 1 : 0, cara = D.guardia && ['anda', 'entra', 'avisa'].includes(e.e) && Math.sign(f.x - e.x) === e.f, tapa = cara && !h.cosa && !ROMPE.has(f.m) ? 1 : 0, cansa = D.dura && (e.e === 'cansado' || e.e === 'mareo' || D.guardia && !cara), k = ESCALA[Math.min(ESCALA.length - 1, e.cx)], q = Math.max(1, ent(h.d * k / 100 * (contra ? 1.2 : 1) * (cansa ? 1.35 : tapa ? 0.15 : D.dura ? 0.8 : 1)));
+  const contra = e.e === 'ataca' ? 1 : 0, cara = D.guardia && ['anda', 'entra', 'avisa'].includes(e.e) && Math.sign(f.x - e.x) === (D.espalda ? -e.f : e.f), tapa = cara && !h.cosa && !ROMPE.has(f.m) ? 1 : 0, cansa = D.dura && (e.e === 'cansado' || e.e === 'mareo' || D.guardia && !cara), k = ESCALA[Math.min(ESCALA.length - 1, e.cx)], q = Math.max(1, ent(h.d * k / 100 * (contra ? 1.2 : 1) * (cansa ? 1.35 : tapa ? 0.15 : D.dura ? 0.8 : 1)));
   // Entre dos: si otro cabro acaba de darle, el golpe cuenta más y los dos ganan Ki
   let dos = 0; if (e.o2 && e.o2 !== f.pid && s.n - e.n2 < 26) { const o = s.a.find(p => p.pid === e.o2); if (o) { dos = 1; e.o2 = 0; e.n2 = s.n + 50; for (const p of [f, o]) p.ki = Math.min(MAX, p.ki + 500); ev({ t: 'ados', p: f.pid, q: e.id, x: e.x, y: e.y + D.al * 100 }); } } else if (s.n >= e.n2) { e.o2 = f.pid; e.n2 = s.n; }
   if (dos) e.hp -= ent(q * 0.6) + 20; e.hp -= q; f.dt += q; f.cx++; f.cxt = 100; f.mc = Math.max(f.mc, f.cx); if (f.m !== 'super') f.ki = Math.min(MAX, f.ki + Math.max(60, ent(h.d * 3.4))); e.o = f.pid;
@@ -291,7 +293,7 @@ function bolos(s, e) { if (Math.abs(e.vx) < 380) return; const A = cuerpoE(e); f
 
 const CAJA = { croqueta: [-6, 34, 4, 46], paloma: [-14, 26, -4, 30], patinete: [-10, 38, 0, 74], jamon: [-30, 34, -6, 80], promesas: [-14, 48, 4, 120], portero: [-6, 60, 10, 96], frigotron: [-20, 66, 0, 120], gamba: [-6, 32, 4, 44], cangrejo: [-24, 26, 0, 58], medusa: [-30, 30, -8, 54], sandia: [-32, 32, 0, 66], gordzilla: [-24, 74, 0, 120], peluche: [-6, 46, 8, 66], forzudo: [-10, 74, 0, 96], batidora: [-40, 40, 0, 130] };
 function hiere(s, e) {
-  const D = ENEMIGOS[e.k]; if (!CAJA[e.k] || !(D.pega ? D.pega.some(([k, a, b]) => e.e === k && e.t >= a && e.t <= b) : e.e === 'ataca')) return; const A = caja(e, CAJA[e.k]);
+  const D = ENEMIGOS[e.k], C = CAJA[e.k] || D.caja; if (!C || !(D.pega ? D.pega.some(([k, a, b]) => e.e === k && e.t >= a && e.t <= b) : e.e === 'ataca')) return; const A = caja(e, C);
   for (const p of s.a) { if (!vivo(p) || p.inv > 0 || p.e === 'tirado') continue; const B = cuerpo(p); if (!cruza(A, B)) continue; const [x, y] = punto(A, B), r = recibe(s, p, { d: D.d, sale: !D.salta && !D.flojo, recio: D.grande }, Math.sign(p.x - e.x) || e.f, x, y, e); if (r === 3) { pasa(e, D.dura ? 'mareo' : 'dano'); e.st = 70; e.vx = -260 * e.f; e.hs = 8; if (D.jefe) e.gu = D.dura; } else if (D.salta || e.k === 'paloma') { e.vx = -ent(e.vx * 0.4); } }
 }
 // Devuelve 1 si entra, 2 si se cubre y 3 si lo ha parado en el momento justo
