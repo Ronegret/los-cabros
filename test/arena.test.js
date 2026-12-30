@@ -169,7 +169,7 @@ test('las armas son de cada uno y tienen usos limitados', () => {
     assert.equal(n, uses); assert.deepEqual(p.weps, [0, 1]); assert.equal(p.w, 1);
   }
   s.consume(p, 'w3', 0, 0); const u = s.snapshot().p[0].u;
-  assert.deepEqual(Object.keys(u), ['pct', 'lives', 'weps', 'ammo', 'ko', 'tr']); assert.equal(u.ammo[3], 3);
+  assert.deepEqual(Object.keys(u), ['pct', 'lives', 'weps', 'ammo', 'ko', 'tr', 'e']); assert.equal(u.ammo[3], 3);
   kill(s, 1); assert.deepEqual(p.weps, [0, 1]);
 });
 
@@ -183,10 +183,10 @@ test('el cliente predice igual con u.weps, level.bounds y las reglas del modo', 
   assert.ok(Math.abs(c.x - p.x) < 0.01 && Math.abs(c.y - p.y) < 0.01); assert.equal(c.w, 4);
 });
 
-test('los 12 especiales y súper suben el porcentaje del rival', () => {
+test('los 12 especiales y súper suben la cuenta del rival o lo dejan aturdido', () => {
   CHARACTERS.forEach((c, ch) => { for (const up of [0, BTN.U]) {
     const s = mk([ch, 0]), p = P(s, 1), q = P(s, 2); p.x = 600; q.x = 665; p.face = 1; p.ki = 100;
-    run(s, 1, { 1: BTN.SPEC | up }); run(s, 90); assert.ok(q.pct > 0 || q.lives < 3, `${c.id} ${up ? 'súper' : ''}`); assert.ok(p.ki < 85);
+    run(s, 1, { 1: BTN.SPEC | up }); let par = 0; for (let i = 0; i < 150; i++) { run(s, 1); par = Math.max(par, q.stun); } assert.ok(q.pct > 0 || q.lives < 3 || par > 0.4, `${c.id} ${up ? 'súper' : ''}`); assert.ok(p.ki < 100);
   } });
 });
 

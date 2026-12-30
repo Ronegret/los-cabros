@@ -21,8 +21,8 @@ export const ARENA = {
 };
 // Ajuste por personaje (solo en este modo): atk multiplica el daño que hace, kb el empujón que da.
 export const BAL = {
-  rodrigo: { atk: 0.87 }, charles: { atk: 1.01 }, migue: { atk: 1.17 }, polonio: { atk: 0.84 }, tono: { atk: 1.12 }, vegano: { atk: 0.85 },
-  carreno: { atk: 0.96 }, luis: { atk: 1.04 }, isa: { atk: 0.88 }, jano: { atk: 1.14 }, peter: { atk: 1.00 }, sammy: { atk: 1.14 },
+  rodrigo: { atk: 0.77 }, charles: { atk: 0.81 }, migue: { atk: 0.97 }, polonio: { atk: 0.69 }, tono: { atk: 1.19 }, vegano: { atk: 1.39 },
+  carreno: { atk: 1.06 }, luis: { atk: 1.32 }, isa: { atk: 0.84 }, jano: { atk: 1.29 }, peter: { atk: 0.80 }, sammy: { atk: 1.14 },
 };
 const DROPS = [['burger', 22], ['semilla', 12], ['cerveza', 9], ['chupito', 8], ['agua', 9], ['w2', 15], ['w3', 9], ['w4', 13]];
 
@@ -131,6 +131,7 @@ export class ArenaSim extends Sim {
     if (!this.antes(p, q, g)) return;
     this.push(q, g.dmg * (b.atk || 1) * (p.fx[3] > 0 ? ARENA.drunkHit : 1), g.kx * (b.kb || 1), g.ky * (b.kb || 1), p);
     p.ki = Math.min(KI_MAX, p.ki + Math.min(ARENA.kiGolpe, g.dmg * 0.15));
+    if (g.fuerza && !(q.arm > 0)) { q.vx *= g.fuerza; q.vy *= g.fuerza; }
     this.pel(q)?.duele?.(this, q, p, g);
   }
   hurt(q, dmg, dir = 0) {
@@ -151,7 +152,7 @@ export class ArenaSim extends Sim {
     const v = Math.min(A.maxV, base * m * lift), vx = kx / base * v / lift, vy = ky / base * v;
     q.combo = q.stun > 0 ? q.combo + (this.op?.multi ? 0.35 : 1) : 0;
     const stun = Math.min(A.stunMax, A.stun0 + v * A.stunK) * Math.max(0.35, 1 - A.combo * q.combo);
-    Object.assign(q, { vx, vy, stun, inv: q.combo >= A.escape ? 0.5 : A.gap, gr: 0, coy: 0, buf: 0, dash: 0, slam: 0, chg: 0, imp: 0, flt: 0, rush: 0, cut: 0 });
+    Object.assign(q, { vx, vy, stun, inv: q.combo >= A.escape ? 0.5 : this.op?.multi ? 0.04 : A.gap, gr: 0, coy: 0, buf: 0, dash: 0, slam: 0, chg: 0, imp: 0, flt: 0, rush: 0, cut: 0 });
     if (v > A.launch) { q.jmp = Math.min(q.jmp, 1); q.dcd = 0; q.ki = Math.max(q.ki, A.launchKi); }
     avisa();
     if (v > 900) this.ev('lanza', { p: q.id, x: r1(q.x), y: r1(q.y - 37), vx: Math.round(vx), vy: Math.round(vy) });
@@ -232,7 +233,7 @@ export class ArenaSim extends Sim {
   }
   snapshot() {
     const s = super.snapshot();
-    for (const o of s.p) { const p = this.players.get(o.id); o.u = { pct: Math.round(p.pct), lives: p.lives, weps: [...p.weps], ammo: [...p.ammo], ko: p.stats.kills, tr: Math.ceil(p.tr) }; }
+    for (const o of s.p) { const p = this.players.get(o.id); o.u = { pct: Math.round(p.pct), lives: p.lives, weps: [...p.weps], ammo: [...p.ammo], ko: p.stats.kills, tr: Math.ceil(p.tr), e: this.pel(p).estado?.(p) || 0 }; }
     s.v = { t: this.left, cd: this.cd, over: !!this.overAt, win: this.win };
     return s;
   }
@@ -245,7 +246,6 @@ const LEVEL = [null,
   { react: 11, err: 0.12, esq: 0.45, esp: 0.5, vuelve: 0.9 },
   { react: 5, err: 0.03, esq: 0.85, esp: 0.8, vuelve: 1 },
 ];
-const FAR = { barril: 400, nota: 430, molotov: 340, gato: 520, pelota: 560 }, NEAR = { confeti: 130, azucar: 118, batido: 78 };
 
 // Suelo firme bajo un punto (los toldos no cuentan), o null si debajo solo hay vacío
 const floorAt = (sim, x, y) => sim.level.solids.filter(s => !s.bounce && under(s, x) && s.y >= y - 8).sort((a, b) => a.y - b.y)[0] || null;
@@ -299,10 +299,10 @@ function comeBack(sim, p, b, tap, main) {
   // Doble salto lo más tarde posible: así frena más caída
   if (p.jmp < 2 && p.ki >= 5) return low > 34 || (far > 330 && low > -60) ? move | tap(BTN.JUMP) : move;
   if (!b.trust) return move;
-  if ((k.k === 'taladro' || k.k === 'panzazo' || k.k === 'bachata') && p.sd <= 0 && p.ki >= k.ki && low > (k.k === 'bachata' ? -30 : 20)) return move | tap(BTN.SPEC);
+  if (!CABROS[CHARACTERS[p.ch].id].pelea && (k.k === 'taladro' || k.k === 'panzazo' || k.k === 'bachata') && p.sd <= 0 && p.ki >= k.ki && low > (k.k === 'bachata' ? -30 : 20)) return move | tap(BTN.SPEC);
   if (p.jmp >= 2 && p.imp < CABROS[CHARACTERS[p.ch].id].vuelo.n && p.ki >= 4 && p.vy > 60 && (low > 0 || far > 200)) return move | tap(BTN.JUMP);
   if (p.dcd <= 0 && p.ki >= 8 && far > 20 && low > -40) return move | tap(BTN.DASH);
-  if (p.sd <= 0 && p.ki >= k.ki && low > 0) return move | tap(BTN.SPEC);
+  if (!CABROS[CHARACTERS[p.ch].id].pelea && p.sd <= 0 && p.ki >= k.ki && low > 0) return move | tap(BTN.SPEC);
   return move;
 }
 
@@ -327,7 +327,7 @@ function decide(sim, p, b, L) {
   if (q) {
     const dx = q.x - p.x, ax = Math.abs(dx), dy = q.y - p.y, open = q.inv <= 0.1, k = CHARACTERS[p.ch].spec;
     const go = face(q.x), ready = p.sd <= 0 && p.ki >= k.ki + (p.ki >= 99 ? 0 : 6), hyper = p.ki >= 99.6 ? BTN.U : 0;
-    if (open && ready && sim.rng() < L.esp && wantsSpecial(sim, p, q, k.k, dx, dy)) { b.hold = go; b.once = BTN.SPEC | hyper; return; }
+    if (open && ready && sim.rng() < L.esp && wantsSpecial(sim, p, q, dx, dy, hyper)) { b.hold = go; b.once = BTN.SPEC | hyper; return; }
     if (open && ax < 96 && dy > -72 && dy < 66) { b.hold = BTN.ATK | (ax > 14 ? go : 0) | (q.pct > 70 && sim.rng() < 0.35 ? BTN.U : 0); return; }
     if (open && ax < 84 && dy <= -72 && dy > -140) { b.hold = BTN.ATK | BTN.U | go; return; }
     const w = p.weps.find(w => w > 1 && p.ki >= WEAPONS[w].ki);
@@ -350,12 +350,7 @@ function decide(sim, p, b, L) {
   if (p.gr && p.one && gy > p.y + 60) b.hold |= BTN.D;
 }
 
-function wantsSpecial(sim, p, q, k, dx, dy) {
-  const ax = Math.abs(dx), lvl = Math.abs(dy) < 85;
-  if (FAR[k]) return lvl && ax < FAR[k] && ax > (k === 'molotov' ? 90 : 40);
-  if (NEAR[k]) return (k === 'batido' && p.pct > 45 && ax > 200) || Math.hypot(dx, dy) < NEAR[k];
-  if (k === 'megafono') return ax < 170 && ax > 10 && lvl;
-  if (k === 'bachata') return ax < 210 && lvl && !!floorAt(sim, p.x + Math.sign(dx) * 260, p.y);
-  if (k === 'taladro') return ax < 55 && dy < 40 && dy > -230;
-  return ax < 105 && dy > -90 && dy < 40 && !!p.gr; // panzazo
+function wantsSpecial(sim, p, q, dx, dy, hyper) {
+  const C = CABROS[CHARACTERS[p.ch].id].pelea.cpu, [a, b] = hyper ? C.sup : C.esp, ax = Math.abs(dx);
+  return ax >= a && ax <= b && Math.abs(dy) < (hyper ? 140 : 85) && !!p.gr;
 }

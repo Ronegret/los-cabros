@@ -60,7 +60,7 @@ test('el daño escala hasta el 25 % y el combo tiene salida garantizada', () => 
 });
 test('el Ki sube al golpear y al recibir, y el súper gasta la barra', () => {
   const s = mk(), [a, b] = fight(s), ka = a.ki, kb = b.ki; s.strike(a, b, 24, 100, 0); assert.ok(a.ki > ka && b.ki > kb);
-  a.ki = 100; b.stun = 0; const hp = b.hp; tick(s, { 1: BTN.U | BTN.SPEC }); assert.ok(a.ki < 15); assert.equal(has(s, 'spec')[0].h, 1); assert.ok(b.hp < hp);
+  a.ki = 100; b.stun = 0; const hp = b.hp; tick(s, { 1: BTN.U | BTN.SPEC }); assert.ok(a.ki < 15); assert.equal(has(s, 'spec')[0].h, 1); run(s, 90); assert.ok(b.hp < hp);
 });
 test('al mejor de tres: KO, perfecto, celebración, recolocación y final', () => {
   const s = mk(); fight(s); kill(s, 2); tick(s);
@@ -103,7 +103,7 @@ test('quien entra tarde va a la cola', () => {
 });
 test('forma de la instantánea y escenarios', () => {
   const s = mk([0, 1, 2, 3, 4]); assert.equal(s.players.size, MAX_PLAYERS); run(s, 5); const n = s.snapshot();
-  assert.deepEqual(Object.keys(n.p[0].u).sort(), ['act', 'combo', 'sub', 'tr', 'wins']);
+  assert.deepEqual(Object.keys(n.p[0].u).sort(), ['act', 'combo', 'e', 'sub', 'tr', 'wins']);
   assert.deepEqual(Object.keys(n.v).sort(), ['a', 'b', 'cd', 'phase', 'queue', 'round', 'score', 't', 'winR']);
   assert.deepEqual(STAGES.map(q => q.world), [0, 1, 2]); for (const q of STAGES) assert.equal(stageLevel(q.id).id, q.id);
 });

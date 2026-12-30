@@ -1,5 +1,6 @@
 import { BTN, DT, TICK, T, KI_MAX, RULES, CHARACTERS, HYPER_KI } from './config.js';
 import { Sim } from './sim.js';
+import { CABROS } from './cabros/index.js';
 import { moveBody } from './physics.js';
 
 // Modo DUELO: uno contra uno por rondas. Quien gana se queda y el siguiente de la cola entra.
@@ -23,8 +24,8 @@ const GOLPES = {
 };
 // Equilibrio propio del duelo: [vida, daño] por personaje, encima de los valores de config.js
 export const AJUSTE = {
-  rodrigo: [0.90, 0.90], charles: [0.90, 0.90], migue: [1.08, 1.08], polonio: [0.87, 0.87], tono: [1.06, 1.06], vegano: [1.03, 1.03],
-  carreno: [1.10, 1.10], luis: [1.09, 1.09], isa: [0.85, 0.85], jano: [1.08, 1.08], peter: [1.02, 1.02], sammy: [1.08, 1.08],
+  rodrigo: [0.94, 0.94], charles: [0.89, 0.89], migue: [0.96, 0.96], polonio: [0.89, 0.89], tono: [1.01, 1.01], vegano: [1.16, 1.16],
+  carreno: [1.26, 1.26], luis: [1.05, 1.05], isa: [0.90, 0.90], jano: [0.97, 0.97], peter: [1.00, 1.00], sammy: [1.08, 1.08],
 };
 
 // ---------- Escenarios ----------
@@ -260,7 +261,7 @@ export class DuelSim extends Sim {
   snapshot() {
     const s = super.snapshot(), left = Math.max(0, Math.ceil((this.until - this.tick) / TICK));
     s.p.sort((x, y) => x.id - y.id);
-    for (const o of s.p) { const p = this.players.get(o.id); o.u = { combo: p.combo, wins: p.wins, sub: R(p.sub), act: p.id === this.a || p.id === this.b, tr: Math.ceil(p.tr) }; }
+    for (const o of s.p) { const p = this.players.get(o.id); o.u = { combo: p.combo, wins: p.wins, sub: R(p.sub), act: p.id === this.a || p.id === this.b, tr: Math.ceil(p.tr), e: this.pel(p).estado?.(p) || 0 }; }
     s.v = {
       a: this.a, b: this.b, round: this.round, phase: this.phase, winR: this.winR, queue: [...this.line],
       t: this.phase === 'cd' ? DUELO.ronda : this.phase === 'fight' ? left : 0, cd: this.phase === 'cd' && this.bouts ? left : 0,
@@ -276,15 +277,12 @@ const NIVEL = [null,
   { cada: 13, bloquea: 0.38, sigue: 0.75, lanza: 0.3, spec: 0.25, super: 0.5, castiga: 0.55, pasivo: 0.2 },
   { cada: 7, bloquea: 0.62, sigue: 0.95, lanza: 0.5, spec: 0.4, super: 0.9, castiga: 0.9, pasivo: 0.1 },
 ];
-// Distancias a las que tiene sentido cada especial
-const ALCANCE = { barril: [110, 460], nota: [80, 520], molotov: [150, 380], gato: [100, 600], pelota: [90, 700], confeti: [0, 130], azucar: [0, 115], megafono: [0, 180], bachata: [0, 210], taladro: [0, 55], panzazo: [0, 130], batido: [0, 80] };
-
 export function think(sim, p, level = 2) {
   const q = sim.rival?.(p), N = NIVEL[level] || NIVEL[2], b = p.brain ??= { last: 0, hold: 0, btn: 0, until: 0, guard: 0, saw: false, go: true, air: 0 };
   const out = v => { b.last = v; return [v, 1]; }, rnd = () => sim.rng();
   if (p.st !== 0 || !q || sim.phase !== 'fight') return out(sim.winR === p.id && sim.tick % 50 < 12 ? BTN.JUMP : 0);
   if (p.stun > 0) { b.guard = 0; b.until = 0; return out(0); }
-  const dx = q.x - p.x, ad = Math.abs(dx), dy = q.y - p.y, to = dx > 0 ? BTN.R : BTN.L, away = to ^ 3, k = CHARACTERS[p.ch].spec.k;
+  const dx = q.x - p.x, ad = Math.abs(dx), dy = q.y - p.y, to = dx > 0 ? BTN.R : BTN.L, away = to ^ 3, C = CABROS[CHARACTERS[p.ch].id].pelea.cpu;
   const tap = v => out(p.cd <= 0 && !(b.last & BTN.ATK) ? v | BTN.ATK : v & ~BTN.ATK);
   const facing = p.face === Math.sign(dx), turn = facing ? 0 : to, reach = ad < 98 && Math.abs(dy) < 88;
 
@@ -292,7 +290,7 @@ export function think(sim, p, level = 2) {
   if (p.combo > 0 && q.stun > 0.05) {
     if (b.n !== p.combo) { b.n = p.combo; b.go = rnd() < N.sigue; b.up = rnd() < N.lanza; }
     if (b.go) {
-      if (p.ki >= HYPER_KI - 0.5 && ad < 150 && rnd() < N.super * 0.1) return out(turn | BTN.U | BTN.SPEC);
+      if (p.ki >= HYPER_KI - 0.5 && ad >= C.sup[0] && ad < Math.min(150, C.sup[1]) && rnd() < N.super * 0.1) return out(turn | BTN.U | BTN.SPEC);
       if (p.gr && q.gr) return reach ? tap(turn | (p.chain === 2 && b.up ? BTN.U : 0)) : out(to);
       if (p.gr) { if (dy < -70 && level > 1) return out(to | (b.last & BTN.JUMP ? 0 : BTN.JUMP)); return reach ? tap(turn) : out(to); }
       return tap((ad > 50 ? to : turn) | (p.combo >= 5 ? BTN.D : 0) | (p.vy < 0 ? BTN.JUMP : 0));
@@ -311,9 +309,9 @@ export function think(sim, p, level = 2) {
 
   if (sim.tick < b.until) return b.btn & BTN.ATK ? tap(b.btn & ~BTN.ATK | turn) : out(b.btn);
   b.until = sim.tick + Math.round(N.cada * (0.7 + rnd() * 0.6));
-  const r = rnd(), [r0, r1] = ALCANCE[k] || [0, 200], far = r0 > 70;
-  if (p.ki >= HYPER_KI - 0.5 && q.inv <= 0 && (far ? ad < 420 : ad < 120) && rnd() < N.super) { b.btn = 0; return out(turn | BTN.U | BTN.SPEC); }
-  const want = k === 'batido' ? p.hp < p.mx * 0.75 : ad >= r0 && ad <= r1 && q.inv <= 0;
+  const r = rnd(), [r0, r1] = C.esp, [s0, s1] = C.sup;
+  if (p.ki >= HYPER_KI - 0.5 && q.inv <= 0 && ad >= s0 && ad <= s1 && rnd() < N.super) { b.btn = 0; return out(turn | BTN.U | BTN.SPEC); }
+  const want = ad >= r0 && ad <= r1 && q.inv <= 0;
   if (want && p.sd <= 0 && p.ki >= CHARACTERS[p.ch].spec.ki + 8 && rnd() < N.spec) { b.btn = 0; return out(turn | BTN.SPEC); }
   if (ad > 104) {
     if (r < N.pasivo) b.btn = rnd() < 0.4 ? away : 0;

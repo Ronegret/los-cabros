@@ -237,6 +237,12 @@ export class Room {
 
 // La máquina también carga: al ir a soltar el especial decide a veces mantenerlo un rato
 export function cargar(sim, p, b, level) {
+  if (p.anc > 0) return 0;
+  // Un trago cuando hay sitio, y de vez en cuando se burla
+  if (sim.pvp && p.gr && p.stun <= 0 && !(b & BTN.ATK) && !(p.keep > 0) && !(p.pb & (BTN.SPEC | BTN.BURLA)) && sim.live !== false) {
+    const d = Math.min(...sim.foes(p).map(q => Math.hypot(q.x - p.x, q.y - p.y))), r = sim.rng();
+    if (d > 230 && d < 9999 && !p.one) { if (p.tn > 0 && !(p.tr > 0) && r < 0.012 * level) return BTN.D | BTN.SPEC; if (r > 1 - 0.0025 * level && p.ki < 92 && d > 330) return BTN.BURLA; }
+  }
   if (p.keep > 0) { p.keep = p.stun > 0 ? 0 : p.keep - 1; return p.keep ? b & ~(BTN.DASH | BTN.ATK) | BTN.SPEC : b & ~BTN.SPEC; }
   if ((b & BTN.SPEC) && !(b & BTN.U) && !(p.pb & BTN.SPEC) && p.gr && sim.rng() < [0, 0.2, 0.4, 0.5][level]) p.keep = Math.round(20 + sim.rng() * 50);
   return b;

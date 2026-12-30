@@ -251,14 +251,19 @@ export class Sim {
 
   // ---------- Armas del jugador ----------
   fire(p, w, btn) {
-    const c = CHARACTERS[p.ch], def = WEAPONS[w], up = !!(btn & BTN.U), f = p.face, y = p.y - 46;
-    this.ev('fire', { p: p.id, w });
+    const c = CHARACTERS[p.ch], def = WEAPONS[w], up = !!(btn & BTN.U), f = p.face, y = p.y - 46, N = w === 1 ? this.pel(p) : null; let g = null;
+    if (N) { p.paso = this.tick - p.pasoT < 0.75 * TICK ? (p.paso + 1) % N.normal.length : 0; p.pasoT = this.tick; g = N.normal[p.paso]; N.golpe?.(this, p); if (!this.move) p.cd = def.cd * (g.cd || 1); }
+    this.ev('fire', { p: p.id, w, ...(g && { i: p.paso }) });
     if (w <= 1) {
-      const reach = w ? 88 : 56, x0 = f > 0 ? p.x - 12 : p.x - reach, box = [x0, p.y - (up ? 150 : 96), reach + 12, up ? 130 : 104];
+      const reach = g?.a || (w ? 88 : 56), x0 = f > 0 ? p.x - 12 : p.x - reach, box = [x0, p.y - (up ? 150 : 96), reach + 12, up ? 130 : 104];
       const inBox = (x, yy, hw, h) => x + hw > box[0] && x - hw < box[0] + box[2] && yy > box[1] && yy - h < box[1] + box[3];
-      const dmg = def.dmg * c.melee;
+      const dmg = def.dmg * c.melee * (g ? (this.move && g.dd) || g.d : 1), kk = g?.k ?? 1, kl = g?.l ?? 1;
+      this.normal = true;
       for (const e of this.enemies) { const d = dim(e); if (inBox(e.x, e.y, d.w / 2, d.h)) this.hitEnemy(e, dmg, p, f * (w ? 420 : 220), w ? -260 : -120); }
-for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg, f * (w ? 420 : 220) * (c.push || 1), up ? -620 : w ? -280 : -140);
+for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg, f * (w ? 420 : 220) * (c.push || 1) * kk, up ? -620 : (w ? -280 : -140) * kl);
+      this.normal = false;
+      for (const s of this.shots) if (s.own !== p.id && s.hp > 0 && inBox(s.x, s.y + s.r, s.r, s.r * 2)) { s.hp -= dmg; this.ev('crash', { k: 'bola', x: r1(s.x), y: r1(s.y) }); }
+      for (const s of this.shots) if (s.raqueta && inBox(s.x, s.y, s.r + 16, s.r * 2 + 16)) s.raqueta(p, up);
       // El bate devuelve los proyectiles
       if (w === 1) for (const s of this.shots) if ((this.pvp ? s.own !== p.id : !s.own) && !s.ground && !s.beam && !s.fijo && inBox(s.x, s.y, s.r + 10, s.r * 2 + 10)) {
         s.own = p.id; s.dmg *= 2.2; s.life = 3; s.homing = 0; s.wait = 0;
@@ -463,7 +468,8 @@ for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg
     s.vy += s.g * DT; s.x += s.vx * DT; s.y += s.vy * DT;
     const crash = () => { s.dead = true; if (s.splash) this.explode(s.x, s.y, s.splash, s.dmg, s.own); else this.ev('crash', { k: s.k, x: r1(s.x), y: r1(s.y) }); };
     if (s.y > 22 * T || s.x < -200 || s.x > this.level.width + 200) { s.dead = true; return; }
-    if (!s.ground && !s.boom) for (const w of this.level.solids) {
+    if (this.pvp && !s.muro) for (const g of this.shots) if (g.hp > 0 && g.own !== s.own && g !== s && !s.libre && Math.hypot(g.x - s.x, g.y - s.y) < g.r + s.r) { g.hp -= s.dmg || 15; crash(); return; }
+    if (!s.ground && !s.boom && !s.libre) for (const w of this.level.solids) {
       if (w.hazard || s.x < w.x || s.x > w.x + w.w || s.y + s.r * 0.6 < w.y || s.y > w.y + w.h) continue;
       if (w.one && (s.vy <= 0 || s.y - s.vy * DT > w.y)) continue;
       if (!s.own && w.one) continue; // lo que cae del cielo atraviesa plataformas
@@ -536,7 +542,7 @@ for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg
       n: this.tick,
       p: [...this.players.values()].map(p => ({ id: p.id, m: MOVE_KEYS.map(k => Math.round(+p[k] * 1000) / 1000), f: p.fx.map(v => Math.round(v * 1000) / 1000), hp: p.hp, mx: p.mx, s: p.st, i: p.inv > 0 ? 1 : 0, a: p.ack, b: p.st ? Math.max(0, Math.ceil((p.back - this.tick) / TICK)) : 0 })),
       e: this.enemies.filter(near).map(e => ({ id: e.id, k: e.k, x: r1(e.x), y: r1(e.y), f: e.f, s: e.s, t: Math.round(e.t * 100) / 100, hp: Math.max(0, e.hp), mx: e.mx, h: e.hurt > 0 ? 1 : 0, v: Math.round(e.vx), ...(e.lv !== undefined && { lv: e.lv }) })),
-      s: this.shots.filter(near).map(s => ({ id: s.id, k: s.k, x: r1(s.x), y: r1(s.y), vx: Math.round(s.vx), vy: Math.round(s.vy), o: s.own ? 1 : 0, r: s.r, ...(s.w && { w: Math.round(s.w) }), ...(s.e && { e: Math.round(s.e * 100) / 100 }), ...(s.wait > 0 && { q: 1 }), ...(s.zone && { z: s.r }) })),
+      s: this.shots.filter(near).map(s => ({ id: s.id, k: s.k, x: r1(s.x), y: r1(s.y), vx: Math.round(s.vx), vy: Math.round(s.vy), o: s.own ? 1 : 0, r: s.r, ...(s.w && { w: Math.round(s.w) }), ...(s.e && { e: Math.round(s.e * 100) / 100 }), ...(this.pvp && s.own && { p: s.own }), ...(s.wait > 0 && { q: 1 }), ...(s.zone && { z: s.r }) })),
       d: this.drops.map(d => ({ id: d.id, k: d.k, x: r1(d.x), y: r1(d.y), l: Math.round(d.life) })),
       tk: this.taken.reduce((a, v, i) => (v ? (a[i >> 4] = (a[i >> 4] || 0) | (1 << (i & 15))) : 0, a), Array(Math.ceil(this.taken.length / 16)).fill(0)),
       w: this.weapons, c: this.chapas, k: this.check, l: this.locked ? 1 : 0, z: this.endAt ? Math.max(0, Math.ceil((this.endAt - this.tick) / TICK)) : -1,
