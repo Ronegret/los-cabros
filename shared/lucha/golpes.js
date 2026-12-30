@@ -31,7 +31,7 @@ export const CABROS = {
     },
   },
   charles: {
-    vida: 1100, anda: 2.8, atras: 2.3, corre: 7.2, salto: 10.9, avance: 3.4, peso: 1.12, ancho: 21, alto: 92,
+    vida: 1060, anda: 2.8, atras: 2.3, corre: 7.2, salto: 10.9, avance: 3.4, peso: 1.12, ancho: 21, alto: 92,
     trago: { nombre: 'Energética', ki: 25, rojo: 1, rap: 300, baja: 100 },
     golpes: {
       g1: G(5, 3, 9, [8, 64, 48, 82], { clip: 'jab', d: 40, p: 8, at: 18, cu: 11, em: 3.2, g: 6, peso: 0 }),
@@ -43,9 +43,9 @@ export const CABROS = {
       a2: G(6, 5, 12, [2, 64, 10, 70], { clip: 'aire2', aire: 1, or: 2, d: 50, p: 9, at: 27, cu: 14, em: 2.4, vy: 4.2, g: 8, peso: 1 }),
       a3: G(8, 6, 18, [0, 66, -2, 100], { clip: 'aire3', aire: 1, or: 3, d: 80, p: 14, at: 35, cu: 17, em: 5, vy: -13, suelo: 1, g: 13, peso: 2 }),
       agarre: G(5, 3, 21, [0, 46, 20, 90], { clip: 'agarre', or: 1, agarre: 1, d: 140, p: 13, em: 7.5, vy: 8.5, tumba: 1, peso: 2 }),
-      e: G(13, 1, 20, null, { clip: 'pausa', or: 5, tiro: { k: 'pausa', en: 13, x: 36, y: 56, vx: 5.6, vy: 0, gr: 0, r: 17, d: 40, p: 8, at: 54, cu: 20, em: 0.6, g: 12, ch: 1, vida: 62, peso: 1 } }),
-      ea: G(7, 26, 18, null, { clip: 'machaca', or: 5, ch: 1, g: 5, mov: [[3, 4.6], [30, 1], [34, 0]], gs: [
-        ...[7, 11, 15, 19, 23].map(t => ({ t, a: 2, caja: [0, 74, 24, 88], d: 19, p: 5, at: 20, cu: 10, em: 2.6, peso: 0 })), { t: 29, a: 4, caja: [0, 80, 20, 92], d: 56, p: 13, at: 34, cu: 16, em: 9, vy: 6.4, pared: 1, peso: 3 }] }),
+      e: G(13, 1, 20, null, { clip: 'pausa', or: 5, tiro: { k: 'pausa', en: 13, x: 36, y: 56, vx: 5.6, vy: 0, gr: 0, r: 17, d: 34, p: 8, at: 54, cu: 20, em: 0.6, g: 12, ch: 1, vida: 62, peso: 1 } }),
+      ea: G(7, 26, 21, null, { clip: 'machaca', or: 5, ch: 1, g: 5, mov: [[3, 4.6], [30, 1], [34, 0]], gs: [
+        ...[7, 11, 15, 19, 23].map(t => ({ t, a: 2, caja: [0, 74, 24, 88], d: 16, p: 5, at: 20, cu: 10, em: 2.6, peso: 0 })), { t: 29, a: 4, caja: [0, 80, 20, 92], d: 48, p: 13, at: 34, cu: 16, em: 9, vy: 6.4, pared: 1, peso: 3 }] }),
       eb: G(14, 26, 22, null, { clip: 'panzazo', or: 5, ch: 1, arm: [4, 30], fin: 1, g: 20, mov: [[5, 5.4, 10.4]], gs: [{ t: 14, a: 26, caja: [-18, 44, -6, 58], d: 104, p: 14, at: 40, cu: 20, em: 5, vy: 8.2, peso: 3 }] }),
       eA: G(9, 34, 18, null, { clip: 'panzazo', or: 5, aire: 1, cae: { vx: 2.4, vy: -14.5, en: 9 }, ch: 1, g: 14, gs: [{ t: 9, a: 34, caja: [-22, 46, -14, 56], d: 90, p: 14, at: 38, cu: 19, em: 4, vy: -14, suelo: 1, peso: 3 }] }),
     },

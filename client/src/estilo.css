@@ -73,3 +73,6 @@ input.txt { width: 100%; min-height: 48px; border: var(--linea); border-radius: 
 /* En la pelea el rótulo del súper va arriba y estrecho: lo que importa es ver el golpe */
 .pelea .hyper { clip-path: polygon(0 71%, 100% 63%, 100% 88%, 0 96%); background: repeating-linear-gradient(98deg, transparent 0 34px, rgba(255,255,255,.13) 34px 40px), linear-gradient(100deg, var(--tinta), var(--c) 45%, var(--c) 70%, var(--tinta)); background-size: 200% 100%, auto; align-items: flex-end; } .pelea .hyper.go { animation: hyper .95s both, corren .95s linear; } .pelea .hyper img { height: 34vh; margin: 0 0 -1vh 6%; } .pelea .hyper b { font-size: clamp(24px, 9vh, 84px); line-height: 1; margin: 0 0 15vh 14px; }
 @keyframes corren { to { background-position: -600px 0, 0 0; } }
+
+/* En el duelo nuevo los letreros van sobre el público, sin tapar a los luchadores */
+[data-modo=lucha] .big { top: 19%; font-size: clamp(40px, 8.4vw, 104px); }

@@ -16,7 +16,7 @@ export class Vista {
   // Clips de golpe: tienen contados los fotogramas de preparar, dar y recoger, y cada tramo dura lo que diga el motor
   fase(c, t, i, a, r) { const C = this.A.clips[c]; if (!C.p) { this.pon(c, t / (i + a + r)); return; } const [p, d, z] = C.p; this.foto(c, t < i ? Math.min(p - 1, Math.floor(t / i * p)) : t < i + a ? p + Math.min(d - 1, Math.floor((t - i) / a * d)) : p + d + Math.min(z - 1, Math.floor((t - i - a) / r * z))); }
   // El espectáculo del súper manda sobre el motor mientras dura
-  clip(c, ms) { this.orden = c && this.A.clips[c] ? { c, t: 0, d: ms ? ms / 1000 : this.A.clips[c].d } : null; }
+  clip(c, ms) { if (c && !this.suelto) return; this.orden = c && this.A.clips[c] ? { c, t: 0, d: ms ? ms / 1000 : this.A.clips[c].d } : null; }
   tumba(on) { this.ang = on ? -1.3 * this.face : 0; }
   // Lo que ha dicho el motor en este tic. corrige: el rebobinado ha movido el muñeco y se disimula deslizándolo
   toma(f, corrige) {

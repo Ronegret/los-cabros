@@ -24,9 +24,11 @@ export class LuchaScene extends Phaser.Scene {
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
     const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 8192 && input.control !== 'tactil', pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
     for (const id in ANIM) pon(`l_${id}`, `lucha/${id}${hd ? '-hd' : ''}.webp`);
+    for (const id in ANIM) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
     cargaBar(this); cargaPoderes(this, Object.keys(ANIM));
   }
   create() {
+    for (const id in ANIM) this.textures.get(`r_${id}`).lucha = 1;
     this.bar = new Bar(this);
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], tiros: new Map(), cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [] });
@@ -97,12 +99,12 @@ export class LuchaScene extends Phaser.Scene {
       case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!' }[v.id], hex(col[1])); sfx('drink'); break;
       case 'cine': this.empiezaCine(v); break;
       case 'acto': this.acto(v, this.v[e.q], e.n); break;
-      case 'finacto': this.sueltaDobles(); break;
+      case 'finacto': if (this.cine) this.cine.fin(); else this.sueltaDobles(); break;
       case 'falla': X.haz(v.x + v.face * 30, v.y - 54, v.face, 300, 56, 420, X.s); sfx('beam'); this.rotulo(this.v[1 - e.p].x, v.y - 118, '¡CUBIERTO!', '#8fdcff'); break;
       case 'tiempo': this.ui.big('¡TIEMPO!', 1300); sfx('down'); break;
       case 'ko': this.ko(this.v[e.p]); break;
       case 'perfecto': this.time.delayedCall(1300, () => !this.dead && this.ui.big('¡SIN DESPEINARSE!', 1300)); break;
-      case 'gana': this.ui.big(`GANA ${nombre(v.id).toUpperCase()}`, 1500); X.destello(v.x, v.y - 60, 260, col); sfx('win'); break;
+      case 'gana': this.ui.big(`GANA ${nombre(v.id).toUpperCase()}`, 1500); X.destello(v.x, v.y - 60, 200, col); this.fin = { v, t: 0, k: this.fin?.k || 0, dura: 2.2, z: 0.35 }; sfx('win'); break;
       default:
     }
     if (yo && firme) this.oyeN++;
@@ -133,12 +135,12 @@ export class LuchaScene extends Phaser.Scene {
   async acto(a, b, n0) {
     const X = this.X; if (this.cine?.v !== a) this.empiezaCine(a); const o = this.cine; o.ya = true; X.gris(false); X.colores(a.id); X.e = X.s; X.enActo = true; X.n = n0 || 0; X.auras.forEach(q => X.apaga(q)); X.fondo(true); this.bar.animo = 5; X.ui.blanco(160, 0xffffff, 0.7);
     a.suelto = b.suelto = true; a.y = b.y = 0; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; b.clip('dano', 9e5); let fin = false; const d = a.face;
-    try { await PODERES[a.id].acto(X, a, b, n => { if (this.dead || fin) return; X.n++; b.luz = 0.06; b.clip('dano', 420); sfx(n === 3 ? 'boom' : 'hit', az(0.9, 1.1)); if (n === 3) { fin = true; sfx('slam'); } this.sacude(n === 3 ? 14 : 5); X.golpe(b.x + az(-10, 10), b.y - 38 - Math.random() * 28, d, n); X.ui.combo(X.n, X.s, a.i ? -1 : 1); if (n !== 3) b.x += d * 3; }); }
+    try { await PODERES[a.id].acto(X, a, b, n => { if (this.dead || fin) return; X.n++; b.luz = 0.06; b.clip('dano', 420); sfx(n === 3 ? 'boom' : 'hit', az(0.9, 1.1)); if (n === 3) { fin = true; sfx('slam'); } this.sacude(n === 3 ? 14 : 5); this.chispa(b.x + az(-10, 10), b.y - 38 - Math.random() * 28, d, n, X.s); X.ui.combo(X.n, X.s, a.i ? -1 : 1); if (n !== 3) b.x += d * 3; }); }
     catch (err) { if (!this.dead) console.warn('acto', err); } finally { if (!this.dead && this.cine === o) o.fin(); }
   }
   // El motor ya ha dado el remate: cada muñeco vuelve a su sitio deslizándose
   sueltaDobles() { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
-  ko(v) { const X = this.X; X.ui.blanco(220, 0xffffff, 0.85); this.fin = { v, t: 0, k: 0 }; this.chispa(v.x, v.y - 50, -v.face, 3, PODERES[this.v[1 - v.i].id].c); this.bar.sacude(1, v.x); this.bar.animo = 4; this.sacude(14); sfx('ko'); vibra(200, 1); this.time.delayedCall(350, () => !this.dead && this.ui.big('K.O.', 1500)); }
+  ko(v) { const X = this.X; X.ui.blanco(220, 0xffffff, 0.85); this.fin = { v, t: 0, k: 0 }; if (!v.suelto) this.chispa(v.x, v.y - 50, -v.face, 3, PODERES[this.v[1 - v.i].id].c); this.bar.sacude(1, v.x); this.bar.animo = 4; this.sacude(14); sfx('ko'); vibra(200, 1); this.time.delayedCall(350, () => !this.dead && this.ui.big('K.O.', 1500)); }
 
   // ---------- Proyectiles ----------
   dibujaTiros(s, k, dt) {
@@ -154,7 +156,7 @@ export class LuchaScene extends Phaser.Scene {
     let z = Math.min(W / Math.max(alto ? 330 : 470, d + 190), H / (292 + Math.max(0, sube - 60) * 0.75)); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
     let x = (a.x + b.x) / 2, y = -H / z * (suelo - 0.5) - Math.max(0, sube - 150) * 0.45; const m = 1 - Math.exp(-dt * 8); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
     const C = this.cine, F = this.fin; if (C?.k > 0 && !calma) { z *= 1 + 0.3 * C.k; x = lerp(x, C.v.x + C.v.face * 30, C.k * 0.8); y = lerp(y, C.v.y - 62, C.k * 0.7); }
-    if (F) { F.t += dt; F.k = lerp(F.k, F.t < 1.1 ? 1 : 0, 1 - Math.exp(-dt * (F.t < 1.1 ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + 0.25 * F.k; x = lerp(x, F.v.x, F.k * 0.7); y = lerp(y, F.v.y - 55, F.k * 0.6); }
+    if (F) { F.t += dt; F.k = lerp(F.k, F.t < (F.dura || 1.1) ? 1 : 0, 1 - Math.exp(-dt * (F.t < (F.dura || 1.1) ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + (F.z || 0.25) * F.k; x = lerp(x, F.v.x, F.k * (F.z ? 0.95 : 0.3)); y = lerp(y, F.v.y - (F.z ? 74 : 55), F.k * (F.z ? 0.9 : 0.4)); }
     this.golpeZ *= Math.exp(-dt * 10); z *= 1 + this.golpeZ; const vw = W / z, vh = H / z; const M = ANCHO - 6; x = vw < M * 2 ? lim(x, vw / 2 - M, M - vw / 2) : 0; if (!alto) y = Math.min(y, 110 - vh / 2); this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla;
     this.bar.paso(dt, x); c.setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
   }
@@ -162,6 +164,6 @@ export class LuchaScene extends Phaser.Scene {
   // ---------- Marcador ----------
   marcador(s) {
     const [a, b] = this.orden, p = s.a.map((f, i) => ({ id: this.orden[i], hp: f.hp, mx: CABROS[f.c].vida, s: 0, m: { 13: f.ki / 100 * KI_MAX / 100 }, u: { sub: f.hp > 0 ? f.rojo : 0, wins: f.vic, tr: f.rap > 0 ? Math.ceil(f.rap / 60) : 0 } }));
-    this.ui.hud({ p, v: { a, b, t: s.reloj / 60, phase: s.fase === 'intro' ? 'cd' : 'pelea' } }, input.yo, this.pid);
+    this.ui.hud({ p, v: { a, b, fijo: 1, t: s.reloj / 60, phase: s.fase === 'intro' ? 'cd' : 'pelea' } }, input.yo, this.pid);
   }
 }

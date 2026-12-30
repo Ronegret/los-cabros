@@ -30,11 +30,11 @@ export function pintaArena(ui, mk, s, clock) {
   }
 }
 export function marcaDuelo(who, s, pid) {
-  const L = (id, d) => { const q = who(id); return q ? `<div class="jarra ${d}" data-j="${id}"><div class="asa"></div><div class="vaso"><i class="pierde"></i><i class="birra"></i><span class="espuma"></span></div></div><div class="duelista ${d}" data-l="${id}" data-ch="${q.ch}" style="--c:${COLOR[cid(q)]}"><span class="n">${esc(q.name)}</span><span class="rondas"></span><span class="trg"></span></div><div class="kid ${d}${id === pid ? ' mia' : ''}" data-k2="${id}" style="--c:${COLOR[cid(q)]}"><i></i></div>` : ''; };
+  const L = (id, d) => { const q = who(id); return q ? `<div class="jarra ${d}" data-j="${id}"><div class="asa"></div><div class="vaso"><i class="pierde"></i><i class="birra"></i><span class="espuma"></span></div></div><div class="duelista ${d}" data-l="${id}" data-ch="${q.ch}" style="--c:${COLOR[cid(q)]}"><span class="n">${esc(q.bot ? CHARACTERS[q.ch].name : q.name)}</span><span class="rondas"></span><span class="trg"></span></div><div class="kid ${d}${id === pid ? ' mia' : ''}" data-k2="${id}" style="--c:${COLOR[cid(q)]}"><i></i></div>` : ''; };
   return `<div class="mk duelo">${L(s.v?.a, 'i')}${L(s.v?.b, 'd')}<div class="posa"></div>${MIO}</div>`;
 }
 export function pintaDuelo(mk, s) {
-  const v = s.v; txt(mk.querySelector('.posa'), v.phase === 'cd' ? '' : String(Math.ceil(v.t)));
+  const v = s.v; txt(mk.querySelector('.posa'), v.phase === 'cd' && !v.fijo ? '' : String(Math.ceil(v.t)));
   for (const id of [v.a, v.b]) {
     const p = s.p.find(q => q.id === id), j = mk.querySelector(`[data-j="${id}"]`); if (!p || !j) continue;
     const hp = p.hp / p.mx, d = mk.querySelector(`[data-l="${id}"]`), k = mk.querySelector(`[data-k2="${id}"]`);
@@ -54,6 +54,7 @@ export function pintaMio(mk, m, me, P) {
 }
 
 // ---------- Final ----------
+const gano = (modo, c) => (modo === 'lucha' && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
 const nom = m => (m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const linea = m => { const t = CABROS[cid(m)].pelea?.trago; return `${t && m.drinks ? n1(Math.round(m.drinks), ...(t.cuenta || ['trago', 'tragos'])) : n1(Math.round(m.drinks || 0), 'trago', 'tragos')}, ${n1(Math.round(m.deaths || 0), 'caída', 'caídas')}`; };
 function datos(R) {
@@ -64,7 +65,7 @@ export function final(R, host) {
   const D = datos(R), g = D.gana, c = g && cid(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid);
   const tit = c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>';
   return `<div class="mk final${R.rows.length > 4 ? ' n5' : ''}" style="--k:${c ? COLOR[c] : '#3a2a4a'}"><i class="rayos"></i><div class="escena">
-    <div class="gan">${tit}${c ? `<img class="pj" src="${pose(c, 'win')}" alt="">` : ''}${g && !g.bot && g.name !== CHARACTERS[g.ch].name ? `<p>${esc(g.name)}</p>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}</div>
+    <div class="gan">${tit}${c ? `<img class="pj" src="${gano(R.mode, c)}" alt="">` : ''}${g && !g.bot && g.name !== CHARACTERS[g.ch].name ? `<p>${esc(g.name)}</p>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}</div>
     <div class="tique"><h4>LA CUENTA</h4><p class="donde">${esc(D.sub)}</p>${D.filas.map(m => `<div class="f"><img src="${cara(cid(m))}" alt=""><span><b>${esc(nom(m))}</b>${linea(m)}</span><span class="eu">${Math.round(m.paga || 0)} €</span></div>`).join('')}<div class="tot"><span>TOTAL</span><span>${D.total} €</span></div>${D.paga ? `<div class="sello cae">PAGA ${esc(nom(D.paga)).toUpperCase()}</div>` : ''}</div></div>
     <div class="bajo">${host ? '<button class="btn pri gor" data-k="otra">Revancha</button>' : ''}<button class="btn" data-k="foto">Guardar foto</button>${host ? '<button class="btn" data-k="lobby">Volver al lobby</button><button class="btn" data-k="modalidad">Otro modo</button>' : '<span class="nota">El anfitrión decide qué viene ahora</span>'}</div></div>`;
 }
@@ -74,7 +75,7 @@ export async function foto(R) {
   const D = datos(R), W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d'), k = D.gana && cid(D.gana); c.width = W; c.height = H;
   const bg = g.createRadialGradient(W / 2, 380, 60, W / 2, 380, 900); bg.addColorStop(0, k ? COLOR[k] : '#7a3a5a'); bg.addColorStop(0.75, '#2C0C12'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const T = (s, px, x0, y, col, al = 'left', max) => { g.font = `${px}px Anton, sans-serif`; g.textAlign = al; g.fillStyle = col; g.fillText(s, x0, y, max); };
-  const [tit, pj, ...caras] = await Promise.all([k && titulo(`gana-${k}`) ? carga(titulo(`gana-${k}`)) : null, k ? carga(pose(k, 'win')) : null, ...D.filas.map(m => carga(cara(cid(m))))]);
+  const [tit, pj, ...caras] = await Promise.all([k && titulo(`gana-${k}`) ? carga(titulo(`gana-${k}`)) : null, k ? carga(gano(R.mode, k)) : null, ...D.filas.map(m => carga(cara(cid(m))))]);
   if (pj) { const h = 520; g.drawImage(pj, W / 2 - h * pj.width / pj.height / 2, 190, h * pj.width / pj.height, h); }
   if (tit) g.drawImage(tit, 190, 24, 700, 700 * tit.height / tit.width); else T(k ? `GANA ${nom(D.gana).toUpperCase()}` : 'EMPATE', 110, W / 2, 150, '#FFF6E2', 'center', 980);
   const alto = 78, n = D.filas.length, y0 = 700, h = 170 + n * alto + 160, x0 = 150, x1 = W - 150; g.fillStyle = '#FFF6E2'; g.beginPath(); g.moveTo(x0, y0); for (let i = 0, p = (x1 - x0) / 30; i < 30; i++) { g.lineTo(x0 + (i + 0.5) * p, y0 - 14); g.lineTo(x0 + (i + 1) * p, y0); } g.lineTo(x1, y0 + h); for (let i = 30, p = (x1 - x0) / 30; i > 0; i--) { g.lineTo(x0 + (i - 0.5) * p, y0 + h + 14); g.lineTo(x0 + (i - 1) * p, y0 + h); } g.fill();

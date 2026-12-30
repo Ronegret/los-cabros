@@ -135,7 +135,7 @@ export class Espectaculo {
 
   // ---- energía ----
   luz(x, y, c, r, ms, a = .8) { const i = this.im('luz', x, y, c, 17.5).setScale(r / 128).setAlpha(a * .45); this.g.tweens.add({ targets: i, alpha: 0, scale: r / 90, duration: ms, onComplete: () => i.destroy() }); return i; }
-  explota(x, y, r, col = this.e) { this.luz(x, y, col[0], r * 2.1, 380, .9); const e = this.dibujo('expl', x, y, col).setScale(r / 100 * 1.12).setRotation(az(0, 6.3)); e.last.once('animationcomplete', () => e.destroy()); }
+  explota(x, y, r, col = this.e) { r *= this.tam ? 0.7 : 1; this.luz(x, y, col[0], r * 2.1, 380, .9); const e = this.dibujo('expl', x, y, col).setScale(r / 100 * 1.12).setRotation(az(0, 6.3)); e.last.once('animationcomplete', () => e.destroy()); }
   humo(x, y, r, c = 0xffffff) { const e = this.dibujo('humo', x, y, [Phaser.Display.Color.IntegerToColor(c).darken(22).color, c], 23).setScale(r / 120); this.g.tweens.add({ targets: e, scale: 0, y: y - 34, delay: 260, duration: 420, ease: 'Quad.in', onComplete: () => e.destroy() }); }
   onda(x, y, r, ms, chato = 1, col = this.e) { const i = this.forma('onda', x, y, col).setScale(.05, .05 * chato); this.g.tweens.add({ targets: i, scaleX: r / 110, scaleY: r / 110 * chato, duration: ms, ease: 'Quad.out' }); this.g.tweens.add({ targets: i, alpha: 0, delay: ms * .55, duration: ms * .45, onComplete: () => i.destroy() }); }
   estrella(x, y, r, col = this.e) { const i = this.forma('estrella', x, y, [col[1], col[2], 0xffffff], 34).setRotation(az(0, 1.5)).setScale(r / 420); this.g.tweens.add({ targets: i, scale: r / 175, duration: 90, ease: 'Back.out' }); this.g.tweens.add({ targets: i, scale: 0, rotation: '+=.5', delay: 130, duration: 110, ease: 'Quad.in', onComplete: () => i.destroy() }); }
@@ -163,7 +163,7 @@ export class Espectaculo {
   traza(o, ms) { const x = o.x, y = o.y, G = this.g.add.graphics().setDepth(30), e = this.e; this.cuenta(ms + 170, q => { const a = 1 - q; const fin = q * (ms + 170) >= ms; if (!fin) { G.fx = o.x; G.fy = o.y; } G.clear(); for (const [w, c] of [[20, TINTA], [14, e[0]], [6, e[2]]]) G.lineStyle(w * a, c, 1).lineBetween(x, y, G.fx, G.fy); }).then(() => G.destroy()); }
   eco(f, c, ms = 260) { const i = f.im; if (!i) return; const e = this.g.add.image(f.x, f.y, i.texture.key, i.frame.name).setOrigin(i.originX, i.originY).setScale(i.scaleX, i.scaleY).setTintFill(c).setAlpha(.55).setDepth(18.5); this.g.tweens.add({ targets: e, alpha: 0, duration: ms, onComplete: () => e.destroy() }); }
   ecos(f, ms, n, vida) { for (let i = 0; i < n; i++) this.g.time.delayedCall(ms * i / n, () => this.eco(f, this.e[i % 2], vida)); }
-  aura(f, col, ms, k = 1) { const s0 = this.dibujo('llama', f.x, f.y, col, 18, Math.floor(az(0, 11)), .97); s0.q = k * .95; const S = [s0], l = this.im('luz', f.x, f.y, col[1], 17.9).setAlpha(.6), A = { f, S, l, t: 0, k }; this.auras.add(A); if (ms) this.g.time.delayedCall(ms, () => this.apaga(A)); return A; }
+  aura(f, col, ms, k = 1) { if (this.tam) k *= 0.72; const s0 = this.dibujo('llama', f.x, f.y, col, 18, Math.floor(az(0, 11)), .97); s0.q = k * .95; const S = [s0], l = this.im('luz', f.x, f.y, col[1], 17.9).setAlpha(.6), A = { f, S, l, t: 0, k }; this.auras.add(A); if (ms) this.g.time.delayedCall(ms, () => this.apaga(A)); return A; }
   apaga(A) { if (!this.auras.delete(A)) return; this.g.tweens.add({ targets: [...A.S, A.l], alpha: 0, duration: 180, onComplete: () => [...A.S, A.l].forEach(s => s.destroy()) }); }
 
   // ---- impacto: nivel 0 toque, 1 golpe, 2 fuerte, 3 remate ----
