@@ -11,7 +11,7 @@ import { BTN } from '../shared/config.js';
 test('la aventura por etapas entre dos por internet: los dos avanzan y ven lo mismo que el servidor', async t => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'etapa-')), srv = await startServer({ port: 0, savesDir: dir, secret: 'prueba' }), socks = [];
   t.after(async () => { socks.forEach(s => s.close()); srv.close(); await rm(dir, { recursive: true, force: true }); });
-  const cliente = () => { const s = io(`http://localhost:${srv.port}`, { transports: ['websocket'], forceNew: true }); socks.push(s); s.on('room', r => { s.room = r; }); s.on('level', l => { s.nivel = l; }); s.on('l', m => { s.l = m; s.ses?.llega(m, s.yo.pid); }); s.ask = (e, d) => new Promise(ok => s.emit(e, d, ok)); return s; };
+  const cliente = () => { const s = io(`http://localhost:${srv.port}`, { transports: ['websocket'], forceNew: true }); socks.push(s); s.on('room', r => { s.room = r; }); s.on('level', l => { s.nivel = l; s.emit('cargado'); }); s.on('l', m => { s.l = m; s.ses?.llega(m, s.yo.pid); }); s.ask = (e, d) => new Promise(ok => s.emit(e, d, ok)); return s; };
   const a = cliente(), b = cliente(), espera = ms => new Promise(r => setTimeout(r, ms));
   a.yo = await a.ask('create', { name: 'Ro' }); b.yo = await b.ask('join', { code: a.yo.code, name: 'Cha' }); await b.ask('ready', true);
   assert.ok((await b.ask('mode', 'etapas')).error); assert.ok((await a.ask('mode', 'etapas')).ok); assert.ok((await b.ask('start', 'barrio')).error);

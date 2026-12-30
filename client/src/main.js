@@ -50,14 +50,16 @@ function home(msg) {
 }
 function wire(n) {
   net = window.__red = n;
-  n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
+  n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else { ui.r = r; ui.espera(); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
   n.on('level', l => {
     result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); fluidez.nueva();
     const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
     ses && (ses.escena = g); scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses });
+    // La pelea no empieza hasta que todos la tienen en pantalla
+    const S = ses, listo = () => { if (net !== n || ses !== S) return; if (g && !(g.lista && g.ses === S)) { setTimeout(listo, 60); return; } n.emit('cargado'); }; listo(); ui.espera(true);
   });
-  n.on('l', m => { if (!ses) return; const g = ses.escena; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
-  n.on('s', s => { const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
+  n.on('l', m => { if (!ses || !m) return; ui.espera(false); const g = ses.escena; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
+  n.on('s', s => { ui.espera(false); const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
   n.on('result', r => { result = r; play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
 }
@@ -88,11 +90,11 @@ async function act(a, d) {
   const name = d?.name || 'Cabro'; if (['solo', 'ready', 'vote', 'empezar'].includes(a)) llenaMovil();
   switch (a) {
     case 'solo': return enter(Local, 'create', { name });
-    case 'seguirsolo': if (await enter(Local, 'load', { name })) await net.ask('mode', 'aventura'); return;
+    case 'seguirsolo': if (await enter(Local, 'load', { name })) await net.ask('mode', 'etapas'); return;
     case 'crear': return enter(Online, 'create', { name });
     case 'unir': return enter(Online, 'join', { name, code: d.code });
-    case 'cargar': if (await enter(Online, 'load', { name, saveCode: d.saveCode, copia: store.get('copia') ?? undefined })) { store.set('codigo', d.saveCode); await net.ask('mode', 'aventura'); } return;
-    case 'modalidad': await net.ask('lobby'); for (const m of room.members) if (!m.ready) return; await net.ask('step', 'modo'); return;
+    case 'cargar': if (await enter(Online, 'load', { name, saveCode: d.saveCode, copia: store.get('copia') ?? undefined })) { store.set('codigo', d.saveCode); await net.ask('mode', 'etapas'); } return;
+    case 'modalidad': { const r = await net.ask('lobby', 'modo'); if (r?.error) ui.note(r.error); return; }
     case 'say': net.emit('say'); return;
     case 'salir': params.delete('sala'); if (!window.__DEMO__) history.replaceState(null, '', location.pathname); return home();
     case 'pausa': if (net?.local) net.paused = d; return;

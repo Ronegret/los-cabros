@@ -1,23 +1,26 @@
 // Lobby del grupo. Paso 1: se reúne la pandilla, cada cual elige cabro y se prepara. Paso 2: se vota la modalidad y el Host arranca.
 // Aquí solo va la estructura; toda la apariencia está en lobby.css.
-import { abiertas } from '../../shared/aventura/sala.js';
+import { abiertas, jugables } from '../../shared/aventura/sala.js';
 import { NIVELES } from '../../shared/aventura/dificultad.js';
 import { PELEA } from '../../shared/pelea/index.js';
-import { CHARACTERS, MAX_PLAYERS, UNLOCKS } from '../../shared/config.js';
-import { MODES } from '../../shared/modes.js';
+import { INICIALES } from '../../shared/aventura/cabros.js';
+import { CHARACTERS, MAX_PLAYERS } from '../../shared/config.js';
+import { MODES, MENU } from '../../shared/modes.js';
+import { LISTOS } from '../../shared/lucha/golpes.js';
 import { LEVELS, levelIndex } from '../../shared/levels.js';
 import { assets, face, pose, titulo, has } from './assets.js';
 import { sound, toggleSound } from './audio.js';
 import { COLOR, esc, I } from './comun.js';
 
 const CARTEL = {
-  arena: { who: [['charles', 'special'], ['jano', 'special']], tag: 'Todos contra todos', txt: 'Sube el daño y échalos del mapa', n: '2 a 5' },
-  duelo: { who: [['migue', 'attack'], ['sammy', 'attack']], tag: 'Uno contra uno', txt: 'Combos, bloqueo y golpe final', n: '2 a 5, por turnos' },
-  bronca: { who: [['rodrigo', 'attack'], ['charles', 'special']], tag: 'La arena rehecha', txt: 'Sube la cuenta, tira de todo y échalos del tejado', n: '2 a 5' },
-  lucha: { who: [['rodrigo', 'attack'], ['charles', 'attack']], tag: 'Rodrigo contra Charles', txt: 'La pelea rehecha desde cero', n: '2, los demás miran' },
-  etapas: { who: [['rodrigo', 'run1'], ['charles', 'special'], ['tono', 'idle']], tag: 'Todos juntos', txt: 'Cruzad la ciudad y rescatad a los vuestros', n: '1 a 5' },
-  aventura: { who: [['vegano', 'jump'], ['luis', 'win'], ['isa', 'special']], tag: 'Todos juntos', txt: '9 niveles, 3 jefes y 7 cabros por desbloquear', n: '1 a 5' },
+  bronca: { who: [['rodrigo', '-golpe'], ['jano', ''], ['charles', '-golpe']], tag: 'Todos contra todos', txt: 'Sube la cuenta de los demás y échalos del tejado', n: '2 a 5' },
+  lucha: { who: [['rodrigo', ''], ['charles', '']], tag: 'Uno contra uno', txt: 'Combos, súper y remate. Quien gana se queda', n: '2 a 5, por turnos' },
+  etapas: { who: [['migue', ''], ['rodrigo', ''], ['polonio', ''], ['charles', ''], ['vegano', '']], tag: 'Todos juntos', txt: 'Cruzad la ciudad y rescatad a los vuestros', n: '1 a 5' },
 };
+const TITULO = { bronca: 'arena', lucha: 'duelo', etapas: 'aventura' };
+const retrato = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
+// Cabro de cuerpo entero en cómic (arte/sala.py). p: '', '-golpe' o '-gana', si existe
+const cuerpo = (id, p = '') => { const f = [`sala/${id}${p}.webp`, `sala/${id}.webp`].find(has); return f ? assets.url(f) : pose(id, 'idle'); };
 const MAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>';
 const FLE = d => `<svg viewBox="0 0 20 30" aria-hidden="true"><path d="${d < 0 ? 'M15 4 5 15l10 11' : 'M5 4l10 11L5 26'}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const OK = '<svg viewBox="0 0 34 30" aria-hidden="true"><path d="M4 16 13 25 30 5" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -65,8 +68,8 @@ const sonido = () => `<button class="eti ico-s" data-a="sonido" data-foco="son" 
 function grupo(ui, r, me, host, local) {
   const faltan = r.members.filter(m => m.on && !m.ready), libres = MAX_PLAYERS - r.members.length, n = r.members.length;
   const franja = (m, i) => { const q = CHARACTERS[m.ch], w = r.wins[m.pid], salta = m.ready && !ui.listos.has(m.pid) && ui.vistos.has(m.pid);
-    return `<article class="franja ${m.on ? '' : 'off'} ${ui.vistos.has(m.pid) ? '' : 'nueva'} ${salta ? 'salta' : ''} ${i > 2 ? 'gira' : ''}" data-pid="${m.pid}" style="--k:${COLOR[q.id]};--i:${i}">
-      <img class="pj" src="${pose(q.id, m.ready && m.pid !== r.host && !m.bot ? 'win' : 'idle')}" alt="">
+    return `<article class="franja ${m.on ? '' : 'off'} ${ui.vistos.has(m.pid) ? '' : 'nueva'} ${salta ? 'salta' : ''} ${i > 2 ? 'espejo' : ''}" data-pid="${m.pid}" style="--k:${COLOR[q.id]};--i:${i}">
+      <img class="pj" src="${cuerpo(q.id, m.ready && m.pid !== r.host && !m.bot ? '-gana' : '')}" alt="">
       ${host && m !== me ? `<button class="quita" ${m.bot ? 'data-quitar' : 'data-echar'}="${m.pid}" aria-label="Quitar a ${nom(m)}">×</button>` : ''}
       <div class="nom"><b class="an">${nom(m)}</b>${w ? `<small>${w} ${w === 1 ? 'victoria' : 'victorias'}</small>` : ''}
       ${m.bot && host ? '' : `<span class="est ${m.on && !m.ready ? 'no' : ''}">${!m.on ? 'Reconectando' : m.bot ? 'Máquina' : m.pid === r.host ? `${COR}${local ? 'Tú' : 'Anfitrión'}` : m.ready ? `${OK}Listo` : 'Eligiendo'}</span>`}
@@ -80,24 +83,24 @@ function grupo(ui, r, me, host, local) {
     <button class="btn min" data-a="say" data-foco="say">Frases</button></footer>${ui.eligiendo ? selector(ui, r, me) : ''}</div>`;
 }
 function selector(ui, r, me) {
-  const t = r.members.find(m => m.bot && m.pid === ui.para) || me, c = CHARACTERS[t.ch], P = PELEA[c.id], pide = Object.entries(UNLOCKS).find(([, q]) => q === t.ch)?.[0];
+  const t = r.members.find(m => m.bot && m.pid === ui.para) || me, c = CHARACTERS[t.ch], P = PELEA[c.id];
   return `<section class="selector" style="--k:${COLOR[c.id]}" role="dialog" aria-label="Elegir cabro">${rot('elige-tu-cabro', 'Elige a tu cabro')}
     <div class="reja">${CHARACTERS.map((q, i) => { const o = r.members.find(m => m.ch === i && m !== t && !m.bot), no = !r.chars.includes(i);
-      return `<button class="cab" data-ch="${i}" data-foco="ch${i}" style="--k:${COLOR[q.id]}" aria-pressed="${t.ch === i}" ${o || no ? 'disabled' : ''}><img src="${pose(q.id, 'idle')}" alt=""><b class="an">${q.name}</b>${o || no ? `<small>${no ? 'Bloqueado' : nom(o)}</small>` : ''}</button>`; }).join('')}</div>
-    <div class="dato"><img src="${pose(c.id, 'special')}" alt=""><p><b class="an">${c.name}: ${P.nombres.especial}</b>${P.desc}. <i class="golpes">${[['poder', P.nombres.especial], ['poder', `Mantener: ${P.nombres.cargado}`], ['trago', P.trago.nombre], ['super', P.nombres.super]].map(([k, n]) => `<span><kbd data-ctl="${k}"></kbd>${n}</span>`).join(' ')}</i>${pide && !t.bot && !r.progress.clears[pide] ? ` En la aventura se desbloquea al superar el ${pide}.` : ''}</p><button class="btn pri" data-abre="0" data-foco="hecho">Me lo quedo</button></div></section>`;
+      return `<button class="cab" data-ch="${i}" data-foco="ch${i}" style="--k:${COLOR[q.id]}" aria-pressed="${t.ch === i}" ${o || no ? 'disabled' : ''}><img src="${cuerpo(q.id)}" alt=""><b class="an">${q.name}</b>${o || no ? `<small>${no ? 'Bloqueado' : nom(o)}</small>` : ''}</button>`; }).join('')}</div>
+    <div class="dato"><img src="${cuerpo(c.id, '-golpe')}" alt=""><p><b class="an">${c.name}: ${P.nombres.especial}</b>${P.desc}. <i class="golpes">${[['poder', P.nombres.especial], ['poder', `Mantener: ${P.nombres.cargado}`], ['trago', P.trago.nombre], ['super', P.nombres.super]].map(([k, n]) => `<span><kbd data-ctl="${k}"></kbd>${n}</span>`).join(' ')}</i>${!INICIALES.includes(c.id) && !t.bot && !jugables(r.progress).includes(t.ch) ? ` En la aventura se une más adelante.` : ''}${LISTOS[c.id] ? '' : ' Su duelo aún se está dibujando: allí te tocará Rodrigo o Charles.'}</p><button class="btn pri" data-abre="0" data-foco="hecho">Me lo quedo</button></div></section>`;
 }
 
 // ---------- Paso 2: la modalidad ----------
 function modo(ui, r, me, host, local) {
-  const M = MODES[r.mode], gente = r.members.filter(m => !m.bot), solo = gente.length === 1, faltan = gente.filter(m => m.on && !m.ready), cambia = gente.filter(m => m.want !== m.ch), sin = M.versus && r.members.length < 2, jefe = gente.find(m => m.pid === r.host);
+  const M = MODES[r.mode], gente = r.members.filter(m => !m.bot), solo = gente.length === 1, faltan = gente.filter(m => m.on && !m.ready), turno = M.turnos ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : [], cambia = (M.turnos ? turno.slice(0, 2) : gente).filter(m => !m.bot && m.want !== m.ch), sin = M.versus && r.members.length < 2, jefe = gente.find(m => m.pid === r.host);
   const carta = m => { const v = gente.filter(q => r.votes[q.pid] === m.id), k = CARTEL[m.id], L = lugares(r, m.id), st = L.find(q => q.id === ui.stage[m.id]) || L[m.versus ? 0 : L.length - 1]; ui.stage[m.id] = st.id;
     return `<article class="cartel m-${m.id} ${r.mode === m.id ? 'on' : ''}"><button class="tapa" data-voto="${m.id}" data-foco="v${m.id}" aria-pressed="${r.votes[me.pid] === m.id}" aria-label="${solo ? 'Jugar' : 'Votar'} ${m.name}"></button>
-      <div class="dibu">${k.who.map(([w, p]) => `<img src="${pose(w, p)}" alt="">`).join('')}</div>
-      <div class="inf">${titulo(m.id) ? `<img class="tit" src="${titulo(m.id)}" alt="${m.name}">` : `<b class="an tit">${m.name}</b>`}<b class="an sub">${k.tag}</b><p>${k.txt}</p>
+      <div class="dibu n${k.who.length}" style="--f:url(\'${new URL(assets.url(`sala/cartel-${m.id}.webp`), document.baseURI)}\')">${k.who.map(([w, p]) => `<img src="${cuerpo(w, p)}" alt="">`).join('')}</div>
+      <div class="inf">${titulo(TITULO[m.id]) ? `<img class="tit" src="${titulo(TITULO[m.id])}" alt="${m.name}">` : `<b class="an tit">${m.name}</b>`}<b class="an sub">${k.tag}</b><p>${k.txt}</p>
       ${host ? `<div class="lugar"><button data-mapa="-1" data-modo="${m.id}" data-foco="a${m.id}" aria-label="Anterior">${FLE(-1)}</button><span>${st.name}</span><button data-mapa="1" data-modo="${m.id}" data-foco="s${m.id}" aria-label="Siguiente">${FLE(1)}</button></div>` : ''}${host && m.etapas ? `<button class="est no dureza" data-dureza="1" data-foco="dureza" aria-label="Dificultad: cambiar">Dificultad: ${NIVELES[r.dif].nombre}</button>` : ''}
-      <div class="votos">${v.map(q => `<i style="--k:${col(q)}"><img src="${face(CHARACTERS[q.ch].id)}" alt="${nom(q)}"></i>`).join('') || (solo ? '' : '<em>Sin votos</em>')}<span class="n">${k.n}</span></div></div></article>`; };
-  const nota = sin ? 'Hace falta un rival. Vuelve a la sala e invita a alguien o añade una máquina.' : faltan.length ? `Esperando a ${faltan.map(nom).join(', ')}` : cambia.length ? `Cabros por desbloquear: ${cambia.map(m => `${nom(m)} jugará con ${CHARACTERS[m.ch].name}`).join(', ')}` : solo ? '' : host ? 'Gana la más votada. Si hay empate, decides tú' : `Gana la más votada. Empieza ${nom(jefe)}`;
-  return `<div class="sala modo m-${r.mode}"><header class="alto">${rot('a-que-jugamos', '¿A qué jugamos?')}</header><main class="carteles">${Object.values(MODES).map(carta).join('')}</main>
+      <div class="votos">${v.map(q => `<i style="--k:${col(q)}"><img src="${retrato(CHARACTERS[q.ch].id)}" alt="${nom(q)}"></i>`).join('') || (solo ? '' : '<em>Sin votos</em>')}<span class="n">${k.n}</span></div></div></article>`; };
+  const nota = sin ? 'Hace falta un rival. Vuelve a la sala e invita a alguien o añade una máquina.' : faltan.length ? `Esperando a ${faltan.map(nom).join(', ')}` : M.turnos ? `Pelean ${turno.slice(0, 2).map(m => `${nom(m)}${m.bot || m.want === m.ch ? '' : ` (con ${CHARACTERS[m.ch].name})`}`).join(' y ')}${turno.length > 2 ? `. Después: ${turno.slice(2).map(nom).join(', ')}` : ''}` : cambia.length ? `Cabros por rescatar: ${cambia.map(m => `${nom(m)} jugará con ${CHARACTERS[m.ch].name}`).join(', ')}` : solo ? '' : host ? 'Gana la más votada. Si hay empate, decides tú' : `Gana la más votada. Empieza ${nom(jefe)}`;
+  return `<div class="sala modo m-${r.mode}"><header class="alto">${rot('a-que-jugamos', '¿A qué jugamos?')}</header><main class="carteles">${MENU.map(k => carta(MODES[k])).join('')}</main>
     <footer class="bajo">${host ? '<button class="btn min" data-a="grupo" data-foco="atras">Volver a la sala</button>' : '<button class="btn min" data-a="cambiar" data-foco="atras">Cambiar cabro</button>'}
     ${host ? `<button class="btn gor juega" data-a="empezar" data-foco="ok" ${sin || faltan.length ? 'disabled' : ''}>Jugar ${M.name}</button>` : `<span class="btn gor juega quieto">Va ganando ${M.name}</span>`}
     <span class="nota">${nota}${!M.versus && host && r.dirty ? ' <button class="btn min" data-a="guardar" data-foco="guardar">Guardar partida</button>' : ''}</span></footer></div>`;
@@ -105,8 +108,8 @@ function modo(ui, r, me, host, local) {
 
 // ---------- Presentación antes de pelear ----------
 export function presenta(ui, r, mode, lugar, ms) {
-  const duel = mode === 'duelo' || mode === 'lucha', L = duel ? r.members.slice(0, 2) : r.members, cola = duel ? r.members.slice(2) : [], d = document.createElement('div');
+  const duel = mode === 'duelo' || mode === 'lucha', T = r.turno?.length ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : r.members, L = duel ? T.slice(0, 2) : r.members, cola = duel ? T.slice(2) : [], d = document.createElement('div');
   d.className = `presenta p-${{ lucha: 'duelo p-lucha', bronca: 'arena p-bronca' }[mode] || mode}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${mode === 'bronca' ? assets.url(['cara', 'busto'].map(q => `lucha/${q}/${CHARACTERS[m.ch].id}.webp`).find(has)) : mode === 'lucha' ? assets.url(`lucha/cara/${CHARACTERS[m.ch].id}.webp`) : pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `${mode === 'bronca' ? esc(lugar) : `Arena en ${esc(lugar)}`}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
+  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${mode === 'bronca' ? cuerpo(CHARACTERS[m.ch].id) : mode === 'lucha' ? assets.url(`lucha/cara/${CHARACTERS[m.ch].id}.webp`) : pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `${mode === 'bronca' ? esc(lugar) : `Arena en ${esc(lugar)}`}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
   ui.hudEl.append(d); setTimeout(() => d.remove(), ms);
 }

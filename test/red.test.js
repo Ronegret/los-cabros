@@ -11,7 +11,7 @@ test('partida completa por red: salas, permisos del Host, sincronización, recon
   const dir = await mkdtemp(path.join(os.tmpdir(), 'cabros-'));
   const srv = await startServer({ port: 0, savesDir: dir, secret: 'prueba' }), socks = [];
   t.after(() => { socks.forEach(s => s.close()); srv.close(); });
-  const client = () => { const s = io(`http://localhost:${srv.port}`, { transports: ['websocket'], forceNew: true }); socks.push(s); s.on('room', r => { s.room = r; }); s.on('s', d => { s.snap = d; s.snaps = (s.snaps || 0) + 1; }); s.ask = (e, d) => s.timeout(3000).emitWithAck(e, d); return s; };
+  const client = () => { const s = io(`http://localhost:${srv.port}`, { transports: ['websocket'], forceNew: true }); socks.push(s); s.on('room', r => { s.room = r; }); s.on('level', () => s.emit('cargado')); s.on('s', d => { s.snap = d; s.snaps = (s.snaps || 0) + 1; }); s.ask = (e, d) => s.timeout(3000).emitWithAck(e, d); return s; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   const host = client(), h = await host.ask('create', { name: '<b>Ro</b>drigo' });

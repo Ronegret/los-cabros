@@ -36,6 +36,14 @@ export class UI {
   phrase(d) { frase(this, d.pid, d.s); }
   present(mode, lugar) { if (this.r?.wait > 300) { presenta(this, this.r, mode, lugar, this.r.wait); sfx('hyper'); } }
 
+  // Mientras alguien carga: a quién se espera. on: true al empezar, false cuando ya se mueve; sin nada, repasa la lista
+  espera(on) {
+    let e = this.hudEl.querySelector('.esperando'); if (on === false) { e?.remove(); return; }
+    if (on && !e) { e = document.createElement('div'); e.className = 'esperando'; e.setAttribute('role', 'status'); e.innerHTML = '<b class="an"></b><span></span><i></i>'; this.hudEl.prepend(e); } if (!e) return;
+    const F = (this.r?.cargan || []).filter(p => p !== this.pid).map(p => this.r.members.find(m => m.pid === p)?.name).filter(Boolean), yo = this.r?.cargan?.includes(this.pid);
+    e.firstChild.textContent = yo || !F.length ? 'Cargando' : 'Esperando'; e.children[1].textContent = !yo && F.length ? `Falta${F.length > 1 ? 'n' : ''} ${F.join(', ')}` : 'Un momento';
+  }
+
   // ---------- Partida ----------
   game(on, mode) {
     this.mode = { lucha: 'duelo', bronca: 'arena' }[mode] || mode; document.body.dataset.modo = mode || ''; input.sinColega = ['lucha', 'bronca', 'etapas'].includes(mode); input.bronca = mode === 'bronca'; this.versus = mode !== 'aventura'; this.scr.onclick = null; if (on) { this.scr.innerHTML = ''; this.view = 'game'; this.layer(); }
