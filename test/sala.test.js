@@ -34,7 +34,7 @@ test('la pelea espera a que carguen todos, sin quedarse esperando para siempre',
   const r = await sala(3, 'bronca'); r.esperaCarga = true; await r.H('a', 'start', 'azotea'); ticks(r, 5 * TICK); assert.equal(r.sim.time, 0);
   await r.H('a', 'cargado'); await r.H('b', 'cargado'); ticks(r, TICK); assert.equal(r.sim.time, 0); assert.deepEqual(r.got.at(-1)[2].cargan, [r.member('c').pid]);
   await r.H('c', 'cargado'); ticks(r, 10); assert.ok(r.sim.time > 0);
-  const q = await sala(2, 'etapas'); q.esperaCarga = true; await q.H('a', 'start', 'barrio'); q.drop('b'); await q.H('a', 'cargado'); ticks(q, 5); assert.ok(q.sim.time > 0, 'no espera a quien se ha caído');
+  const q = await sala(2, 'etapas'); q.esperaCarga = true; await q.H('a', 'start', 'barrio'); q.drop('b'); await q.H('a', 'cargado'); ticks(q, 4 * TICK); assert.ok(q.sim.time > 0, 'no espera a quien se ha caído');
   const z = await sala(2, 'bronca'); z.esperaCarga = true; await z.H('a', 'start', 'azotea'); ticks(z, 21 * TICK); assert.ok(z.sim.time > 0, 'a los 20 s empieza');
 });
 test('si se cae el anfitrión, otro lleva la sala y al volver la recupera con su partida', async () => {

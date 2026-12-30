@@ -110,9 +110,14 @@ function modo(ui, r, me, host, local) {
 }
 
 // ---------- Presentación antes de pelear ----------
-export function presenta(ui, r, mode, lugar, ms) {
-  const duel = mode === 'duelo' || mode === 'lucha', T = r.turno?.length ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : r.members, L = duel ? T.slice(0, 2) : r.members, cola = duel ? T.slice(2) : [], d = document.createElement('div');
-  d.className = `presenta p-${{ lucha: 'duelo p-lucha', bronca: 'arena p-bronca' }[mode] || mode}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${mode === 'bronca' ? cuerpo(CHARACTERS[m.ch].id) : mode === 'lucha' ? assets.url(`lucha/cara/${CHARACTERS[m.ch].id}.webp`) : pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `${mode === 'bronca' ? esc(lugar) : `Arena en ${esc(lugar)}`}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
+// El sitio al fondo y los rivales encima. Al acabar se abren y dejan ver la pelea. Igual para los tres modos.
+const TIPO = { duelo: 'duelo', lucha: 'duelo', etapas: 'etapa', aventura: 'etapa' };
+export function presenta(ui, r, mode, lugar, ms, id) {
+  const tipo = TIPO[mode] || 'arena', duel = tipo === 'duelo', T = r.turno?.length ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : r.members, L = duel ? T.slice(0, 2) : r.members, cola = duel ? T.slice(2) : [], d = document.createElement('div');
+  const lado = (m, i) => { const c = CHARACTERS[m.ch], f = `lucha/cara/${c.id}.webp`, grande = duel && ['rodrigo', 'charles'].includes(c.id) && has(f);
+    return `<div class="lado" style="--k:${col(m)};--i:${i}"><i class="vel"></i><img class="${grande ? 'busto' : 'cuerpo'}" src="${grande ? assets.url(f) : cuerpo(c.id)}" alt=""><div class="placa"><b class="an">${nom(m)}</b><small>${PELEA[c.id].nombres.especial}</small></div></div>`; };
+  const t = titulo(duel ? 'vs' : tipo === 'arena' ? 'a-pelear' : 'aventura');
+  d.className = `presenta v-${tipo} de${L.length}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = `<div class="sitio" style="--f:url('${new URL(vista(mode, id), document.baseURI)}')"></div>${L.map(lado).join('')}<i class="fogonazo"></i><div class="golpe">${t ? `<img src="${t}" alt="">` : duel ? 'VS' : '¡A pelear!'}</div><p class="rotulo"><b class="an">${esc(lugar)}</b><span>${duel ? 'Al mejor de 3' : tipo === 'arena' ? 'Todos contra todos' : 'Todos juntos'}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</span></p>`;
   ui.hudEl.append(d); setTimeout(() => d.remove(), ms);
 }

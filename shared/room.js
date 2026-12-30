@@ -197,7 +197,7 @@ export class Room {
   }
   start(id) {
     const M = MODES[this.mode];
-    this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = M.versus ? PRESENTA : 0;
+    this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = M.versus || M.etapas ? PRESENTA : 0;
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit(); this.cargan = new Set(this.esperaCarga ? this.humans.filter(m => m.on).map(m => m.pid) : []); this.desde = this.ticks;
     this.sim = M.make(id, M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
