@@ -17,7 +17,7 @@ export function usa(c) { if (input.control === c) return; input.control = c; doc
 // Nombre de cada acción con el control que se está usando
 const TECLAS = { mover: 'A D', salto: 'Espacio', golpe: 'J', poder: 'L', esquiva: 'K', super: 'I', trago: 'O', cubre: 'S', arma: 'Q E', burla: 'T', colega: 'U', patada: 'U', sello: 'H', pausa: 'Esc', apunta: 'W' };
 const DEDO = { mover: 'Palanca', salto: 'SALTO', golpe: 'GOLPE', poder: 'ESPECIAL', esquiva: 'ESQUIVA', super: 'SÚPER', trago: 'TRAGO', cubre: 'CUBRE', arma: 'ARMA', burla: 'BURLA', colega: 'COLEGA', patada: 'PATADA', sello: 'ÚNICO', pausa: 'Pausa', apunta: 'Palanca arriba' };
-export const tecla = (k, c = input.control) => (c === 'tactil' ? (input.sinColega && { golpe: 'PUÑO', esquiva: 'CORRE', cubre: 'ABAJO' }[k]) || DEDO[k] : c === 'mando' ? pad.tecla(k) || { mover: 'Palanca', apunta: 'Palanca arriba' }[k] : TECLAS[k]);
+export const tecla = (k, c = input.control) => (c === 'tactil' ? (input.sinColega && { golpe: 'PUÑO', esquiva: input.bronca ? 'CUBRE' : 'CORRE', cubre: 'ABAJO' }[k]) || DEDO[k] : c === 'mando' ? pad.tecla(k) || { mover: 'Palanca', apunta: 'Palanca arriba' }[k] : TECLAS[k]);
 
 export const ajustes = { vibra: true, botones: 'normal', ...store.get('ajustes') };
 export function ajusta(k, v) { ajustes[k] = v; store.set('ajustes', ajustes); }
@@ -54,7 +54,7 @@ function leeMando() {
   const a = antes || p; antes = p; if (p.btn & ~a.btn) usa('mando');
   input.tap |= p.btn & ~a.btn & ~suelta & ~15; mando = p.btn; if (p.btn & 3) lado = p.btn & 3;
   for (const k of ['super', 'trago']) if (p[k] && !a[k]) { usa('mando'); pideGesto(k); }
-  if (input.modo === 'duelo') { if (p.arma) { mando |= BTN.COLEGA; if (!a.arma) { usa('mando'); if (!(suelta & BTN.COLEGA)) input.tap |= BTN.COLEGA; } } } else if (p.arma && !a.arma) cycle(1);
+  if (input.modo === 'duelo' || input.sinColega) { if (p.arma) { mando |= BTN.COLEGA; if (!a.arma) { usa('mando'); if (!(suelta & BTN.COLEGA)) input.tap |= BTN.COLEGA; } } } else if (p.arma && !a.arma) cycle(1);
   if (p.burla && !a.burla) burla();
 }
 

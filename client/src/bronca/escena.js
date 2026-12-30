@@ -1,0 +1,184 @@
+// La arena nueva en pantalla, de 2 a 5 cabros. Hereda del duelo impactos, súper y tics; aquí van la cámara para todos, los objetos y las caídas.
+import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
+import { LUCHADOR, ESCENARIOS, COSAS, provisional } from '../../../shared/bronca/datos.js';
+import { assets } from '../assets.js';
+import { sfx, play } from '../audio.js';
+import { input, readButtons, vibra } from '../input.js';
+import { COLOR } from '../comun.js';
+import { Espectaculo, PODERES, preload as cargaPoderes } from '../espectaculo.js';
+import { ANIM } from '../lucha/anim.js';
+import { LuchaScene, TIRO, RASTRO } from '../lucha/escena.js';
+import { VistaBronca } from './vista.js';
+import { Azotea, preload as cargaAzotea } from './azotea.js';
+
+const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
+const LIBRES = new Set(['quieto', 'anda', 'corre', 'cubre']), AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], NARANJA = [0xff9a2e, 0xffe08a, 0xffffff], VINO = [0x5a0a20, 0xa81c3c, 0xffb0b8], BIRRA = [0xc87a10, 0xffc43a, 0xfff6d8];
+// Objetos: textura, alto y dónde se llevan (en la mano o sobre la cabeza)
+const COSA = { jarra: ['sammy_jarra', 34], chupito: ['luis_chupito', 26], petaca: ['rodrigo_petaca', 32], platano: ['cosa_platano', 28, 1], barril: ['cosa_barril', 50], vino: ['cosa_vino', 44], sorpresa: ['cosa_sorpresa', 46] };
+const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPER LISTO!', '#8dff7a'], chupito: ['¡ACELERADO!', '#c8e4ff', '¡MÁS FUERTE!', '#ffb27a', '¡MÁS FUERTE!', '#ffb27a', '¡QUÉ MAREO!', '#d8a8ff'] };
+
+export class BroncaScene extends LuchaScene {
+  constructor() { super('bronca'); }
+  preload() {
+    if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
+    const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil', pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
+    this.elenco = [...new Set((this.room()?.members || []).map(m => CHARACTERS[m.ch].id))]; const usan = new Set(this.elenco.map(c => LUCHADOR[c].cuerpo));
+    for (const id of usan) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${id}${hd ? '-hd' : ''}-${h}.webp`);
+    for (const id of this.elenco) if (ANIM[id]) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
+    cargaAzotea(this); cargaPoderes(this, this.elenco); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
+  }
+  create() {
+    for (const id of this.elenco) if (ANIM[id]) this.textures.get(`r_${id}`).lucha = 1; this.telita();
+    this.bar = new Azotea(this); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5;
+    Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0 });
+    input.pelea = true; input.weapon = 1; play('arena'); this.calienta(); this.cameras.main.setVisible(false);
+    this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true;
+  }
+  // Paracaídas de tela de mantel para lo que cae
+  telita() {
+    if (this.textures.exists('o_para')) return; const g = this.make.graphics({ add: false }), T = 0x1c0d10, W = 128, p = (a, b, c) => { const P = [{ x: W / 2 + Math.cos(a) * 58, y: 62 + Math.sin(a) * 54 }]; for (let i = 1; i <= 6; i++) { const t = a + (b - a) * i / 6; P.push({ x: W / 2 + Math.cos(t) * 58, y: 62 + Math.sin(t) * 54 }); } P.push({ x: 64, y: 6 }); g.fillStyle(c).fillPoints(P, true); };
+    g.lineStyle(3, T); for (const x of [8, 45, 83, 120]) g.lineBetween(x, 62, 64, 124); g.fillStyle(T).slice(64, 64, 63, Math.PI, 0).fillPath(); for (let i = 0; i < 5; i++) { const a = Math.PI + i * Math.PI / 5; g.fillStyle(i % 2 ? 0xf6ead2 : 0xc8372f).slice(64, 62, 57, a, a + Math.PI / 5).fillPath(); } g.lineStyle(3, T); for (let i = 1; i < 5; i++) { const a = Math.PI + i * Math.PI / 5; g.lineBetween(64, 62, 64 + Math.cos(a) * 57, 62 + Math.sin(a) * 57); }
+    g.generateTexture('o_para', 128, 126); g.destroy();
+  }
+  monta() {
+    const M = this.room()?.members || []; this.v = this.ses.s.a.map((f, i) => { const v = new VistaBronca(this, i, f.c); v.salta(f); const m = M.find(q => q.pid === this.orden[i]), yo = i === this.ses.lado; v.nom = m && !m.bot ? m.name : CHARACTERS.find(c => c.id === f.c).name;
+      v.tag = this.add.text(0, 0, yo ? `${v.nom}\n▼` : v.nom, { fontFamily: 'Anton', fontSize: yo ? 17 : 14, color: yo ? '#ffffff' : COLOR[f.c], align: 'center', stroke: '#12060a', strokeThickness: 5, resolution: 3, lineSpacing: -6 }).setOrigin(0.5, 1).setDepth(25); return v; });
+    this.X.colores(this.ses.s.a[Math.max(0, this.ses.lado)].c);
+  }
+  // Alto del suelo (hacia arriba) bajo un cabro, o null si no hay
+  suelo(s, f) { const E = ESCENARIOS[s.esc], x = f.x / 100, y = f.y / 100; let h = Math.abs(x) <= E.x && y > -4 ? 0 : null; if (h !== null || y > 0) for (const q of E.tablas) if (x >= q[0] && x <= q[1] && y >= q[2] - 4 && (h === null || q[2] > h)) h = q[2]; return h; }
+  update(_, ms) {
+    const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta(); this.acc = Math.min(0.1, this.acc + ms / 1000);
+    while (this.acc >= TIC) {
+      this.acc -= TIC; if (this.ui.paused && this.net.local) continue; this.mando(S);
+      if (S.tic(this.piloto ? this.piloto(S.s, S.lado) : input.active && !this.ui.paused ? readButtons() : 0)) { this.v.forEach((v, i) => { const f = S.s.a[i]; if (Math.hypot(f.x / 100 - v.b.x, -f.y / 100 - v.b.y) > 70) v.salta(f); else v.toma(f); }); this.mira(S.s); }
+    }
+    const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => { v.dibuja(s, s.a[i], this.suelo(s, s.a[i]), k, dt); const g = s.a[i].e === 'golpe'; if (g !== v.del) { v.del = g; v.im.setDepth((g ? 20.6 : 20) + i * 0.01); } });
+    this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
+  }
+  mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && f.vi > 0 ? { ki: f.ki / 100, tn: f.tn, gr: f.g > 0 && f.e !== 'golpe', stun: S.s.fase !== 'lucha' || S.s.pausa || S.s.acto || !(LIBRES.has(f.e) || (f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, fx: [0, 0, 0, 0, 0, 0] } : null; }
+  mira(s) {
+    s.a.forEach((f, i) => { const v = this.v[i], g = f.e === 'golpe' && LUCHADOR[f.c].golpes[f.m], C = PODERES[f.c].c;
+      if (g && g.i && g.gs.length && f.t === g.i && f.hs <= 0) { const R = RASTRO[f.sin && g.clip === 'pesazo' ? 'directo' : g.clip]; if (R) this.X.arco(f.x / 100 + f.f * R[3], -f.y / 100 - R[2], R[0] * f.f, R[1] * 0.62, f.f, C); }
+      if (g?.clip === 'balanceo' && f.t === 16) this.X.arco(f.x / 100 + f.f * 36, -f.y / 100 - 70, -1.1 * f.f, 105, f.f, C);
+      const rapido = f.e === 'vuela' && Math.hypot(f.vx, f.vy) > 900; if (!calma && s.n % 4 === 0 && (rapido || f.e === 'rueda' || (g && (g.mov || g.sube) && g.gs.length && f.t < g.i + g.a))) this.X.eco(this.eco(v), C[0], 130);
+      if (rapido && s.n % 5 === 0) this.X.humo(v.x, v.y - 46, 22, 0xe8d8cc); if (f.e === 'corre' && f.t % 14 === 2) this.X.humo(f.x / 100 - f.f * 18, -f.y / 100 - 4, 16, 0xe8d8cc); if (f.ca > 4 && g && s.n % 9 === 0) this.X.onda(v.x, v.y - 50, 46, 200, 1, NARANJA);
+    });
+  }
+
+  // ---------- Sucesos ----------
+  suceso(e, firme) {
+    if (!this.lista || !this.v.length || this.dead) return; const s = this.ses.s, X = this.X, v = this.v[e.p], x = e.x / 100, y = -(e.y || 0) / 100, col = v ? PODERES[v.id].c : NARANJA, yo = this.ses.lado, de = this.v[e.de], cde = de ? PODERES[de.id].c : col;
+    switch (e.t) {
+      case 'ya': this.ui.big('¡A PELEAR!', 800); sfx('check'); break;
+      case 'golpe': { const g = LUCHADOR[v.id].golpes[e.k]; if (g?.gs.length) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, e.p === yo ? 0.45 : 0.22); break; }
+      case 'salto': v.sq = -0.1; if (e.n === 2) X.onda(x, y, 40, 220, 0.35, [0xb8a898, 0xffffff, 0xffffff]); else X.humo(x, y - 4, 20, 0xe8d8cc); sfx(e.n === 2 ? 'jump2' : 'jump', 1, e.p === yo ? 0.8 : 0.3); break;
+      case 'dash': X.humo(x, y - 4, 24, 0xe8d8cc); if (e.k) X.onda(x, y - 50, 46, 200, 1, AZUL); sfx('dash', az(0.95, 1.1), 0.35); break;
+      case 'rueda': X.humo(x, y - 4, 28, 0xe8d8cc); sfx('dash', az(0.8, 0.9), 0.35); break;
+      case 'posa': v.sq = 0.08; X.humo(x, y - 3, 14, 0xe8d8cc); break;
+      case 'planta': v.sq = 0.12; X.grieta(x, y, 120, col); sfx('slam', 1.05, 0.7); this.sacude(6); break;
+      case 'tecnica': X.onda(x, y - 20, 70, 220, 0.6, AZUL); sfx('parry', 1.2, 0.6); if (e.p === yo) this.rotulo(x, y - 110, '¡BIEN CAÍDO!', '#8fdcff'); break;
+      case 'cae': v.sq = 0.1; X.humo(x - 18, y - 4, 32, 0xe8d8cc); X.humo(x + 18, y - 4, 32, 0xe8d8cc); sfx('slam', 1.25, 0.5); this.sacude(3); break;
+      case 'rebota': X.grieta(x, y, 160, cde); sfx('slam', 1, 0.8); this.sacude(8); break;
+      case 'muro': X.onda(x, y, 110, 260, 1.7, cde); X.explota(x, y, 46, cde); sfx('slam', 0.9, 0.8); this.sacude(9); break;
+      case 'cuelga': X.humo(x, y, 18, 0xe8d8cc); sfx('block', 1.5, 0.35); break;
+      case 'carga': X.destello(v.x, v.y - 60, 90, NARANJA); sfx('hyper', 1.5, 0.35); break;
+      case 'da': this.pegado(e, x, y); break;
+      case 'cubre': { const r = this.v[e.q]; X.onda(x, y, 34 + e.g * 10, 200, 1, AZUL); X.estrella(x, y, 40 + e.g * 14, AZUL); r.sq = 0.06; sfx('block', az(0.92, 1.08) - e.g * 0.06, 0.7); this.sacude(1 + e.g); break; }
+      case 'rota': X.golpe(x, y, 1, 2, AZUL); this.rotulo(x, y - 60, '¡GUARDIA ROTA!', '#8fdcff'); sfx('crash'); break;
+      case 'aguanta': X.onda(x, y, 60, 220, 1, col); this.rotulo(x, y - 60, '¡NI SE INMUTA!', '#ffe08a'); sfx('block', 0.7); break;
+      case 'tira': sfx('throw', e.k in COSAS ? 0.8 : 1, 0.8); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
+      case 'clava': X.humo(x, y - 4, 24, 0xe8d8cc); sfx('slam', 1.4, 0.35); break;
+      case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.4); break;
+      case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, v.id === 'charles' ? '¡ACELERADO!' : '¡LA CUENTA BAJA 20 €!', hex(col[1])); sfx('drink'); break;
+      case 'coge': if (COSAS[e.k].usa) { sfx('check', 1.3, 0.5); if (e.p === yo && !this.sabe) { this.sabe = 1; this.rotulo(x, y - 150, '¡PUÑO PARA TIRARLO!', '#fff6e0'); } } else { const B = BEBE[e.k]; X.destello(x, y - 60, 120, BIRRA); this.rotulo(x, y - 120, B[e.n * 2], B[e.n * 2 + 1]); sfx('drink'); } break;
+      case 'llega': sfx('ui', 0.8, 0.6); break;
+      case 'rompe': this.rompe(e, x, y); break;
+      case 'resbala': X.humo(x, y - 6, 34, 0xffe88a); this.rotulo(x, y - 80, '¡RESBALÓN!', '#ffe04a'); sfx('throw', 1.6); this.sacude(3); break;
+      case 'cine': this.empiezaCine(v); break;
+      case 'acto': this.acto(v, this.v[e.q], e.n); break;
+      case 'finacto': if (this.cine) this.cine.fin(); else this.sueltaDobles(); break;
+      case 'falla': X.haz(v.x + v.face * 30, v.y - 54, v.face, 300, 56, 420, X.s); sfx('beam'); this.rotulo(this.v[e.q].x, this.v[e.q].y - 118, '¡CUBIERTO!', '#8fdcff'); break;
+      case 'ko': this.alVacio(e, x, y); break;
+      case 'nace': X.destello(x, y - 40, 200, col); sfx('check', 0.8, 0.5); break;
+      case 'tiempo': this.ui.big('¡TIEMPO!', 1300); sfx('down'); break;
+      case 'final': X.ui.blanco(220, 0xffffff, 0.8); this.sacude(12); sfx('ko'); if (e.p >= 0) this.time.delayedCall(250, () => !this.dead && this.ui.big('K.O.', 1300)); break;
+      case 'gana': this.ui.big(`GANA ${v.nom.toUpperCase()}`, 2200); X.destello(v.x, v.y - 60, 220, col); this.fin = { v, k: 0 }; sfx('win'); this.fiesta(v, col); break;
+      default:
+    }
+    if (e.p === yo && firme) this.oyeN++;
+  }
+  pegado(e, x, y) {
+    const X = this.X, r = this.v[e.q], v = this.v[e.p], col = PODERES[v.id].c, n = Math.min(3, e.u ? 3 : e.g), mio = e.p === this.ses.lado, ami = e.q === this.ses.lado, cerca = mio || ami || this.v.length < 3; r.luz = 0.045 + n * 0.012; r.bajo = r.y - y < 42; r.sq = -0.05; X.e = col;
+    this.chispa(x, y, e.f, n, col); sfx('hit', az(0.92, 1.1) - n * 0.09, cerca ? 1 : 0.5); if (n > 1) sfx('slam', az(1.05, 1.2), cerca ? 0.5 : 0.25); if (n > 2) sfx('boom', 1.15, cerca ? 0.6 : 0.3);
+    this.sacude((1.5 + n * 3.2) * (cerca ? 1 : 0.5)); if (e.c && cerca) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.u && !this.cine) { X.onda(x, y, 120, 320, 1, col); if (cerca) this.golpeZ = 0.05; }
+    if (mio && e.n > 1) X.ui.combo(e.n, col, 1); if (ami) vibra(25 + n * 20, 0.3 + n * 0.2); else if (mio) vibra(10 + n * 8, 0.15 + n * 0.1);
+  }
+  rompe(e, x, y) {
+    const X = this.X; if (e.k === 'sorpresa') { X.pixeles(x, y - 20, 22, [0xff5a7a, 0xffd040, 0x5ad0ff, 0x8aff6a]); X.estrella(x, y - 20, 90, NARANJA); this.rotulo(x, y - 60, '¡SORPRESA!', '#ffd45a'); sfx('crash', 1.3, 0.7); return; }
+    const vino = e.k === 'vino', C = vino ? VINO : BIRRA, h = X.dibujo('salpica', x, y - 14, C, 31).setScale(vino ? 0.62 : 0.5); h.last.once('animationcomplete', () => h.destroy()); X.onda(x, y - 12, vino ? 78 : 56, 260, 1, C); X.pixeles(x, y - 16, 10, C);
+    for (let i = 0; i < 4; i++) X.trozo('cosa_tabla', x, y - 18, 11); if (vino) for (let i = 0; i < 2; i++) X.trozo('cosa_botella', x, y - 24, 22); sfx('crash', vino ? 1.2 : 0.8); sfx('drink', 1.3, 0.4); this.sacude(6);
+  }
+  // Alguien sale por el borde de la pantalla: estallido donde ha salido, dentro de lo que se ve
+  alVacio(e, x, y) {
+    const X = this.X, V = this.cameras.main.worldView, v = this.v[e.p], col = PODERES[e.by >= 0 ? this.v[e.by].id : v.id].c, abajo = y > 300, arriba = y < -500, cx = lim(x, V.x + 30, V.right - 30), cy = lim(y, V.y + 40, V.bottom - 20);
+    if (abajo) X.columna(cx, cy, Math.min(420, V.height * 0.7), 90, 620, col); else if (!arriba) X.haz(cx, cy, x > 0 ? -1 : 1, Math.min(460, V.width * 0.5), 110, 520, col); X.explota(cx, cy, 110, col); X.destello(cx, cy, 300, col); X.onda(cx, cy, 170, 380, 1, col);
+    sfx('boom', 0.85); sfx('ko', 1.2, 0.5); this.sacude(13); if (e.p === this.ses.lado) vibra(200, 1);
+    const q = this.v[e.by]; const yo = this.ses.lado; this.ui.feed(e.p === yo ? (q ? `${q.nom} te manda a la calle` : 'Te caes del tejado') : e.by === yo ? `Mandas a ${v.nom} a la calle` : q ? `${q.nom} manda a ${v.nom} a la calle` : `${v.nom} se cae del tejado`); if (e.l === 0 && this.v.length > 2) this.time.delayedCall(200, () => !this.dead && this.ses?.s.fase === 'lucha' && this.ui.big(`${v.nom.toUpperCase()} HA PAGADO`, 1100));
+    this.ui.gesto?.(this.orden[e.p], 'hit');
+  }
+  // Serpentinas mientras baila el que gana
+  fiesta(v, col) { for (let i = 0; i < 7; i++) this.time.delayedCall(i * 430, () => { if (this.dead) return; const x = v.x + az(-90, 90); this.X.pixeles(x, v.y - az(120, 180), 12, [0xff5a7a, 0xffd040, 0x5ad0ff, 0x8aff6a, col[1]]); this.X.onda(v.x, v.y - 2, 70, 300, 0.25, col); }); }
+
+  // ---------- Súper ----------
+  async acto(a, b, n0) {
+    const X = this.X; if (this.cine?.v !== a) this.empiezaCine(a); const o = this.cine; o.ya = o.va = true; X.gris(false); X.colores(a.id); X.e = X.s; X.enActo = true; X.n = n0 || 0; X.auras.forEach(q => X.apaga(q)); X.fondo(true); X.ui.blanco(160, 0xffffff, 0.7); this.otros(false, a, b);
+    a.suelto = b.suelto = true; b.y = a.y; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; b.clip('dano', 9e5); let fin = false; const d = a.face;
+    try { await PODERES[a.id].acto(X, a, b, n => { if (this.dead || fin) return; X.n++; b.luz = 0.06; b.clip('dano', 420); sfx(n === 3 ? 'boom' : 'hit', az(0.9, 1.1)); if (n === 3) { fin = true; sfx('slam'); } this.sacude(n === 3 ? 14 : 5); this.chispa(b.x + az(-10, 10), b.y - 38 - Math.random() * 28, d, n, X.s); X.ui.combo(X.n, X.s, 1); if (n !== 3) b.x += d * 3; }); }
+    catch (err) { if (!this.dead) console.warn('acto', err); } finally { o.va = false; if (!this.dead) { X.e = X.c; if (this.cine === o) o.fin(); } }
+  }
+  otros(on, a, b) { for (const v of this.v) if (v !== a && v !== b) v.apagado = !on; }
+  sueltaDobles() { super.sueltaDobles(); this.otros(true); }
+
+  // ---------- Lo que vuela y lo que cae ----------
+  dibujaTiros(s, k, dt) {
+    const hay = new Set(); for (const p of s.pr) {
+      hay.add(p.id); let o = this.tiros.get(p.id); const pro = provisional(p.c), [t, h] = pro ? [PODERES[p.c].tiro, 34] : TIRO[p.k], x = p.x / 100, y = -p.y / 100; if (!o) { o = { i: this.X.obj(t, x, y, h), n: s.n, k: pro ? 'x' : p.k, d: Math.sign(p.vx) }; o.i.setDepth(21); this.tiros.set(p.id, o); }
+      const q = p.q || p.hs ? 0 : k - 1; o.i.setPosition(x + p.vx / 100 * q, y + (p.q ? 0 : -p.vy / 100 * q)).setDepth(p.q ? 18 : 21); if (o.k === 'pausa') o.i.setScale(h / o.i.height * (1 + Math.sin(this.now * 18) * 0.08)); else if (!p.q) o.i.rotation += p.vx / 100 * dt * 1.6; else o.i.rotation = 0;
+      if (p.on && !calma && s.n - (o.e || 0) > 2) { o.e = s.n; this.sombraDe(o.i, PODERES[p.c].c[1]); }
+    }
+    for (const [id, o] of this.tiros) if (!hay.has(id)) { if (o.k === 'lata') { sfx('drink', 1.4, 0.5); this.X.rompeLata(o.i.x, o.i.y, o.d, o.i.y + 40); } o.i.destroy(); this.tiros.delete(id); }
+  }
+  sombraDe(i, c) { const g = this.add.image(i.x, i.y, i.texture.key).setScale(i.scaleX).setRotation(i.rotation).setTintFill(c).setAlpha(0.5).setDepth(19); this.tweens.add({ targets: g, alpha: 0, duration: 160, onComplete: () => g.destroy() }); }
+  dibujaCosas(s, k, dt) {
+    const hay = new Set(); for (const p of s.ob) {
+      hay.add(p.id); let o = this.cosas.get(p.id); const [t, h, mano] = COSA[p.k]; if (!o) { o = { i: this.X.obj(t, p.x / 100, -p.y / 100, h), a: 0 }; if (p.pa) o.pa = this.add.image(0, 0, 'o_para').setScale(0.55).setDepth(20.9); this.cosas.set(p.id, o); }
+      if (o.pa && !p.pa) { const q = o.pa; o.pa = null; this.tweens.add({ targets: q, alpha: 0, scaleY: 0.1, y: q.y + 46, duration: 260, onComplete: () => q.destroy() }); }
+      if (p.k === 'platano' && p.on && p.q && !o.piel) { o.piel = 1; o.i.setTexture('o_cosa_cascara').setScale(20 / this.textures.get('o_cosa_cascara').source[0].height); }
+      if (p.p >= 0) { const v = this.v[p.p], n = Math.exp(-dt * 22); o.a = 0; o.i.setPosition(v.x + v.face * (mano ? 24 : 3), v.y - (mano ? 62 : 104 + h / 2)).setRotation(mano ? -0.4 * v.face : Math.sin(this.now * 9) * 0.05 * (1 - n)).setDepth(21.5).setVisible(!v.fuera); continue; }
+      const f = p.q && !(p.on && p.k === 'barril') ? 0 : k - 1, alto = o.piel ? 9 : h / 2, x = p.x / 100 + p.vx / 100 * f, y = -p.y / 100 - p.vy / 100 * (p.q ? 0 : f) - alto; if (p.on && !o.piel) o.a += p.vx / 100 * dt * 60 / (h / 2) * (p.k === 'barril' ? 1 : 0.4); else if (p.pa) o.a = Math.sin(this.now * 2.4) * 0.16; else o.a = 0;
+      const quedan = 900 - p.t, bote = p.q && !p.on ? Math.abs(Math.sin(this.now * 3 + p.id)) * 3 : 0; o.i.setPosition(x, y - bote).setRotation(o.a).setDepth(o.piel ? 18 : 21).setVisible(!(p.q && !p.on && quedan < 150 && Math.floor(quedan / 8) % 2)); o.pa?.setPosition(x - Math.sin(o.a) * 40, y - h / 2 - 30).setRotation(o.a);
+      if (p.on && !p.q && !calma && s.n - (o.e || 0) > 3) { o.e = s.n; this.sombraDe(o.i, 0xffe6a0); } if (p.on && p.q && p.k === 'barril' && s.n - (o.e || 0) > 7) { o.e = s.n; this.X.humo(x, y + alto - 3, 16, 0xe8d8cc); }
+    }
+    for (const [id, o] of this.cosas) if (!hay.has(id)) { o.i.destroy(); o.pa?.destroy(); this.cosas.delete(id); }
+  }
+
+  // ---------- Cámara: caben todos los que siguen en pie ----------
+  camara(s, dt) {
+    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', F = ESCENARIOS[s.esc].fuera; let a = 1e9, b = -1e9, t = 1e9, u = -1e9;
+    this.v.forEach((v, i) => { const f = s.a[i]; if (f.e === 'fuera' || f.e === 'ko') return; const x = lim(v.x, -F.x + 90, F.x - 90), y = lim(v.y, -F.arriba + 60, 300); a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y - 100); u = Math.max(u, y); }); if (a > b) { a = b = 0; t = -100; u = 0; }
+    u = Math.max(u, Math.min(0, t + 260)); const arriba = dedo ? 80 : 105, pie = alto ? 0.36 : dedo ? 0.12 : 0.16, margen = dedo ? 40 : 50; let z = Math.min(W / Math.max(alto ? 360 : 640, b - a + (alto ? 190 : 330)), H / Math.max(alto ? 640 : 400, (u - t + arriba + margen) / (1 - pie))); if (alto) z = Math.max(z, W / 900);
+    const q = 1 - Math.exp(-dt * (z < this.cam.z ? 6 : 2.2)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z; let vh = H / z, x = (a + b) / 2, y = u + margen + vh * pie - vh / 2; y = Math.min(y, (t - arriba + u + margen + vh * pie) / 2 + vh); y = Math.min(y, 415 - vh / 2);
+    const m = 1 - Math.exp(-dt * 5.5); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
+    const C = this.cine, G = this.fin; if (C?.k > 0 && !calma) { const g = Math.max(1, Math.min(2.2, H / z / 300)); z *= 1 + (g - 1) * C.k; x = lerp(x, C.v.x + C.v.face * 40, C.k * 0.92); y = lerp(y, C.v.y - 70, C.k * 0.92); }
+    if (G) { G.k = lerp(G.k, 1, 1 - Math.exp(-dt * 4)); const g = Math.max(1, H / z / 270); z *= 1 + (g - 1) * G.k; x = lerp(x, G.v.x, G.k); y = lerp(y, G.v.y - 62, G.k); }
+    this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; vh = H / z; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; this.bar.paso(dt, x, y, W / z, vh); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
+    // El nombre no crece con la cámara: siempre se lee igual
+    const n = lim(0.9 / (z * this.game.scale.zoom), 0.6, 1.8); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine || G ? 0 : 1);
+  }
+  marcador(s) {
+    const p = s.a.map((f, i) => ({ id: this.orden[i], s: f.vi > 0 ? 0 : 2, u: { pct: f.pc / 10, lives: f.vi, tr: f.rap > 0 ? Math.ceil(f.rap / 60) : 0 }, m: { 13: f.ki / 100 * KI_MAX / 100 } }));
+    this.ui.hud({ p, v: { t: Math.ceil(s.reloj / 60), cd: 0 } }, input.yo, this.pid);
+  }
+}

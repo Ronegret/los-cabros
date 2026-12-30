@@ -13,12 +13,12 @@ import { Bar, ANCHO, preload as cargaBar } from './bar.js';
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
 const nombre = c => CHARACTERS.find(q => q.id === c).name;
-const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30] };
+export const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30] };
 // Rastro de tinta de cada golpe con peso: giro, largo, alto sobre los pies y avance
-const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
+export const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
 
 export class LuchaScene extends Phaser.Scene {
-  constructor() { super('lucha'); }
+  constructor(k = 'lucha') { super(k); }
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, mode: d.mode, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false }); }
   preload() {
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';

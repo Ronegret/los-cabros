@@ -102,4 +102,6 @@
 .eligeduelo .dos b { display: block; font-size: clamp(24px, 5vh, 42px); line-height: 1.15; margin-top: 6px; } .eligeduelo .dos span { display: block; padding: 0 8px; font-size: 16px; }
 .eligeduelo .dos button:hover, .eligeduelo .dos button:focus-visible { transform: translateY(-5px); outline: 4px solid var(--ambar); }
 .eligeduelo .nivel { display: flex; gap: 10px; }
+/* Página de prueba de la arena */
+.eligearena .filas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 34px; } .eligearena .fila { display: flex; align-items: center; gap: 10px; color: var(--papel); font-size: 18px; } .eligearena .fila .btn { min-width: 46px; color: var(--tinta); } .eligearena .dos img { height: min(32vh, 40vw, 280px); }
 @media (max-height: 480px) { .eligeduelo .dos span { display: none; } }

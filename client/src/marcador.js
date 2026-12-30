@@ -8,6 +8,8 @@ import { COLOR, esc } from './comun.js';
 import { input, tecla } from './input.js';
 
 const cara = id => (has(`marcador/c-${id}.webp`) ? assets.url(`marcador/c-${id}.webp`) : face(id));
+// En la arena nueva, el retrato de cómic de quien ya lo tiene
+const dibujada = id => input.bronca && has(`lucha/cara/${id}.webp`) && assets.url(`lucha/cara/${id}.webp`);
 const cid = m => CHARACTERS[m.ch].id;
 const chapas = (n, t) => Array.from({ length: t }, (_, i) => `<span class="chapa${i < n ? '' : ' no'}"></span>`).join('');
 const txt = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
@@ -15,7 +17,7 @@ const x = (el, v) => { const t = `scaleX(${Math.max(0, Math.min(1, v)).toFixed(3
 const MIO = '<div class="mio"><b class="t1"></b><b class="t2"></b><b class="t3"></b><div class="fx"></div></div>';
 
 export function marcaArena(who, s, pid) {
-  return `<div class="mk"><div class="posa min"></div>${MIO}<div class="cuentas">${s.p.map(p => { const q = who(p.id); return q ? `<div class="cuenta${p.id === pid ? ' yo-soy' : ''}" data-a="${p.id}" style="--c:${COLOR[cid(q)]}"><img class="cara" src="${cara(cid(q))}" alt=""><div class="n">${esc(q.name)}</div><div class="e"></div><div class="vidas"></div><span class="trg"></span><div class="ki"><i></i></div></div>` : ''; }).join('')}</div></div><div class="arma cx"></div>`;
+  return `<div class="mk"><div class="posa min"></div>${MIO}<div class="cuentas">${s.p.map(p => { const q = who(p.id); return q ? `<div class="cuenta${p.id === pid ? ' yo-soy' : ''}" data-a="${p.id}" style="--c:${COLOR[cid(q)]}"><img class="cara" src="${dibujada(cid(q)) || cara(cid(q))}" alt=""><div class="n">${esc(q.bot ? CHARACTERS[q.ch].name : q.name)}</div><div class="e"></div><div class="vidas"></div><span class="trg"></span><div class="ki"><i></i></div></div>` : ''; }).join('')}</div></div><div class="arma cx"></div>`;
 }
 export function pintaArena(ui, mk, s, clock) {
   txt(mk.querySelector('.posa'), s.v.cd > 0 ? '' : clock(s.v.t));
@@ -54,7 +56,7 @@ export function pintaMio(mk, m, me, P) {
 }
 
 // ---------- Final ----------
-const gano = (modo, c) => (modo === 'lucha' && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
+const gano = (modo, c) => ((modo === 'lucha' || modo === 'bronca') && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
 const nom = m => (m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const linea = m => { const t = CABROS[cid(m)].pelea?.trago; return `${t && m.drinks ? n1(Math.round(m.drinks), ...(t.cuenta || ['trago', 'tragos'])) : n1(Math.round(m.drinks || 0), 'trago', 'tragos')}, ${n1(Math.round(m.deaths || 0), 'caída', 'caídas')}`; };
 function datos(R) {

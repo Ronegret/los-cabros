@@ -75,4 +75,4 @@ input.txt { width: 100%; min-height: 48px; border: var(--linea); border-radius: 
 @keyframes corren { to { background-position: -600px 0, 0 0; } }
 
 /* En el duelo nuevo los letreros van sobre el público, sin tapar a los luchadores */
-[data-modo=lucha] .big { top: 19%; font-size: clamp(40px, 8.4vw, 104px); }
+:is([data-modo=lucha], [data-modo=bronca]) .big { top: 19%; font-size: clamp(40px, 8.4vw, 104px); }

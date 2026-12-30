@@ -4,13 +4,14 @@ import { PELEA } from '../../shared/pelea/index.js';
 import { CHARACTERS, MAX_PLAYERS, UNLOCKS } from '../../shared/config.js';
 import { MODES } from '../../shared/modes.js';
 import { LEVELS, levelIndex } from '../../shared/levels.js';
-import { assets, face, pose, titulo } from './assets.js';
+import { assets, face, pose, titulo, has } from './assets.js';
 import { sound, toggleSound } from './audio.js';
 import { COLOR, esc, I } from './comun.js';
 
 const CARTEL = {
   arena: { who: [['charles', 'special'], ['jano', 'special']], tag: 'Todos contra todos', txt: 'Sube el daño y échalos del mapa', n: '2 a 5' },
   duelo: { who: [['migue', 'attack'], ['sammy', 'attack']], tag: 'Uno contra uno', txt: 'Combos, bloqueo y golpe final', n: '2 a 5, por turnos' },
+  bronca: { who: [['rodrigo', 'attack'], ['charles', 'special']], tag: 'La arena rehecha', txt: 'Sube la cuenta, tira de todo y échalos del tejado', n: '2 a 5' },
   lucha: { who: [['rodrigo', 'attack'], ['charles', 'attack']], tag: 'Rodrigo contra Charles', txt: 'La pelea rehecha desde cero', n: '2, los demás miran' },
   aventura: { who: [['vegano', 'jump'], ['luis', 'win'], ['isa', 'special']], tag: 'Todos juntos', txt: '9 niveles, 3 jefes y 7 cabros por desbloquear', n: '1 a 5' },
 };
@@ -102,7 +103,7 @@ function modo(ui, r, me, host, local) {
 // ---------- Presentación antes de pelear ----------
 export function presenta(ui, r, mode, lugar, ms) {
   const duel = mode === 'duelo' || mode === 'lucha', L = duel ? r.members.slice(0, 2) : r.members, cola = duel ? r.members.slice(2) : [], d = document.createElement('div');
-  d.className = `presenta p-${mode === 'lucha' ? 'duelo p-lucha' : mode}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${mode === 'lucha' ? assets.url(`lucha/cara/${CHARACTERS[m.ch].id}.webp`) : pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `Arena en ${esc(lugar)}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
+  d.className = `presenta p-${{ lucha: 'duelo p-lucha', bronca: 'arena p-bronca' }[mode] || mode}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${mode === 'lucha' || (mode === 'bronca' && has(`lucha/cara/${CHARACTERS[m.ch].id}.webp`)) ? assets.url(`lucha/cara/${CHARACTERS[m.ch].id}.webp`) : pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `${mode === 'bronca' ? esc(lugar) : `Arena en ${esc(lugar)}`}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
   ui.hudEl.append(d); setTimeout(() => d.remove(), ms);
 }
