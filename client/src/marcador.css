@@ -83,3 +83,40 @@
 .mk.bronca .cuenta .ki{left:calc(var(--u)*6.6);bottom:0;width:calc(var(--u)*10.6);height:calc(var(--u)*1.1);transform:skewX(-14deg);background:#1B0A0E;border:calc(var(--u)*.2) solid #240F08;outline:1px solid #FFF0D8;box-sizing:border-box}
 .mk.bronca .cuenta.fuera{opacity:.45}.mk.bronca .posa{filter:none;border-color:#240F08}
 @media(max-height:460px){.mk.bronca .cuentas{--u:min(.85vw,1.6vh)}}
+
+/* ---------- Duelo: marcador ligero ----------
+   Retrato en la esquina, barra fina inclinada, rondas junto al reloj y súper abajo. Solo transform y opacity en lo que se mueve. */
+.mk.duelo{right:var(--sa-r)}
+.mk.duelo .jarra{top:calc(var(--u)*2);width:calc(var(--u)*34);height:calc(var(--u)*2.9)}.mk.duelo .jarra.i{left:calc(var(--u)*10)}.mk.duelo .jarra.d{right:calc(var(--u)*10)}
+.mk.duelo .jarra .asa{display:none}
+.mk.duelo .jarra .vaso{left:0;transform:skewX(-20deg);border:calc(var(--u)*.32) solid #240F08;outline:calc(var(--u)*.16) solid #FFF0D8;border-radius:calc(var(--u)*.35);background:#1B0A0E}
+.mk.duelo .jarra .vaso::after{inset:10% 1% 64% 1%;border-radius:0;background:#fff5}
+.mk.duelo .jarra .vaso>*{transform-origin:100% 0}
+.mk.duelo .jarra .espuma{display:none}
+.mk.duelo .duelista{top:calc(var(--u)*1);gap:0;display:block;width:calc(var(--u)*44);height:calc(var(--u)*9)}.mk.duelo .duelista.i{left:calc(var(--u)*1.4)}.mk.duelo .duelista.d{right:calc(var(--u)*1.4)}
+.mk.duelo .duelista .cara{position:absolute;top:0;width:calc(var(--u)*8);height:calc(var(--u)*8);object-fit:cover;object-position:50% 12%;border-radius:50%;background:var(--c);border:calc(var(--u)*.4) solid #240F08;outline:calc(var(--u)*.22) solid #FFF0D8}
+.mk.duelo .duelista.i .cara{left:0}.mk.duelo .duelista.d .cara{right:0;transform:scaleX(-1)}
+.mk.duelo .duelista .n{position:absolute;top:calc(var(--u)*4.9);font-size:calc(var(--u)*2);line-height:1.2;text-shadow:0 0 calc(var(--u)*.3) #240F08,0 calc(var(--u)*.2) 0 #240F08;-webkit-text-stroke:calc(var(--u)*.5) #240F08;paint-order:stroke fill}
+.mk.duelo .duelista.i .n{left:calc(var(--u)*9.2)}.mk.duelo .duelista.d .n{right:calc(var(--u)*9.2)}
+.mk.duelo .duelista .rondas{position:absolute;top:calc(var(--u)*5)}.mk.duelo .duelista.i .rondas{right:calc(var(--u)*1.6)}.mk.duelo .duelista.d .rondas{left:calc(var(--u)*1.6);flex-direction:row-reverse}
+.mk.duelo .duelista .chapa{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7)}.mk.duelo .duelista .chapa.no{background:#240F08;border:calc(var(--u)*.2) solid #FFF0D8}
+.mk.duelo .duelista .trg{position:absolute;top:calc(var(--u)*7.4)}.mk.duelo .duelista.i .trg{left:calc(var(--u)*9.2)}.mk.duelo .duelista.d .trg{left:auto;right:calc(var(--u)*9.2)}
+.mk.duelo .posa{top:calc(var(--u)*.9);width:calc(var(--u)*7);height:calc(var(--u)*7);margin-left:calc(var(--u)*-3.5);font-size:calc(var(--u)*3.4);filter:none;border:calc(var(--u)*.35) solid #240F08;z-index:1}
+.mk.duelo .kid{width:calc(var(--u)*25);height:calc(var(--u)*2.2);bottom:calc(var(--u)*1.6);transform:skewX(-20deg);border:calc(var(--u)*.3) solid #240F08;outline:calc(var(--u)*.15) solid #FFF0D8;border-radius:calc(var(--u)*.3);background:#1B0A0E}
+.mk.duelo .kid.i{left:calc(var(--u)*2.4)}.mk.duelo .kid.d{right:calc(var(--u)*2.4);transform:skewX(20deg)}.mk.duelo .kid.d i{transform-origin:100% 0}
+.mk.duelo .kid i{background:linear-gradient(color-mix(in srgb,var(--c) 45%,#fff),var(--c) 55%)}
+.mk.duelo .kid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 2px),#240F08 calc(33.33% - 2px) 33.33%)}
+.mk.duelo .kid em{position:absolute;inset:0;z-index:1;display:none;place-items:center;font:400 calc(var(--u)*1.6)/1 Anton,Impact,sans-serif;color:#240F08;letter-spacing:.08em}
+.mk.duelo .kid.lleno i{background:linear-gradient(#FFF6B0,#FFC52E 55%,#FF9A1A);animation:none}.mk.duelo .kid.lleno em{display:grid;animation:late .5s infinite alternate}@keyframes late{to{opacity:.45}}
+.mk.duelo .mio{left:calc(var(--u)*2.2);bottom:calc(var(--u)*4.6);display:flex;gap:calc(var(--u)*.7)}.mk.duelo .mio b{background:#240F08;border-radius:calc(var(--u)*.3);padding:.2em .6em}.mk.duelo .mio .t2{display:none}
+@media(max-aspect-ratio:9/10){
+ .mk.duelo .jarra{width:34vw;height:14px}.mk.duelo .jarra.i{left:12.5vw}.mk.duelo .jarra.d{right:12.5vw}
+ .mk.duelo .duelista{top:4px;width:47vw;height:60px}.mk.duelo .duelista .cara{width:10vw;height:10vw}.mk.duelo .duelista .n{top:22px;font-size:14px;max-width:22vw;-webkit-text-stroke:3px #240F08}.mk.duelo .duelista.i .n{left:12vw}.mk.duelo .duelista.d .n{right:12vw}
+ .mk.duelo .duelista .rondas{top:24px;gap:3px}.mk.duelo .duelista.i .rondas{right:2vw}.mk.duelo .duelista.d .rondas{left:2vw}.mk.duelo .posa{top:4px;width:38px;height:38px;margin-left:-19px;font-size:18px}
+ .mk.duelo .kid{top:62px;bottom:auto;width:40vw;height:12px}.mk.duelo .kid em{font-size:9px}.mk.duelo .mio{top:82px;bottom:auto}
+}
+/* La pausa baja bajo el retrato derecho y el aviso de cerveza espera a que se vaya la chuleta */
+@media(min-aspect-ratio:9/10){.marcador:has(.mk.duelo)~.dcha{top:calc(min(1vw,1.78vh)*10.5)}}
+body:has(.chuleta) .mk.duelo .mio{opacity:0}
+/* En el móvil tumbado la chuleta tapaba a los luchadores: sube delante del público */
+@media(max-height:460px) and (orientation:landscape){body:has(.mk.duelo) .chuleta{top:24%;bottom:auto;max-width:calc(100vw - 150px)}}

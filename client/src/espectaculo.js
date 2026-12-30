@@ -92,10 +92,13 @@ export function preload(scene, ids = TODOS, cosas = false) {
 // Capa de pantalla: retrato, combos y rótulos. No se mueve con la cámara
 class Capa extends Phaser.Scene {
   constructor() { super('espectaculo'); }
-  limpia() { this.tcb?.remove(); this.cb = null; this.children.removeAll(true); }
+  limpia() { this.tcb?.remove(); this.cb = null; this.letras = new Map(); this.children.removeAll(true); }
   get u() { return Math.min(this.scale.width / 100, this.scale.height / 56); }
   txt(x, y, s, px, c1 = '#fff8d0', c2 = '#ffb21e') { const t = this.add.text(x, y, s, { fontFamily: 'Anton, Impact, sans-serif', fontSize: Math.round(px), color: '#fff', stroke: '#1a0508', strokeThickness: px * .16, align: 'center', lineSpacing: -px * .22, padding: { x: px * .15, y: px * .12 } }).setOrigin(.5); const g = t.context.createLinearGradient(0, 0, 0, t.height); g.addColorStop(.2, c1); g.addColorStop(.75, c2); return t.setFill(g); }
-  retrato(id, col, lado) {
+  // Textos de los combos: se crean una vez y se enseñan o esconden
+  letra(s, px, c1, c2) { const k = `${s}|${Math.round(px)}|${c2}`; this.letras ??= new Map(); let t = this.letras.get(k); if (!t) { t = this.txt(0, 0, s, px, c1, c2).setVisible(false); this.letras.set(k, t); } this.tweens.killTweensOf(t); return t.setAlpha(1).setScale(1).setAngle(0); }
+  calienta() { const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52; for (let n = 2; n <= 14; n++) this.letra(String(n), u * 11, '#fff8d0', '#ffb21e'); this.letra('GOLPES', u * 3.6, '#fff', '#ffe0b0'); }
+  retrato(id, col, lado, dura = 960) {
     const W = this.scale.width, H = this.scale.height, u = this.u, P = PODERES[id], alto = W > H, h = alto ? H * .6 : W * .86, y = H * (alto ? .46 : .4), d = lado, C = this.add.container(0, 0), k = h * .2;
     const g = this.make.graphics({ add: false }), q = { v: 0 }, pinta = () => { const a = h / 2 * q.v; g.clear().fillStyle(0xffffff).fillPoints([{ x: 0, y: y - a + k * .5 * d }, { x: W, y: y - a - k * .5 * d }, { x: W, y: y + a - k * .5 * d }, { x: 0, y: y + a + k * .5 * d }], true); }; pinta();
     const f = this.add.graphics(); f.fillGradientStyle(col[0], col[1], col[0], col[0], 1).fillRect(0, y - h, W, h * 2); const o = this.add.image(d > 0 ? W * .28 : W * .72, y, 'e_luz').setTint(col[1]).setBlendMode(ADD).setScale(h / 110);
@@ -105,12 +108,12 @@ class Capa extends Phaser.Scene {
     C.add([f, o, v, s, r, r2, t]).setMask(g.createGeometryMask()); const T = this.tweens, mueve = this.time.addEvent({ delay: 16, loop: true, callback: () => { v.tilePositionX -= d * 46; pinta(); } });
     const b = [1, -1].map(m => this.add.rectangle(W / 2, y, W * 1.2, u * .7, col[2]).setRotation(-Math.atan(k * d / W)).setData('m', m)); T.add({ targets: q, v: 1, duration: 130, ease: 'Quad.out', onUpdate: () => b.forEach(z => z.setY(y + z.getData('m') * h / 2 * q.v)) });
     T.add({ targets: [r, r2], x: x0, scale: esc, duration: 210, ease: 'Expo.out' }); T.add({ targets: r2, alpha: 0, duration: 330, delay: 120 }); T.add({ targets: r, x: x0 + d * W * .035, duration: 900, delay: 210 }); T.add({ targets: t, x: tx, scale: ts, duration: 220, delay: 140, ease: 'Back.out' });
-    return new Promise(ok => this.time.delayedCall(960, () => { T.add({ targets: q, v: 0, duration: 120, onUpdate: () => b.forEach(z => z.setY(y + z.getData('m') * h / 2 * q.v)), onComplete: () => { mueve.remove(); C.clearMask(true); C.destroy(); b.forEach(z => z.destroy()); ok(); } }); }));
+    return new Promise(ok => this.time.delayedCall(dura, () => { T.add({ targets: q, v: 0, duration: 120, onUpdate: () => b.forEach(z => z.setY(y + z.getData('m') * h / 2 * q.v)), onComplete: () => { mueve.remove(); C.clearMask(true); C.destroy(); b.forEach(z => z.destroy()); ok(); } }); }));
   }
   combo(n, col, lado) {
-    const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? .3 : .24); this.cb?.forEach(o => o.destroy()); const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
-    const a = this.txt(x, y, String(n), u * 11), b = this.txt(x, y + u * 7.4, n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0'); this.cb = [a, b]; if (pal) this.cb.push(this.txt(x, y + u * 11.6, pal, u * 3.4, '#ffffff', '#' + col[1].toString(16).padStart(6, '0')));
-    a.setScale(1.7).setAngle(-6); this.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.destroy()) }); });
+    const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? .3 : .24); this.cb?.forEach(o => { this.tweens.killTweensOf(o); o.setVisible(false); }); const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
+    const a = this.letra(String(n), u * 11, '#fff8d0', '#ffb21e').setPosition(x, y).setVisible(true), b = this.letra(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4).setVisible(true); this.cb = [a, b]; if (pal) this.cb.push(this.letra(pal, u * 3.4, '#ffffff', '#' + col[1].toString(16).padStart(6, '0')).setPosition(x, y + u * 11.6).setVisible(true));
+    a.setScale(1.7).setAngle(-6); this.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
   }
   blanco(ms, c = 0xffffff, a = .9) { const r = this.add.rectangle(0, 0, this.scale.width, this.scale.height, c, a).setOrigin(0); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }
 }
