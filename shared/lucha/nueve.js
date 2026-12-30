@@ -39,15 +39,15 @@ export function nueve(G, cuerpo) {
     },
     // Agarrador grande: lento, largo y pesado. El sabotaje deja los mandos al revés
     polonio: {
-      prov: 1, vida: 1100, anda: 3, atras: 2.4, corre: 7.4, salto: 10.9, avance: 3.6, peso: 1.12, ancho: 26, alto: 96,
+      prov: 1, vida: 1040, anda: 3, atras: 2.4, corre: 7.4, salto: 10.9, avance: 3.6, peso: 1.12, ancho: 26, alto: 96,
       trago: { nombre: 'Cubata', ki: 30, rojo: 1, largo: 1 },
       golpes: {
-        ...cuerpo({ i: 1, d: 108, l: 8 }), ...manos({ i: 1, d: 106, l: 10, ag: 14 }, {
+        ...cuerpo({ i: 1, d: 102, l: 8 }), ...manos({ i: 1, d: 100, l: 10, ag: 14 }, {
           g2: G(7, 4, 12, [0, 58, 24, 70], { clip: 'caderazo', or: 2, d: 56, p: 10, at: 23, cu: 15, em: 2.6, g: 11, peso: 1, mov: [[2, 4.4], [9, 0]] }),
         }),
         e: G(12, 1, 32, null, { clip: 'teclea', or: 5, saca: [12, 22, 32], tiro: { k: 'ventana', en: -1, x: 40, y: 54, vx: 5.3, vy: 0, gr: 0, r: 17, ch: 1, d: 26, p: 7, at: 22, cu: 13, em: 2, g: 7, vida: 110, peso: 1, ef: { reves: 60 } } }),
-        ea: G(9, 4, 26, [0, 80, 10, 100], { clip: 'salsa', or: 5, agarre: 1, cambia: 1, d: 150, p: 14, em: 7.5, vy: 8.6, tumba: 1, peso: 3, mov: [[2, 2.4], [9, 0]] }),
-        eaL: G(9, 5, 26, [0, 160, 10, 100], { clip: 'salsa', or: 5, agarre: 1, cambia: 1, d: 150, p: 14, em: 7.5, vy: 8.6, tumba: 1, peso: 3, mov: [[2, 5], [9, 0]] }),
+        ea: G(9, 4, 26, [0, 80, 10, 100], { clip: 'salsa', or: 5, agarre: 1, cambia: 1, d: 136, p: 14, em: 7.5, vy: 8.6, tumba: 1, peso: 3, mov: [[2, 2.4], [9, 0]] }),
+        eaL: G(9, 5, 26, [0, 160, 10, 100], { clip: 'salsa', or: 5, agarre: 1, cambia: 1, d: 136, p: 14, em: 7.5, vy: 8.6, tumba: 1, peso: 3, mov: [[2, 5], [9, 0]] }),
         eb: G(5, 6, 25, [-16, 62, 20, 140], { clip: 'lanza', or: 5, ch: 1, inv: [0, 8], d: 88, p: 13, at: 44, cu: 18, em: 3.6, vy: 11.6, g: 14, peso: 3 }),
         eA: G(9, 32, 17, null, { clip: 'portatilazo', or: 5, aire: 1, cae: { vx: 2.8, vy: -14, en: 9 }, ch: 1, g: 13, gs: [{ t: 9, a: 32, caja: [-12, 58, -14, 66], d: 86, p: 14, at: 38, cu: 19, em: 4, vy: -14, suelo: 1, peso: 3 }] }),
       },
@@ -68,11 +68,11 @@ export function nueve(G, cuerpo) {
     },
     // Muchos toques y descargas. El selfi para al que no se cubre, pero después se queda mirando la foto
     carreno: {
-      prov: 1, vida: 1060, anda: 3.6, atras: 2.9, corre: 8.6, salto: 11.5, avance: 4.1, peso: 1, ancho: 23, alto: 92,
+      prov: 1, vida: 1130, anda: 3.6, atras: 2.9, corre: 8.6, salto: 11.5, avance: 4.1, peso: 1, ancho: 23, alto: 92,
       trago: { nombre: 'Copa con embudo', ki: 35, rojo: 1, empuja: 1 },
       golpes: {
         ...cuerpo({ d: 106 }), ...manos({ d: 108 }, {
-          g1: G(4, 7, 8, null, { clip: 'pistola', g: 2, peso: 0, gs: [{ t: 4, a: 2, caja: [8, 58, 44, 82], d: 16, p: 4, at: 16, cu: 11, em: 1.2 }, { t: 9, a: 2, caja: [8, 60, 44, 82], d: 18, p: 6, at: 18, cu: 11, em: 2.6 }] }),
+          g1: G(4, 7, 8, null, { clip: 'pistola', g: 2, peso: 0, gs: [{ t: 4, a: 2, caja: [8, 58, 44, 82], d: 20, p: 4, at: 16, cu: 11, em: 1.2 }, { t: 9, a: 2, caja: [8, 60, 44, 82], d: 22, p: 6, at: 18, cu: 11, em: 2.6 }] }),
           g2: G(5, 12, 10, null, { clip: 'pistola', or: 2, g: 3, peso: 0, mov: [[1, 3], [14, 0]], gs: toques([5, 9, 13], [6, 62, 36, 80], { d: 14, p: 4, at: 19, cu: 12, em: 1.2, peso: 0 }, { t: 15, a: 2, caja: [6, 66, 36, 80], d: 18, p: 7, at: 21, cu: 14, em: 3.4, peso: 1 }) }),
         }),
         e: G(15, 3, 34, [6, 250, 0, 140], { clip: 'selfi', or: 5, d: 16, p: 5, at: 20, cu: 20, em: 0.6, g: 12, peso: 0, ef: { para: 40, tipo: 2 } }),
@@ -153,10 +153,10 @@ export function nueve(G, cuerpo) {
     },
     // Baile y movilidad: atrae, hace bailar y bebe andando. Un golpe fuerte le tira la cerveza
     sammy: {
-      prov: 1, vida: 950, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.6, peso: 0.94, ancho: 22, alto: 92, torpe: 'derrama',
+      prov: 1, vida: 1010, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.6, peso: 0.94, ancho: 22, alto: 92, torpe: 'derrama',
       trago: { nombre: 'Cerveza en marcha', ki: 25, rojo: 1, rap: 300 },
       golpes: {
-        ...cuerpo({ d: 98 }), ...manos({ d: 96 }, {
+        ...cuerpo({ d: 104 }), ...manos({ d: 104 }, {
           g1: G(4, 3, 8, [8, 62, 20, 62], { clip: 'pasito', d: 32, p: 7, at: 17, cu: 11, em: 2.6, g: 5, peso: 0, mov: [[1, 2.4], [6, 0]] }),
           g2: G(6, 4, 10, [6, 66, 30, 80], { clip: 'patada', or: 2, d: 46, p: 9, at: 21, cu: 14, em: 3, g: 8, peso: 1, mov: [[1, 3.6], [7, 0]] }),
           g3: G(9, 4, 18, [-10, 78, 40, 116], { clip: 'patadagiro', or: 3, d: 80, p: 13, at: 26, cu: 18, em: 8.8, vy: 5, pared: 1, g: 15, peso: 2, mov: [[3, 4.4], [10, 0]] }),

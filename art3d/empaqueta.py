@@ -1,9 +1,13 @@
 """Recorta los fotogramas, los junta en un atlas WebP y escribe client/src/anim/<id>.js con sus medidas."""
 import json, glob, os, sys, numpy as np; from PIL import Image; import animaciones as A, lucha
-id_, src = sys.argv[1], sys.argv[2]; raiz = __file__.rsplit('/', 2)[0] if '/' in __file__ else '..'
-lucha.instala(id_)
-if os.path.exists(f'{src}/clips.json'):  # clips dibujados (dibujados.py): traen sus propios fotogramas y tramos
-    for c, q in json.load(open(f'{src}/clips.json')).items(): A.CLIPS[c] = (q['n'], *A.CLIPS[c][1:]); A.FASES.pop(c, None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
+id_, src = sys.argv[1], sys.argv[2]; raiz = os.environ.get('SALIDA') or (__file__.rsplit('/', 2)[0] if '/' in __file__ else '..')
+Q = json.load(open(f'{src}/clips.json')) if os.path.exists(f'{src}/clips.json') else {}
+if Q.get('solo'):  # nacido dibujado (encargo.py): todos sus clips vienen de la carpeta, sin figura 3D
+    A.CLIPS.clear(); A.FASES = {}
+    for c, q in Q['clips'].items(): A.CLIPS[c] = (q['n'], q['d'], q['l'], None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
+else: lucha.instala(id_)
+if Q and not Q.get('solo'):  # clips dibujados (dibujados.py): traen sus propios fotogramas y tramos
+    for c, q in Q.items(): A.CLIPS[c] = (q['n'], *A.CLIPS[c][1:]); A.FASES.pop(c, None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
 meta = {}; [meta.update(json.load(open(f))) for f in glob.glob(f'{src}/meta*.json')]
 fr = []
 for c, (n, dur, bucle, _) in A.CLIPS.items():
