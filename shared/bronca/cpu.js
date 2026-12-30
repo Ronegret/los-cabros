@@ -1,12 +1,14 @@
 // Rivales de la máquina en la arena: miran el estado y pulsan los mismos botones que una persona. Nivel 1 a 3.
 import { BTN } from '../config.js';
 import { ESCENARIOS, LUCHADOR, COSAS } from './datos.js';
-import { vivo, borde, cubierto, enActo } from './motor.js';
+import { vivo, borde, cubierto, enActo, amigo } from './motor.js';
 const N = { 1: { ve: 24, cubre: 0.22, combo: 0.35, ataca: 0.4, ritmo: 22 }, 2: { ve: 13, cubre: 0.5, combo: 0.7, ataca: 0.7, ritmo: 11 }, 3: { ve: 7, cubre: 0.75, combo: 0.95, ataca: 0.9, ritmo: 5 } };
 export const mente = (sem = 1) => ({ sem: (sem | 0) || 1, cola: [], ult: 0, esp: 0, vio: '', anda: 0, obj: -1, cam: 0 });
 const azar = m => { m.sem = (Math.imul(m.sem, 1103515245) + 12345) & 0x7fffffff; return m.sem / 0x7fffffff; };
 export function piensa(s, i, m, nivel = 2) {
   const f = s.a[i], L = N[nivel] || N[2], S = ESCENARIOS[s.esc], X = S.x * 100, sal = b => { m.ult = b; return b; };
+  // Con el rival a su merced, casi siempre hace el CABROTITI; en equipo deja que se adelante una persona
+  if (s.fase === 'remate' && !s.acto && s.gana === i) { if (s.ft < 3) m.rem = azar(m) < [0, 0.5, 0.75, 0.9][nivel] ? (s.eqs ? 210 : 90) + Math.floor(azar(m) * 80) : 0; return sal(m.rem && s.ft > m.rem && !(m.ult & BTN.SPEC) ? BTN.SPEC : 0); }
   if (s.fase !== 'lucha' || (s.acto && (s.a.length < 3 || enActo(s, f))) || !vivo(f)) { m.cola.length = 0; return sal(0); }
   if (m.cola.length) { if (['dano', 'vuela', 'mareo', 'cuelga'].includes(f.e)) m.cola.length = 0; else return sal(m.cola.shift()); }
   const toca = (b, n = 3, tras = 1) => { m.cola = [...Array(n - 1).fill(b), ...Array(tras).fill(0)]; return sal(b); }, casa = f.x > 0 ? BTN.L : BTN.R;
@@ -21,7 +23,7 @@ export function piensa(s, i, m, nivel = 2) {
     return sal(casa);
   }
   // A por quién: el más cercano, con preferencia por el que más debe
-  if (--m.cam <= 0 || !s.a[m.obj] || !vivo(s.a[m.obj]) || s.a[m.obj].e === 'baja' || enActo(s, s.a[m.obj])) { let mejor = 1e9; m.obj = -1; m.cam = 50 + Math.floor(azar(m) * 90); for (const r of s.a) if (r !== f && vivo(r) && r.e !== 'baja' && !enActo(s, r)) { const c = Math.abs(r.x - f.x) + Math.abs(r.y - f.y) * 1.4 - r.pc * 6 + azar(m) * 9000; if (c < mejor) { mejor = c; m.obj = r.i; } } }
+  if (--m.cam <= 0 || !s.a[m.obj] || !vivo(s.a[m.obj]) || s.a[m.obj].e === 'baja' || enActo(s, s.a[m.obj])) { let mejor = 1e9; m.obj = -1; m.cam = 50 + Math.floor(azar(m) * 90); for (const r of s.a) if (r.eq !== f.eq && vivo(r) && r.e !== 'baja' && !enActo(s, r)) { const c = Math.abs(r.x - f.x) + Math.abs(r.y - f.y) * 1.4 - r.pc * 6 + azar(m) * 9000; if (c < mejor) { mejor = c; m.obj = r.i; } } }
   const r = s.a[m.obj]; if (!r) return sal(0);
   const dx = r.x - f.x, d = Math.abs(dx) / 100, dy = (r.y - f.y) / 100, hacia = dx > 0 ? BTN.R : BTN.L, fuera = hacia ^ 3;
   if (f.e === 'golpe') {
@@ -36,7 +38,7 @@ export function piensa(s, i, m, nivel = 2) {
     return sal(0);
   }
   // Defensa: lee al que esté pegando cerca, aunque no sea su objetivo
-  const malo = s.a.find(q => q !== f && q.e === 'golpe' && !['burla', 'trago'].includes(q.m) && Math.abs(q.x - f.x) < 11000 && Math.abs(q.y - f.y) < 9000 && (f.x - q.x) * q.f > -1500), tiro = s.pr.some(p => p.p !== i && p.on && Math.abs(p.x - f.x) < 13000 && Math.abs(p.y - f.y) < 9000 && (f.x - p.x) * p.vx > 0);
+  const malo = s.a.find(q => q.eq !== f.eq && q.e === 'golpe' && !['burla', 'trago'].includes(q.m) && Math.abs(q.x - f.x) < 11000 && Math.abs(q.y - f.y) < 9000 && (f.x - q.x) * q.f > -1500), tiro = s.pr.some(p => p.p !== i && !amigo(s.a[p.p], f) && p.on && Math.abs(p.x - f.x) < 13000 && Math.abs(p.y - f.y) < 9000 && (f.x - p.x) * p.vx > 0);
   const firma = malo ? malo.i + malo.m : tiro ? 'tiro' : s.pausa ? 'super' : ''; if (firma !== m.vio) { m.vio = firma; m.cub = firma && azar(m) < L.cubre; m.desde = s.n; m.como = azar(m); }
   if (firma && m.cub && s.n - m.desde > L.ve / 2 && f.g) return m.como < 0.25 ? toca((azar(m) < 0.5 ? hacia : fuera) | BTN.DASH, 2) : sal(BTN.DASH);
   // Rival volando o por encima: a rematar
