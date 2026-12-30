@@ -23,7 +23,7 @@ export class LuchaSim {
     if (!this.s) { if (this.orden.length < 2) return; this.empieza(); } const s = this.s, n = s.n + 1;
     const b = [0, 1].map(i => { const v = this.cola[i].get(n); this.cola[i].delete(n); return v === undefined ? this.ult[i] : (this.ult[i] = v); });
     paso(s, b[0], b[1]); this.sale.push(b[0], b[1]);
-    for (const i of [0, 1]) if (this.players.get(this.orden[i])?.bot) this.cola[i].set(s.n + ADELANTO, piensa(s, i, this.m[i], this.nivel));
+    for (const i of [0, 1]) if (this.players.get(this.orden[i])?.bot) this.cola[i].set(s.n + ADELANTO, this.guia ? this.guia.boton(s, i) : piensa(s, i, this.m[i], this.nivel)); if (this.guia?.tras(s)) this.pide = true; // en el entrenamiento manda la lección
     if (s.fase === 'fin' && s.ft > 230) this.done = true;
   }
   // Lo que se manda a todos: tics confirmados, los que ya se conocen por delante y el margen con que llega cada jugador
@@ -50,6 +50,8 @@ export class Sesion {
   cerca(base, n) { const u = this.ultB?.get(base); return u !== undefined && Math.abs(u - n) <= 3; }
   llega(m, yo) {
     if (!m) return; this.lado = m.o.indexOf(yo);
+    // Un estado entero sustituye a los tics que lo acompañan: antes se recorren, para no perder lo que ha pasado en ellos
+    if (m.e && this.conf && m.n <= this.conf.n + 1) for (let k = 0; k < m.i.length / 2; k++) { if (m.n + k <= this.conf.n) continue; const ev = []; paso(this.conf, m.i[k * 2], m.i[k * 2 + 1], ev); this.avisa(ev, m.n + k, true); }
     if (m.e) { this.conf = copia(m.e); if (!this.s || Math.abs(this.s.n - m.e.n) > LEJOS * 2) { this.s = copia(m.e); this.vistos.clear(); this.ultB = null; } this.sucia = true; }
     if (!this.conf) { this.manda('E'); return; }
     const c = this.conf; for (let k = 0; k < m.i.length / 2; k++) { const n = m.n + k; if (n <= c.n) continue; if (n > c.n + 1) { this.manda('E'); return; } const b = [m.i[k * 2], m.i[k * 2 + 1]]; if (!this.sucia && n <= this.s.n && (this.usado(0, n) !== b[0] || this.usado(1, n) !== b[1])) this.sucia = true; this.ultSuyo = b; const ev = []; paso(c, b[0], b[1], ev); this.avisa(ev, n, true); }

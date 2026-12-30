@@ -11,12 +11,14 @@ import { ANIM } from './anim.js';
 import { Vista } from './vista.js';
 import { cuentaAtras, cabrotiti } from './cabrotiti.js';
 import { Extras, TIROS, TRAGOS, REMATES, AVISA } from './nueve/index.js';
+import { Sonido, COSA } from './sonido.js';
+import { Escuela } from './escuela.js';
 import { Bar, ANCHO, preload as cargaBar } from './bar.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
 const nombre = c => CHARACTERS.find(q => q.id === c).name;
-const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30], patito: ['tono_patito', 36], coche: ['tono_cochecito', 30], bloques: ['tono_bloques', 28], ...TIROS };
+export const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30], patito: ['tono_patito', 36], coche: ['tono_cochecito', 30], bloques: ['tono_bloques', 28], ...TIROS };
 const VINO = [0x7c1638, 0xb3284f, 0xff9db4], CERVEZA = [0xe88c14, 0xffcd46, 0xfffaeb], MADERA = [0xa8662c, 0xe0a050, 0xffe6b8];
 const COLOR = { vino: VINO, botella: VINO, barril: CERVEZA }, SUENA = { platano: 'bounce', bocata: 'bounce', patito: 'bounce', bloques: 'block', botella: 'block', jamon: 'slam' }, MANOS = { barril: 1, vino: 1, sorpresa: 1, taburete: 1 };
 // Rastro de tinta de cada golpe con peso: giro, largo, alto sobre los pies y avance
@@ -35,13 +37,13 @@ export class LuchaScene extends Phaser.Scene {
   }
   create() {
     for (const id in ANIM) this.textures.get(`r_${id}`).lucha = 1;
-    this.bar = new Bar(this);
+    this.bar = new Bar(this); this.son = new Sonido();
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: new Map(), nube: null, noche: null, tose: false });
     this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play('duelo'); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
     // Si cambia el tamaño o la nitidez del lienzo, se reencuadra antes de pintar: sin salto
     const encuadra = () => { if (this.dead || !this.v.length || !this.ses?.s) return; this.cam.z = 0; this.camara(this.ses.s, 0); }; this.scale.on('resize', encuadra);
-    this.events.once('shutdown', () => { this.scale.off('resize', encuadra); this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
+    this.events.once('shutdown', () => { this.scale.off('resize', encuadra); this.son.fin(); this.escuela?.fin(); this.escuela = null; this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
   }
   // La primera vez que se dibuja algo, la tarjeta gráfica se para: mejor durante la presentación que en mitad del primer súper
   calienta() {
@@ -53,7 +55,7 @@ export class LuchaScene extends Phaser.Scene {
   llega(m) { // ha llegado algo del servidor: si ha obligado a rebobinar, los muñecos se deslizan hasta su sitio
     const S = this.ses; S.llega(m, this.pid); this.orden = m.o; if (!this.lista || !S.s) return; if (!this.v.length) this.monta(); this.v.forEach((v, i) => v.toma(S.s.a[i], true));
   }
-  monta() { this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); this.X.colores(this.ses.s.a[0].c); if (this.ses.s.a.some(f => f.c === 'tono')) this.X.creaNiebla(); this.extra = new Extras(this); }
+  monta() { this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); this.X.colores(this.ses.s.a[0].c); if (this.ses.s.a.some(f => f.c === 'tono')) this.X.creaNiebla(); this.extra = new Extras(this); if (this.net.escuela && !this.escuela) this.escuela = new Escuela(this); }
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta();
     this.acc = Math.min(0.1, this.acc + ms / 1000);
@@ -62,7 +64,7 @@ export class LuchaScene extends Phaser.Scene {
       this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.tic(b)) { this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
     }
     const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => v.dibuja(s, s.a[i], s.a[1 - i], k, dt)); if (this.v[0].im.depth) this.capas(s);
-    this.extra?.paso(s); this.remate(s); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
+    this.extra?.paso(s); this.remate(s); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); this.son.paso(s, dt, this.bar.animo, this.cine && !this.cine.ya, this.ui.paused); this.escuela?.paso(s); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
   }
   // El que pega va delante
   capas(s) { const q = s.a.findIndex(f => f.e === 'golpe'); if (q >= 0) this.v.forEach((v, i) => v.im.setDepth(i === q ? 20.5 : 20)); }
@@ -82,9 +84,9 @@ export class LuchaScene extends Phaser.Scene {
   // ---------- Sucesos ----------
   suceso(e, firme) {
     if (!this.lista || !this.v.length || this.dead) return; const s = this.ses.s, X = this.X, v = this.v[e.p], x = e.x / 100, y = -(e.y || 0) / 100, col = v ? PODERES[v.id].c : 0, yo = e.p === this.ses.lado;
-    if (this.extra?.suceso(e, v, x, y)) return;
+    this.escuela?.suceso(e); if (this.extra?.suceso(e, v, x, y)) return;
     switch (e.t) {
-      case 'ronda': this.ui.big(e.x ? 'ÚLTIMA RONDA' : `RONDA ${e.n}`, 1100); sfx('ui'); X.combo0(); break;
+      case 'ronda': this.ui.big(e.x ? 'ÚLTIMA RONDA' : `RONDA ${e.n}`, 1100); sfx('campana', e.x ? 0.85 : 1, 0.6); X.combo0(); break;
       case 'ya': this.ui.big('¡A PELEAR!', 800); sfx('check'); break;
       case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs.length) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, 0.45); break; }
       case 'da': this.impacto(e, x, y); break;
@@ -92,8 +94,8 @@ export class LuchaScene extends Phaser.Scene {
       case 'rota': X.golpe(x, y, 1, 2, [0x1c4bff, 0x8fdcff, 0xffffff]); this.rotulo(x, y - 60, '¡GUARDIA ROTA!', '#8fdcff'); sfx('crash'); break;
       case 'aguanta': X.onda(x, y, 60, 220, 1, col); this.rotulo(x, y - 60, '¡NI SE INMUTA!', '#ffe08a'); sfx('block', 0.7); break;
       case 'contra': this.rotulo(v.x, v.y - 118, '¡CONTRA!', '#8dff7a'); X.destello(v.x, v.y - 60, 200, col); sfx('parry'); break;
-      case 'quita': X.golpe(x, y, 1, 1, col); X.onda(x, y, 190, 320, 1, [0xffffff, col[1], col[2]]); X.grieta(x, 0, 150, col); this.rotulo(x, y - 74, '¡QUITA!', '#ffe23a'); sfx('boom', 1.2, 0.8); sfx('parry', 0.8); this.sacude(9); this.golpeZ = 0.05; break;
-      case 'parada': X.destello(x, y, 90, [0x1c4bff, 0x8fdcff, 0xffffff]); X.estrella(x, y, 38, [0x1c4bff, 0x8fdcff, 0xffffff]); this.rotulo(x, y - 64, '¡PARADA!', '#8fdcff'); v.luz = 0.05; sfx('parry', 1.15); this.sacude(4); if (yo) vibra(30, 0.4); break;
+      case 'quita': X.golpe(x, y, 1, 1, col); X.onda(x, y, 190, 320, 1, [0xffffff, col[1], col[2]]); X.grieta(x, 0, 150, col); this.rotulo(x, y - 74, '¡QUITA!', '#ffe23a'); sfx('boom', 1.2, 0.8); sfx('parry', 0.8); this.son.grita(0.5); this.sacude(9); this.golpeZ = 0.05; break;
+      case 'parada': X.destello(x, y, 90, [0x1c4bff, 0x8fdcff, 0xffffff]); X.estrella(x, y, 38, [0x1c4bff, 0x8fdcff, 0xffffff]); this.rotulo(x, y - 64, '¡PARADA!', '#8fdcff'); v.luz = 0.05; sfx('parry', 1.15); this.son.grita(0.5); this.sacude(4); if (yo) vibra(30, 0.4); break;
       case 'engancha': X.humo(x, -4, 30, 0xe8d8cc); X.destello(v.x, v.y - 50, 110, col); this.rotulo(v.x, v.y - 112, '¡SIGUE!', '#8dff7a'); sfx('dash', 1.25); break;
       case 'empuja': X.onda(x, y, 90, 260, 1.4, [0x1c4bff, 0x8fdcff, 0xffffff]); sfx('parry', 0.8); break;
       case 'suelta': X.onda(x, y, 60, 220, 1, [0xff9a2e, 0xffe08a, 0xffffff]); this.rotulo(x, y - 60, '¡SUELTA!', '#fff6e0'); sfx('block'); break;
@@ -106,7 +108,7 @@ export class LuchaScene extends Phaser.Scene {
       case 'rebota': X.grieta(x, 0, 170, PODERES[this.v[1 - e.p].id].c); sfx('slam'); this.sacude(9); this.golpeZ = 0.05; break;
       case 'muro': X.onda(x, y, 110, 260, 1.7, PODERES[this.v[1 - e.p].id].c); X.explota(x, y, 46, PODERES[this.v[1 - e.p].id].c); sfx('slam', 0.9); this.sacude(10); break;
       case 'tira': if (e.k === 'humo') { X.calada(v, 5); sfx('beam', 0.6, 0.5); break; } sfx('throw'); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
-      case 'clava': X.humo(x, -4, 26, 0xe8d8cc); sfx('slam', 1.4, 0.45); break;
+      case 'clava': X.humo(x, -4, 26, 0xe8d8cc); sfx(v?.id === 'rodrigo' ? 'metal' : 'slam', 1.25, 0.4); break;
       case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.5); break;
       case 'choque': X.golpe(x, y, 1, 2, [0xff9a2e, 0xffe08a, 0xffffff]); sfx('crash'); break;
       case 'trago': if (v.id === 'luis') break; X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', tono: '¡JUGUETES DOBLES!', ...TRAGOS }[v.id], hex(col[1])); sfx('drink'); break;
@@ -117,14 +119,14 @@ export class LuchaScene extends Phaser.Scene {
       case 'tiempo': this.ui.big('¡TIEMPO!', 1300); sfx('down'); break;
       case 'ko': this.ko(this.v[e.p]); break;
       case 'perfecto': this.time.delayedCall(1300, () => !this.dead && this.ui.big('¡SIN DESPEINARSE!', 1300)); break;
-      case 'gana': this.ui.big(`GANA ${nombre(v.id).toUpperCase()}`, 1500); X.destello(v.x, v.y - 60, 200, col); this.fin = { v, t: 0, k: this.fin?.k || 0, dura: 2.2, z: 0.35 }; sfx('win'); break;
+      case 'gana': this.ui.big(`GANA ${nombre(v.id).toUpperCase()}`, 1500); X.destello(v.x, v.y - 60, 200, col); this.fin = { v, t: 0, k: this.fin?.k || 0, dura: 2.2, z: 0.35 }; sfx('win'); this.son.aplaude(); break;
       case 'cosa': sfx('flash', 1.3, 0.5); break;
-      case 'bota': X.humo(x, y - 4, 22, 0xe8d8cc); sfx(SUENA[e.k] || 'slam', az(1.2, 1.4), 0.4); break;
+      case 'bota': X.humo(x, y - 4, 22, 0xe8d8cc); sfx(SUENA[e.k] || 'slam', az(1.2, 1.4), 0.3); sfx(COSA[e.k] === 'cristal' || COSA[e.k] === 'resbala' ? 'madera' : COSA[e.k] || 'madera', az(1.25, 1.4), 0.3); break;
       case 'pisa': X.golpe(x, -10, 1, 1, [0xe8322c, 0xffd21f, 0xffffff]); this.rotulo(x, -78, '¡AY, LA PIEZA!', '#ffe23a'); sfx('crash', 1.4); for (let i = 0; i < 3; i++) X.trozo('tono_bloques', x, -16, 16); break;
       case 'coge': sfx('weapon', 1.1, 0.6); X.destello(v.x + v.face * 20, v.y - 40, 60, col); break;
       case 'lanza': sfx('throw', e.k && MANOS[e.k] ? 0.8 : 1.05); break;
       case 'devuelve': X.golpe(x, y, v.face, 1, col); this.rotulo(x, y - 60, '¡DEVUELTO!', '#8dff7a'); sfx('parry', 1.1); this.sacude(4); break;
-      case 'resbala': this.rotulo(x, y - 70, '¡RESBALÓN!', '#ffe23a'); sfx('bounce', 1.4); break;
+      case 'resbala': this.rotulo(x, y - 70, '¡RESBALÓN!', '#ffe23a'); sfx('resbala', az(0.95, 1.1), 0.6); this.son.grita(0.55); break;
       case 'rompe': this.rompeCosa(e.k, x, y); break;
       case 'premio': X.destello(v.x, v.y - 60, 170, e.k === 'ki' ? [0x1c4bff, 0x8fdcff, 0xffffff] : [0x1f9a3a, 0x8dff7a, 0xffffff]); this.rotulo(v.x, v.y - 116, e.k === 'ki' ? '¡MÁS ENERGÍA!' : '¡MÁS VIDA!', e.k === 'ki' ? '#8fdcff' : '#8dff7a'); sfx('eat'); break;
       case 'tarde': this.ui.big('SE TE CALENTÓ LA CERVEZA', 1500); sfx('down'); break;
@@ -135,7 +137,7 @@ export class LuchaScene extends Phaser.Scene {
   impacto(e, x, y) {
     const X = this.X, r = this.v[e.q], v = this.v[e.p], f = e.f, col = PODERES[v.id].c, n = Math.min(3, e.u ? 3 : e.g); if (n > 1) r.luz = 0.045 + n * 0.012; r.bajo = -y < 42; r.sq = -0.05; X.e = col;
     this.chispa(x, y, f, n, col); this.bar.sacude([0.08, 0.2, 0.5, 0.9][n], x);
-    sfx('hit', az(0.92, 1.1) - n * 0.09); if (n > 1) sfx('slam', az(1.05, 1.2), 0.55); if (n > 2) sfx('boom', 1.15, 0.6);
+    this.son.golpe(this.ses.s, e, n);
     this.sacude(1.5 + n * 3.2); this.golpeZ = Math.max(this.golpeZ, n * 0.017); if (e.c) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.v) this.rotulo(x, y - 64, e.v === 1 ? '¡POR ABAJO!' : '¡POR ARRIBA!', '#8fdcff'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.l) this.rotulo(x, y - 70, '¡ARRIBA!', '#8dff7a');
     if (e.n > 1) X.ui.combo(e.n, col, e.p ? -1 : 1); if (e.q === this.ses.lado) vibra(25 + n * 20, 0.3 + n * 0.2); else if (e.p === this.ses.lado) vibra(10 + n * 8, 0.15 + n * 0.1);
   }
@@ -220,7 +222,7 @@ export class LuchaScene extends Phaser.Scene {
     if (!coger) this.letras.get(`${tecla('golpe')}: COGER#ffe23a`)?.setVisible(false);
   }
   rompeCosa(k, x, y) {
-    const X = this.X, col = COLOR[k] || MADERA; X.estrella(x, y, 60, col); if (COLOR[k]) X.salpica(x, y, 1, k === 'botella' ? 60 : 95, col); sfx('crash', az(0.95, 1.1), 0.8); if (k === 'barril') sfx('boom', 1.2, 0.5); this.sacude(k === 'botella' ? 3 : 7); this.bar.sacude(0.3, x);
+    const X = this.X, col = COLOR[k] || MADERA; X.estrella(x, y, 60, col); if (COLOR[k]) X.salpica(x, y, 1, k === 'botella' ? 60 : 95, col); sfx(COSA[k] || 'madera', az(0.94, 1.06), 0.75); if (k === 'barril' || k === 'vino') sfx('madera', az(0.9, 1), 0.55); this.sacude(k === 'botella' ? 3 : 7); this.bar.sacude(0.3, x);
     if (k === 'botella' || k === 'jamon') return; const n = k === 'barril' ? 5 : 4;
     for (let i = 0; i < n; i++) { const o = X.obj('cosa_tabla', x, y, 11), vx = az(-170, 170), vy = az(-330, -160), g = az(-12, 12); X.cuenta(760, q => { const t = q * 0.76; o.setPosition(x + vx * t, Math.min(-5, y + vy * t + 520 * t * t)).setRotation(g * Math.min(t, 0.55)).setAlpha(q > 0.75 ? (1 - q) * 4 : 1); }).then(() => o.destroy()); }
   }

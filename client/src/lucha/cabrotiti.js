@@ -52,7 +52,7 @@ export class Cabrotiti {
   // ---------- Remates ----------
   async remate(a, b) {
     const X = this.X; this.para = false; this.jarra?.fin(); X.colores(a.id); X.e = X.s; a.suelto = b.suelto = true; a.y = b.y = 0; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; this.k0 = b.k; this.a = a; this.b = b;
-    X.ui.blanco(150, 0xffffff, 0.8); this.o.son('hyper'); this.o.anima(9); this.cartel(TITULO[a.id] || 'CABROTITI', 1000, 0.29, 9); await (REMATES[a.id] ? REMATES[a.id].remate(this, X, a, b) : this[a.id] ? this[a.id](a, b) : this.rodrigo(a, b)); X.e = X.c; this.fin = true;
+    X.ui.blanco(150, 0xffffff, 0.8); this.o.son('hyper'); this.o.son('uh'); this.o.anima(9); this.cartel(TITULO[a.id] || 'CABROTITI', 1000, 0.29, 9); await (REMATES[a.id] ? REMATES[a.id].remate(this, X, a, b) : this[a.id] ? this[a.id](a, b) : this.rodrigo(a, b)); X.e = X.c; this.fin = true;
   }
   // La última ronda: gancho al techo, barril abajo, espera con la lata en la mano y el rival cae de cabeza dentro
   async rodrigo(a, b) {

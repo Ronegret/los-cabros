@@ -4,13 +4,13 @@ import { LISTOS } from '../../../shared/lucha/golpes.js';
 import { assets } from '../assets.js';
 
 import { FRASES } from './nueve/index.js';
-const FRASE = { ...FRASES, rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], tono: ['Humo, juguetes y mucha calma', '#12A5A0'] }, NIVEL = ['Fácil', 'Normal', 'Difícil'];
+const FRASE = { ...FRASES, rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], tono: ['Humo, juguetes y mucha calma', '#12A5A0'] }, NIVEL = ['Aprender', 'Fácil', 'Normal', 'Difícil'];
 let nivel = 1, resto = -1;
 export function entrada(ui, act) {
   ui.game(false); ui.layer(); ui.view = 'title';
   ui.scr.innerHTML = `<main class="eligeduelo" style="--bar:url(${new URL(assets.url('lucha/bar/fondo.webp'), document.baseURI)})"><h1><img src="${window.__ARCHIVOS__?.['portada/logo.webp'] ?? 'portada/logo.webp'}" alt="Los Cabros"></h1><h2 class="cx">Elige a tu cabro</h2>
     <div class="dos">${Object.keys(LISTOS).map(id => `<button data-c="${id}" style="--c:${FRASE[id][1]}"><img src="${assets.url(`lucha/cara/${id}.webp`)}" alt=""><b class="cx">${CHARACTERS.find(c => c.id === id).name}</b><span>${FRASE[id][0]}</span></button>`).join('')}</div>
-    <div class="nivel" role="radiogroup" aria-label="Dificultad">${NIVEL.map((n, i) => `<button class="btn${i + 1 === nivel ? ' pri' : ''}" role="radio" aria-checked="${i + 1 === nivel}" data-n="${i + 1}">${n}</button>`).join('')}</div></main>`;
+    <div class="nivel" role="radiogroup" aria-label="Dificultad">${NIVEL.map((n, i) => `<button class="btn${i === nivel ? ' pri' : ''}" role="radio" aria-checked="${i === nivel}" data-n="${i}">${n}</button>`).join('')}</div></main>`;
   ui.scr.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { nivel = +b.dataset.n; ui.scr.querySelectorAll('[data-n]').forEach(q => { q.classList.toggle('pri', q === b); q.setAttribute('aria-checked', q === b); }); }));
   ui.scr.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { if (performance.now() - resto < 600) return; resto = performance.now(); act(CHARACTERS.findIndex(c => c.id === b.dataset.c), nivel); }));
 }
