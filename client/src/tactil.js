@@ -18,7 +18,7 @@ const FIJO = { salto: BTN.JUMP, golpe: BTN.ATK, poder: BTN.SPEC, esquiva: BTN.DA
 // input.solo = ['golpe', 'salto'] deja a la vista solo esos (las pruebas de la fiesta); null, los de siempre.
 // Los modos nuevos usan los mandos fáciles: tres botones y el Especial cambia de cara según lo que toque
 const CARA = { poder: ['poder', 'Especial'], super: ['super', 'Súper'], trago: ['trago', 'Trago'], remate: ['super', 'Cabrotiti'], cae: ['salto', 'Sálvate'] }, ahora = () => performance.now(), facil = () => !!input.sinColega;
-const PISTAS = ['Palanca abajo: te cubres', 'Mantén Golpe: golpe único', 'Dos empujones de palanca: esquivar'];
+const PISTAS = ['Palanca abajo: te cubres', 'Mantén Golpe para el golpe fuerte', 'Dos empujones de palanca: esquivar'];
 export const htmlTactil = () => `<div class="tactil" aria-hidden="true"><p class="pista"></p><div id="palanca"><i></i></div>${BOTON.map(([k, n]) => `<div class="tb b-${k}" data-tb="${k}">${DIBU[k]}<span>${n}</span></div>`).join('')}</div>`;
 
 export function setupTactil(capa) {
