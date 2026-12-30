@@ -1,0 +1,15 @@
+services:
+  - type: web
+    runtime: node
+    name: los-cabros
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /salud
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SAVE_SECRET
+        generateValue: true

@@ -1,0 +1,209 @@
+import { TICK, SNAP_EVERY, MAX_PLAYERS, CHARACTERS, WEAPONS, STARTERS, UNLOCKS } from './config.js';
+import { LEVELS, levelIndex } from './levels.js';
+import { newStats } from './sim.js';
+import { MODES } from './modes.js';
+
+const GRACE = 45 * TICK; // tiempo para reconectar antes de perder el sitio
+const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
+
+// Sala transport-agnóstica: el servidor la usa con Socket.io y el modo solitario la ejecuta en el propio navegador.
+// send(memberId, evento, datos) entrega; store.save(code|null, data) guarda y devuelve el código de partida.
+export class Room {
+  constructor(code, send, store) {
+    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'arena', botLevel: 2, wins: {} });
+    this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {} };
+  }
+  get size() { return this.members.length; }
+  member(id) { return this.members.find(m => m.id === id); }
+  get humans() { return this.members.filter(m => !m.bot); }
+  // Personajes disponibles: todos en pelea; en la aventura, los iniciales y los ganados
+  chars() { return CHARACTERS.map((_, i) => i).filter(i => this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
+  freeChar() { const used = this.members.map(m => m.ch); return this.chars().find(i => !used.includes(i)); }
+  broadcast(ev, data) { for (const m of this.members) if (m.on && !m.bot) this.send(m.id, ev, data); }
+
+  join(id, name, token) {
+    if (this.size >= MAX_PLAYERS) {
+      const b = this.members.findIndex(m => m.bot); // una persona tiene prioridad sobre la máquina
+      if (b < 0) return { error: 'La sala está llena (máximo 5).' };
+      this.sim?.removePlayer(this.members[b].pid); this.members.splice(b, 1);
+    }
+    const ch = this.freeChar();
+    const m = { id, pid: this.nextPid++, name: clean(name, 14) || CHARACTERS[ch].name, token, ch, on: true, left: 0 };
+    this.members.push(m);
+    this.host ??= m.pid;
+    if (this.sim) this.sim.addPlayer(m.pid, ch);
+    this.sync();
+    if (this.sim) this.send(id, 'level', { id: this.levelId, state: this.state, mode: this.mode });
+    return { code: this.code, pid: m.pid, token };
+  }
+  rejoin(id, token) {
+    const m = this.members.find(q => !q.bot && q.token === token);
+    if (!m) return { error: 'Esa sala ya no te guarda el sitio.' };
+    m.id = id; m.on = true; m.left = 0;
+    const p = this.sim?.players.get(m.pid);
+    if (p) { p.ack = 0; p.queue.length = 0; }
+    this.sync();
+    if (this.sim) this.send(id, 'level', { id: this.levelId, state: this.state, mode: this.mode });
+    if (this.result) this.send(id, 'result', this.result);
+    return { code: this.code, pid: m.pid, token };
+  }
+  drop(id) { const m = this.member(id); if (m) { m.on = false; m.left = this.ticks; this.sync(); } }
+  leave(id) {
+    const i = this.members.findIndex(m => m.id === id);
+    if (i < 0) return;
+    const [m] = this.members.splice(i, 1);
+    this.sim?.removePlayer(m.pid);
+    if (this.host === m.pid) {
+      this.host = (this.humans.find(q => q.on) || this.humans[0])?.pid ?? null;
+      this.saveCode = null; // el código de guardado es del Host que se va: el nuevo creará el suyo
+    }
+    if (!this.humans.length) this.members.length = 0;
+    this.sync();
+  }
+
+  sync() {
+    this.broadcast('room', {
+      code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: this.chars(), botLevel: this.botLevel, wins: this.wins,
+      members: this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, on: m.on, bot: !!m.bot })),
+    });
+  }
+
+  // Punto único de entrada de mensajes del cliente. Todo lo que solo puede hacer el Host se comprueba aquí.
+  async handle(id, ev, data) {
+    const m = this.member(id);
+    if (!m) return { error: 'No estás en la sala.' };
+    const isHost = m.pid === this.host;
+    switch (ev) {
+      case 'in': this.sim?.input(m.pid, data); return;
+      case 'char': {
+        const ch = Number(typeof data === 'object' && data ? data.ch : data);
+        let who = m;
+        if (typeof data === 'object' && data?.pid) { who = this.members.find(q => q.bot && q.pid === data.pid); if (!isHost || !who) return { error: 'Solo el Host elige por la máquina.' }; }
+        if (this.state !== 'lobby' || !Number.isInteger(ch) || !CHARACTERS[ch]) return { error: 'Personaje no válido.' };
+        if (!this.chars().includes(ch)) return { error: 'Ese personaje aún no está desbloqueado.' };
+        const taken = this.members.find(q => q !== who && q.ch === ch);
+        if (taken?.bot && !who.bot) taken.ch = who.ch; // la máquina cede el sitio
+        else if (taken) return { error: 'Ese personaje ya está cogido.' };
+        who.ch = ch; this.sync(); return { ok: true };
+      }
+      case 'say': {
+        if (this.ticks - (m.said ?? -999) < 90 || !this.sim) return;
+        m.said = this.ticks;
+        const l = CHARACTERS[m.ch].lines; this.sim.ev('say', { p: m.pid, s: l[Math.floor(Math.random() * l.length)] }); return;
+      }
+      case 'start': {
+        if (!isHost) return { error: 'Solo el Host puede empezar.' };
+        if (this.state === 'playing') return { error: 'Ya hay una partida en marcha.' };
+        const M = MODES[this.mode], id = String(data ?? '');
+        if (!M.stages.some(q => q.id === id)) return { error: 'Ese escenario no existe.' };
+        if (M.versus && this.size < 2) return { error: 'Hace falta al menos un rival. Invita a alguien o añade a la máquina.' };
+        if (!M.versus && levelIndex(id) > this.progress.unlocked) return { error: 'Ese nivel sigue bloqueado.' };
+        this.start(id); return { ok: true };
+      }
+      case 'mode': {
+        if (!isHost) return { error: 'Solo el Host cambia el modo.' };
+        if (this.state !== 'lobby' || !Object.hasOwn(MODES, data)) return { error: 'Modo no válido.' };
+        this.mode = data;
+        if (!MODES[data].versus) this.members = this.members.filter(q => !q.bot);
+        for (const q of this.members) if (!this.chars().includes(q.ch)) { q.ch = -1; q.ch = this.freeChar(); }
+        this.sync(); return { ok: true };
+      }
+      case 'bot': { // añade, quita o cambia la dificultad de los rivales de la máquina
+        if (!isHost) return { error: 'Solo el Host añade rivales.' };
+        if (this.state !== 'lobby' || !MODES[this.mode].versus) return { error: 'Ahora no se puede.' };
+        if (data?.level) this.botLevel = Math.max(1, Math.min(3, Math.floor(Number(data.level)) || 2));
+        else if (data?.del) this.members = this.members.filter(q => !(q.bot && q.pid === data.del));
+        else {
+          if (this.size >= MAX_PLAYERS) return { error: 'Ya sois cinco.' };
+          const used = this.members.map(q => q.ch), free = this.chars().filter(c => !used.includes(c)), ch = free[Math.floor(Math.random() * free.length)], pid = this.nextPid++;
+          this.members.push({ id: `cpu${pid}`, pid, name: CHARACTERS[ch].name, ch, bot: true, on: true, left: 0 });
+        }
+        this.sync(); return { ok: true };
+      }
+      case 'lobby':
+        if (!isHost) return { error: 'Solo el Host puede volver al mapa.' };
+        this.sim = null; this.state = 'lobby'; this.levelId = null; this.result = null; this.sync(); return { ok: true };
+      case 'save': return this.save(isHost);
+      default: return;
+    }
+  }
+
+  start(id) {
+    const M = MODES[this.mode];
+    this.levelId = id; this.state = 'playing'; this.result = null;
+    this.sim = M.make(id, M.versus ? {} : { weapons: this.progress.weapons });
+    for (const m of this.members) this.sim.addPlayer(m.pid, m.ch);
+    // La vida de los enemigos depende de cuántos sois
+    if (!M.versus) for (const e of this.sim.enemies.splice(0)) this.sim.spawn(e.k, e.x, e.y);
+    this.sync(); this.broadcast('level', { id: this.levelId, state: this.state, mode: this.mode });
+  }
+  think() {
+    const M = MODES[this.mode];
+    for (const m of this.members) if (m.bot) { const p = this.sim.players.get(m.pid); if (p) { m.seq = (m.seq || 0) + 1; const [b, w] = M.think(this.sim, p, this.botLevel); this.sim.input(m.pid, [[Math.max(m.seq, p.ack + 1), b, w]]); } }
+  }
+
+  async save(isHost) {
+    if (!isHost) return { error: 'Solo el Host puede guardar la partida.' };
+    try {
+      const now = new Date().toISOString();
+      const data = { v: 1, savedAt: now, progress: this.progress, team: this.members.map(m => ({ name: m.name, ch: m.ch })) }, code = await this.store.save(this.saveCode, data);
+      this.saveCode = code; this.savedAt = now; this.dirty = false; this.sync();
+      return { ok: true, saveCode: code, copia: this.store.seal?.(code, data), savedAt: now, next: LEVELS[Math.min(this.progress.unlocked, LEVELS.length - 1)].id };
+    } catch (e) { console.error('Error al guardar', e); return { error: 'No se ha podido guardar. Inténtalo otra vez.' }; }
+  }
+  restore(code, data) {
+    const p = data?.progress || {}, n = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+    this.progress.unlocked = n(p.unlocked, LEVELS.length - 1);
+    this.progress.weapons = [...new Set([0, 1, ...(Array.isArray(p.weapons) ? p.weapons : [])])].filter(w => WEAPONS[w]);
+    for (const k in this.progress.totals) this.progress.totals[k] = n(p.totals?.[k], 1e9);
+    this.progress.clears = Object.fromEntries(LEVELS.filter(l => p.clears?.[l.id]).map(l => [l.id, n(p.clears[l.id], 1e6)]));
+    this.saveCode = code; this.savedAt = data.savedAt || null;
+  }
+
+  tick() {
+    this.ticks++;
+    for (const m of [...this.members]) if (!m.on && this.ticks - m.left > GRACE) this.leave(m.id);
+    if (this.state !== 'playing' || !this.humans.some(m => m.on)) return;
+    this.think();
+    this.sim.step();
+    if (this.ticks % SNAP_EVERY === 0) this.broadcast('s', this.sim.snapshot());
+    if (this.sim.done) this.finish();
+  }
+
+  finishVersus() {
+    const r = this.sim.result(), row = m => r.rows.find(q => q.pid === m.pid) || newStats();
+    const rows = this.members.map(m => ({ ...newStats(), ...row(m), pid: m.pid, name: m.name, ch: m.ch, bot: !!m.bot })).sort((a, b) => (b.pid === r.winner) - (a.pid === r.winner) || (a.pos ?? 9) - (b.pos ?? 9) || (b.wins ?? 0) - (a.wins ?? 0));
+    if (r.winner) this.wins[r.winner] = (this.wins[r.winner] || 0) + 1;
+    this.state = 'result'; this.result = { mode: this.mode, level: this.levelId, time: Math.round(this.sim.time), winner: r.winner, rows, awards: awards(rows, true), next: null };
+    this.sync(); this.broadcast('result', this.result);
+  }
+
+  finish() {
+    if (MODES[this.mode].versus) { this.finishVersus(); return; }
+    const had = this.chars();
+    const i = levelIndex(this.levelId), sim = this.sim, time = Math.round(sim.time);
+    const rows = this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, ...(sim.players.get(m.pid)?.stats || newStats()) }));
+    for (const r of rows) for (const k in this.progress.totals) this.progress.totals[k] += Math.round(r[k] || 0);
+    const pr = this.progress, best = pr.clears[this.levelId];
+    pr.weapons = [...sim.weapons]; pr.clears[this.levelId] = best ? Math.min(best, time) : time;
+    pr.unlocked = Math.max(pr.unlocked, Math.min(i + 1, LEVELS.length - 1));
+    this.dirty = true; this.state = 'result';
+    const got = this.chars().filter(c => !had.includes(c));
+    this.result = { mode: this.mode, unlocked: got, level: this.levelId, time, record: !best || time < best, rows, awards: awards(rows), next: LEVELS[i + 1]?.id || null };
+    this.sync(); this.broadcast('result', this.result);
+  }
+}
+
+// Premios absurdos de fin de nivel
+function awards(rows, versus) {
+  const top = (k, min, title, text) => { const r = [...rows].sort((a, b) => b[k] - a[k])[0]; return r && r[k] >= min ? { pid: r.pid, title, text: text(Math.round(r[k])) } : null; };
+  return [
+    !versus && top('friend', 1, 'Peor amigo', n => `${n} de daño a su propia gente`),
+    top('drinks', 2, 'Hígado de acero', n => `${n} copas y sigue en pie`),
+    top('dmg', 1, 'Máquina de repartir', n => `${n} de daño repartido`),
+    top('deaths', 2, 'Turista del suelo', n => `${n} veces por los suelos`),
+    top('water', 1, 'Conductor responsable', n => `${n} ${n > 1 ? 'vasos' : 'vaso'} de agua`),
+    top('burgers', 2, 'Buffet libre', n => `${n} hamburguesas`),
+    top('chapas', 10, 'Diógenes', n => `${n} chapas en el bolsillo`),
+  ].filter(Boolean).slice(0, 4);
+}
