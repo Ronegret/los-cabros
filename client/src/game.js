@@ -21,6 +21,8 @@ import { estilo, sucesos, puesto, fiesta, armas, nombres, RECTO, LISO, hondo } f
 
 const Phaser = window.Phaser, lerp = (a, b, t) => a + (b - a) * t;
 const hex = c => parseInt(c.slice(1), 16);
+// Hojas de animación grandes: solo en el duelo, donde la cámara se acerca, y en equipos con pantalla y gráfica para ello
+const nitida = s => !matchMedia('(pointer: coarse)').matches && s.scale.height > 600 && s.sys.renderer.type === Phaser.WEBGL && s.sys.renderer.getMaxTextureSize() >= 8192;
 export const makeRig = (scene, id, k = 1) => (hasAnim(scene, id) ? new Actor(scene, id, k) : hasPoses(id) && scene.textures.exists(`pose_${id}_win`) ? new PoseRig(scene, id, k) : new Rig(scene, id, k));
 const RESTOS = new Set(['cubito', 'maletin', 'cartel', 'tostada', 'tomate', 'palta', 'botella', 'dentadura', 'brava', 'barril', 'molotov']), DERECHO = new Set([...RECTO, 'llama']); // DERECHO: proyectiles que no dan vueltas
 const HS = MOVE_KEYS.indexOf('hs');
@@ -54,7 +56,9 @@ export class GameScene extends Phaser.Scene {
 
   get touchy() { return input.control === 'tactil'; } // con los botones en pantalla el encuadre deja sitio abajo
   bgId() { const M = MODES[this.mode]; return M.versus ? this.levelId : ['barrio', 'kaiju', 'poligono'][M.level(this.levelId).world]; }
-  preload() { const M = MODES[this.mode], a = M.level(this.levelId).arena; preloadBg(this, this.bgId()); const ids = (this.room()?.members || []).map(m => CHARACTERS[m.ch].id); preload(this, [...new Set(this.mode === 'duelo' ? ids.flatMap(q => [q, COLEGA[q]]) : ids)], a?.k); if (M.versus) cargaPoderes(this, ids); }
+  preload() { const M = MODES[this.mode], a = M.level(this.levelId).arena; preloadBg(this, this.bgId()); const ids = (this.room()?.members || []).map(m => CHARACTERS[m.ch].id);
+    this.nitido = new Set(this.mode === 'duelo' && nitida(this) ? ids : []); for (const k of this.textures.getTextureKeys()) if (k.startsWith('animhd_') && !this.nitido.has(k.slice(7))) this.textures.remove(k); // las grandes se sueltan al cambiar de pareja
+    preload(this, [...new Set(this.mode === 'duelo' ? ids.flatMap(q => [q, COLEGA[q]]) : ids)], a?.k); if (M.versus) cargaPoderes(this, ids); }
   create() {
     buildArt(this); F.pinta(this); this.cine = null; this.colegas = []; this.golpeZoom = 0; this.M = MODES[this.mode]; this.versus = this.M.versus; this.X = this.versus && hayPoderes() && this.textures.exists('e_luz') ? new Espectaculo(this) : null; this.X?.ui.limpia();
     this.L = this.M.level(this.levelId); this.pal = PAL[this.L.world];
@@ -392,11 +396,11 @@ export class GameScene extends Phaser.Scene {
   cameraVersus(dt, tall) {
     const vs = [...this.pv.values()], duel = this.mode === 'duelo', c = this.cameras.main; if (!vs.length) return;
     const cl = Phaser.Math.Clamp, W = this.L.width, xs = vs.map(v => cl(v.x, -120, W + 120)), ys = vs.map(v => cl(v.y - 45, -60, 780)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const base = fitZoom(this, duel ? 292 : 560, tall ? 330 : 560), z = cl(Math.min(c.width / (x1 - x0 + (duel ? 190 : 380)), c.height / (y1 - y0 + (duel ? 225 : 400))), Math.min(base, c.width / (W + 260)), base), q = 1 - Math.exp(-dt * 4.5);
+    const base = fitZoom(this, duel ? 430 : 560, tall ? 400 : 560), z = cl(Math.min(c.width / (x1 - x0 + (duel ? 190 : 380)), c.height / (y1 - y0 + (duel ? 225 : 400))), Math.min(base, c.width / (W + 260)), base), q = 1 - Math.exp(-dt * 4.5);
     this.zoomNow = this.zoomNow ? lerp(this.zoomNow, z, q) : z; const vh = c.height / this.zoomNow, vw = c.width / this.zoomNow; let x = (x0 + x1) / 2; const b = duel ? this.bounds() : [-160, W + 160]; if (vw < b[1] - b[0]) x = cl(x, b[0] - 40 + vw / 2, b[1] + 40 - vw / 2); else x = (b[0] + b[1]) / 2;
     const y = Math.min((y0 + y1) / 2 - (duel ? 30 : this.touchy && !tall ? -55 : 0), 672 - vh * (duel ? 0.27 : this.touchy && !tall ? 0.08 : 0.2) + (tall ? -20 : 0)); this.cam.x = lerp(this.cam.x, x, q); this.cam.y = lerp(this.cam.y, y, q);
-    const F = this.fin; if (F) { F.k = lerp(F.k || 0, F.t > -0.5 ? 1 : 0, 1 - Math.exp(-dt * (F.t > -0.5 ? 14 : 5))); if (F.t < -2) this.fin = null; const cx = this.cam.x, cy = this.cam.y; this.cam.x = lerp(cx, cl(F.x, 0, W), F.k * 0.8); this.cam.y = lerp(cy, F.y, F.k * 0.7); this.lens(this.zoomNow * (1 + F.k * 0.45), dt, tall); this.cam.x = cx; this.cam.y = cy; return; }
-    const N = this.cine; if (N?.k > 0 && duel && !calm) { const k = N.k; this.camS = [lerp(this.cam.x, N.v.x + N.v.face * 40, k), lerp(this.cam.y, N.v.y - 60, k)]; this.lens(this.zoomNow * (1 + 0.55 * k), dt, tall); this.camS = null; return; }
+    const F = this.fin; if (F) { F.k = lerp(F.k || 0, F.t > -0.5 ? 1 : 0, 1 - Math.exp(-dt * (F.t > -0.5 ? 14 : 5))); if (F.t < -2) this.fin = null; const cx = this.cam.x, cy = this.cam.y; this.cam.x = lerp(cx, cl(F.x, 0, W), F.k * 0.8); this.cam.y = lerp(cy, F.y, F.k * 0.7); this.lens(this.zoomNow * (1 + F.k * 0.35), dt, tall); this.cam.x = cx; this.cam.y = cy; return; }
+    const N = this.cine; if (N?.k > 0 && duel && !calm) { const k = N.k; this.camS = [lerp(this.cam.x, N.v.x + N.v.face * 40, k), lerp(this.cam.y, N.v.y - 60, k)]; this.lens(this.zoomNow * (1 + 0.35 * k), dt, tall); this.camS = null; return; }
     this.lens(this.zoomNow, dt, tall);
   }
   lens(z, dt, tall) {

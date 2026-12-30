@@ -17,7 +17,9 @@ export function preload(scene, ids = [], boss, poses = POSES) {
   if (window.__ARCHIVOS__) scene.load.imageLoadType = 'HTMLImageElement';
   for (const c of CHARACTERS) {
     if (!scene.textures.exists(`cara_${c.id}`)) scene.load.image(`cara_${c.id}`, img(`img/cara-${c.id}.webp`));
-    if (ids.includes(c.id) && poses === POSES && ANIM[c.id] && has(`characters/${c.id}/anim.webp`)) { add(scene, `anim_${c.id}`, `characters/${c.id}/anim.webp`); continue; }
+    if (ids.includes(c.id) && poses === POSES && ANIM[c.id] && has(`characters/${c.id}/anim.webp`)) {
+      const hd = scene.nitido?.has(c.id) && has(`characters/${c.id}/anim-hd.webp`); add(scene, `${hd ? 'animhd' : 'anim'}_${c.id}`, `characters/${c.id}/anim${hd ? '-hd' : ''}.webp`); continue;
+    }
     if (ids.includes(c.id) && POSES.every(p => has(`characters/${c.id}/${p}.webp`))) for (const p of poses) add(scene, `pose_${c.id}_${p}`, `characters/${c.id}/${p}.webp`);
     if (ids.includes(c.id) && poses === POSES) for (const p of [...EXTRA, ...GESTOS]) if (has(`characters/${c.id}/${p}.webp`)) add(scene, `pose_${c.id}_${p}`, `characters/${c.id}/${p}.webp`);
   }

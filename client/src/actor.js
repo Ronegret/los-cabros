@@ -2,15 +2,15 @@ import { S } from './pen.js';
 import { ANIM } from './anim/index.js';
 import { ESTILO } from './cabros/index.js';
 
-export const hasAnim = (scene, id) => !!ANIM[id] && scene.textures.exists(`anim_${id}`);
+export const hasAnim = (scene, id) => !!ANIM[id] && (scene.textures.exists(`anim_${id}`) || scene.textures.exists(`animhd_${id}`));
 const ARMA = [0, 0, 'w_botella', 'w_bazuca', 'w_chancla'];
 
 // Personaje animado fotograma a fotograma (brazos, piernas y cara). Mismo trato que PoseRig: attack, special, salto, tint y pose.
 export class Actor {
   constructor(scene, id, scale = 1) {
-    const A = this.A = ANIM[id], tx = scene.textures.get(`anim_${id}`);
-    if (!tx.has('reposo0')) for (const c in A.clips) A.clips[c].f.forEach((f, i) => tx.add(c + i, 0, f[0], f[1], f[2], f[3]));
-    this.id = id; this.base = scale; this.k = 100 / A.alto; this.im = scene.add.image(0, 0, `anim_${id}`, 'reposo0').setScale(this.k);
+    const A = this.A = ANIM[id], key = scene.nitido?.has(id) && scene.textures.exists(`animhd_${id}`) || !scene.textures.exists(`anim_${id}`) ? `animhd_${id}` : `anim_${id}`, tx = scene.textures.get(key), q = this.q = A.w ? tx.source[0].width / A.w : 1;
+    if (!tx.has('reposo0')) for (const c in A.clips) A.clips[c].f.forEach((f, i) => tx.add(c + i, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q));
+    this.id = id; this.base = scale; this.k = 100 / A.alto; this.im = scene.add.image(0, 0, key, 'reposo0').setScale(this.k / q);
     this.weapon = scene.add.image(0, 0, 'w_bate').setScale(1 / S).setVisible(false); this.box = scene.add.container(0, 0, [this.im, this.weapon]);
     this.expresa = true; this.st = ESTILO[id].pose; this.sq = 0; this.ph = 0; this.lean = 0; this.atk = this.spec = this.giro = this.bur = this.cae = this.dol = 9; this.atkDur = 0.3; this.atkW = 1; this.t = Math.random(); this.suelo = true; this.handX = 19; this.handY = -60;
   }
@@ -55,7 +55,7 @@ export class Actor {
     else if (o.arm2 !== undefined) this.pon('victoria', this.t / C.victoria.d);
     else { this.pon('reposo', this.t / C.reposo.d); libre = true; }
     if (o.ground || !libre) this.lean = 0; if (o.drunk) rot += Math.sin(o.t * 2.6) * 0.16;
-    this.im.setPosition(x, 0).setRotation(rot).setScale(this.k);
+    this.im.setPosition(x, 0).setRotation(rot).setScale(this.k / this.q);
 
     // El barril propio ya viene dibujado en sus golpes; aquí solo van la botella, la bazuca y la chancla
     const W = this.weapon, tirada = (w === 2 || w === 4) && (hit ? this.atk > this.atkDur * 0.35 : this.atk < this.atkDur + 0.12), on = w > 1 && libre && !tirada; W.setVisible(on);

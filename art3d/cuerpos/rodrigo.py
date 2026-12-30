@@ -11,3 +11,10 @@ CEJA = dict(y=.10, z=2.72, sy=.085, sz=.042)
 BOCA = dict(z=2.484, ancho=.088, bisagra=(-.06, 2.56), fondo=.16, dientes=.222)
 COLOR = dict(piel=(224, 148, 108), pelo=(108, 62, 36), pecho=(27, 23, 21), piernas=(98, 92, 40), pies=(226, 216, 196))  # colores medidos en la lámina aprobada
 PELO = lambda c, v: ((c[:, 0] - c[:, 2] > .02) | (c.sum(-1) > .6)) & (v[:, 2] > 2.14) & (abs(v[:, 1]) < .36)  # lo que va con la cabeza (la barba cae sobre la camiseta negra)
+def VINETA(d, cara, cosa):  # colores de su lámina
+    import numpy as np, cv2; from comic import hexa
+    H, a, r, w = cara.shape, d['alb'], d['rep'], d['zon']; z = r[..., 2]; l = cv2.medianBlur((a.max(-1) * 255).astype('u1'), 5) / 255.; m = cv2.GaussianBlur(a, (0, 0), 1.5); cal = m[..., 0] - m[..., 2]
+    cab, bra, pie = w[..., 0] > .5, w[..., 1] > .5, w[..., 2] > .5; piel = (cal > .16) & (m[..., 0] > .34); k = np.full(H, 1)  # 1 camiseta
+    k[bra & (piel | (z < 1.80))] = 2; k[pie & ~bra] = 3; k[(z < .235) & pie] = 4; k[cab] = 2; k[cab & ~((cal > .2) & (l > .52))] = 5; k[cosa] = 6; k[cara] = 2
+    P = np.array([[1, 1, 1], hexa('3d4046'), hexa('d9a07a'), hexa('b9a27c'), hexa('f1efe9'), hexa('3a2a22'), [1, 1, 1]], 'f4'); S = np.array([[1, 1, 1], [.66, .66, .72], [.80, .68, .64], [.76, .72, .70], [.80, .82, .88], [.62, .6, .6], [.62, .6, .66]], 'f4')
+    c = P[k]; tat = (k == 2) & bra & (z > 1.36) & (l < .52); c = np.where(tat[..., None], c * hexa('8f8480'), c); c = np.where((cosa | cara)[..., None], a, c); return c, S[k], k
