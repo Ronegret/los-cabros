@@ -1,0 +1,45 @@
+// Qué hace cada botón: hoja completa en la pausa y recordatorio corto al empezar a pelear. También la pantalla completa del móvil.
+import { input, tecla, alCambiar } from './input.js';
+import { pad } from './mandos.js';
+import { store } from './net.js';
+
+const NOMBRE = { teclado: 'Teclado', mando: 'Mando', tactil: 'Móvil' };
+const filas = modo => { const V = modo !== 'aventura'; return [
+  ['mover', 'Moverse'], ['salto', 'Saltar. Otra vez en el aire: doble salto; sigue pulsando para volar'], ['golpe', V ? 'Golpear' : 'Golpear o disparar'],
+  ['poder', V ? 'Golpe especial. Mantén para cargarlo y suelta' : 'Especial, gasta Ki. Mantén para cargarlo y suelta'], ['esquiva', 'Esquivar'],
+  ...(V ? [['super', 'Súper, con el Ki lleno'], ['trago', 'Echar un trago: cada cabro tiene el suyo']] : []),
+  ['cubre', modo === 'duelo' ? 'Cubrirse mientras lo mantienes' : 'Bajar de una plataforma'], ['burla', V ? 'Burlarse: da Ki, pero te quedas vendido' : 'Burlarse'], ...(modo === 'duelo' ? [] : [['apunta', 'Apuntar hacia arriba'], ['arma', 'Cambiar de arma']])]; };
+export function ayuda(modo, c) {
+  const ver = ['teclado', 'mando', 'tactil'].filter(q => q === c || q === input.control || (q === 'mando' && pad.hay) || (q === 'teclado' && !matchMedia('(pointer: coarse)').matches) || q === 'mando');
+  return `<div class="pestanas">${ver.map(q => `<button class="btn min" data-k="ver-${q}" aria-pressed="${q === c}">${NOMBRE[q]}</button>`).join('')}</div>
+    <div class="teclas">${filas(modo).filter(([k]) => !(c === 'tactil' && k === 'cubre' && modo !== 'duelo')).map(([k, t]) => `<kbd>${tecla(k, c)}</kbd><span>${t}</span>`).join('')}${c === 'tactil' && modo !== 'duelo' ? '<kbd>Palanca abajo</kbd><span>Bajar de una plataforma</span>' : ''}</div>`;
+}
+
+// Las dos primeras peleas con cada control se recuerdan los botones durante la cuenta atrás
+export function chuleta(ui) {
+  if (!ui.versus || input.control === 'tactil') return; const k = `visto-${input.control}`, n = store.get(k) || 0; if (n >= 2) return; store.set(k, n + 1);
+  const d = document.createElement('div'); d.className = 'chuleta'; d.innerHTML = [['mover', 'Mover'], ['salto', 'Saltar'], ['golpe', 'Golpe'], ['poder', 'Especial'], ['esquiva', 'Esquivar'], ['super', 'Súper'], ['trago', 'Trago'], ...(ui.mode === 'duelo' ? [['cubre', 'Cubrirse']] : [])].map(([q, t]) => `<span><kbd data-ctl="${q}">${tecla(q)}</kbd>${t}</span>`).join('');
+  ui.hudEl.append(d); setTimeout(() => d.remove(), 9000);
+}
+alCambiar(() => { for (const k of document.querySelectorAll('.chuleta [data-ctl]')) k.textContent = tecla(k.dataset.ctl); });
+
+// ---------- Pantalla completa y giro ----------
+const raiz = document.documentElement;
+export const puedeLlenar = () => !!raiz.requestFullscreen && document.fullscreenEnabled && !document.fullscreenElement;
+export async function llena(gira) {
+  try { await raiz.requestFullscreen({ navigationUI: 'hide' }); } catch { return false; }
+  if (gira) try { await screen.orientation.lock('landscape'); } catch { return false; }
+  return true;
+}
+// En el móvil se llena la pantalla al elegir modo o empezar. Si alguien sale a propósito no se insiste
+let salio = false; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) salio = true; });
+export const llenaMovil = () => { if (!salio && input.control === 'tactil' && !window.__DEMO__ && puedeLlenar() && Math.min(screen.width, screen.height) < 600) llena(); };
+export function giraMovil(ui) {
+  if (!ui.versus || input.control !== 'tactil' || innerWidth > innerHeight || ui.girado) return; ui.girado = true;
+  const d = document.createElement('div'); d.className = 'gira'; d.innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="17" width="38" height="21" rx="4"/><path d="M14 10q10-7 20 0M34 4v6h-6"/></svg><span>Con el móvil tumbado se ve más grande</span>${puedeLlenar() && screen.orientation?.lock ? '<button class="btn min pri">Tumbar</button>' : ''}`;
+  d.querySelector('button')?.addEventListener('click', async () => { d.remove(); if (!await llena(true)) ui.note('Gira el móvil con la rotación automática activada.', 1); }); ui.hudEl.append(d); setTimeout(() => d.remove(), 7000);
+}
+
+// La pantalla no se apaga a mitad de pelea
+let vela = null;
+export async function despierta(si) { try { if (si && !vela) { vela = await navigator.wakeLock?.request('screen'); vela?.addEventListener('release', () => { vela = null; }); } else if (!si) { await vela?.release(); vela = null; } } catch { vela = null; } }

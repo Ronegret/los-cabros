@@ -1,7 +1,7 @@
 import { BTN, DT, T, KI_MAX, FX, WEAPONS, ENEMIES, CHARACTERS, ITEMS } from '../../shared/config.js';
 import { MODES } from '../../shared/modes.js';
 import { stepPlayer, MOVE_KEYS } from '../../shared/physics.js';
-import { input, readButtons } from './input.js';
+import { input, readButtons, tecla } from './input.js';
 import { buildArt, buildWorld, PAL } from './art.js';
 import { S, tex } from './pen.js';
 import { Rig } from './rig.js';
@@ -48,6 +48,7 @@ export class GameScene extends Phaser.Scene {
   constructor() { super('juego'); }
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, mode: d.mode, ui: d.ui, room: d.room }); }
 
+  get touchy() { return input.control === 'tactil'; } // con los botones en pantalla el encuadre deja sitio abajo
   bgId() { const M = MODES[this.mode]; return M.versus ? this.levelId : ['barrio', 'kaiju', 'poligono'][M.level(this.levelId).world]; }
   preload() { const M = MODES[this.mode], a = M.level(this.levelId).arena; preloadBg(this, this.bgId()); preload(this, (this.room()?.members || []).map(m => CHARACTERS[m.ch].id), a?.k); }
   create() {
@@ -59,7 +60,7 @@ export class GameScene extends Phaser.Scene {
     this.cam = { x: this.L.spawn.x, y: this.L.spawn.y - 130 };
     input.weapon = 1; input.pelea = this.versus; input.onSay = () => this.net.emit('say');
     this.fxPost = null;
-    play(this.versus ? this.mode : `w${this.L.world}`); this.zoomNow = 0; this.touchy = matchMedia('(pointer: coarse)').matches;
+    play(this.versus ? this.mode : `w${this.L.world}`); this.zoomNow = 0;
     this.events.once('shutdown', () => { this.dead = true; }); this.dead = false;
     if (!this.versus) this.ui.levelIntro(this.L);
     window.__juego = this; // útil para depurar y para las pruebas
@@ -200,7 +201,7 @@ export class GameScene extends Phaser.Scene {
         const p = this.posOf(e.p); this.float(p.x, p.y - 104, { semilla: '¡KI A TOPE!', burger: '+30 KI', agua: '-30 KI' }[e.k] ?? FX[e.fx].name.toUpperCase(), { semilla: '#b8ff8a', burger: '#ffd27a', agua: '#8fdcff' }[e.k] ?? FX[e.fx].color, 19);
         if (mine && e.fx >= 0) this.ui.toast(FX[e.fx].name, FX[e.fx].desc, FX[e.fx].color); break;
       }
-      case 'weapon': if (this.versus && !mine) { snd('weapon', e.x); break; } snd('weapon', e.x); this.flashImg('x_luz', e.x, e.y, 0.3, 3, 600, { add: true, tint: 0xffe07a }); this.ui.toast(`¡${WEAPONS[e.w].name}!`, `${this.versus ? 'Munición limitada' : 'Para todo el grupo'}. ${matchMedia('(pointer:coarse)').matches ? 'Toca el arma para cambiar' : `Tecla ${e.w + 1} o Q/E`}`, '#ffc62e'); if (mine) input.weapon = e.w; break;
+      case 'weapon': if (this.versus && !mine) { snd('weapon', e.x); break; } snd('weapon', e.x); this.flashImg('x_luz', e.x, e.y, 0.3, 3, 600, { add: true, tint: 0xffe07a }); this.ui.toast(`¡${WEAPONS[e.w].name}!`, `${this.versus ? 'Munición limitada' : 'Para todo el grupo'}. ${tecla('arma')} para cambiar`, '#ffc62e'); if (mine) input.weapon = e.w; break;
       case 'check': snd('check', e.x); this.burst('chispa', e.x, e.y - 90, 16, 0xffc62e); this.float(e.x, e.y - 130, 'TERRAZA SEGURA', '#ffd98a', 18); break;
       case 'stomp': snd('bounce', e.x); this.puff(e.x, e.y, 4); if (v) v.rig.sq = -0.25; break;
       case 'parry': snd('parry', e.x); this.flashImg('x_chispa', e.x, e.y, 0.5, 3, 260, { tint: 0xfff0a0 }); this.float(e.x, e.y - 20, '¡DEVUELTO!', '#ffc62e', 20); this.shake(5); break;
@@ -250,7 +251,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.me || !this.last) return;
     this.acc = Math.min(0.12, this.acc + ms / 1000);
     while (this.acc >= DT) {
-      this.acc -= DT; let b = input.active && !this.ui.paused ? readButtons() : 0; const w = input.weapon;
+      this.acc -= DT; input.yo = this.me; let b = input.active && !this.ui.paused ? readButtons() : 0; const w = input.weapon;
       this.seq++; this.pend.push([this.seq, b, w]); this.outbox.push([this.seq, b, w]); if (this.pend.length > 180) this.pend.shift();
       if (this.st === 0) {
         this.prev = { x: this.me.x, y: this.me.y }; const o = stepPlayer(this.me, b, w, this.weps(this.last), this.L.solids, this.bounds(), this.M.rules), v = this.pv.get(this.pid);

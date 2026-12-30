@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BTN } from '../shared/config.js';
+import { direcciones, leePad } from '../client/src/mandos.js';
+import { Fluidez } from '../client/src/fluidez.js';
+
+const mando = (ejes, ...pulsados) => ({ axes: ejes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pulsados.includes(i), value: pulsados.includes(i) ? 1 : 0 })) });
+test('la palanca algo torcida solo anda; hacia abajo de verdad, cubre', () => {
+  assert.equal(direcciones(3, 2, 11), 0);
+  assert.equal(direcciones(40, 22, 11), BTN.R);
+  assert.equal(direcciones(-40, 5, 11), BTN.L);
+  assert.equal(direcciones(4, 40, 11), BTN.D);
+  assert.equal(direcciones(2, -40, 11), BTN.U);
+  assert.equal(direcciones(30, -30, 11), BTN.R | BTN.U);
+});
+test('el mando estándar se traduce a los botones del juego', () => {
+  assert.equal(leePad(mando([0.1, 0.1])).btn, 0);
+  assert.equal(leePad(mando([1, 0], 0, 2)).btn, BTN.R | BTN.JUMP | BTN.ATK);
+  assert.equal(leePad(mando([0, 0], 14, 3)).btn, BTN.L | BTN.SPEC);
+  const g = leePad(mando([0, 0], 7, 9)); assert.ok(g.super && g.pausa && !g.trago); assert.equal(g.btn, 0);
+});
+test('la nitidez baja solo si va lento de forma sostenida', () => {
+  const f = new Fluidez(3), va = (ms, s) => { for (let t = 0; t < s * 1000; t += ms) f.mide(ms); }; assert.equal(f.densidad, 2);
+  va(16.7, 5); assert.equal(f.densidad, 2); f.mide(900); va(16.7, 2); assert.equal(f.densidad, 2);
+  va(33, 2.5); assert.equal(f.densidad, 1.6); va(33, 30); assert.equal(f.densidad, 0.8);
+});

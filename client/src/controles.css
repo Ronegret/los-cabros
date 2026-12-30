@@ -1,0 +1,36 @@
+/* Botones táctiles, foco de menús y ajustes por tipo de control. body[data-control] vale teclado, mando o tactil. */
+.tactil { --b: 1; position: absolute; inset: calc(70px + var(--sa-t)) 0 0; display: none; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+[data-control=tactil] .tactil.si { display: block; } .tactil.chico { --b: .86; } .tactil.grande { --b: 1.16; }
+.tactil * { pointer-events: none; }
+#palanca { position: absolute; left: calc(26px + var(--sa-l)); bottom: calc(24px + var(--sa-b)); width: calc(126px * var(--b)); height: calc(126px * var(--b)); border-radius: 50%; border: 2px solid #ffe9c04d; background: radial-gradient(circle, #12060a12 45%, #12060a59); display: grid; place-items: center; opacity: .75; } #palanca.on { opacity: 1; border-color: #ffc02e; }
+#palanca i { width: 44%; height: 44%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #fff0a0, #ffc02e 45%, #b8600a); box-shadow: 0 3px 8px #0009; }
+.tb { --t: 62; position: absolute; right: calc(var(--x) * var(--b) * 1px + 12px + var(--sa-r)); bottom: calc(var(--y) * var(--b) * 1px + 12px + var(--sa-b)); width: calc(var(--t) * var(--b) * 1px); height: calc(var(--t) * var(--b) * 1px); border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 1px; color: #ffe9c0; background: #1c0a0e94; border: 2px solid #ffc02e8c; box-shadow: 0 2px 7px #0007; }
+.tb svg { width: calc(var(--t) * var(--b) * .4px); height: calc(var(--t) * var(--b) * .4px); filter: drop-shadow(0 1px 1px #000); } .tb span { font: 400 calc(max(10.5px, var(--t) * var(--b) * .17px))/1 Anton, Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 1px 2px #000; }
+.tb.on { background: #ffc02e; color: #2c0c12; border-color: #fff6e2; transform: scale(.94); } .tb.on svg { filter: none; } .tb.on span { text-shadow: none; }
+.b-salto { --t: 78; --x: 0; --y: 4; } .b-golpe { --t: 78; --x: 86; --y: 0; background: #8e1c16a6; } .b-poder { --t: 66; --x: 70; --y: 86; background: #a65a08a6; } .b-esquiva { --t: 62; --x: 0; --y: 92; }
+.b-super { --t: 68; --x: 172; --y: 0; background: radial-gradient(circle at 40% 30%, #fff0a0, #ffc02e 50%, #e07a0c); color: #2c0c12; border-color: #fff6e2; animation: super-listo .6s infinite alternate; } .b-super svg { filter: none; } .b-super span { text-shadow: none; }
+.b-trago { --t: 52; --x: 142; --y: 78; } .b-cubre { --t: 58; --x: 62; --y: 160; } .b-burla { --t: 46; --x: 4; --y: 162; } .b-arma { --t: 50; --x: 64; --y: 160; }
+.b-super, .b-trago, .b-cubre, .b-arma { display: none; } .con-super .b-super, .con-trago .b-trago, .duelo .b-cubre, .con-arma .b-arma { display: grid; }
+@keyframes super-listo { to { box-shadow: 0 0 20px 6px #ffc02ecc; } }
+
+/* Marcador cuando los botones ocupan la parte de abajo */
+[data-control=tactil] .arma { bottom: auto; top: calc(64px + var(--sa-t)); } [data-control=tactil] .entrada { bottom: auto; top: 27%; } .hud.sin-arma .arma { display: none; }
+[data-control=tactil] .cuentas { bottom: auto; top: calc(var(--u) * 2.9); } [data-control=tactil] .hud .mk .posa.min { left: calc(var(--u) * 1.4); margin: 0; --u: min(1.02vw, 1.8vh); }
+[data-control=tactil] .mk:not(.duelo) .mio { top: calc(var(--u) * 11); } [data-control=tactil] .kid { bottom: auto; top: calc(var(--u) * 11.6); width: calc(var(--u) * 22); } [data-control=tactil] .kid.i { left: calc(var(--u) * 5.6); } [data-control=tactil] .kid.d { right: calc(var(--u) * 5.6); } [data-control=tactil] .mk.duelo .mio { bottom: auto; top: calc(var(--u) * 15); }
+@media (max-aspect-ratio: 9/10) { [data-control=tactil] .cuentas { top: calc(var(--u) * 13); } [data-control=tactil] .mk.duelo .kid { top: calc(var(--u) * 2.4 + 58px); width: 36vw; } [data-control=tactil] .mk.duelo .mio { top: calc(var(--u) * 2.4 + 78px); } }
+
+/* Recordatorio de botones y aviso de giro */
+.chuleta { position: absolute; left: 50%; bottom: calc(23% + var(--sa-b)); translate: -50% 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; width: max-content; max-width: 94vw; padding: 9px 18px; background: #12060ad9; border: 2px solid #ffc02e99; border-radius: 8px; color: #ffe9c0; font-weight: 700; font-size: 16px; animation: aviso2 9s both; } .chuleta span { white-space: nowrap; } .chuleta kbd { margin-right: 6px; color: #2c0c12; }
+.gira { position: absolute; left: 50%; top: 30%; translate: -50% 0; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 92vw; padding: 9px 14px; background: #12060ae6; border: 2px solid #ffc02e; border-radius: 10px; color: #ffe9c0; font-weight: 700; line-height: 1.2; animation: aviso2 7s both; } .gira svg { width: 40px; flex: none; color: #ffc02e; } .gira .btn { color: #17101f; flex: none; }
+.pestanas { display: flex; gap: 8px; } .pestanas [aria-pressed=true] { background: var(--ambar); }
+
+/* Foco grande y siempre visible al moverse con mando o flechas */
+body.nav :is(button, input):focus { outline: 4px solid #fff6e2 !important; outline-offset: 2px; box-shadow: 0 0 0 9px #e07a0c, 0 0 26px 10px #ffc02ea6 !important; z-index: 5; } body.nav .tapa:focus { outline-offset: -4px; }
+body.nav { cursor: none; } body.nav button { cursor: none; }
+[data-control=tactil] .combo.d { right: calc(236px + var(--sa-r)); } .panel .teclas { align-items: center; }
+@media (max-aspect-ratio: 9/10) { #palanca { left: calc(10px + var(--sa-l)); width: calc(114px * var(--b)); height: calc(114px * var(--b)); } [data-control=tactil] .combo.d { right: 22px; } }
+@media (max-height: 460px) and (orientation: landscape) { .panel:has(.p-pausa) { width: min(760px, 100%); padding: 10px 14px; gap: 7px; grid-template-columns: auto 1fr; align-items: center; } .panel:has(.p-pausa) > :nth-child(n+3) { grid-column: 1 / -1; } .p-pausa ~ .pestanas { justify-content: flex-end; } .p-pausa ~ .acc { gap: 8px; } .p-pausa ~ .acc .btn { font-size: 16px; min-height: 40px; padding: 7px 12px 6px; } .panel .teclas { gap: 3px 10px; } .panel .teclas kbd { font-size: 12.5px; } .panel .teclas { grid-template-columns: auto 1fr auto 1fr; font-size: 14px; line-height: 1.15; } }
+@media (prefers-reduced-motion: reduce) { .b-super { animation: none; box-shadow: 0 0 16px 4px #ffc02ecc; } }
+
+/* En la partida esta capa está vacía: no debe comerse los toques, el ratón ni el botón de pausa */
+.pantalla:empty { pointer-events: none !important; }
