@@ -56,8 +56,9 @@ export class Escuela {
     if (s.reloj < 79 * 60) pon(s, 'reloj', 80 * 60); if (s.prox < 1000) pon(s, 'prox', 1e6); if (s.acto) return toca;
     for (const q of L.final ? [f] : [f, r]) { const m = CABROS[q.c].vida; if (q.hp < 420 || (q.hp < m && q.e === 'quieto' && q.t > 40)) { pon(q, 'hp', m); pon(q, 'rojo', m); } }
     if (L.llena && f.ki < L.llena && f.e !== 'golpe') pon(f, 'ki', L.llena); if (f.tn < 1) pon(f, 'tn', 1);
-    // La parada, a cámara lenta y valiendo el toque en cualquier momento del amago
-    if (L.margen && r.e === 'golpe' && r.m === 'mano2') { if (r.t === 1 && s.lenta <= 0) { this.toque = false; pon(s, 'lenta', 36); } if (f.pc > 20) this.toque = true; if (this.toque && f.pa < 2) pon(f, 'pa', 2); } else this.toque = false;
+    // La parada, a cámara lenta y valiendo el toque en cualquier momento del amago. El navegador repite varios tics
+    // por paquete sin el guía: con menos margen que un paquete, él ve el golpe y no la parada
+    if (L.margen && r.e === 'golpe' && r.m === 'mano2') { if (r.t === 1 && s.lenta <= 0) { this.toque = false; pon(s, 'lenta', 36); } if (f.pc > 20) this.toque = true; if (this.toque && f.pa < 7) pon(f, 'pa', 8); } else this.toque = false;
     if (L.cosa && !this.bien && !s.cs.length && !f.ob) { const d = Math.sign(r.x - f.x) || 1, x = f.x - d * 7000; s.cs.push({ id: s.pid++, k: L.cosa, x: Math.abs(x) > 56000 ? f.x + d * 7000 : x, y: 26000, vx: 0, vy: 0, e: 0, t: 0, p: -1, u: 0 }); toca = true; }
     return toca;
   }
