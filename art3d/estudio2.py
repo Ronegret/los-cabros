@@ -50,7 +50,7 @@ class Estudio2(Estudio):
         C['pecho'] = C['pelvis'] @ R3(g('pecho', (0, 0, 0))); cb = g('cabeza', (0, 0, 0)); C['cabeza'] = C['pecho'] @ R3((cb[0], cb[1] + getattr(s.C, 'GIRO', 0), cb[2]))
         for k, s_ in (('C', -1), ('L', 1)):
             b = g('brazo' + k, (0, 12, 0)); m = g('muneca' + k, (0, 0)); u = g('muslo' + k, (0, 4))
-            C['brazo' + k] = C['pecho'] @ rot('y', -b[0]) @ rot('x', b[1] * s_) @ rot('z', b[2] * s_); C['antebrazo' + k] = C['brazo' + k] @ rot('y', -g('codo' + k, 15)); C['mano' + k] = C['antebrazo' + k] @ rot('z', m[1] * s_) @ rot('y', -m[0])
+            C['brazo' + k] = C['pecho'] @ rot('y', -b[0]) @ rot('x', (b[1] + getattr(s.C, 'ABRE', 0)) * s_) @ rot('z', b[2] * s_); C['antebrazo' + k] = C['brazo' + k] @ rot('y', -g('codo' + k, 15)); C['mano' + k] = C['antebrazo' + k] @ rot('z', m[1] * s_) @ rot('y', -m[0])
             C['muslo' + k] = C['pelvis'] @ rot('y', -u[0]) @ rot('x', u[1] * s_); C['pierna' + k] = C['muslo' + k] @ rot('y', g('rodilla' + k, 3)); C['pie' + k] = C['pierna' + k] @ rot('y', -g('pie' + k, 0))
         for b in ORDEN:
             G = C[b] @ s.A[b].T; o = o0 if b == 'pelvis' else T[PADRE[b]][1] + T[PADRE[b]][0] @ (J[b] - J[PADRE[b]]); T[b] = (G, o, J[b])
@@ -85,7 +85,7 @@ class Estudio2(Estudio):
         l = c.get('lengua', 0); e = s.esf * (V(.07, an * .60, .020) if l == 1 else V(.030, .036, .066)) + (V(xd - .06, 0, z0 - .012) if l == 1 else V(xd + .062, .006, z0 - .030)); s.pon('lengua', X(baja(e, 1)) if l else X(e * 0 + V(.05, 0, z0)), np.tile(V(.55, .075, .07), (960, 1)))
     def posa(s, P, gesto='normal', mira=(0, 0), manos=None, giro=-42, barril=None):
         J, C = s.J, s.C; T = s.huesos(P); Y = rot('z', giro + P.get('giro', 0)); ap = P.get('aplasta', 1); esc = {'cabeza': C.CABEZA, 'manoC': C.MANO, 'manoL': C.MANO}; esc = {b: esc.get(b, 1) * P.get('escala', {}).get(b, 1) for b in ORDEN}; vu = rot('y', P.get('vuelta', 0)); cv = V(0, 0, 1.35)
-        def fin(v): v = (v - cv) @ vu.T + cv if P.get('vuelta') else v; v = v * V(1.07 / ap ** .5, 1.07 / ap ** .5, ap); return v @ Y.T + V(P.get('dx', 0), 0, P.get('dz', 0))
+        def fin(v): v = (v - cv) @ vu.T + cv if P.get('vuelta') else v; gd = getattr(C, 'GORDO', 1.07); v = v * V(gd / ap ** .5, gd / ap ** .5, ap); return v @ Y.T + V(P.get('dx', 0), 0, P.get('dz', 0))
         def X(b): G, o, j = T[b]; return lambda v: fin(((np.asarray(v) - j) * esc[b]) @ G.T + o)
         s.fin, s.T = fin, T; v, baja = s.gestua(gesto, mira); s.pon('cuerpo', sum(w * X(b)(v) for b, w in s.w.items())); s.pon('cara', X('cabeza')(s.cvg));
         llevan = {n: k for n, k in (barril or {}).items()}  # {'pesa': 'C', 'petaca': 'L'}

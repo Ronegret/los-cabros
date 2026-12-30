@@ -1,7 +1,7 @@
 """Recorta los fotogramas, los junta en un atlas WebP y escribe client/src/anim/<id>.js con sus medidas."""
 import json, glob, sys, numpy as np; from PIL import Image; import animaciones as A
 id_, src = sys.argv[1], sys.argv[2]; raiz = __file__.rsplit('/', 2)[0] if '/' in __file__ else '..'
-meta = {}; [meta.update(json.load(open(f))) for f in glob.glob(f'{src}/meta*.json')]
+A.viste(id_); meta = {}; [meta.update(json.load(open(f))) for f in glob.glob(f'{src}/meta*.json')]
 fr = []
 for c, (n, dur, bucle, _) in A.CLIPS.items():
     for i in range(n):
