@@ -86,12 +86,12 @@ export class LuchaScene extends Phaser.Scene {
       case 'ya': this.ui.big('¡A PELEAR!', 800); sfx('check'); break;
       case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs.length) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, 0.45); break; }
       case 'da': this.impacto(e, x, y); break;
-      case 'cubre': { const r = this.v[e.q]; X.onda(x, y, 34 + e.g * 10, 200, 1, [0x1c4bff, 0x8fdcff, 0xffffff]); X.estrella(x, y, 40 + e.g * 14, [0x1c4bff, 0x8fdcff, 0xffffff]); r.sq = 0.06; sfx('block', az(0.92, 1.08) - e.g * 0.06); this.sacude(1 + e.g * 1.5); break; }
+      case 'cubre': { const r = this.v[e.q]; X.onda(x, y, 34 + e.g * 10, 200, 1, [0x1c4bff, 0x8fdcff, 0xffffff]); X.estrella(x, y, 26 + e.g * 7, [0x1c4bff, 0x8fdcff, 0xffffff]); r.sq = 0.06; sfx('block', az(0.92, 1.08) - e.g * 0.06); this.sacude(1 + e.g * 1.5); break; }
       case 'rota': X.golpe(x, y, 1, 2, [0x1c4bff, 0x8fdcff, 0xffffff]); this.rotulo(x, y - 60, '¡GUARDIA ROTA!', '#8fdcff'); sfx('crash'); break;
       case 'aguanta': X.onda(x, y, 60, 220, 1, col); this.rotulo(x, y - 60, '¡NI SE INMUTA!', '#ffe08a'); sfx('block', 0.7); break;
       case 'contra': this.rotulo(v.x, v.y - 118, '¡CONTRA!', '#8dff7a'); X.destello(v.x, v.y - 60, 200, col); sfx('parry'); break;
       case 'quita': X.golpe(x, y, 1, 1, col); X.onda(x, y, 190, 320, 1, [0xffffff, col[1], col[2]]); X.grieta(x, 0, 150, col); this.rotulo(x, y - 74, '¡QUITA!', '#ffe23a'); sfx('boom', 1.2, 0.8); sfx('parry', 0.8); this.sacude(9); this.golpeZ = 0.05; break;
-      case 'parada': X.destello(x, y, 150, [0x1c4bff, 0x8fdcff, 0xffffff]); X.estrella(x, y, 70, [0x1c4bff, 0x8fdcff, 0xffffff]); this.rotulo(x, y - 64, '¡PARADA!', '#8fdcff'); v.luz = 0.05; sfx('parry', 1.15); this.sacude(4); if (yo) vibra(30, 0.4); break;
+      case 'parada': X.destello(x, y, 90, [0x1c4bff, 0x8fdcff, 0xffffff]); X.estrella(x, y, 38, [0x1c4bff, 0x8fdcff, 0xffffff]); this.rotulo(x, y - 64, '¡PARADA!', '#8fdcff'); v.luz = 0.05; sfx('parry', 1.15); this.sacude(4); if (yo) vibra(30, 0.4); break;
       case 'engancha': X.humo(x, -4, 30, 0xe8d8cc); X.destello(v.x, v.y - 50, 110, col); this.rotulo(v.x, v.y - 112, '¡SIGUE!', '#8dff7a'); sfx('dash', 1.25); break;
       case 'empuja': X.onda(x, y, 90, 260, 1.4, [0x1c4bff, 0x8fdcff, 0xffffff]); sfx('parry', 0.8); break;
       case 'suelta': X.onda(x, y, 60, 220, 1, [0xff9a2e, 0xffe08a, 0xffffff]); this.rotulo(x, y - 60, '¡SUELTA!', '#fff6e0'); sfx('block'); break;
@@ -131,7 +131,7 @@ export class LuchaScene extends Phaser.Scene {
     if (yo && firme) this.oyeN++;
   }
   impacto(e, x, y) {
-    const X = this.X, r = this.v[e.q], v = this.v[e.p], f = e.f, col = PODERES[v.id].c, n = Math.min(3, e.u ? 3 : e.g); r.luz = 0.045 + n * 0.012; r.bajo = -y < 42; r.sq = -0.05; X.e = col;
+    const X = this.X, r = this.v[e.q], v = this.v[e.p], f = e.f, col = PODERES[v.id].c, n = Math.min(3, e.u ? 3 : e.g); if (n > 1) r.luz = 0.045 + n * 0.012; r.bajo = -y < 42; r.sq = -0.05; X.e = col;
     this.chispa(x, y, f, n, col); this.bar.sacude([0.08, 0.2, 0.5, 0.9][n], x);
     sfx('hit', az(0.92, 1.1) - n * 0.09); if (n > 1) sfx('slam', az(1.05, 1.2), 0.55); if (n > 2) sfx('boom', 1.15, 0.6);
     this.sacude(1.5 + n * 3.2); this.golpeZ = Math.max(this.golpeZ, n * 0.017); if (e.c) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.v) this.rotulo(x, y - 64, e.v === 1 ? '¡POR ABAJO!' : '¡POR ARRIBA!', '#8fdcff'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.l) this.rotulo(x, y - 70, '¡ARRIBA!', '#8dff7a');
