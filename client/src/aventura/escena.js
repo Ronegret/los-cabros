@@ -12,7 +12,8 @@ import { Cabro, Suelto, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon } from '
 import { Mundo, preload as cargaMundo } from './mundo.js';
 import { Marca } from './marca.js';
 import { MUNDOS } from './mundos.js';
-import { apuntaPrueba } from './mapa.js';
+import { apuntaPrueba, deprueba } from './mapa.js';
+import { cierra, cuenta } from './vinetas.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`, AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], ORO = [0xe07a0c, 0xffcd46, 0xfff6c8];
@@ -29,11 +30,12 @@ export class EtapaScene extends Phaser.Scene {
     for (const z of this.E.zonas) if (z.jefe) for (const p of JEFE) L(`jefe_${z.jefe}_${p}`, `bosses/${z.jefe}/${p}.webp`); cargaMundo(this, this.E); cargaPoderes(this, [...new Set([...quien, 'rodrigo', 'charles'])], true);
   }
   create() {
+    cierra();
     for (const id in ANIM) if (this.textures.exists(`r_${id}`)) this.textures.get(`r_${id}`).lucha = 1;
     sellos(this); this.mundo = new Mundo(this, this.E); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.pista = null; this.marca?.quita(); this.marca = new Marca(this.ui, this.pid, this.levelId);
     Object.assign(this, { v: new Map(), bs: new Map(), tiros: new Map(), obs: new Map(), cosas: new Map(), cam: { x: 200, y: -90, z: 0, a: null, b: null }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, hudT: 1, foco: null, lema: 0, zonaI: -1 });
     this.G = this.add.graphics().setDepth(27); input.pelea = true; input.weapon = 1; play(this.E.musica); this.calienta(); this.cameras.main.setVisible(false).setBackgroundColor(MUNDOS[this.E.mundo].fondo);
-    this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; this.marca?.quita(); this.marca = null; }); window.__etapa = this; this.lista = true;
+    this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; this.marca?.quita(); this.marca = null; }); window.__etapa = this; this.cuenta = cuenta; this.lista = true;
   }
   calienta() { const L = this.textures.getTextureKeys().filter(k => /^([ero]_|av_|jefe_|p_|l_)/.test(k)).map(k => this.add.image(200, -100, k).setScale(0.02).setAlpha(0.004).setDepth(40)); this.time.delayedCall(500, () => L.forEach(i => i.destroy())); }
 
@@ -73,14 +75,14 @@ export class EtapaScene extends Phaser.Scene {
   // ---------- Sucesos ----------
   suceso(e) {
     if (!this.lista || this.dead || !this.ses?.s) return; const s = this.ses.s, X = this.X, v = this.v.get(e.p), b = this.bs.get(e.q ?? e.e), x = (e.x || 0) / 100, y = -(e.y || 0) / 100, col = v ? PODERES[v.id].c : ORO, yo = e.p === this.pid, cerca = !e.x || Math.abs(x - this.cam.x) < 420;
-    if (e.p !== undefined && !v) return;
+    if (e.p !== undefined && !v) return; if (this.mundo.esc?.suceso(e, sfx)) return;
     switch (e.t) {
       case 'etapa': this.ui.big(this.E.nombre.toUpperCase(), 1700); this.dice(this.E.frase); sfx('check'); break;
       case 'zona': this.marca.ve(false); if (e.j) { play('boss'); this.ui.big(ENEMIGOS[this.E.zonas[e.k].jefe].nombre, 1800); this.dice(ENEMIGOS[this.E.zonas[e.k].jefe].sub); sfx('rage'); } else { const R = this.E.zonas[e.k].reto; this.ui.big(R ? ENCARGOS[R.k].titulo : '¡EMBOSCADA!', R ? 1500 : 900); sfx('down', 1.3); } this.zonaI = e.k; break;
       case 'ola': if (e.k > 1) { this.ui.big('¡VIENEN MÁS!', 700); sfx('weapon'); } break;
       case 'sigue': this.ui.big(this.E.limpia, 900); this.marca.ve(true); this.time.delayedCall(4200, () => this.marca?.ve(false)); sfx('win', 1.2, 0.5); break;
       case 'punto': this.mundo.punto(e.k); this.rotulo(x, -120, '¡A SALVO!', '#ffcd46'); X.destello(x + 12, -90, 150, ORO); sfx('check'); break;
-      case 'gana': if (window.__ETAPA__) apuntaPrueba(this.levelId, s.n / 60); this.gana(); break;
+      case 'gana': if (window.__ETAPA__) apuntaPrueba(this.levelId, s.n / 60, s.se === 2); this.gana(); break;
       case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs?.length && cerca && Math.abs(v.x - this.cam.x) < 400) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, yo ? 0.45 : 0.22); break; }
       case 'da': this.impacto(e, x, y, v, b, yo); break;
       case 'dale': this.recibe(e, x, y, v, yo); break;
@@ -192,8 +194,11 @@ export class EtapaScene extends Phaser.Scene {
   rotulo(x, y, s, c) { const t = this.add.text(x, y, s, { fontFamily: 'Anton', fontSize: 20, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 3 }).setOrigin(0.5).setDepth(36).setScale(1.5); this.tweens.add({ targets: t, scale: 1, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 620, duration: 260, onComplete: () => t.destroy() }); }
   bocadillo(o, s) { this.globo?.destroy(); const t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: 15, color: '#1c0d10', resolution: 3, align: 'center', wordWrap: { width: 130 } }).setOrigin(0.5), w = t.width + 22, h = t.height + 14, g = this.add.graphics(); g.fillStyle(0xfff6e2).lineStyle(2.6, 0x1c0d10).fillRoundedRect(-w / 2, -h / 2, w, h, 9).strokeRoundedRect(-w / 2, -h / 2, w, h, 9).fillTriangle(-7, h / 2 - 2, 7, h / 2 - 2, 0, h / 2 + 11).lineBetween(-7, h / 2, 0, h / 2 + 11).lineBetween(7, h / 2, 0, h / 2 + 11); const C = this.globo = this.add.container(o.x, o.y - 178, [g, t]).setDepth(37).setScale(0.3); C.o = o; this.tweens.add({ targets: C, scale: 1, duration: 170, ease: 'Back.out' }); this.time.delayedCall(1500, () => { if (this.globo === C) this.globo = null; C.destroy(); }); }
   dice(s) { this.ui.hudEl.querySelector('.et-dice')?.remove(); const d = document.createElement('div'); d.className = 'et-dice'; d.textContent = s; this.marca.el.append(d); setTimeout(() => d.remove(), 3400); }
+  // Lo guardado más lo de esta etapa, que en la sala se apunta un poco después
+  conSec(sec) { const e = { ...this.room().progress?.etapas, [this.levelId]: 1 }; if (sec) e[`s_${this.E.sec.c}`] = 1; return { etapas: e }; }
   sacude(k) { if (!calma) this.tiembla = Math.max(this.tiembla, k); }
-  gana() { play('victory'); this.ganada = 0.001; this.time.delayedCall(900, () => { if (this.dead) return; this.mundo.libera(Math.max(...[...this.v.values()].map(v => v.x)) + 62); sfx('crash'); }); this.time.delayedCall(1700, () => { if (this.dead) return; const N = CHARACTERS.find(c => c.id === this.E.libera).name; this.ui.big(`¡${N.toUpperCase()} LIBRE!`, 2200); this.dice(`${N} se une a la pandilla`); sfx('win'); for (let i = 0; i < 7; i++) this.time.delayedCall(i * 380, () => { if (this.dead) return; const x = this.cam.x + az(-190, 190), y = az(-250, -150), c = Phaser.Utils.Array.GetRandom([ORO, AZUL, [0xff2a6a, 0xff9ad0, 0xffffff], [0x2fa84f, 0x8dff7a, 0xffffff]]); this.X.pixeles(x, y, 22, c); this.X.estrella(x, y, 90, c); sfx('boom', 1.7, 0.25); }); }); }
+  gana() { play('victory'); const sec = this.ses.s.se === 2; setTimeout(() => { if (this.ses && !this.dead) cuenta(this.levelId, { pr: window.__ETAPA__ ? deprueba() : this.conSec(sec), sec }); }, 8300); // con la pandilla ya reunida y justo antes de la cuenta
+    this.ganada = 0.001; this.time.delayedCall(900, () => { if (this.dead) return; this.mundo.libera(Math.max(...[...this.v.values()].map(v => v.x)) + 62); sfx('crash'); }); this.time.delayedCall(1700, () => { if (this.dead) return; const N = CHARACTERS.find(c => c.id === this.E.libera).name; this.ui.big(`¡${N.toUpperCase()} LIBRE!`, 2200); this.dice(`${N} se une a la pandilla`); sfx('win'); for (let i = 0; i < 7; i++) this.time.delayedCall(i * 380, () => { if (this.dead) return; const x = this.cam.x + az(-190, 190), y = az(-250, -150), c = Phaser.Utils.Array.GetRandom([ORO, AZUL, [0xff2a6a, 0xff9ad0, 0xffffff], [0x2fa84f, 0x8dff7a, 0xffffff]]); this.X.pixeles(x, y, 22, c); this.X.estrella(x, y, 90, c); sfx('boom', 1.7, 0.25); }); }); }
 
   // ---------- Proyectiles y objetos ----------
   dibujaTiros(s, k, dt, G) {

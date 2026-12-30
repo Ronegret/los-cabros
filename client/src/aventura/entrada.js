@@ -3,6 +3,7 @@ import { CHARACTERS } from '../../../shared/config.js';
 import { ETAPAS } from '../../../shared/aventura/etapas.js';
 import { NIVELES } from '../../../shared/aventura/dificultad.js';
 import { assets } from '../assets.js';
+import { cuenta } from './vinetas.js';
 import { mapa, ficha, pandilla, centra, deprueba } from './mapa.js';
 
 const FRASE = { rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'] }, E = { etapa: null, dif: 'normal', con: 1 };
@@ -14,5 +15,5 @@ export function entrada(ui, act) {
     <div class="ee-dos">${Object.keys(FRASE).map(id => `<button data-c="${id}" style="--c:${FRASE[id][1]}"><img src="${assets.url(`lucha/cara/${id}.webp`)}" alt=""><b class="cx">Jugar con ${CHARACTERS.find(c => c.id === id).name}</b><span>${FRASE[id][0]}</span></button>`).join('')}</div></main>`;
   const S = ui.scr; centra(S);
   S.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; E[k] = b.dataset.v; S.querySelectorAll(`[data-k=${k}]`).forEach(q => { q.classList.toggle('pri', q === b && k !== 'etapa'); q.setAttribute('aria-checked', q === b); }); if (k === 'etapa') { S.querySelector('.ee-ficha').innerHTML = ficha(E.etapa, pr); centra(S, true); } }));
-  let ya = 0; S.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { if (ya) return; ya = 1; const n = id => CHARACTERS.findIndex(c => c.id === id), yo = b.dataset.c; act(n(yo), +E.con ? n(yo === 'rodrigo' ? 'charles' : 'rodrigo') : -1, E.etapa, E.dif); }));
+  let ya = 0; S.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async () => { if (ya) return; ya = 1; if (E.etapa === 'barrio' && !pr.etapas.barrio) await cuenta('prologo'); const n = id => CHARACTERS.findIndex(c => c.id === id), yo = b.dataset.c; act(n(yo), +E.con ? n(yo === 'rodrigo' ? 'charles' : 'rodrigo') : -1, E.etapa, E.dif); }));
 }

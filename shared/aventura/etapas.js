@@ -36,7 +36,7 @@ class Obra {
 export const ETAPAS = [
   new Obra('barrio', 'La penúltima', 'Don Promesas se ha llevado a Toño para su mitin. Hay que cruzar el barrio.', 7450)
     .calle([-400, 1960], [2090, 2330], [2500, 3620], [3760, 4700], [4860, 8000])
-    .tira(['taburete', 640], ['barril', 1330], ['botella', 1620], ['platano', 2610], ['vino', 3060], ['jamon', 3440], ['barril', 3900], ['taburete', 4320, 226], ['botella', 4560], ['sorpresa', 5060, 206], ['vino', 5560], ['barril', 5800], ['bocata', 6300], ['taburete', 6560])
+    .tira(['taburete', 640], ['barril', 1330], ['botella', 1620], ['platano', 2610], ['vino', 3060], ['jamon', 3440], ['barril', 3900], ['taburete', 4050, 150], ['botella', 4560], ['sorpresa', 5060, 206], ['vino', 5560], ['barril', 5800], ['bocata', 6300], ['taburete', 6560])
     // La calle del bar: aprender a moverse y a pegar
     .cartel(330, 'mover').ch(480, 40, 5).e('croqueta', 760, 980).cartel(860, 'golpe').e('barril', 1080).i('burger', 1150)
     .zona(1200, 1840, [['croqueta', 1], ['croqueta', 1], ['croqueta', 0]], [['patinete', 1], ['croqueta', 0], ['croqueta', 0.3]])
@@ -101,7 +101,7 @@ export const ETAPAS = [
     .cosa('palmera', 260, 1480, 2350, 3640, 4960, 5560, 6640).cosa('tablas', 480, 1960, 5900).cosa('hamaca', 1330, 3250, 6060).cosa('ducha', 960, 3480, 5100),
   new Obra('feria', 'Hasta que cierren', 'DJ Batidora no deja parar a Sammy: tres días bailando. Hay que cortar la música.', 8000)
     .es({ mundo: 'feria', musica: 'arena', libera: 'sammy', fin: '¡Feria cerrada!', limpia: '¡PISTA LIBRE!', hoyo: '¡AL FOSO!' })
-    .tira(['taburete', 440], ['platano', 1060], ['barril', 1300], ['botella', 1560], ['sorpresa', 2340, 226], ['barril', 2420], ['vino', 3420], ['taburete', 3700], ['jamon', 4240], ['barril', 4760], ['botella', 5700], ['barril', 6040], ['bocata', 6380], ['taburete', 6980])
+    .tira(['taburete', 440], ['platano', 1060], ['barril', 1300], ['botella', 1560], ['sorpresa', 2190, 226], ['barril', 2420], ['vino', 3420], ['taburete', 3700], ['jamon', 4240], ['barril', 4760], ['botella', 5700], ['barril', 6040], ['bocata', 6380], ['taburete', 6980])
     .calle([-400, 1760], [1920, 2560], [3260, 3980], [4130, 4900], [5500, 8900])
     // La entrada y la primera pista de baile
     .ch(330, 40, 4).cartel(500, 'pista').luz(580, 5).ch(600, 70, 9, 50).e('barril', 1080, 1240).e('peluche', 1120, 1260).i('burger', 1040)

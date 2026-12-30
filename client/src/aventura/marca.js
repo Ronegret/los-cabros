@@ -16,6 +16,8 @@ const PISTA = {
   prensa: () => 'Espera a que caiga la prensa y pasa corriendo. Las flechas dicen hacia dónde tira la cinta', frio: () => `Si Frigotrón saca pescado, agáchate con ${T('cubre')}. Si sopla frío, salta o ponte detrás`,
   cangrejo: () => 'El cangrejo se entierra y va a por ti. Cuando tiemble la arena, apártate y dale al salir', chorro: () => 'Cuando la rejilla burbujea, viene un chorro. Súbete a él y te deja en la pérgola',
   medusa: () => 'Si la medusa se enciende, no la toques. Espera a que se apague', barca: () => `Salta a la barca y va contigo. ${T('salto')} otra vez en el aire para llegar`, gordzilla: () => `Cuando Gordzilla aspire, tírale algo y se atraganta. El coletazo se salta. Súper con ${T('super')}`,
+  campanas: () => 'Suena un güiro ahí arriba. Sube por el toldo y el balcón hasta el tejado', lechugas: () => 'Alguien tirita al final del polígono. Busca las cinco lechugas: están en alto, donde hay que saltar dos veces',
+  siesta: () => '¿Oyes esos ronquidos? Súbete al chorro y mira quién duerme en la pérgola', pasos: () => 'Arriba suena bachata. Con la cama elástica llegas al techo de la carpa',
   aupa: () => `Si uno se agacha con ${T('cubre')} y otro le cae encima, ¡aúpa! Así se llega a esas chapas`,
   megafonos: () => `Tres megáfonos llaman a más gente. Rompedlos entre todos y se acabó. Sus ondas se saltan con ${T('salto')}`, camion: () => `Coge los bultos con ${T('golpe')} y llévalos al camión, o tíralos desde lejos. Mientras uno carga, que otro lo cubra`,
   marea: () => 'Cuando avise la marea, subid a una sombrilla. El agua también se lleva a los malos', concurso: () => `Poneos cada uno en una baldosa dorada antes de que acabe el compás. Bailando con ${T('burla')} vale doble`,
@@ -37,7 +39,7 @@ export class Marca {
     const c = this.q('.et-ch b'); if (c.textContent !== `${s.ch}`) { c.textContent = s.ch; const h = c.parentNode; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); }
     const B = s.en.find(e => ENEMIGOS[e.k].jefe), J = this.q('.et-jefe'); J.hidden = !B; if (B) { J.querySelector('b').textContent = ENEMIGOS[B.k].nombre; J.querySelector('u').style.width = `${Math.max(0, B.hp / B.mx * 100)}%`; J.classList.toggle('blando', B.e === 'cansado' || B.e === 'mareo'); }
     const Z = s.zo >= 0 && this.E.zonas[s.zo], R = this.q('.et-reto'), on = !!(Z?.reto && s.ze < 0); R.hidden = !on; if (on) { const N = pide(s, Z), v = Math.min(N, s.rt), k = `${s.zo}/${N}/${v}`; if (k !== this.reto) { this.reto = k; R.querySelector('b').textContent = `${ENCARGOS[Z.reto.k].txt} ${v}/${N}`; R.querySelector('span').innerHTML = Array.from({ length: N }, (_, i) => `<i${i < v ? ' class="on"' : ''}></i>`).join(''); R.classList.remove('go'); void R.offsetWidth; R.classList.add('go'); } }
-    const yo = s.a.find(p => p.pid === this.pid), t = yo && s.zo < 0 && !s.pausa && s.fase === 'juega' && this.E.carteles.find(q => Math.abs(q.x - yo.x / 100) < 230), h = t ? PISTA[t.t]() : ''; if (h !== this.pista) { this.pista = h; const e = this.q('.et-pista'); if (h) e.innerHTML = h; e.classList.toggle('on', !!h); }
+    const yo = s.a.find(p => p.pid === this.pid), t = yo && s.zo < 0 && !s.pausa && s.fase === 'juega' && this.E.carteles.find(q => Math.abs(q.x - yo.x / 100) < 230 && !(q.t === this.E.sec?.k && yo.y > 14000)), h = t ? PISTA[t.t]() : ''; if (h !== this.pista) { this.pista = h; const e = this.q('.et-pista'); if (h) e.innerHTML = h; e.classList.toggle('on', !!h); }
   }
   ve(on) { this.q('.et-ve').hidden = !on; }
   quita() { this.el.remove(); }
