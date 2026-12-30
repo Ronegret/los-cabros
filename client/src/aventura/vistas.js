@@ -3,6 +3,7 @@ import { CABROS, ENEMIGOS, debajo } from '../../../shared/aventura/motor.js';
 import { assets } from '../assets.js';
 import { ANIM } from '../lucha/anim.js';
 import { Vista } from '../lucha/vista.js';
+import { mueve } from '../lucha/movimiento.js';
 import { HOJA, K } from './hoja.js';
 
 const t2 = t => t * 22, lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, NADIE = { e: '', x: 1e9 };
@@ -10,8 +11,13 @@ export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt
 export const dibujado = id => !!ANIM[id];
 export function sombra(g) { return g.add.ellipse(0, 0, 60, 12, 0x120a10, 0.42).setDepth(16); }
 const pisa = (som, s, x, y, k) => { const h = debajo(s, x * 100, -y * 100); if (h === null) { som.setVisible(false); return; } const d = lim((-y - h / 100) / 260, 0, 1); som.setVisible(true).setPosition(x, -h / 100 - 1).setScale(k * (1 - d * 0.5), 1 - d * 0.5).setAlpha(1 - d * 0.6); };
+// Los avisos se dibujan una vez y luego son imágenes. Hacerlos con trazos en cada fotograma paraba el juego hasta un cuarto de segundo: el rectángulo redondeado, al nacer muy pequeño, se cruzaba consigo mismo y costaba muchísimo rellenarlo
+export function sellos(g) {
+  const hace = (k, w, h, f) => { if (g.textures.exists(k)) return; const t = g.textures.createCanvas(k, w, h), c = t.getContext(); f(c); t.refresh(); }, TINTA = '#1c0d10', ORO = '#ffcd46', bola = (c, x, y, r, q) => { c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }, caja = (c, x, y, w, h, r, q) => { c.fillStyle = q; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fill(); };
+  hace('s_aviso', 64, 128, c => { caja(c, 12, 4, 40, 72, 16, TINTA); bola(c, 32, 98, 20, TINTA); caja(c, 21, 13, 22, 53, 10, ORO); bola(c, 32, 98, 11, ORO); }); hace('s_bola', 40, 40, c => { bola(c, 20, 20, 19, TINTA); bola(c, 20, 20, 12.8, ORO); }); hace('s_miga', 40, 40, c => { bola(c, 20, 20, 19, TINTA); bola(c, 20, 20, 13, '#ffffff'); });
+}
 // Estrellas de aturdido alrededor de la cabeza
-export function mareo(G, x, y, t, r = 20) { for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.09, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.32; G.fillStyle(0x1c0d10).fillCircle(px, py, 4.6); G.fillStyle(0xffcd46).fillCircle(px, py, 3.1); } }
+function mareo(b, ve, x, y, t, r = 20) { if (!ve && !b.bolas) return; b.bolas ??= [0, 1, 2].map(() => b.g.add.image(0, 0, 's_bola').setScale(0.24).setDepth(27)); b.bolas.forEach((o, i) => { const a = t * 5 + i * 2.09; o.setVisible(ve).setPosition(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.32); }); }
 
 // ---------- Cabro con todos sus dibujos ----------
 export class Cabro extends Vista {
@@ -22,7 +28,14 @@ export class Cabro extends Vista {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
     this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; this.face = f.f; this.sq *= Math.exp(-dt * 13);
     this.pose(s, f, Math.abs(this.x - x0)); const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0;
-    this.im.setPosition(this.x + T, this.y).setScale(this.k * this.face * (1 + this.sq), this.k * (1 - this.sq)); this.color(f, dt); pisa(this.som, s, this.x, this.y, f.e === 'tirado' || f.e === 'ko' ? 1.5 : 1);
+    const M = this.suaviza(f, dt); this.im.setPosition(this.x + T + M.x, this.y + M.y).setRotation(M.a).setScale(this.k * this.gira * (1 + this.sq) * M.sx, this.k * (1 - this.sq) * M.sy); this.color(f, dt); pisa(this.som, s, this.x, this.y, f.e === 'tirado' || f.e === 'ko' ? 1.5 : 1);
+  }
+  // De una postura a otra: la anterior se desvanece en unas centésimas, el giro pasa por el perfil y el cuerpo coge impulso y se estira (movimiento.js). Los golpes que recibe entran de golpe, para que duelan
+  suaviza(f, dt) {
+    const seco = ['dano', 'vuela', 'guarda'].includes(f.e), g0 = this.gira ?? this.face; this.gira = seco || Math.abs(g0 - this.face) < 0.02 ? this.face : lim(g0 + Math.sign(this.face - g0) * dt * 24, -1, 1); if (Math.abs(this.gira) < 0.3) this.gira = 0.3 * this.face;
+    const M = mueve(this, f, f.e === 'golpe' ? CABROS[f.c].golpes[f.m] : null, this.face, dt);
+    const c = f.e + f.m; if (c !== this.antes) { const A = this.antes; this.antes = c; if (A !== undefined && this.im0 && !seco && f.e !== 'rueda') { const o = this.eco ??= this.g.add.image(0, 0, this.im0[0]); o.setTexture(this.im0[0], this.im0[1]).setOrigin(this.im0[2], this.im0[3]); this.ecoT = 0.075; if (f.gr && f.e !== 'golpe') this.sq += 0.025; } }
+    if (this.eco) { this.ecoT -= dt; const a = this.ecoT / 0.075; this.eco.setVisible(a > 0); if (a > 0) this.eco.setPosition(this.x, this.y).setRotation(M.a).setScale(this.k * this.gira, this.k).setAlpha(a * 0.75).setDepth(this.im.depth - 0.01); } const i = this.im; this.im0 = [i.texture.key, i.frame.name, i.originX, i.originY]; return M;
   }
   pose(s, f, d) {
     if (f.e === 'ko') { this.pon('tirado', 1); return; }
@@ -34,7 +47,7 @@ export class Cabro extends Vista {
     const c = f.al === 5 ? (Math.floor(this.t * 8) % 2 ? 0x9fdcff : 0xc8ecff) : f.al === 4 && Math.floor(this.t * 6) % 2 ? 0xffa0a0 : f.al && Math.floor(this.t * 5) % 2 ? 0xd8ffc0 : f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); }
     this.im.setAlpha(f.e === 'ko' ? 0.75 : f.inv > 12 && !['golpe', 'rueda', 'victoria'].includes(f.e) && Math.floor(this.t * 14) % 2 ? 0.45 : 1);
   }
-  quita() { this.im.destroy(); this.som.destroy(); }
+  quita() { this.im.destroy(); this.som.destroy(); this.eco?.destroy(); }
 }
 
 // ---------- Cabro con sus poses sueltas de cómic ----------
@@ -47,9 +60,9 @@ export class Suelto {
     else switch (f.e) { case 'anda': case 'corre': case 'dash': this.paso += d / (f.e === 'anda' ? 34 : 46); p = Math.floor(this.paso) % 2 ? 'run1' : 'run2'; y = -Math.abs(Math.sin(this.paso * Math.PI)) * 3; r = f.e === 'anda' ? 0 : 0.12; break; case 'salto': p = 'jump'; r = f.sa && f.t < 18 ? f.t / 18 * 6.28 : lim(-f.vy / 9000, -0.2, 0.2); break; case 'rueda': p = 'jump'; r = f.t / 28 * 6.28; this.sq = 0.2; break; case 'atras': p = 'jump'; r = -0.2; break; case 'cubre': case 'guarda': this.sq = 0.16; break; case 'aterriza': this.sq = 0.08; break; case 'dano': p = 'hurt'; r = -0.15; break; case 'vuela': p = 'hurt'; r = -0.7; break; case 'tirado': case 'ko': p = 'hurt'; r = -1.45; y = -10; break; case 'levanta': p = 'hurt'; r = -1.45 * (1 - f.t / 17); break; case 'victoria': p = 'win'; y = -Math.abs(w) * 8; break; default: this.sq += (w * 0.012 - this.sq) * 0.2; }
     this.ve(p); this.r = r; this.dy = y;
   }
-  dibuja(s, f, k, dt) { Cabro.prototype.dibuja.call(this, s, f, k, dt); this.im.setRotation(this.r * this.face).setY(this.y + this.dy); }
+  dibuja(s, f, k, dt) { Cabro.prototype.dibuja.call(this, s, f, k, dt); const r0 = this.rs || 0, r = this.r * this.face; this.rs = Math.abs(r - r0) > 2 ? r : r0 + (r - r0) * (1 - Math.exp(-dt * 26)); this.im.setRotation(this.rs + this.im.rotation).setY(this.im.y + this.dy); }
 }
-for (const m of ['toma', 'salta']) Suelto.prototype[m] = Vista.prototype[m]; for (const m of ['color', 'quita']) Suelto.prototype[m] = Cabro.prototype[m];
+for (const m of ['toma', 'salta']) Suelto.prototype[m] = Vista.prototype[m]; for (const m of ['color', 'quita', 'suaviza']) Suelto.prototype[m] = Cabro.prototype[m];
 
 // ---------- Enemigos ----------
 const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30 }, GOLPE = { rata: 'rata_anda1', portero: 'portero_cansa', jamon: 'jamon_cansa', patinete: 'patinete_anda' }, ZANCADA = { jamon: 17, portero: 19 }; // tics en que el jefe prepara el golpe
@@ -73,9 +86,9 @@ export class Bicho {
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = (e.e === 'avisa' || (this.jefe && e.t < (AVISO[e.e] || 0))) && Math.floor(this.t * 14) % 2 ? 0xffb0a0 : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
     if (e.y < -500) this.som.setVisible(false); else { const g = debajo(s, e.x, e.y); this.som.setVisible(g !== null); if (g !== null) this.som.setPosition(this.x, -g / 100 - 1).setAlpha(lim(1 - (e.y - g) / 40000, 0.35, 1)); }
     if (e.e === 'helada' && e.t > 38 && e.t < 104) { const L = 215 * Math.min(1, (e.t - 38) / 12), X = this.x + e.f * 26, Y = this.y - 104; for (const [a, c, al] of [[1, 0x7fc0de, 0.3], [0.62, 0xdff5ff, 0.45]]) { G.fillStyle(c, al).beginPath().moveTo(X, Y - 10).lineTo(X, Y + 12); for (const [i, u, z] of [[0, 0.62, 104], [1, 0.96, 103], [2, 1, 80], [3, 0.97, 56], [4, 1, 34]]) G.lineTo(X + e.f * L * u * (0.55 + a * 0.45), Y + 4 + (z - 4) * (a < 1 ? 0.5 : 1) + (a < 1 ? 26 : 0) + (i ? Math.sin(t2(this.t) + i * 2) * 4 : 0)); G.closePath().fillPath(); } }
-    if (e.e === 'mareo' || e.e === 'cansado') mareo(G, this.x, this.y - this.D.al - 6, this.t, this.D.an * 0.9);
+    mareo(this, e.e === 'mareo' || e.e === 'cansado', this.x, this.y - this.D.al - 6, this.t, this.D.an * 0.9);
     // Aviso de ataque: exclamación clara antes de que llegue el golpe
-    if (e.e === 'avisa') { const z = Math.min(1, e.t / 6), X = this.x, Y = this.y - this.D.al - 14; G.fillStyle(0x1c0d10).fillRoundedRect(X - 5 * z, Y - 21 * z, 10 * z, 17 * z, 4).fillCircle(X, Y + 2, 5 * z); G.fillStyle(0xffcd46).fillRoundedRect(X - 2.8 * z, Y - 18.6 * z, 5.6 * z, 12.4 * z, 2.6).fillCircle(X, Y + 2, 2.8 * z); }
+    if (e.e === 'avisa') { this.sig ??= this.g.add.image(0, 0, 's_aviso').setOrigin(0.5, 0.92).setDepth(27); const z = Math.min(1, e.t / 5); this.sig.setVisible(true).setPosition(this.x, this.y - this.D.al - 6).setScale(0.3 * z * (1 + 0.35 * Math.max(0, 1 - Math.abs(e.t - 6) / 4))); } else this.sig?.setVisible(false);
     if (e.hp !== this.hp) { this.hpv = this.hp === undefined ? 0 : 2; this.hp = e.hp; } this.hpv -= dt; if (!this.jefe && !this.D.quieto && this.hpv > 0 && e.hp > 0) { const w = this.D.an * 1.7, X = this.x - w / 2, Y = this.y - this.D.al - 8; G.fillStyle(0x1c0d10).fillRect(X - 1.6, Y - 1.6, w + 3.2, 6.2); G.fillStyle(0xe8542a).fillRect(X, Y, w * lim(e.hp / e.mx, 0, 1), 3); }
   }
   pose(e, d) {
@@ -114,5 +127,5 @@ export class Bicho {
       default: this.ve('idle'); return [Math.sin(this.paso) * 0.05, -Math.abs(Math.sin(this.paso)) * 4, Math.sin(t * 3) * 0.008];
     }
   }
-  quita() { this.im.destroy(); this.som.destroy(); }
+  quita() { this.im.destroy(); this.som.destroy(); this.sig?.destroy(); this.bolas?.forEach(o => o.destroy()); }
 }
