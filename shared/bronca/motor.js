@@ -35,7 +35,7 @@ export const borde = (s, g) => (g > 1 ? [T(s)[g - 2][0], T(s)[g - 2][1]] : [-E(s
 export const cubierto = f => (f.e === 'cubre' && f.t > 1) || f.e === 'guarda';
 
 export function paso(s, B, ev = []) {
-  s.n++; s.a.forEach((f, i) => lee(f, mando(f, B[i] || 0)));
+  s.n++; const solo = s.fi && ['intro', 'lucha', 'corte'].includes(s.fase) ? ~(BTN.SPEC | BTN.BURLA) : -1; s.a.forEach((f, i) => lee(f, mando(f, (B[i] || 0) & solo))); // en la fiesta basta con moverse, saltar y pegar
   if (s.fase === 'fin') { s.ft++; return ev; }
   if (s.acto) { const c = s.acto.c; acto(s, ev); if (c || s.a.length < 3) return ev; } // de tres en adelante el súper es cosa de dos: el resto sigue peleando
   if (s.pausa > 0) { s.pausa--; return ev; }

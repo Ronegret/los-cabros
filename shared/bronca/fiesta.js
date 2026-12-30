@@ -26,7 +26,7 @@ export function monta(s, L) { if (!Array.isArray(L)) { const q = PRUEBAS.map((_,
 // Cada prueba empieza de cero en su escenario; solo se conserva lo que se debe
 function coloca(s) {
   const P = prueba(s), S = ESCENARIOS[P.esc].salen; Object.assign(s, { esc: P.esc, fase: 'intro', ft: 0, pr: [], ob: [], mt: 0, gn: 0, ga: 0, pausa: 0, lenta: 0, acto: null }); Object.assign(s.fi, { de: -1, q: 0, b: 0, cd: 0, ul: -1, sg: 60, z: -1, m: 0 });
-  s.a.forEach((f, i) => { const { ido, vi, deu, dtot, pag, kos, cai, beb, max, pb, b, e } = f; Object.assign(f, nuevo(i, f.c, S[i % S.length], f.eq), { ido, vi, deu, dtot, pag, kos, cai, beb, max, pb, b }); if (ido) entra(f, 'fuera'); else if (e === 'fuera') entra(f, 'quieto'); if (P.k === 'simpa') { f.x = -40000 + i * 4500; f.f = 1; f.la = -1; } });
+  s.a.forEach((f, i) => { const { ido, vi, deu, dtot, pag, kos, cai, beb, max, pb, b, e } = f; Object.assign(f, nuevo(i, f.c, S[i % S.length], f.eq), { ido, vi, deu, dtot, pag, kos, cai, beb, max, pb, b, tn: 0 }); if (ido) entra(f, 'fuera'); else if (e === 'fuera') entra(f, 'quieto'); if (P.k === 'simpa') { f.x = -40000 + i * 4500; f.f = 1; f.la = -1; } });
 }
 // Suma o quita euros. n: cuánto; m: por qué, para el rótulo
 export function cobra(s, f, n, m, ev) { const antes = f.deu; f.deu = Math.max(0, f.deu + n); if (f.deu !== antes) ev.push({ t: 'euros', p: f.i, k: m, n, x: f.x, y: f.y + 9000 }); }
@@ -102,7 +102,7 @@ export function pensar(s, f, m, nivel, toca, sal, rnd) {
   }
   if (P === 'mesa') {
     const t = tablasEn(s.esc, 0)[F.z]; if (!t) return sal(0); const c = (t[0] + t[1]) / 2, w = (t[1] - t[0]) / 2, r = s.a.filter(q => q !== f && vivo(q) && q.inv <= 0 && Math.abs(q.x - f.x) < 7000 && Math.abs(q.y - f.y) < 6000)[0];
-    if (f.g === F.z + 2) { if (r && rnd() < 0.06 + listo * 0.2) return toca(hacia(r.x) | (rnd() < 0.45 ? BTN.ATK : rnd() < 0.7 ? BTN.PATADA : BTN.SPEC)); return sal(Math.abs(f.x - c) > w * 0.6 ? hacia(c) : 0); }
+    if (f.g === F.z + 2) { if (r && rnd() < 0.06 + listo * 0.2) return toca(hacia(r.x) | (rnd() < 0.45 ? BTN.ATK : BTN.PATADA)); return sal(Math.abs(f.x - c) > w * 0.6 ? hacia(c) : 0); }
     if (aire) { if (f.y < t[2] + 1500 && f.vy < 0 && !f.sa) return toca(hacia(c) | BTN.JUMP, 9); if (r && rnd() < 0.03 * nivel) return toca(hacia(r.x) | BTN.PATADA); return sal(Math.abs(f.x - c) > w * 0.5 ? hacia(c) : 0); }
     if (r && rnd() < 0.01 * nivel) return toca(hacia(r.x) | BTN.ATK); if (f.g > 1 && f.y > t[2] + 2000) return toca(BTN.D, 8); if (--m.esp > 0) return sal(m.anda); m.esp = 6 + Math.floor(rnd() * (28 - nivel * 7)); m.anda = Math.abs(f.x - c) > w * 0.7 ? hacia(c) : 0; return Math.abs(f.x - c) < w + 5000 ? toca((Math.abs(f.x - c) > w * 0.5 ? hacia(c) : 0) | BTN.JUMP, 9) : sal(m.anda);
   }
