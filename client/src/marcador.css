@@ -119,6 +119,6 @@
 @media(min-aspect-ratio:9/10){.marcador:has(.mk.duelo)~.dcha{top:calc(min(1vw,1.78vh)*10.5)}}
 body:has(.chuleta) .mk.duelo .mio{opacity:0}
 /* En el móvil tumbado la chuleta tapaba a los luchadores: sube delante del público */
-@media(max-height:460px) and (orientation:landscape){body:has(.mk.duelo) .chuleta{top:24%;bottom:auto;max-width:calc(100vw - 150px)}}
+@media(min-aspect-ratio:9/10){body:has(.mk.duelo) .chuleta{top:37%;bottom:auto;max-width:calc(100vw - 150px)}}
 /* Con la cuenta final delante, el marcador de la pelea se esconde */
 #ui:has(.final) .mk:not(.final){visibility:hidden}
