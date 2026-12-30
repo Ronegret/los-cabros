@@ -71,6 +71,15 @@
 @keyframes entra{from{transform:translateY(-120vh)}}@keyframes celebra{to{transform:translateY(-3%) rotate(1.5deg)}}
 @media(max-aspect-ratio:9/10){.final{--u:min(2.5vw,1.15vh)}.final.n5{--u:min(2.4vw,1vh)}.final .escena{flex-direction:column;gap:calc(var(--u)*1);inset-block-end:calc(var(--sa-b) + 126px)}.final .gan .pj{height:calc(var(--u)*22)}.final .gan{width:calc(var(--u)*34)}.final.n5 .tique{--u:min(2.2vw,.95vh)}.final .sello{right:0}}
 @media(prefers-reduced-motion:reduce){.final *{animation-duration:.01s!important;animation-delay:0s!important}}
-/* Arena nueva: cuentas pequeñas y sin sombras que haya que recalcular en cada golpe */
-.mk.bronca .cuentas{--u:min(.72vw,1.28vh);bottom:calc(var(--u)*1.6)}.mk.bronca .cuenta{filter:none;box-shadow:0 3px 0 #0006}.mk.bronca .cuenta.fuera{opacity:.45}.mk.bronca .cuenta.m3{animation:none}.mk.bronca .cuenta .n{font-size:max(10px,calc(var(--u)*1.7));max-width:calc(var(--u)*10)}.mk.bronca .posa{filter:none}
+/* Arena nueva: el mismo lenguaje que el marcador del duelo (retrato redondo, placa oscura inclinada, barra fina), sin sombras que recalcular en cada golpe */
+.mk.bronca .cuentas{--u:min(.72vw,1.28vh);bottom:calc(var(--u)*1.8);gap:calc(var(--u)*2.4)}
+.mk.bronca .cuenta{width:calc(var(--u)*18);height:calc(var(--u)*7.4);padding:calc(var(--u)*.9) 0 0 calc(var(--u)*8.4);background:none;border:0;outline:0;filter:none;color:#FFF0D8}
+.mk.bronca .cuenta::before{left:calc(var(--u)*4);right:0;top:calc(var(--u)*.5);height:calc(var(--u)*5.6);transform:skewX(-14deg);background:#1B0A0EE6;border:calc(var(--u)*.3) solid #240F08;outline:calc(var(--u)*.16) solid #FFF0D8;border-radius:calc(var(--u)*.35);box-sizing:border-box}
+.mk.bronca .cuenta.yo-soy::before{outline:calc(var(--u)*.32) solid var(--oro)}
+.mk.bronca .cuenta>*{z-index:1}
+.mk.bronca .cuenta .cara{left:0;top:0;bottom:auto;width:calc(var(--u)*7.4);height:calc(var(--u)*7.4);box-sizing:border-box;object-fit:cover;object-position:50% 12%;border-radius:50%;background:var(--c);border:calc(var(--u)*.4) solid #240F08;outline:calc(var(--u)*.2) solid #FFF0D8}
+.mk.bronca .cuenta .n{position:relative;font-size:max(10px,calc(var(--u)*1.5));max-width:calc(var(--u)*9)}
+.mk.bronca .cuenta .e{position:relative;font-size:calc(var(--u)*3.1);margin-top:0;color:#FFF0D8}.mk.bronca .cuenta.m2 .e{color:#FFB03A}.mk.bronca .cuenta.m3 .e{color:#FF6A54}.mk.bronca .cuenta.m3{animation:none}
+.mk.bronca .cuenta .ki{left:calc(var(--u)*6.6);bottom:0;width:calc(var(--u)*10.6);height:calc(var(--u)*1.1);transform:skewX(-14deg);background:#1B0A0E;border:calc(var(--u)*.2) solid #240F08;outline:1px solid #FFF0D8;box-sizing:border-box}
+.mk.bronca .cuenta.fuera{opacity:.45}.mk.bronca .posa{filter:none;border-color:#240F08}
 @media(max-height:460px){.mk.bronca .cuentas{--u:min(.85vw,1.6vh)}}

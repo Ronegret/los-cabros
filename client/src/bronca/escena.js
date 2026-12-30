@@ -38,7 +38,7 @@ export class BroncaScene extends LuchaScene {
     this.bar = new Azotea(this); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5;
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0, letras: new Map(), golpes: { m: new Map(), u: 0 } }); this.cuentaGolpes(0);
     input.pelea = true; input.weapon = 1; play('arena'); this.calienta(); this.cameras.main.setVisible(false);
-    this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true; if (window.__ARENA__) { window.__mide ||= medidor(this.game) || 1; }
+    const enc = () => this.encuadra(); this.enc = null; this.scale.on('resize', enc); this.events.once('shutdown', () => { this.scale.off('resize', enc); this.dead = true; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true; if (window.__ARENA__) { window.__mide ||= medidor(this.game) || 1; }
   }
   // Los letreros se dibujan una vez y se reutilizan: crear texto en mitad de un golpe para la imagen un instante
   letra(x, y, s, c, px = 22) { const k = `${s}|${c}`, L = this.letras.get(k) || this.letras.set(k, []).get(k); let t = L.find(q => !q.visible); if (!t) { t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: px, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 2 }).setOrigin(0.5).setDepth(36); L.push(t); } this.tweens.killTweensOf(t); return t.setVisible(true).setAlpha(1).setPosition(x, y); }
@@ -187,15 +187,18 @@ export class BroncaScene extends LuchaScene {
   }
 
   // ---------- Cámara: caben todos los que siguen en pie ----------
+  // El lienzo ha cambiado de puntos a mitad de fotograma: se vuelve a encuadrar antes de pintar
+  encuadra() { const m = this.enc, c = this.cameras?.main; if (m && c) { c.setZoom(m.e / this.game.scale.zoom).centerOn(m.x, m.y); c.preRender(); } }
   camara(s, dt) {
     const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', F = ESCENARIOS[s.esc].fuera; let a = 1e9, b = -1e9, t = 1e9, u = -1e9;
     this.v.forEach((v, i) => { const f = s.a[i]; if (f.e === 'fuera' || f.e === 'ko') return; const x = lim(v.x, -F.x + 90, F.x - 90), y = lim(v.y, -F.arriba + 60, 300); a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y - 100); u = Math.max(u, y); }); if (a > b) { a = b = 0; t = -100; u = 0; }
     u = Math.max(u, Math.min(0, t + 260)); const arriba = dedo ? 80 : 105, pie = alto ? 0.36 : dedo ? 0.1 : 0.12, margen = dedo ? 40 : 50; let z = Math.min(W / Math.max(alto ? 480 : dedo ? 860 : 1040, b - a + (alto ? 230 : 420)), H / Math.max(alto ? 760 : dedo ? 480 : 570, (u - t + arriba + margen) / (1 - pie))); if (alto) z = Math.max(z, W / 900);
-    const q = 1 - Math.exp(-dt * (z < this.cam.z ? 6 : 2.2)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z; let vh = H / z, x = (a + b) / 2, y = u + margen + vh * pie - vh / 2; y = Math.min(y, (t - arriba + u + margen + vh * pie) / 2 + vh); y = Math.min(y, 415 - vh / 2);
+    if (this.cam.e) this.cam.z = this.cam.e / this.game.scale.zoom; // la nitidez automática cambia los puntos del lienzo, no el encuadre
+    const q = 1 - Math.exp(-dt * (z < this.cam.z ? 6 : 2.2)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z; this.cam.e = z * this.game.scale.zoom; let vh = H / z, x = (a + b) / 2, y = u + margen + vh * pie - vh / 2; y = Math.min(y, (t - arriba + u + margen + vh * pie) / 2 + vh); y = Math.min(y, 415 - vh / 2);
     const m = 1 - Math.exp(-dt * 5.5); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
     const C = this.cine, G = this.fin; if (C?.k > 0 && !calma) { const g = Math.max(1, Math.min(2.2, H / z / 420)); z *= 1 + (g - 1) * C.k; x = lerp(x, C.v.x + C.v.face * 40, C.k * 0.92); y = lerp(y, C.v.y - 70, C.k * 0.92); }
     if (G) { G.k = lerp(G.k, 1, 1 - Math.exp(-dt * 4)); const g = Math.max(1, H / z / 400); z *= 1 + (g - 1) * G.k; x = lerp(x, G.v.x, G.k); y = lerp(y, G.v.y - 62, G.k); }
-    this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; vh = H / z; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; this.bar.paso(dt, x, y, W / z, vh); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
+    this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; vh = H / z; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; this.bar.paso(dt, x, y, W / z, vh); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender(); this.enc = { x, y, e: z * this.game.scale.zoom };
     // El nombre no crece con la cámara: siempre se lee igual
     const n = lim(0.9 / (z * this.game.scale.zoom), 0.6, 1.8); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G ? 0 : 1); this.leer = lim(n * 1.05, 0.9, 1.7);
   }
