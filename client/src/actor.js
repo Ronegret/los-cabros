@@ -36,7 +36,7 @@ export class Actor {
     else if (o.dead || o.stun) this.pon('dano', this.dol / C.dano.d);
     else if (spec) this.pon('suelta', this.spec / C.suelta.d);
     else if (o.chg >= 0) { this.pon('carga', this.t / C.carga.d * (1 + o.chg * 0.8)); x = Math.sin(this.t * 61) * 1.6 * o.chg; }
-    else if (hit) { const c = w === 1 ? (this.up ? 'golpeup' : 'golpe') : w === 3 ? 'frena' : 'puno'; this.pon(c, this.atk / this.atkDur); libre = w !== 1; }
+    else if (hit) { const c = w === 1 && !this.sinPesa ? (this.up ? 'golpeup' : 'golpe') : w === 3 ? 'frena' : 'puno'; this.pon(c, this.atk / this.atkDur); libre = w !== 1; }
     else if (o.dash) this.pon('embiste', this.t * 5 % 1);
     else if (!o.ground) {
       libre = true;

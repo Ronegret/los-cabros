@@ -77,3 +77,5 @@ input.txt { width: 100%; min-height: 48px; border: var(--linea); border-radius: 
 @keyframes g-risa{50%{transform:translateY(-5px) rotate(-5deg) scale(1.08)}}
 @keyframes g-mareo{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 @media (prefers-reduced-motion:reduce){[data-g]{animation:none!important}}
+/* En la pelea el rótulo del súper va arriba y estrecho: lo que importa es ver el golpe */
+.pelea .hyper { clip-path: polygon(0 17%, 100% 13%, 100% 27%, 0 31%); align-items: flex-start; padding-top: 14vh; } .pelea .hyper img { height: 17vh; margin-left: 24%; } .pelea .hyper b { font-size: clamp(24px, 9vh, 72px); line-height: 15vh; margin-left: 12px; }

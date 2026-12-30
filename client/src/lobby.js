@@ -1,5 +1,6 @@
 // Lobby del grupo. Paso 1: se reúne la pandilla, cada cual elige cabro y se prepara. Paso 2: se vota la modalidad y el Host arranca.
 // Aquí solo va la estructura; toda la apariencia está en lobby.css.
+import { PELEA } from '../../shared/pelea/index.js';
 import { CHARACTERS, MAX_PLAYERS, UNLOCKS } from '../../shared/config.js';
 import { MODES } from '../../shared/modes.js';
 import { LEVELS, levelIndex } from '../../shared/levels.js';
@@ -74,11 +75,11 @@ function grupo(ui, r, me, host, local) {
     <button class="btn min" data-a="say" data-foco="say">Frases</button></footer>${ui.eligiendo ? selector(ui, r, me) : ''}</div>`;
 }
 function selector(ui, r, me) {
-  const t = r.members.find(m => m.bot && m.pid === ui.para) || me, c = CHARACTERS[t.ch], pide = Object.entries(UNLOCKS).find(([, q]) => q === t.ch)?.[0];
+  const t = r.members.find(m => m.bot && m.pid === ui.para) || me, c = CHARACTERS[t.ch], P = PELEA[c.id], pide = Object.entries(UNLOCKS).find(([, q]) => q === t.ch)?.[0];
   return `<section class="selector" style="--k:${COLOR[c.id]}" role="dialog" aria-label="Elegir cabro">${rot('elige-tu-cabro', 'Elige a tu cabro')}
     <div class="reja">${CHARACTERS.map((q, i) => { const o = r.members.find(m => m.ch === i && m !== t && !m.bot), no = !r.chars.includes(i);
       return `<button class="cab" data-ch="${i}" data-foco="ch${i}" style="--k:${COLOR[q.id]}" aria-pressed="${t.ch === i}" ${o || no ? 'disabled' : ''}><img src="${pose(q.id, 'idle')}" alt=""><b class="an">${q.name}</b>${o || no ? `<small>${no ? 'Bloqueado' : nom(o)}</small>` : ''}</button>`; }).join('')}</div>
-    <div class="dato"><img src="${pose(c.id, 'special')}" alt=""><p><b class="an">${c.name}: ${c.spec.call}</b>${c.spec.desc}. ${c.perk}.${pide && !t.bot && !r.progress.clears[pide] ? ` En la aventura se desbloquea al superar el ${pide}.` : ''}</p><button class="btn pri" data-abre="0" data-foco="hecho">Me lo quedo</button></div></section>`;
+    <div class="dato"><img src="${pose(c.id, 'special')}" alt=""><p><b class="an">${c.name}: ${P.nombres.especial}</b>${P.desc}. <i class="golpes">${[['L', P.nombres.especial], ['L mantenida', P.nombres.cargado], ['S+L', P.trago.nombre], ['W+L', P.nombres.super]].map(([k, n]) => `<span><kbd>${k}</kbd>${n}</span>`).join(' ')}</i>${pide && !t.bot && !r.progress.clears[pide] ? ` En la aventura se desbloquea al superar el ${pide}.` : ''}</p><button class="btn pri" data-abre="0" data-foco="hecho">Me lo quedo</button></div></section>`;
 }
 
 // ---------- Paso 2: la modalidad ----------

@@ -1,5 +1,6 @@
 import { tex, INK, S } from './pen.js';
 import { ESTILO } from './cabros/index.js';
+import { arte as artePelea } from './pelea.js';
 
 export const PAL = [
   { sky: ['#0f1b2e', '#27395a', '#a8566a', '#f0a45c'], far: '#1c2a45', mid: '#24304a', wall: ['#8e4a3f', '#c98f5a', '#5f6f86', '#a86a72'], top: '#c9bfa8', dirt: '#6d5a5c', dirt2: '#57474d', rim: '#efe6cf', accent: '#1f7a4d', light: '#ffd98a' },
@@ -18,6 +19,7 @@ export function buildArt(scene) {
   T('x_g_risa', 60, 34, p => p.t('JA JA', 30, 17, 21, '#ffc62e'), 2);
   T('x_g_mareo', 60, 28, p => { for (const [x, y] of [[11, 16], [30, 9], [49, 16]]) p.d(`M${x} ${y - 8} l2.600 5.400 l6 .6 l-4.500 4 l1.300 6 l-5.400 -3 l-5.400 3 l1.300 -6 l-4.500 -4 l6 -.6Z`, '#ffd84a', 2); }, 2);
   for (const id in ESTILO) ESTILO[id].arte(T);
+  artePelea(T);
   // --- Armas y proyectiles ---
   T('w_bate', 18, 60, p => { p.d('M6 4 h6 l1 14 q4 14 2 30 q-6 8 -12 0 q-2 -16 2 -30Z', p.grad(0, 0, 18, 0, '#d99a52', '#f2c07a', '#b9743a'), 2.8).r(5, 2, 8, 13, 2, '#2a2028', 2).l('M6 40 h6 M9 34 v12', '#8f8f9a', 2); });
   T('w_botella', 16, 36, p => p.d('M5.5 3 h5 v9 q3.5 3 3.5 7 v11 q0 3 -3 3 h-6 q-3 0 -3 -3 v-11 q0 -4 3.5 -7Z', '#2f8f5a', 2.6).r(3, 20, 10, 8, 1, '#fff6e0', 1.4).a(0.6, q => q.l('M5 14 v5', '#c8ffd8', 1.6)));

@@ -86,3 +86,5 @@
 }
 @media (max-height: 460px) and (orientation: landscape) { .codigo { position: absolute; right: calc(66px + var(--sa-r)); top: 10px; } .codigo .btn, .ed span.eti { display: none; } .codigo > span { font-size: 16px; min-height: 44px; display: grid; grid-auto-flow: column; gap: 6px; place-items: center; } .grupo .alto { position: static; } .grupo .alto .rot { position: absolute; left: 0; right: 0; margin: auto; top: 0; width: 300px; } .inf p { display: none; } .votos { margin-top: -4px; } .nom { top: 68%; } .franja .pj { bottom: 32%; } .cab { min-height: 84px; } .nota { font-size: 12px; max-width: 26ch; } }
 @media (prefers-reduced-motion: reduce) { .sala *, .presenta, .presenta *, .victoria *, .impacto.go { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .conf { display: none; } .presenta { animation: none; } }
+
+.golpes { display: block; font-style: normal; margin-top: 4px; opacity: .92; line-height: 1.7; } .golpes kbd { font: 700 .8em/1.4 inherit; font-family: inherit; background: #fff6e0; color: #1a1420; border-radius: 5px; padding: 1px 6px; margin-right: 5px; } .golpes span { white-space: nowrap; margin-right: 10px; }
