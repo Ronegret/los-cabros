@@ -1,0 +1,73 @@
+{
+  "id": "vegano",
+  "fondo": "#FF00FF",
+  "aspecto": "Adult man around thirty, the lightest and fastest of the cast: lean athletic body with a clearly adult face, defined shoulders, large hands and feet, short springy legs. Three-quarter fighting guard facing right. Short messy brown hair, clean-shaven, fair skin with slightly rosy cheeks, thick eyebrows, wide bright eyes and a know-it-all expression with one eyebrow raised, mouth closed. Wears a zipped blue retro tracksuit with a red collar, red cuffs and red waistband and white stripes down the sleeves and trousers, and plain blue trainers with white soles. Holds a green celery stalk with leaves in his right hand (the rear hand) like a short club. Signature gesture: bouncing on his toes, left index finger raised as if about to give a lecture. Knees bent, left leg in front, right leg behind, wrists straight. No letters, no logos.",
+  "clips": {
+    "apio": [
+      "Right arm bent back with the celery stalk beside his ear, left fist forward as a guard, weight on the rear right leg.",
+      "Lunges on the front left leg and whips the celery to the right at face height with the right arm fully straight, torso twisted.",
+      "Right arm bounces back bent at chest height with the celery upright, front knee bent, ready to repeat."
+    ],
+    "lanzalechuga": [
+      "Twists back to the left, right arm stretched behind holding a round green lettuce like a discus, celery tucked in the waistband, left arm pointing right.",
+      "Steps onto the front left leg, right arm fully extended to the right with the open empty hand just after releasing, eyes following the throw.",
+      "Stands with the right hand open at chest height, palm to the right, waiting to catch, left fist on the hip."
+    ],
+    "berenjenazo": [
+      "Holds a big purple aubergine by its green stem with both hands over the rear right shoulder like a baseball bat, weight on the rear right leg, eyes on the target.",
+      "Full bat swing to the right: both arms straight at chest height with the big aubergine pointing right, hips turned, front left leg braced.",
+      "Follow-through with the aubergine behind the left shoulder, torso fully turned, rear right heel lifted."
+    ],
+    "conejo": [
+      "Deep crouch on both feet, hands touching the floor in front, chin up, looking up to the right like a rabbit about to jump.",
+      "Hands planted on the floor on the left, body rising diagonally, both feet kicking up and to the right with the soles together.",
+      "In the air in a tight backward tuck, knees to the chest, arms around the shins, head looking right."
+    ],
+    "zanahoria": [
+      "In the air, body tucked, arms pressed against the sides, head pointing down to the right.",
+      "Diving diagonally down to the right, head first, body and legs in one straight line like a carrot, arms tight along the sides, toes pointed.",
+      "Landing on both hands in a low roll-out, knees bent under him, head up looking right."
+    ],
+    "dosmanos": [
+      "Raises a big orange pumpkin above his head with both hands, arms straight, back arched, front left leg light.",
+      "Smashes the pumpkin down in front to the right with both arms straight, front left knee deeply bent, body leaning over it.",
+      "Hands on top of the pumpkin resting on his front thigh, torso rising, one eyebrow raised."
+    ],
+    "dospies": [
+      "Jumps with both feet together, knees starting to rise, arms bent like rabbit paws at the chest, looking right.",
+      "In the air leaning back, both knees tucked tight to the chest, shoe soles pointing right.",
+      "In the air horizontal, both legs fully stretched to the right with both soles together at chest height, arms thrown back.",
+      "Lying on his back on the floor, head to the left, legs still bent in the air, propped on both elbows, about to spring up."
+    ],
+    "cabezazo": [
+      "Crouched on the rear right leg, torso pulled back to the left, arms pressed to the sides, chin tucked.",
+      "Leaps forward to the right head first, body stretched straight and horizontal like a carrot, arms tight to the sides, both feet off the floor.",
+      "Lands on the front left foot, arms opening for balance, one hand rubbing the top of his head."
+    ],
+    "trago": [
+      "Right hand lifts a clear glass of thick green smoothie with a straw to chest height, celery tucked in the waistband, left index finger raised.",
+      "Leans to the straw and sips with sucked-in cheeks, eyes closed.",
+      "Lifts the glass and drains it, head tilted back, left fist on the hip.",
+      "Empty glass low in the right hand, chest out, flexing the left arm with a straight fist, bright healthy look to the right."
+    ],
+    "burla": [
+      "Holds the green smoothie glass with both hands at chest height, looking right with one eyebrow raised.",
+      "Sips noisily through the straw, cheeks sucked in, staring to the right.",
+      "Lowers the glass to the right hand at the hip and raises the left index finger beside his face.",
+      "Left index finger tilted to the left, head shaking to the left, eyes closed in disapproval.",
+      "Left index finger tilted to the right, head leaning right, eyes half open, smug closed-mouth smile."
+    ],
+    "victoria": [
+      "Crouched, both hands pressing down on the floor in front to the right as if firming soil around a plant.",
+      "Standing, right arm raised and tilting a small blue watering can to the right, left hand on the hip.",
+      "Leans forward to the right with hands on the knees, watching closely at head height, eyebrows raised.",
+      "Upright, both arms opened proudly to the right as if presenting his crop, chin up, closed-mouth smile."
+    ],
+    "baile": [
+      "In the air in a bunny hop, knees up, hands bent like paws at the chest with straight wrists, body tilted to the right.",
+      "Landed in a deep crouch, weight on both feet, elbows out, celery upright in the right hand.",
+      "In the air in a bunny hop, knees up, body tilted to the left, left index finger raised.",
+      "Standing on tiptoe on the left foot, right knee up, celery pointing at the sky in the right hand, left fist on the hip."
+    ]
+  }
+}

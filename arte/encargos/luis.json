@@ -1,0 +1,63 @@
+{
+ "id": "luis",
+ "fondo": "#FF00FF",
+ "aspecto": "Adult man around thirty who believes he is always at a gala. Curly black hair, clean-shaven, fair skin with slightly rosy cheeks, thin black eyebrows, half-closed eyes and chin held high in a polite, haughty expression (his signature look). Short-sleeved orange holiday shirt with green palm leaves worn open over a clean white T-shirt, brown leather belt with a plain buckle, always long beige dress trousers, straight cut, with a perfectly sharp ironed crease down the front of each leg, polished brown leather lace-up shoes. A folded plain white handkerchief sticks out of the shirt pocket. Very straight back, elegant hands. Three-quarter view facing right in a fighting guard: left foot forward (towards the right edge), right foot back, knees bent, both fists closed and level with straight wrists, never hanging, left fist in front of the chin and right fist by the jaw. Mouth closed. Stocky comic proportions: broad torso and shoulders, big forearms and hands, short sturdy legs, large expressive head. Thick dark outline, flat colours, one flat shadow. Full body with both feet visible. No logos, brands, letters or numbers anywhere.",
+ "clips": {
+  "bofetada": [
+   "Left foot forward, straight back. Right arm drawn back at shoulder height with the elbow bent, right hand holding the white handkerchief by one corner; left hand behind the back like a waiter. Haughty look to the right.",
+   "Weight on the left front leg, right heel lifted. Right arm fully stretched to the right at head height, open hand slapping with the back of the hand while the white handkerchief whips forward from it; left hand still behind the back, chin up.",
+   "Both feet firm, left foot forward. Right hand brings the handkerchief to the chest and shakes it with two fingers, left hand still behind the back. Looks right over the shoulder."
+  ],
+  "chupito": [
+   "Upright, left foot forward. Right hand raises a small shot glass with amber drink at chest height, held with two fingers and the little finger out; left hand on the lapel of the shirt. Looks at the glass with delight.",
+   "Head tilted sharply back, back straight. Right hand tips the shot glass on his lips with the elbow high, left hand stretched to the side for balance. Eyes closed.",
+   "Back in stance, left foot forward. Right arm stretched down holding the empty shot glass upside down, left fist clenched in front of the chest, eyes wide open and cheeks red. Looks right."
+  ],
+  "pose": [
+   "Left foot forward, weight on the right back leg. Left hand adjusts the shirt collar, right hand goes to the hip, begins to turn his face away. Eyes half closed.",
+   "Fully upright, left foot forward with the toe pointed out. Right palm on his own chest asking who do you think I am, left hand on the hip with the elbow out, chin very high, face in profile to the right and eyes closed with disdain.",
+   "Weight on the right back leg, torso turned slightly to one side. Right hand open in front with the palm facing right as if stopping someone, left hand on the hip, opens one eye to look right."
+  ],
+  "dosmanos": [
+   "Left foot forward, weight on the right back leg. Both arms open wide to the sides at shoulder height, each hand holding a white handkerchief by one corner. Haughty look to the right.",
+   "Weight on the left front leg. Both arms stretched to the right crossing at head height in a double slap, open hands, both handkerchiefs whipping forward. Chin up.",
+   "Upright, left foot forward. Both hands together at chest height neatly folding one handkerchief, elbows close. Looks right without moving the head."
+  ],
+  "dospies": [
+   "Tidy little hop with feet together and knees barely bent, right hand pinches the crease of the trousers, left arm out for balance. Looks right.",
+   "In the air, both knees tucked together to the chest, soles facing right, both hands pinching the trouser creases so that they do not wrinkle. Concentrated look.",
+   "In the air, body reclined, both legs fully stretched together to the right at chest height, leather soles facing right, trouser creases perfectly straight, arms along the body. Chin up.",
+   "Falls sitting back onto his back: hips and shoulders on the floor, both legs together raised straight up to the right so the trousers stay clean, both hands holding the creases. Offended look."
+  ],
+  "cabezazo": [
+   "Stands upright with heels together, right palm on the chest, left hand behind the back, head tilted back as he prepares a very polite bow. Looks right.",
+   "Left foot forward, deep bow from the waist to the right that ends in a headbutt: back horizontal, curly top of the head pointing right, right arm folded across the stomach, left arm stretched back.",
+   "Straightens up halfway, left foot forward. Right hand combs the curls back, left hand still behind the back. Polite, innocent look to the right."
+  ],
+  "trago": [
+   "Upright, left foot forward. Right hand holds a small shot glass of amber drink at eye level with the little finger out, left hand behind the back. Inspects it with one eyebrow raised.",
+   "Raises the right arm high to toast with the shot glass, left palm on the chest, chin up. Looks at the glass.",
+   "Head thrown back, right elbow high, tips the shot glass on his lips; left hand with the palm down out to the side. Eyes closed.",
+   "Upright, right hand holds the empty shot glass upside down at waist height, left hand dabs his lips with the white handkerchief, red cheeks. Looks right."
+  ],
+  "burla": [
+   "Upright, weight on the right back leg, left leg forward and straight. Lowers his gaze to his own left trouser leg, right hand on the hip, left hand open. Ignores the rival.",
+   "Leans forward from the waist. Right hand flicks an invisible speck off the left thigh with two fingers, left hand behind the back. Looks at the trousers.",
+   "Still leaning, runs the thumb and index finger of the right hand down the trouser crease from thigh to knee, left hand behind the back. Very concentrated.",
+   "Stands up straight, right hand blows the speck off the fingertips with pursed lips, left hand on the hip, eyes half closed.",
+   "Upright, face turned away with the chin high, right hand waves dismissively to the right with the back of the hand, left hand behind the back. Eyes closed."
+  ],
+  "victoria": [
+   "Left leg forward and straight, leans from the waist. Thumb and index finger of the right hand iron the crease of the left trouser leg, left hand on the hip. Looks at the trousers.",
+   "Upright with feet together. A small full shot glass of amber drink in each hand at chest height, elbows close to the body, chin up. Looks at the audience to the right.",
+   "Right arm raised high toasting with one shot glass, the left hand keeps the second shot glass at chest height, back very straight. Closed-mouth smile.",
+   "Head back drinking the second glass with the left hand, the right hand holds the first glass empty and upside down, left foot crossed in front of the right one. Eyes closed."
+  ],
+  "baile": [
+   "Upright, left foot forward on tiptoe, weight on the right leg. Right hand on the stomach and left hand held out to the side at shoulder height as in a ballroom waltz, chin up.",
+   "Elegant bow to the right with the left leg stretched forward and the right knee bent, right arm across the stomach, left arm raised behind.",
+   "Small kick to the right with the left leg stretched at knee height, weight on the right leg, both hands pinching the trouser creases, straight back.",
+   "Half turn with crossed legs, left foot in front of the right one, right arm raised with a small shot glass upright, left hand on the hip. Haughty closed-mouth smile."
+  ]
+ }
+}

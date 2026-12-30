@@ -1,0 +1,68 @@
+{
+  "id": "polonio",
+  "fondo": "#FF00FF",
+  "aspecto": "Tall adult man in his thirties, big grappler build: wide shoulders, thick strong bare forearms and large hands, solid hips, legs a bit short for his torso. Three-quarter fighting guard facing right. Short brown hair with a tousled quiff, clean-shaven square jaw, fair skin, black thick-rimmed rectangular glasses, one eyebrow raised and a small smug closed-mouth half-smile. Wears an open short-sleeved Hawaiian shirt with an orange, green and blue tropical leaf pattern over a plain white T-shirt, dark navy trousers and plain black shoes. Carries a dark grey laptop with no logo, closed, tucked under his right arm (the rear arm). Signature gesture: hips pushed to one side as if hearing salsa, glasses slightly low on the nose. Knees bent, left leg in front, right leg behind, left hand forward half-open ready to grab with a straight wrist. No letters, no logos.",
+  "clips": {
+    "caderazo": [
+      "Closed laptop held to the chest with both arms, weight on the rear right leg, hips pulled back to the left, looking right over the glasses.",
+      "Side-on, thrusts the hip and backside hard to the right over the front left leg, elbows lifted out of the way, head turned to the right.",
+      "Hips swing back to the centre, both knees bent, one hand pushing the glasses up, laptop under the right arm."
+    ],
+    "teclea": [
+      "Knees bent, holds the open laptop at waist height on the left forearm, right hand raised above the keyboard with fingers spread, screen facing him.",
+      "Leans over the laptop, right hand hitting the keys, eyes looking right over the glasses instead of at the screen, elbows tight.",
+      "Right index finger lifted high after the last key press, laptop still open on the left forearm, chin up."
+    ],
+    "salsa": [
+      "Left arm stretched to the right with the hand open to take a partner, right arm bent behind his back with the closed laptop, front left foot pointed.",
+      "Left arm raised above his head as if leading a partner through a turn, right hand low at waist height guiding, hips to the left, feet crossing.",
+      "Body turned, left arm finishing low and extended to the left after releasing the partner, right leg back, hips to the right, looking over his shoulder."
+    ],
+    "portatilazo": [
+      "In the air, knees tucked, both hands holding the closed laptop flat above and behind his head, looking down to the right.",
+      "Falling, both arms swinging the closed laptop flat downward in front to the right, torso folded forward, legs trailing behind.",
+      "Lands crouched on both feet, left leg in front, both hands pressing the closed laptop towards the floor, glasses slipped to the tip of the nose."
+    ],
+    "dosmanos": [
+      "Holds the laptop open like a pair of jaws at face height, one half in each hand, arms pulled back to his chest, front left leg light.",
+      "Lunges on the front left leg and snaps the laptop almost shut to the right at nose height with both arms straight, leaving a small gap between the two halves.",
+      "Pulls the closed laptop back to his chest with both hands, elbows bent, one eyebrow raised."
+    ],
+    "dospies": [
+      "Small salsa hop, both feet leaving the floor together, hips to the left, arms open at waist height, looking right.",
+      "In the air leaning back, both knees tucked to the chest with shoe soles pointing right, laptop hugged to the chest with both arms.",
+      "In the air almost horizontal, both legs stretched to the right with both soles together at chest height, laptop hugged to the chest.",
+      "Lying on his back on the floor, head to the left, knees bent in the air, right arm holding the laptop up safe from the floor, glasses crooked."
+    ],
+    "cabezazo": [
+      "Head and torso pulled back over the rear right leg, both straight fists at the hips, glasses still on, eyes narrowed to the right.",
+      "Drives the forehead forward to the right over the bent front left leg, right arm swept back, bare face without glasses, left hand open in front of his chest.",
+      "Upright, squinting without glasses, left arm stretched to the right catching the glasses in the air between two fingers."
+    ],
+    "trago": [
+      "Laptop under the left arm, right hand lifting a tall glass of dark cola drink with ice and a lemon slice to chest height, looking at it.",
+      "Head tilted back, right elbow high, drinking from the tall glass, left hip pushed out.",
+      "Lowers the empty glass to waist height, shoulders relaxed, eyes half closed with pleasure.",
+      "Glass in the right hand by the hip, left arm stretched very long to the right with the hand open, fingers spread, confident look."
+    ],
+    "burla": [
+      "Laptop under the right arm, takes the glasses off with the left hand, squinting.",
+      "Rubs the glasses on the hem of the open shirt with both hands, looking down at them.",
+      "Glasses back on but low on the nose, chin tucked, looks right over the rims, fists straight on the hips.",
+      "Flexes the left arm, bicep up with a straight fist, and turns his head to look at it.",
+      "Kisses his flexed left bicep, eyes closed, right hand on the hip, hips pushed to the side."
+    ],
+    "victoria": [
+      "Holds the open laptop on the left forearm and types with the right hand, focused on the screen.",
+      "Turns his face away to the left with eyes closed, right index finger raised above the keyboard.",
+      "Without looking, presses one key with the right index finger, arm straight down to the laptop, smug look.",
+      "Closed laptop under the right arm, left arm raised with an open palm, hips pushed to the right, walking away dancing."
+    ],
+    "baile": [
+      "Hips pushed far to the right, weight on the left foot, both forearms bent at waist height with straight fists, shoulders level.",
+      "Feet together in the middle of a salsa step, left arm raised above his head, right hand on the belly, eyes closed.",
+      "Hips pushed far to the left, weight on the right foot, forearms bent on the opposite side, head tilted.",
+      "Seen from behind mid-turn, head looking back to the right over the shoulder, one arm high, the other stretched low."
+    ]
+  }
+}
