@@ -4,7 +4,7 @@
 //   d daño, p parón, at aturdimiento, cu tics cubierto, em empuje px/tic, vy salida hacia arriba, g desgaste de guardia, ch 1 = araña cubierto,
 //   bajo: entra al que se cubre de pie; alto: entra al que se cubre agachado; pared/suelo rebote, tumba deja en el suelo, echa: quien pega acaba tumbado, peso 0..3 para el dibujo y el sonido.
 // De un golpe con varios impactos: gs [{ t, a, ... }] con t desde el inicio.
-const G = (i, a, r, caja, o = {}) => { const { clip, or, mov, inv, arm, aire, tiro, cae, fin, lanza, echa, ...h } = o; if (lanza) h.lanza = 1; return { i, a, r, or: or ?? 1, clip, mov, inv, arm, aire, tiro, cae, fin, lanza, echa, gs: o.gs ? o.gs.map(q => ({ ...h, ...q, gs: undefined })) : caja ? [{ t: i, a, caja, ...h }] : [] }; };
+const G = (i, a, r, caja, o = {}) => { const { clip, or, mov, inv, arm, aire, tiro, cae, fin, lanza, echa, carga, crece, saca, para, escudo, atrae, bebe, pasea, ...h } = o; if (lanza) h.lanza = 1; return { i, a, r, or: or ?? 1, clip, mov, inv, arm, aire, tiro, cae, fin, lanza, echa, carga, crece, saca, para, escudo, atrae, bebe, pasea, gs: o.gs ? o.gs.map(q => ({ ...h, ...q, gs: undefined })) : caja ? [{ t: i, a, caja, ...h }] : [] }; };
 
 // Pies, golpes bajos, corriendo y con todo el cuerpo: los tienen todos. i tics más de preparación, d daño (100 = normal), l alcance en px
 const cuerpo = ({ i = 0, d = 100, l = 0 }, propio = {}) => { const D = v => Math.round(v * d / 100), B = (a, b, c, e) => [a, b + l, c, e]; return {
@@ -28,6 +28,7 @@ const PATITO = { k: 'patito', x: 30, y: 74, vx: 6, vy: 4.6, gr: 0.42, r: 16, bot
 const COCHE = { k: 'coche', x: 34, y: 34, vx: 9, vy: 0, gr: 0.6, r: 13, rueda: 1, bajo: 1, d: 60, p: 9, at: 28, cu: 15, em: 2.6, vyg: 5.4, g: 9, vida: 90, peso: 1 };
 const BLOQUES = { k: 'bloques', x: 30, y: 66, vx: 4.4, vy: 3, gr: 0.5, r: 14, trampa: 1, max: 2, d: 60, p: 9, at: 26, cu: 14, em: 1.6, vyg: 6.4, g: 8, vida: 360, peso: 1 };
 
+import { nueve } from './nueve.js';
 export const VIDA = 1000;
 export const CABROS = {
   rodrigo: {
@@ -99,6 +100,7 @@ export const CABROS = {
     },
   },
 };
+Object.assign(CABROS, nueve(G, cuerpo));
 // Comunes a todos
 const COMUN = {
   trago: G(0, 0, 38, null, { clip: 'trago', or: 9 }), burla: G(0, 0, 66, null, { clip: 'burla', or: 9 }),

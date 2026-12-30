@@ -1,7 +1,7 @@
 // La lucha online: cada navegador calcula la pelea entera y responde a tus botones al instante. Solo viajan los botones.
 // El servidor decide qué botones cuentan en cada tic (orden confirmado). Si lo que habías supuesto del rival no era cierto, se rebobina y se recalcula.
 import { crea, paso, copia, huella } from './motor.js';
-import { LISTOS } from './golpes.js';
+import { LISTOS, CABROS } from './golpes.js';
 import { mente, piensa } from './cpu.js';
 
 const ADELANTO = 4, GUARDA = 240, LEJOS = 30; // tics que piensa por delante la máquina, historial y predicción máxima
@@ -33,7 +33,7 @@ export class LuchaSim {
     m.h = huella(s); if (this.pide) { m.e = copia(s); this.pide = false; } return m;
   }
   result() {
-    const s = this.s, g = this.ida ?? (s ? s.gana : -1), fila = (pid, i) => { const f = s?.a[i], p = this.players.get(pid); return { pid, ch: p?.ch, pos: i === g ? 1 : 2, wins: i === g ? 1 : 0, rounds: f?.vic || 0, dmg: f ? Math.round(f.dt / 10) : 0, maxCombo: f?.max || 0, drinks: f ? 1 - f.tn : 0, paga: s ? Math.round(s.a[1 - i].dt / 10) : 0, deaths: s ? s.a[1 - i].vic : 0 }; };
+    const s = this.s, g = this.ida ?? (s ? s.gana : -1), fila = (pid, i) => { const f = s?.a[i], p = this.players.get(pid); return { pid, ch: p?.ch, pos: i === g ? 1 : 2, wins: i === g ? 1 : 0, rounds: f?.vic || 0, dmg: f ? Math.round(f.dt / 10) : 0, maxCombo: f?.max || 0, drinks: f ? (CABROS[f.c].tragos || 1) - f.tn : 0, paga: s ? Math.round(s.a[1 - i].dt / 10) : 0, deaths: s ? s.a[1 - i].vic : 0 }; };
     return { winner: g >= 0 ? this.orden[g] : null, rows: this.orden.map(fila) };
   }
 }
