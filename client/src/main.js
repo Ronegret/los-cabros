@@ -4,19 +4,22 @@ import { Online, Local, store } from './net.js';
 import { MODES } from '../../shared/modes.js';
 import { loadManifest } from './assets.js';
 import { unlock, play, sfx } from './audio.js';
+import { Fluidez } from './fluidez.js';
+import { llenaMovil, despierta } from './ayuda.js';
 
 const Phaser = window.Phaser, params = new URLSearchParams(location.search);
 let net = null, pid = 0, room = null, result = null;
 await loadManifest();
 await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
 
-// El lienzo se dibuja a la densidad real de la pantalla (hasta x2) y se escala por CSS
-const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+// El lienzo se dibuja a la densidad real de la pantalla (hasta x2) y se escala por CSS. Si el aparato no llega, baja sola
+const fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { antialias: true, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
 });
 const resize = () => { game.scale.setZoom(1 / dpr()); game.scale.resize(Math.round(innerWidth * dpr()), Math.round(innerHeight * dpr())); };
+fluidez.alCambiar = k => { resize(); const g = game.scene.getScene('juego'); if (g?.zoomNow) g.zoomNow *= k; }; game.events.on('poststep', (_, ms) => { if (game.scene.isActive('juego') && !document.hidden) fluidez.mide(ms); }); window.__fluidez = fluidez;
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passive: true });
 game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false);
@@ -26,14 +29,14 @@ const scene = (on, off, d) => { game.scene.stop(off); game.scene.start(on, d); }
 const inGame = () => game.scene.isActive('juego') || game.scene.getScene('juego')?.sys.settings.status === Phaser.Scenes.LOADING;
 
 function home(msg) {
-  net?.close(); net = null; room = null; result = null; play('menu');
+  net?.close(); net = null; room = null; result = null; play('menu'); despierta(false);
   if (!game.scene.isActive('menu')) scene('menu', 'juego');
   ui.offline(false); ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
 }
 function wire(n) {
   net = window.__red = n;
   n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu', 'juego'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
-  n.on('level', l => { result = null; ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); scene('juego', 'menu', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room }); });
+  n.on('level', l => { result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); scene('juego', 'menu', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room }); });
   n.on('s', s => { const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
   n.on('result', r => { result = r; play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
@@ -48,7 +51,7 @@ async function enter(Kind, ev, data) {
 }
 async function act(a, d) {
   if (d?.name !== undefined) store.set('nombre', d.name);
-  const name = d?.name || 'Cabro';
+  const name = d?.name || 'Cabro'; if (['solo', 'ready', 'vote', 'empezar'].includes(a)) llenaMovil();
   switch (a) {
     case 'solo': return enter(Local, 'create', { name });
     case 'seguirsolo': if (await enter(Local, 'load', { name })) await net.ask('mode', 'aventura'); return;

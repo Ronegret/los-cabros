@@ -50,7 +50,6 @@
 .mio{position:absolute;left:calc(var(--u)*1.4);top:calc(var(--u)*1.4);max-width:34vw;display:grid;gap:6px;justify-items:start}.mk.duelo .mio{top:auto;bottom:calc(var(--u)*5)}
 .mio b{font:700 max(13px,calc(var(--u)*1.5))/1.2 "Barlow Semi Condensed",sans-serif;background:#12060Acc;color:var(--crema);border-radius:4px;padding:3px 8px}.mio b:empty{display:none}
 .mk .fx{position:static}
-@media(pointer:coarse){.cuentas{bottom:auto;top:calc(var(--u)*12.4)}.mio b:first-child{display:none}.kid{bottom:auto;top:calc(var(--u)*11.6);width:calc(var(--u)*22)}.kid.i{left:calc(var(--u)*5.6)}.kid.d{right:calc(var(--u)*5.6)}.mk.duelo .mio{bottom:auto;top:calc(var(--u)*15)}}
 @media(max-aspect-ratio:9/10){
  .hud .mk{--u:min(1.72vw,.9vh)}.mk.duelo{right:var(--sa-r);top:calc(50px + var(--sa-t));--u:1vw!important}
  .cuentas{flex-wrap:wrap;gap:calc(var(--u)*3.2) calc(var(--u)*1.2);top:calc(var(--u)*13);bottom:auto}

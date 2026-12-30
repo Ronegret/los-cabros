@@ -1,49 +1,80 @@
-import { BTN } from '../../shared/config.js';
+// Controles de la partida. Teclado, mando y pantalla táctil acaban en los mismos botones (BTN), así que las reglas no distinguen entre ellos.
+import { BTN, KI_MAX } from '../../shared/config.js';
+import { sondea, pad, vibraPad } from './mandos.js';
+import { store } from './net.js';
 
 const KEYS = { KeyA: BTN.L, ArrowLeft: BTN.L, KeyD: BTN.R, ArrowRight: BTN.R, KeyW: BTN.U, ArrowUp: BTN.U, KeyS: BTN.D, ArrowDown: BTN.D, Space: BTN.JUMP, KeyJ: BTN.ATK, KeyX: BTN.ATK, KeyK: BTN.DASH, KeyL: BTN.SPEC, KeyC: BTN.SPEC, ShiftLeft: BTN.DASH, ShiftRight: BTN.DASH };
-export const input = { btn: 0, tap: 0, weapon: 1, active: false, onSay: null, onPause: null, weapons: [0, 1] };
-let keys = 0, touch = 0, mouse = 0;
+const PIDE = { KeyI: 'super', KeyV: 'super', KeyO: 'trago', KeyB: 'trago' };
+// yo: el muñeco propio tal y como lo predice el cliente. control: con qué se está jugando ahora mismo
+export const input = { btn: 0, tap: 0, weapon: 1, active: false, onSay: null, onPause: null, onSinKi: null, weapons: [0, 1], yo: null, control: 'teclado' };
+const dedo = { btn: 0 }, abajo = new Set(); let mouse = 0, mando = 0, antes = null, lado = 0, suelta = 0, pide = null;
 const typing = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '');
 
+const oyentes = [];
+export const alCambiar = f => oyentes.push(f);
+export function usa(c) { if (input.control === c) return; input.control = c; document.body.dataset.control = c; for (const f of oyentes) f(c); }
+
+// Nombre de cada acción con el control que se está usando
+const TECLAS = { mover: 'A D', salto: 'Espacio', golpe: 'J', poder: 'L', esquiva: 'K', super: 'I', trago: 'O', cubre: 'S', arma: 'Q E', burla: 'T', pausa: 'Esc', apunta: 'W' };
+const DEDO = { mover: 'Palanca', salto: 'SALTO', golpe: 'GOLPE', poder: 'ESPECIAL', esquiva: 'ESQUIVA', super: 'SÚPER', trago: 'TRAGO', cubre: 'CUBRE', arma: 'ARMA', burla: 'BURLA', pausa: 'Pausa', apunta: 'Palanca arriba' };
+export const tecla = (k, c = input.control) => (c === 'tactil' ? DEDO[k] : c === 'mando' ? pad.tecla(k) || { mover: 'Palanca', apunta: 'Palanca arriba' }[k] : TECLAS[k]);
+
+export const ajustes = { vibra: true, botones: 'normal', ...store.get('ajustes') };
+export function ajusta(k, v) { ajustes[k] = v; store.set('ajustes', ajustes); }
+export function vibra(ms, fuerza = 0.6) {
+  if (!ajustes.vibra) return;
+  if (input.control === 'mando') vibraPad(ms * 2.5, fuerza); else if (input.control === 'tactil') navigator.vibrate?.(ms);
+}
+
+// Súper y trago con un solo botón: esperan un instante a que se pueda, para no perder la pulsación
+export function pideGesto(k) { pide = { k, t: performance.now() + 260 }; }
+export const superListo = m => !!m && m.ki >= KI_MAX - 0.5;
+function gesto(b) {
+  if (!pide) return b; const m = input.yo, tarde = performance.now() > pide.t, es = pide.k === 'super';
+  if (!input.pelea || !m || tarde) { if (tarde && input.pelea && es && !superListo(m)) input.onSinKi?.(); pide = null; return b; }
+  const libre = m.stun <= 0 && m.anc <= 0 && m.dash <= 0 && !(m.pb & BTN.SPEC);
+  if (es ? !(superListo(m) && libre && m.sd <= 0) : !(m.tn > 0 && m.gr && libre && m.chg <= 0)) return b;
+  pide = null; return es ? (b & ~BTN.D) | BTN.U | BTN.SPEC : (b & ~(BTN.U | BTN.JUMP)) | BTN.D | BTN.SPEC;
+}
+
 // tap recuerda pulsaciones más cortas que un fotograma para no perderlas
-export function readButtons() { const b = keys | touch | mouse | input.tap; input.tap = 0; return b; }
+export function readButtons() {
+  leeMando(); let k = 0; for (const c of abajo) k |= KEYS[c]; if ((k & 3) === 3) k = (k & ~3) | lado; // con las dos direcciones pulsadas manda la última
+  suelta &= mando; const b = k | dedo.btn | mouse | (mando & ~suelta) | input.tap; input.tap = 0; return gesto((b & 3) === 3 ? b & ~3 | (lado || 0) : b);
+}
 export function cycle(d = 1) { const w = [...input.weapons].sort(), i = w.indexOf(input.weapon); input.weapon = w[(i + d + w.length) % w.length]; }
+// Al cerrar un menú: lo que siga apretado no cuenta hasta soltarlo
+export function limpia() { abajo.clear(); dedo.btn = mouse = input.tap = 0; pide = null; suelta = mando = sondea()?.btn || 0; }
 
 // En las peleas la burla es un movimiento más; en la aventura solo se dice la frase
-const burla = () => { if (input.pelea) input.tap |= BTN.BURLA; else input.onSay?.(); };
+export const burla = () => { if (input.pelea) input.tap |= BTN.BURLA; else input.onSay?.(); };
 
-export function setupInput(root) {
+function leeMando() {
+  const p = sondea(); if (!p) { mando = 0; antes = null; return; }
+  const a = antes || p; antes = p; if (p.btn & ~a.btn) usa('mando');
+  input.tap |= p.btn & ~a.btn & ~suelta & ~15; mando = p.btn; if (p.btn & 3) lado = p.btn & 3;
+  for (const k of ['super', 'trago']) if (p[k] && !a[k]) { usa('mando'); pideGesto(k); }
+  if (p.arma && !a.arma) cycle(1); if (p.burla && !a.burla) burla();
+}
+
+export function setupInput() {
+  usa(matchMedia('(pointer: coarse)').matches ? 'tactil' : 'teclado'); document.body.dataset.control = input.control;
   addEventListener('keydown', e => {
-    if (typing() || !input.active) return;
-    if (e.code === 'Escape') { input.onPause?.(); return; }
-    if (KEYS[e.code]) { keys |= KEYS[e.code]; input.tap |= e.repeat ? 0 : KEYS[e.code]; e.preventDefault(); }
+    if (typing() || !input.active || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Escape') { if (!e.repeat) input.onPause?.(); return; }
+    const k = KEYS[e.code]; if (k || PIDE[e.code]) { usa('teclado'); e.preventDefault(); }
     if (e.repeat) return;
+    if (k) { abajo.add(e.code); input.tap |= k & ~3; if (k & 3) lado = k; }
+    if (PIDE[e.code]) pideGesto(PIDE[e.code]);
     const n = /^Digit([1-5])$/.exec(e.code); if (n && input.weapons.includes(n[1] - 1)) input.weapon = n[1] - 1;
     if (e.code === 'KeyE') cycle(1); if (e.code === 'KeyQ') cycle(-1); if (e.code === 'KeyT') burla();
   });
-  addEventListener('keyup', e => { if (KEYS[e.code]) keys &= ~KEYS[e.code]; });
-  addEventListener('blur', () => { keys = touch = mouse = 0; });
+  addEventListener('keyup', e => abajo.delete(e.code));
+  addEventListener('blur', () => { abajo.clear(); dedo.btn = mouse = 0; });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') usa('tactil'); }, true);
   const cv = document.getElementById('juego');
-  cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && input.active) { const b = e.button === 2 ? BTN.DASH : BTN.ATK; mouse |= b; input.tap |= b; } });
+  cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && input.active) { usa('teclado'); const b = e.button === 2 ? BTN.DASH : BTN.ATK; mouse |= b; input.tap |= b; } });
   addEventListener('pointerup', e => { if (e.pointerType === 'mouse') mouse = 0; });
   cv.addEventListener('contextmenu', e => e.preventDefault());
-
-  // Táctil: palanca a la izquierda y botones a la derecha, cada dedo por separado
-  const pad = root.querySelector('#palanca'), knob = pad.querySelector('i'); let pid = null, ox = 0, oy = 0;
-  const move = e => {
-    let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy), m = 44; if (d > m) { dx *= m / d; dy *= m / d; }
-    knob.style.transform = `translate(${dx}px,${dy}px)`;
-    touch = (touch & ~15) | (dx > 13 ? BTN.R : 0) | (dx < -13 ? BTN.L : 0) | (dy < -24 ? BTN.U : 0) | (dy > 30 ? BTN.D : 0);
-  };
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; pad.setPointerCapture(pid); const r = pad.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; move(e); });
-  pad.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
-  const end = e => { if (e.pointerId !== pid) return; pid = null; touch &= ~15; knob.style.transform = ''; };
-  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
-  for (const el of root.querySelectorAll('[data-btn]')) {
-    const b = BTN[el.dataset.btn];
-    el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); touch |= b; input.tap |= b; el.classList.add('on'); });
-    for (const ev of ['pointerup', 'pointercancel']) el.addEventListener(ev, () => { touch &= ~b; el.classList.remove('on'); });
-  }
-  root.querySelector('#t-arma').addEventListener('pointerdown', e => { e.preventDefault(); cycle(1); });
-  root.querySelector('#t-frase').addEventListener('pointerdown', e => { e.preventDefault(); burla(); });
 }
+export const pulsa = { mueve(d) { dedo.btn = (dedo.btn & ~15) | d; if (d & 3) lado = d & 3; }, baja(b) { dedo.btn |= b; input.tap |= b; }, sube(b) { dedo.btn &= ~b; } };

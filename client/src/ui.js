@@ -4,23 +4,20 @@ import { lobby, frase, presenta } from './lobby.js';
 import { marcaArena, marcaDuelo, pintaArena, pintaDuelo, pintaMio, final, foto } from './marcador.js';
 import { esc, clock, I } from './comun.js';
 import { CABROS } from '../../shared/cabros/index.js';
-import { setupInput, input } from './input.js';
+import { setupInput, input, limpia, vibra, ajustes, ajusta } from './input.js';
+import { htmlTactil, setupTactil } from './tactil.js';
+import { setupNavega } from './navega.js';
+import { ayuda, chuleta, llena, puedeLlenar, giraMovil } from './ayuda.js';
 import { sfx, sound, toggleSound } from './audio.js';
 
 
 export class UI {
   constructor(root, act) {
     this.root = root; this.act = act; this.paused = false; this.stage = {}; this.demo = !!window.__DEMO__;
-    root.innerHTML = `<div class="hud" hidden></div><div class="tactil"><div id="palanca"><i></i></div>
-      <button class="tb g" data-btn="JUMP" style="right:calc(18px + var(--sa-r));bottom:calc(22px + var(--sa-b))">SALTO</button>
-      <button class="tb g" data-btn="ATK" style="right:calc(108px + var(--sa-r));bottom:calc(16px + var(--sa-b))">GOLPE</button>
-      <button class="tb" data-btn="SPEC" style="right:calc(94px + var(--sa-r));bottom:calc(106px + var(--sa-b));background:#ffce3de6">ESPECIAL</button>
-      <button class="tb" data-btn="DASH" style="right:calc(16px + var(--sa-r));bottom:calc(112px + var(--sa-b))">ESQUIVA</button>
-      <button class="tb p" id="t-arma" style="right:calc(172px + var(--sa-r));bottom:calc(104px + var(--sa-b))">ARMA</button>
-      <button class="tb p" id="t-frase" style="right:calc(200px + var(--sa-r));bottom:calc(30px + var(--sa-b))">BURLA</button></div>
+    root.innerHTML = `<div class="hud" hidden></div>${htmlTactil()}
       <div class="pantalla"></div><div class="encima"></div>`;
     this.q = s => root.querySelector(s); this.hudEl = this.q('.hud'); this.scr = this.q('.pantalla'); this.top = this.q('.encima'); this.touch = this.q('.tactil');
-    setupInput(root); input.onPause = () => (this.paused ? this.resume() : this.pause());
+    setupInput(); this.manos = setupTactil(this.touch); setupNavega(this); input.onPause = () => (this.paused ? this.resume() : this.pause());
     root.addEventListener('click', e => { if (e.target.closest('button')) sfx('ui'); });
   }
   note(s, ok) { this.top.querySelector('.aviso')?.remove(); const d = document.createElement('div'); d.className = `aviso${ok ? ' ok' : ''}`; d.setAttribute('role', 'status'); d.textContent = s; this.top.append(d); setTimeout(() => d.remove(), 4000); }
@@ -51,15 +48,15 @@ export class UI {
   // ---------- Partida ----------
   game(on, mode) {
     this.mode = mode; this.versus = mode !== 'aventura'; this.scr.onclick = null; if (on) { this.scr.innerHTML = ''; this.view = 'game'; this.layer(); }
-    this.hudEl.hidden = !on; this.hudEl.classList.toggle('pelea', this.mode !== 'aventura'); this.touch.classList.toggle('si', !!on); input.active = !!on; this.paused = false; if (!on) return;
+    this.hudEl.hidden = !on; this.hudEl.classList.toggle('pelea', this.mode !== 'aventura'); this.touch.classList.toggle('si', !!on); input.active = !!on; this.paused = false; limpia(); if (!on) { input.yo = null; return; } input.modo = mode; input.onSinKi = () => this.noKi();
     this.cache = {}; this.hudEl.innerHTML = `<div class="golpeado"></div><div class="hyper"><img alt=""><b class="cx"></b></div><div class="marcador"></div><div class="feed"></div><div class="toast"><b class="cx"></b><span></span></div><div class="impacto"></div><div class="big cx"></div><div class="combo cx"></div><div class="dcha"><span class="chapas cx"></span><button class="ico" aria-label="Pausa">${I.pausa}</button></div>`;
-    this.hudEl.querySelector('.ico').onclick = () => this.pause();
+    this.hudEl.querySelector('.ico').onclick = () => this.pause(); chuleta(this); giraMovil(this);
   }
   // Reescribe solo si algo ha cambiado
   put(sel, html) { if (this.cache[sel] !== html) { this.cache[sel] = html; this.hudEl.querySelector(sel).innerHTML = html; } }
   go(el, d) { el.classList.remove('go'); void el.offsetWidth; if (d) el.style.setProperty('--d', `${d}ms`); el.classList.add('go'); }
   hud(s, me, pid, boss) {
-    if (this.hudEl.hidden || !this.r) return; const who = id => this.r.members.find(m => m.pid === id), P = s.p.find(p => p.id === pid), ki = me ? me.ki : 0, key = `${this.mode}`;
+    this.manos.ver(); if (this.hudEl.hidden || !this.r) return; const who = id => this.r.members.find(m => m.pid === id), P = s.p.find(p => p.id === pid), ki = me ? me.ki : 0, key = `${this.mode}`;
     const bar = (cls, v, c, t, red) => `<div class="bar ${cls}">${red !== undefined ? `<i class="roja" style="transform:scaleX(${red})"></i>` : ''}<i style="--c:${c};transform:scaleX(${v})"></i><span>${t}</span></div>`;
     // La estructura se crea una vez y luego solo se tocan valores, para que las barras se animen
     const need = `${key}|${s.p.map(p => p.id).join()}|${s.v?.a},${s.v?.b}|${boss?.id || ''}`; const mk = this.hudEl.querySelector('.marcador');
@@ -74,6 +71,7 @@ export class UI {
     const $ = q => mk.querySelector(q), set = (el, v, t, full) => { if (!el) return; const i = el.querySelectorAll('i'); i[i.length - 1].style.transform = `scaleX(${Math.max(0, Math.min(1, v))})`; if (t !== undefined) el.lastElementChild.textContent = t; el.classList.toggle('llena', !!full); };
     if (this.mode !== 'duelo') { if (this.mode === 'aventura') set($('.yo .ki'), ki / KI_MAX, `Ki ${Math.floor(ki)}`); if (P && $('.yo .hp')) set($('.yo .hp'), P.hp / P.mx, P.s === 1 ? `Vuelves en ${P.b}` : `Vida ${P.hp}`); const w = $('.arma'); if (w) { const id = input.weapon, a = P?.u?.ammo?.[id]; const c = CHARACTERS[who(pid)?.ch ?? 0], t = `${id === 1 ? c.arma : WEAPONS[id].name}${a > 0 ? ` x${a}` : ''}`; if (w.textContent !== t) w.textContent = t; } }
     const fx = $('.fx'); if (fx && me) { const h = me.fx.map((v, i) => (v > 0 ? `<span style="--c:${FX[i].color}">${FX[i].name} ${Math.ceil(v)}</span>` : '')).join(''); if (fx.dataset.h !== h) { fx.dataset.h = h; fx.innerHTML = h; } }
+    this.hudEl.classList.toggle('sin-arma', this.versus && !input.weapons.some(w => w > 1));
     this.put('.chapas', this.mode === 'aventura' ? `${s.c} chapas` : '');
     if (this.mode === 'aventura') { for (const p of s.p) set($(`[data-c="${p.id}"] .bar`), p.hp / p.mx, ''); if (boss) set($('.jefe .bar'), boss.hp / boss.mx, ''); }
     if (this.mode === 'arena') { pintaArena(this, mk, s, clock); if (s.v.cd !== this.cd) { this.cd = s.v.cd; if (s.v.cd > 0) { this.big(String(Math.ceil(s.v.cd)), 850); sfx('ui'); } } }
@@ -82,8 +80,8 @@ export class UI {
     if (s.z >= 0 && this.mode === 'aventura' && s.z !== this.z) { this.z = s.z; if (s.z > 0 && s.z <= 9 && s.p.length > 1) this.feed(`Cierran en ${s.z}`); }
   }
   noKi() { const b = this.hudEl.querySelector('.yo-soy .ki,.kid.mia,.yo .ki'); if (b && !(this.kT > performance.now())) { this.kT = performance.now() + 900; b.classList.remove('vacia'); void b.offsetWidth; b.classList.add('vacia'); } }
-  impact() { this.go(this.hudEl.querySelector('.impacto')); }
-  hurt() { this.go(this.hudEl.querySelector('.golpeado')); }
+  impact() { vibra(160, 1); this.go(this.hudEl.querySelector('.impacto')); }
+  hurt() { vibra(35, 0.55); this.go(this.hudEl.querySelector('.golpeado')); }
   toast(a, b, c) { const t = this.hudEl.querySelector('.toast'); if (!t) return; t.style.setProperty('--c', c); t.firstChild.textContent = a; t.lastChild.textContent = b; this.go(t); }
   big(s, ms) { const b = this.hudEl.querySelector('.big'); if (!b) return; b.textContent = s; this.go(b, ms); }
   feed(s) { const f = this.hudEl.querySelector('.feed'); if (!f) return; const e = document.createElement('span'); e.textContent = s; f.append(e); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => e.remove(), 4000); }
@@ -97,11 +95,15 @@ export class UI {
 
   // ---------- Capas ----------
   layer(html, fn) { this.top.innerHTML = html ? `<div class="capa"><div class="panel" role="dialog" aria-modal="true">${html}</div></div>` : ''; if (fn) this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => fn(b.dataset.k))); }
-  pause() {
-    if (this.view !== 'game') return; this.paused = true; this.act('pausa', true); const host = this.r.host === this.pid, k = [['A D', 'Moverse'], ['Espacio', 'Saltar. En el aire: doble salto y luego impulsos para volar; mantén para planear'], ['J o clic', 'Golpear o disparar'], ['L', `Especial. Mantén para cargarlo y suéltalo. ${this.mode === 'aventura' ? 'Gasta Ki' : 'Con el Ki lleno, W + L lanza el súper'}`], ['K o Mayús', 'Esquivar'], ['W', 'Apuntar arriba'], ['S', this.mode === 'duelo' ? 'Bloquear' : 'Bajar de plataformas'], ['Q E', 'Cambiar de arma'], ['T', this.mode === 'aventura' ? 'Burlarte' : 'Burlarte: da Ki, pero te quedas vendido'], ...(this.mode === 'aventura' ? [] : [['S + L', 'Echar un trago: cada cabro tiene el suyo']])];
-    this.layer(`<h2 class="cx">Pausa</h2>${matchMedia('(pointer:coarse)').matches ? `<p>Palanca para moverte; hacia arriba apunta y hacia abajo ${this.mode === 'duelo' ? 'bloquea' : 'baja de plataformas'}.${this.mode === 'aventura' ? '' : ' Con el Ki lleno, palanca arriba y ESPECIAL lanza el súper. Palanca abajo y ESPECIAL: un trago.'} Mantén ESPECIAL para cargar tu poder. Tras el doble salto, sigue tocando SALTO para volar.</p>` : `<div class="teclas">${k.map(([a, b]) => `<kbd>${a}</kbd><span>${b}</span>`).join('')}</div>`}<div class="acc"><button class="btn pri" data-k="seguir">Seguir jugando</button><button class="btn" data-k="son">Sonido: ${sound.on ? 'sí' : 'no'}</button>${host ? '<button class="btn" data-k="sala">Volver a la sala</button>' : ''}<button class="btn" data-k="salir">Salir</button></div>`, a => { if (a === 'son') { toggleSound(); this.pause(); } else { this.resume(); if (a !== 'seguir') this.act(a === 'sala' ? 'lobby' : 'salir'); } });
+  pause(ver) {
+    if (this.view !== 'game') return; this.paused = true; this.act('pausa', true); this.manos.suelta(); const host = this.r.host === this.pid;
+    this.layer(`<h2 class="cx p-pausa">Pausa</h2>${ayuda(this.mode, ver || input.control)}
+      <div class="acc"><button class="btn pri" data-k="seguir">Seguir jugando</button><button class="btn" data-k="son">Sonido: ${sound.on ? 'sí' : 'no'}</button>${input.control === 'teclado' ? '' : `<button class="btn" data-k="vib">Vibración: ${ajustes.vibra ? 'sí' : 'no'}</button>`}${input.control === 'tactil' ? `<button class="btn" data-k="tam">Botones: ${{ chico: 'pequeños', normal: 'normales', grande: 'grandes' }[ajustes.botones]}</button>` : ''}${puedeLlenar() ? '<button class="btn" data-k="llena">Pantalla completa</button>' : ''}${host ? '<button class="btn" data-k="sala">Volver a la sala</button>' : ''}<button class="btn" data-k="salir">Salir</button></div>`, a => {
+      const otra = () => this.pause(ver); if (a === 'son') { toggleSound(); otra(); } else if (a === 'vib') { ajusta('vibra', !ajustes.vibra); vibra(40); otra(); } else if (a === 'tam') { ajusta('botones', { chico: 'normal', normal: 'grande', grande: 'chico' }[ajustes.botones]); this.manos.ver(); otra(); }
+      else if (a.startsWith('ver-')) this.pause(a.slice(4)); else { this.resume(); if (a === 'llena') llena(); else if (a !== 'seguir') this.act(a === 'sala' ? 'lobby' : 'salir'); }
+    });
   }
-  resume() { this.paused = false; this.layer(); this.act('pausa', false); }
+  resume() { this.paused = false; this.layer(); limpia(); this.act('pausa', false); }
   result(R, pid) {
     this.view = 'result'; input.active = false; this.touch.classList.remove('si'); const host = this.r.host === pid, V = R.mode !== 'aventura', win = V && R.rows.find(r => r.pid === R.winner), nm = r => esc(r.name), n = v => Math.round(v || 0);
     const cols = R.mode === 'duelo' ? [['Combates', 'wins'], ['Rondas', 'rounds'], ['Mejor combo', 'maxCombo'], ['Daño', 'dmg']] : R.mode === 'arena' ? [['KO', 'kills'], ['Caídas', 'deaths'], ['Daño', 'dmg', 1]] : [['Bajas', 'kills'], ['Daño', 'dmg'], ['Copas', 'drinks'], ['Caídas', 'deaths', 1]];

@@ -4,6 +4,7 @@ import { CABROS } from '../../shared/cabros/index.js';
 import { MODES } from '../../shared/modes.js';
 import { pose, titulo, has, assets, face } from './assets.js';
 import { COLOR, esc } from './comun.js';
+import { input, tecla } from './input.js';
 
 const cara = id => (has(`marcador/c-${id}.webp`) ? assets.url(`marcador/c-${id}.webp`) : face(id));
 const cid = m => CHARACTERS[m.ch].id;
@@ -44,9 +45,9 @@ export function pintaDuelo(mk, s) {
 const trago = (el, m, p) => txt(el, p.u.tr > 0 && m ? `${CABROS[cid(m)].pelea?.trago.nombre || ''} ${p.u.tr}` : '');
 // Lo que solo le importa a quien juega: su trago disponible, el súper y los efectos del alcohol
 export function pintaMio(mk, m, me, P) {
-  if (!m) return; const T = CABROS[cid(m)].pelea?.trago, tactil = matchMedia('(pointer: coarse)').matches;
-  txt(mk.querySelector('.t1'), T && me.tn > 0 && P?.s === 0 ? `${T.nombre}${me.tn > 1 ? ` x${me.tn}` : ''}: ${tactil ? 'abajo + ESPECIAL' : 'S + L'}` : '');
-  txt(mk.querySelector('.t2'), me.ki >= 99.5 ? `¡Súper listo! ${tactil ? 'Arriba + ESPECIAL' : 'W + L'}` : '');
+  if (!m) return; const T = CABROS[cid(m)].pelea?.trago, dedo = input.control === 'tactil'; // en el móvil ya lo dicen los propios botones
+  txt(mk.querySelector('.t1'), !dedo && T && me.tn > 0 && P?.s === 0 ? `${T.nombre}${me.tn > 1 ? ` x${me.tn}` : ''}: ${tecla('trago')}` : '');
+  txt(mk.querySelector('.t2'), !dedo && me.ki >= 99.5 ? `¡Súper listo! ${tecla('super')}` : '');
   const fx = mk.querySelector('.fx'), h = me.fx.map((v, i) => (v > 0 ? `<span style="--c:${FX[i].color}">${FX[i].name} ${Math.ceil(v)}</span>` : '')).join(''); if (fx && fx.dataset.h !== h) { fx.dataset.h = h; fx.innerHTML = h; }
 }
 
