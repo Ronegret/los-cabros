@@ -258,6 +258,43 @@ input.txt { width: 100%; min-height: 48px; border: var(--linea); border-radius: 
 @keyframes entra{from{transform:translateY(-120vh)}}@keyframes celebra{to{transform:translateY(-3%) rotate(1.5deg)}}
 @media(max-aspect-ratio:9/10){.final{--u:min(2.5vw,1.15vh)}.final.n5{--u:min(2.4vw,1vh)}.final .escena{flex-direction:column;gap:calc(var(--u)*1);inset-block-end:calc(var(--sa-b) + 126px)}.final .gan .pj{height:calc(var(--u)*22)}.final .gan{width:calc(var(--u)*34)}.final.n5 .tique{--u:min(2.2vw,.95vh)}.final .sello{right:0}}
 @media(prefers-reduced-motion:reduce){.final *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* ---------- Duelo: marcador ligero ----------
+   Retrato en la esquina, barra fina inclinada, rondas junto al reloj y súper abajo. Solo transform y opacity en lo que se mueve. */
+.mk.duelo{right:var(--sa-r)}
+.mk.duelo .jarra{top:calc(var(--u)*2);width:calc(var(--u)*34);height:calc(var(--u)*2.9)}.mk.duelo .jarra.i{left:calc(var(--u)*10)}.mk.duelo .jarra.d{right:calc(var(--u)*10)}
+.mk.duelo .jarra .asa{display:none}
+.mk.duelo .jarra .vaso{left:0;transform:skewX(-20deg);border:calc(var(--u)*.32) solid #240F08;outline:calc(var(--u)*.16) solid #FFF0D8;border-radius:calc(var(--u)*.35);background:#1B0A0E}
+.mk.duelo .jarra .vaso::after{inset:10% 1% 64% 1%;border-radius:0;background:#fff5}
+.mk.duelo .jarra .vaso>*{transform-origin:100% 0}
+.mk.duelo .jarra .espuma{display:none}
+.mk.duelo .duelista{top:calc(var(--u)*1);gap:0;display:block;width:calc(var(--u)*44);height:calc(var(--u)*9)}.mk.duelo .duelista.i{left:calc(var(--u)*1.4)}.mk.duelo .duelista.d{right:calc(var(--u)*1.4)}
+.mk.duelo .duelista .cara{position:absolute;top:0;width:calc(var(--u)*8);height:calc(var(--u)*8);object-fit:cover;object-position:50% 12%;border-radius:50%;background:var(--c);border:calc(var(--u)*.4) solid #240F08;outline:calc(var(--u)*.22) solid #FFF0D8}
+.mk.duelo .duelista.i .cara{left:0}.mk.duelo .duelista.d .cara{right:0;transform:scaleX(-1)}
+.mk.duelo .duelista .n{position:absolute;top:calc(var(--u)*4.9);font-size:calc(var(--u)*2);line-height:1.2;text-shadow:0 0 calc(var(--u)*.3) #240F08,0 calc(var(--u)*.2) 0 #240F08;-webkit-text-stroke:calc(var(--u)*.5) #240F08;paint-order:stroke fill}
+.mk.duelo .duelista.i .n{left:calc(var(--u)*9.2)}.mk.duelo .duelista.d .n{right:calc(var(--u)*9.2)}
+.mk.duelo .duelista .rondas{position:absolute;top:calc(var(--u)*5)}.mk.duelo .duelista.i .rondas{right:calc(var(--u)*1.6)}.mk.duelo .duelista.d .rondas{left:calc(var(--u)*1.6);flex-direction:row-reverse}
+.mk.duelo .duelista .chapa{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7)}.mk.duelo .duelista .chapa.no{background:#240F08;border:calc(var(--u)*.2) solid #FFF0D8}
+.mk.duelo .duelista .trg{position:absolute;top:calc(var(--u)*7.4)}.mk.duelo .duelista.i .trg{left:calc(var(--u)*9.2)}.mk.duelo .duelista.d .trg{left:auto;right:calc(var(--u)*9.2)}
+.mk.duelo .posa{top:calc(var(--u)*.9);width:calc(var(--u)*7);height:calc(var(--u)*7);margin-left:calc(var(--u)*-3.5);font-size:calc(var(--u)*3.4);filter:none;border:calc(var(--u)*.35) solid #240F08;z-index:1}
+.mk.duelo .kid{width:calc(var(--u)*25);height:calc(var(--u)*2.2);bottom:calc(var(--u)*1.6);transform:skewX(-20deg);border:calc(var(--u)*.3) solid #240F08;outline:calc(var(--u)*.15) solid #FFF0D8;border-radius:calc(var(--u)*.3);background:#1B0A0E}
+.mk.duelo .kid.i{left:calc(var(--u)*2.4)}.mk.duelo .kid.d{right:calc(var(--u)*2.4);transform:skewX(20deg)}.mk.duelo .kid.d i{transform-origin:100% 0}
+.mk.duelo .kid i{background:linear-gradient(color-mix(in srgb,var(--c) 45%,#fff),var(--c) 55%)}
+.mk.duelo .kid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 2px),#240F08 calc(33.33% - 2px) 33.33%)}
+.mk.duelo .kid em{position:absolute;inset:0;z-index:1;display:none;place-items:center;font:400 calc(var(--u)*1.6)/1 Anton,Impact,sans-serif;color:#240F08;letter-spacing:.08em}
+.mk.duelo .kid.lleno i{background:linear-gradient(#FFF6B0,#FFC52E 55%,#FF9A1A);animation:none}.mk.duelo .kid.lleno em{display:grid;animation:late .5s infinite alternate}@keyframes late{to{opacity:.45}}
+.mk.duelo .mio{left:calc(var(--u)*2.2);bottom:calc(var(--u)*4.6);display:flex;gap:calc(var(--u)*.7)}.mk.duelo .mio b{background:#240F08;border-radius:calc(var(--u)*.3);padding:.2em .6em}.mk.duelo .mio .t2{display:none}
+@media(max-aspect-ratio:9/10){
+ .mk.duelo .jarra{width:34vw;height:14px}.mk.duelo .jarra.i{left:12.5vw}.mk.duelo .jarra.d{right:12.5vw}
+ .mk.duelo .duelista{top:4px;width:47vw;height:60px}.mk.duelo .duelista .cara{width:10vw;height:10vw}.mk.duelo .duelista .n{top:22px;font-size:14px;max-width:22vw;-webkit-text-stroke:3px #240F08}.mk.duelo .duelista.i .n{left:12vw}.mk.duelo .duelista.d .n{right:12vw}
+ .mk.duelo .duelista .rondas{top:24px;gap:3px}.mk.duelo .duelista.i .rondas{right:2vw}.mk.duelo .duelista.d .rondas{left:2vw}.mk.duelo .posa{top:4px;width:38px;height:38px;margin-left:-19px;font-size:18px}
+ .mk.duelo .kid{top:62px;bottom:auto;width:40vw;height:12px}.mk.duelo .kid em{font-size:9px}.mk.duelo .mio{top:82px;bottom:auto}
+}
+/* La pausa baja bajo el retrato derecho y el aviso de cerveza espera a que se vaya la chuleta */
+@media(min-aspect-ratio:9/10){.marcador:has(.mk.duelo)~.dcha{top:calc(min(1vw,1.78vh)*10.5)}}
+body:has(.chuleta) .mk.duelo .mio{opacity:0}
+/* En el móvil tumbado la chuleta tapaba a los luchadores: sube delante del público */
+@media(max-height:460px) and (orientation:landscape){body:has(.mk.duelo) .chuleta{top:24%;bottom:auto;max-width:calc(100vw - 150px)}}
 /* Portada con vídeo */
 .cubre { position: absolute; inset: 0; overflow: hidden; background: #12060a; --w: max(100vw, 181.8vh); }
 .cubre video { position: absolute; left: 50%; bottom: 0; width: var(--w); aspect-ratio: 1280/704; transform: translateX(-50%); object-fit: cover; }
@@ -2415,13 +2452,13 @@ function stepBoss(sim, e, d, n) {
     e.n = 0;
   };
   const say = (s) => sim.ev("esay", { e: e.id, s });
-  const lim4 = () => {
+  const lim5 = () => {
     e.x = Math.max(arena.x0 + d.w / 2 + 6, Math.min(arena.x1 - d.w / 2 - 6, e.x));
   };
   const body = () => {
     e.vy = Math.min(900, e.vy + 1900 * DT);
     const g = moveBody(e, d.w / 2, d.h, sim.level.solids.filter((s) => !s.one));
-    lim4();
+    lim5();
     return g;
   };
   const waves = (v = 420, dmg = 15) => {
@@ -4335,7 +4372,7 @@ var CABROS2 = {
     }
   },
   charles: {
-    vida: 1060,
+    vida: 1110,
     anda: 2.8,
     atras: 2.3,
     corre: 7.2,
@@ -4483,13 +4520,14 @@ var GRAV = 56;
 var BUF = 9;
 var KI = 1e4;
 var GUARDIA = 100;
-var FOTO = 78;
+var FOTO = 42;
+var paron = (p, x2 = 0, muere = 0) => Math.min(muere ? 16 : 11, Math.max(3, Math.round(p * 0.62)) + x2 + (muere ? 6 : 0));
 var ent = Math.trunc;
 var c2 = (v) => Math.round(v * 100);
 var lim = (v, a, b) => v < a ? a : v > b ? b : v;
 var ESCALA = [100, 100, 100, 88, 76, 66, 57, 49, 42, 36, 31, 27, 24, 21, 19, 17, 15];
 var LIBRE = /* @__PURE__ */ new Set(["quieto", "anda", "cubre", "gira"]);
-var nuevo = (i, c) => ({ i, c, x: i ? INICIO : -INICIO, y: 0, vx: 0, vy: 0, f: i ? -1 : 1, e: "quieto", t: 0, m: null, hp: CABROS2[c].vida, rojo: CABROS2[c].vida, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, gi: 0, co: 0, cx: 0, cd: 0, mu: 0, su: 0, la: 0, inv: 0, arm: 0, ar: 0, tn: 1, du: 0, rap: 0, dob: 0, sin: 0, vic: 0, max: 0, dt: 0, emp: 0, ob: 0 });
+var nuevo = (i, c) => ({ i, c, x: i ? INICIO : -INICIO, y: 0, vx: 0, vy: 0, f: i ? -1 : 1, e: "quieto", t: 0, m: null, hp: CABROS2[c].vida, rojo: CABROS2[c].vida, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, gi: 0, co: 0, cx: 0, cd: 0, mu: 0, su: 0, la: 0, inv: 0, arm: 0, ar: 0, tn: 1, du: 0, rap: 0, dob: 0, sin: 0, vic: 0, max: 0, dt: 0, emp: 0, ob: 0, pa: 0, pc: 0, en: 0, mr: 0 });
 function crea(c0, c1, sem = 1) {
   return { sem: sem | 0 || 1, prox: RITMO.primero, cs: [], hecho: 0, n: 0, fase: "intro", ft: 0, reloj: TIEMPO, ronda: 1, gana: -1, pausa: 0, lenta: 0, acto: null, a: [nuevo(0, c0), nuevo(1, c1)], pr: [], pid: 1 };
 }
@@ -4549,7 +4587,7 @@ function paso(s, b0, b1, ev = []) {
   s.ft++;
   if (s.fase === "intro") {
     if (s.ft === 1) ev.push({ t: "ronda", n: s.ronda, x: s.ronda > 2 ? 1 : 0 });
-    if (s.ft >= (s.ronda === 1 ? 150 : 90)) {
+    if (s.ft >= (s.ronda === 1 ? 108 : 64)) {
       s.fase = "lucha";
       s.ft = 0;
       ev.push({ t: "ya" });
@@ -4573,7 +4611,7 @@ function paso(s, b0, b1, ev = []) {
       acaba(s, p.hp * cab(q).vida === q.hp * cab(p).vida ? -1 : p.hp * cab(q).vida > q.hp * cab(p).vida ? 0 : 1, ev);
     } else if (p.hp <= 0 || q.hp <= 0) {
       const g = p.hp > 0 ? 0 : q.hp > 0 ? 1 : -1;
-      s.lenta = 66;
+      s.lenta = 45;
       ev.push({ t: "ko", p: g < 0 ? 0 : 1 - g, x: s.a[g < 0 ? 0 : 1 - g].x, y: s.a[g < 0 ? 0 : 1 - g].y, s: 0 });
       acaba(s, g, ev);
     }
@@ -4651,6 +4689,12 @@ function lee(f, b) {
   f.b = b;
   for (const [k, m] of [["bA", BTN.ATK], ["bE", BTN.SPEC], ["bD", BTN.DASH], ["bJ", BTN.JUMP], ["bB", BTN.BURLA], ["bK", BTN.PATADA]]) if (n & m) f[k] = BUF;
   else if (f[k] > 0 && f.hs <= 0) f[k]--;
+  if (f.pa > 0) f.pa--;
+  if (f.pc > 0) f.pc--;
+  if (n & (f.f > 0 ? BTN.R : BTN.L)) {
+    if (!f.pc) f.pa = 8;
+    f.pc = 22;
+  }
 }
 var adel = (f) => !!(f.b & (f.f > 0 ? BTN.R : BTN.L));
 var atras = (f) => !!(f.b & (f.f > 0 ? BTN.L : BTN.R));
@@ -4752,6 +4796,35 @@ function salta(f, r, alto3, ev) {
   f.bJ = 0;
   ev.push({ t: "salto", p: f.i, n: alto3 ? 3 : 1, x: f.x, y: 0 });
 }
+var QUITA = 5e3;
+function quita(s, f, r, ev) {
+  f.ki -= QUITA;
+  f.bA = f.bK = 0;
+  f.cx = f.mu = f.su = f.la = 0;
+  r.cd = 0;
+  f.hs = 0;
+  f.st = 0;
+  f.inv = 26;
+  f.vx = 0;
+  if (enSuelo(f)) entra(f, "quieto");
+  else {
+    entra(f, "salto");
+    f.vy = Math.max(f.vy, 300);
+  }
+  if (Math.abs(r.x - f.x) < 15e3 && Math.abs(r.y - f.y) < 14e3 && !["tirado", "levanta", "preso"].includes(r.e)) {
+    r.m = null;
+    r.e = "vuela";
+    r.t = 0;
+    r.y = Math.max(1, r.y);
+    r.vy = c2(5);
+    r.vx = c2(9) * (r.x >= f.x ? 1 : -1);
+    r.hs = 4;
+    r.inv = Math.max(r.inv, 12);
+    r.su = 2;
+    r.mu = 2;
+  }
+  ev.push({ t: "quita", p: f.i, x: f.x, y: f.y + 5e3 });
+}
 function rueda(f, ev) {
   entra(f, "rueda");
   ev.push({ t: "rueda", p: f.i, x: f.x, y: 0 });
@@ -4768,7 +4841,7 @@ function mueve(s, f, r, ev) {
   if (lucha && f.ki < KI && s.n % 6 === 0) f.ki = Math.min(KI, f.ki + 12);
   if (!["dano", "vuela", "tirado", "guarda", "preso"].includes(f.e) && f.cx) {
     f.cx = f.mu = f.su = f.la = 0;
-    r.cd = 0;
+    r.cd = r.en = 0;
   }
   if (s.fase === "remate" && !lucha) {
     f.bA = f.bE = f.bK = f.bD = f.bJ = f.bB = f.b = 0;
@@ -4778,6 +4851,10 @@ function mueve(s, f, r, ev) {
     }
   }
   if (f.ob && ["dano", "vuela", "mareo", "preso", "tirado"].includes(f.e)) suelta2(s, f);
+  if (lucha && f.cx > 1 && f.bA > 5 && f.bK > 5 && f.ki >= QUITA && f.hp > 0 && ["dano", "vuela"].includes(f.e)) {
+    quita(s, f, r, ev);
+    return;
+  }
   switch (f.e) {
     case "quieto":
     case "anda":
@@ -4883,6 +4960,17 @@ function mueve(s, f, r, ev) {
       break;
     case "salto": {
       if (lucha && f.t > 2 && elige(s, f, r, ev)) break;
+      if (f.bJ > 0 && !f.mr && f.t > 3 && Math.abs(f.x) > MURO - 1500) {
+        const d = -Math.sign(f.x);
+        f.mr = 1;
+        f.bJ = 0;
+        f.sa = f.da = 0;
+        f.vy = c2(C.salto * 0.95);
+        f.vx = c2(C.avance * 1.7) * d;
+        f.f = d;
+        f.t = 0;
+        ev.push({ t: "salto", p: f.i, n: 4, x: f.x, y: f.y });
+      }
       if (f.bJ > 0 && !f.sa && f.t > 6) {
         f.sa = 1;
         f.bJ = 0;
@@ -4957,16 +5045,16 @@ function mueve(s, f, r, ev) {
       f.vx = ent(f.vx * 0.8);
       f.inv = 2;
       if (f.hp <= 0) break;
-      if (f.t > (f.b & 19 || f.bA || f.bK ? 12 : 30)) {
+      if (f.t > (f.b & 19 || f.bA || f.bK ? 6 : 18)) {
         const d = f.b & BTN.R ? 1 : f.b & BTN.L ? -1 : 0;
         entra(f, "levanta");
         f.vx = c2(5.5) * d;
-        f.inv = 24;
+        f.inv = 20;
       }
       break;
     case "levanta":
       f.vx = ent(f.vx * 0.93);
-      if (f.t > 17) {
+      if (f.t > 13) {
         entra(f, "quieto");
         f.inv = 5;
       }
@@ -4993,7 +5081,7 @@ function cae(s, f, r, ev) {
   const v = f.vy;
   f.y = 0;
   f.vy = 0;
-  f.sa = f.da = 0;
+  f.sa = f.da = f.mr = 0;
   if (f.e === "vuela") {
     if (f.su === 1) {
       f.su = 2;
@@ -5113,7 +5201,35 @@ function curso(s, f, r, ev) {
       ev.push({ t: "salto", p: f.i, n: 3, x: f.x, y: 0 });
       return;
     }
+    if (g.or < 5 && enSuelo(f) && !g.aire && !g.lanza) {
+      if (f.bD > 0 && !f.en && !atras(f)) {
+        f.bD = 0;
+        f.en = 1;
+        entra(f, "dash");
+        f.t = 2;
+        ev.push({ t: "engancha", p: f.i, x: f.x, y: 0 });
+        return;
+      }
+      if (f.bJ > 0) {
+        salta(f, r, 0, ev);
+        return;
+      }
+    }
     if (elige(s, f, r, ev, g.or, f.m)) return;
+  }
+  if (viva(s) && !f.co && enSuelo(f) && g.or < 2 && g.gs[0]?.peso === 0 && f.t >= g.i + g.a + 4) {
+    if (f.bJ > 0) {
+      salta(f, r, 0, ev);
+      return;
+    }
+    if (f.bD > 0) {
+      const at = atras(f);
+      f.bD = 0;
+      entra(f, at ? "atras" : "dash");
+      ev.push({ t: "dash", p: f.i, k: at ? 1 : 0, x: f.x, y: 0 });
+      return;
+    }
+    if (elige(s, f, r, ev, 0, f.m)) return;
   }
   if (f.t >= fin2) {
     if (g.echa) {
@@ -5171,6 +5287,29 @@ function pega(s, f, r, ev) {
 function golpea2(s, f, r, h, x2, y, ev, tiro) {
   if (r.inv > 0 || r.e === "tirado" || r.e === "victoria") return 0;
   const d = tiro || lado2(f, r), aire = !enSuelo(r), libre = LIBRE.has(r.e) || r.e === "guarda" || r.e === "salto" && atras(r) || r.e === "aterriza";
+  if (r.pa > 0 && !h.agarre && !h.super && !h.trampa && enSuelo(r) && ["quieto", "anda"].includes(r.e)) {
+    r.pa = r.pc = 0;
+    r.f = -d;
+    entra(r, "quieto");
+    r.hs = 4;
+    r.vx = 0;
+    r.inv = 6;
+    r.ki = Math.min(KI, r.ki + 900);
+    if (!tiro) {
+      f.hs = 6;
+      if (enSuelo(f)) {
+        entra(f, "dano");
+        f.st = 24;
+        f.vx = -c2(2) * d;
+      } else {
+        entra(f, "salto");
+        f.vy = 380;
+        f.vx = -c2(3) * d;
+      }
+    }
+    ev.push({ t: "parada", p: r.i, q: f.i, x: x2, y });
+    return 2;
+  }
   if (h.agarre) {
     if (r.e === "golpe" && r.m === "agarre" || r.bA > 5) {
       for (const q2 of s.a) {
@@ -5184,7 +5323,7 @@ function golpea2(s, f, r, h, x2, y, ev, tiro) {
     }
   } else if (libre && !h.trampa && para(r, h)) {
     r.f = -d;
-    const P2 = Math.max(4, h.p - 3);
+    const P2 = Math.max(3, paron(h.p) - 2);
     r.e = "guarda";
     r.t = 0;
     r.m = null;
@@ -5205,7 +5344,7 @@ function golpea2(s, f, r, h, x2, y, ev, tiro) {
       r.gu = 0;
       if (!aire) {
         entra(r, "mareo");
-        r.st = 80;
+        r.st = 62;
       }
       ev.push({ t: "rota", p: r.i, x: x2, y });
     }
@@ -5236,7 +5375,7 @@ function golpea2(s, f, r, h, x2, y, ev, tiro) {
     if (r.ar > 0) r.ar--;
     else r.du = 0;
     resta(r, ent(h.d * 0.6));
-    r.hs = f.hs = h.p;
+    r.hs = f.hs = paron(h.p);
     ev.push({ t: "aguanta", p: r.i, x: x2, y });
     return 1;
   }
@@ -5251,7 +5390,7 @@ function golpea2(s, f, r, h, x2, y, ev, tiro) {
   const gan = Math.max(40, ent(h.d * 11 * k / 100));
   f.ki = Math.min(KI, f.ki + gan);
   r.ki = Math.min(KI, r.ki + ent(h.d * 6));
-  const muere = r.hp <= 0, P = h.p + (contra ? 3 : 0) + (muere ? 8 : 0);
+  const muere = r.hp <= 0, P = paron(h.p, contra ? 2 : 0, muere);
   r.hs = P;
   if (!tiro) f.hs = P;
   r.f = -d;
@@ -5664,6 +5803,10 @@ function piensa(s, i, m, nivel2 = 2) {
   }
   if (s.fase !== "lucha" || s.acto) return sal(0);
   const G4 = r.m && CABROS2[r.c].golpes[r.m], cubre = () => sal(G4 && f.y === 0 && (m.lee ? G4.gs[0]?.bajo : r.y === 0 && !G4.gs[0]?.alto && m.vio.length % 2) ? fuera | BTN.D : fuera);
+  if ((f.e === "dano" || f.e === "vuela") && f.cx === 4 && f.ki >= 5e3 && m.quita !== s.n - f.t) {
+    m.quita = s.n - f.t;
+    if (azar(m) < 0.1 * nivel2) return toca2(BTN.ATK | BTN.PATADA);
+  }
   if (f.e === "tirado") return sal(f.t > 14 && azar(m) < 0.1 ? fuera : 0);
   if (f.e === "guarda") {
     if (f.ki >= 5e3 && azar(m) < 0.012 * nivel2) return toca2(fuera | BTN.SPEC);
@@ -5674,6 +5817,10 @@ function piensa(s, i, m, nivel2 = 2) {
     if (f.t === 1) m.sigue = azar(m) < L.combo ? 1 : 0;
     if (f.co === 1 && m.sigue && !(m.ult & (BTN.ATK | BTN.SPEC | BTN.JUMP))) {
       if (f.m === "lanza") return toca2(BTN.JUMP);
+      if (!f.en && f.y === 0 && ["g2", "p2", "g3"].includes(f.m) && azar(m) < 0.12 * nivel2) {
+        m.cola = [0, 0, 0, 0, 0, 0, BTN.ATK, 0];
+        return sal(hacia | BTN.DASH);
+      }
       if (f.y > 0) return toca2(azar(m) < 0.4 ? BTN.PATADA : BTN.ATK);
       if (f.ki >= 1e4 && (f.m === "g3" || f.m === "g2")) return toca2(BTN.U | BTN.SPEC);
       if (f.m === "g2") {
@@ -7872,7 +8019,7 @@ var charles_default3 = {
 var ORO2 = 16762414;
 var CREMA2 = 16774880;
 var K = 1 / 3;
-function sigue2(g, v, clave, dura4, mueve2) {
+function sigue2(g, v, clave, dura4, mueve3) {
   let q = v[clave];
   if (!q) {
     q = v[clave] = { ims: [], a: 0 };
@@ -7885,7 +8032,7 @@ function sigue2(g, v, clave, dura4, mueve2) {
     const tic = (_, ms) => {
       q.vida -= ms;
       if (q.vida <= 0 || q.ims.some((i) => !i.active)) return fin2();
-      mueve2(q, Math.min(0.05, ms / 1e3));
+      mueve3(q, Math.min(0.05, ms / 1e3));
     };
     q.fin = fin2;
     g.events.on("update", tic);
@@ -9098,7 +9245,7 @@ var luis_default3 = {
 var POLVO4 = 15260875;
 var OJOS2 = 16767050;
 var SITIO = [[44, 0], [74, 0], [59, 23], [104, 0], [89, 25], [134, 0], [119, 22]];
-function sigue3(g, v, k, ms, crea2, mueve2) {
+function sigue3(g, v, k, ms, crea2, mueve3) {
   const m = v.isa ??= {}, ahora = g.time.now;
   let s = m[k];
   if (!s || !s.o[0]?.active) {
@@ -9113,12 +9260,12 @@ function sigue3(g, v, k, ms, crea2, mueve2) {
         }
         return;
       }
-      mueve2(s, (t - s.t0) / 1e3);
+      mueve3(s, (t - s.t0) / 1e3);
     };
     g.events.on("postupdate", paso2);
     g.events.once("shutdown", () => g.events.off("postupdate", paso2));
     s.fin = ahora + ms;
-    mueve2(s, 0);
+    mueve3(s, 0);
   }
   s.fin = Math.max(s.fin, ahora + ms);
   return s;
@@ -9495,7 +9642,7 @@ var jano_default4 = {
 var MENTA = 8381391;
 var CHISPA = 16769146;
 var FR = ["x_peter_torno0", "x_peter_torno1", "x_peter_torno2"];
-function sigue4(g, v, k, tex2, ms, mueve2, datos2) {
+function sigue4(g, v, k, tex2, ms, mueve3, datos2) {
   const t = g.time.now;
   let a = v[k];
   if (a) {
@@ -9516,9 +9663,9 @@ function sigue4(g, v, k, tex2, ms, mueve2, datos2) {
       tw.stop();
       return;
     }
-    mueve2(a, a.im, Math.min(0.05, g.game.loop.delta / 1e3));
+    mueve3(a, a.im, Math.min(0.05, g.game.loop.delta / 1e3));
   } });
-  mueve2(a, a.im, 0);
+  mueve3(a, a.im, 0);
   return a;
 }
 var gira2 = (a, dt, vel) => {
@@ -12236,6 +12383,7 @@ var Capa = class extends Phaser.Scene {
   limpia() {
     this.tcb?.remove();
     this.cb = null;
+    this.letras = /* @__PURE__ */ new Map();
     this.children.removeAll(true);
   }
   get u() {
@@ -12248,7 +12396,24 @@ var Capa = class extends Phaser.Scene {
     g.addColorStop(0.75, c22);
     return t.setFill(g);
   }
-  retrato(id, col2, lado4) {
+  // Textos de los combos: se crean una vez y se enseñan o esconden
+  letra(s, px, c1, c22) {
+    const k = `${s}|${Math.round(px)}|${c22}`;
+    this.letras ??= /* @__PURE__ */ new Map();
+    let t = this.letras.get(k);
+    if (!t) {
+      t = this.txt(0, 0, s, px, c1, c22).setVisible(false);
+      this.letras.set(k, t);
+    }
+    this.tweens.killTweensOf(t);
+    return t.setAlpha(1).setScale(1).setAngle(0);
+  }
+  calienta() {
+    const W2 = this.scale.width, H = this.scale.height, u = W2 > H ? this.u : W2 / 52;
+    for (let n = 2; n <= 14; n++) this.letra(String(n), u * 11, "#fff8d0", "#ffb21e");
+    this.letra("GOLPES", u * 3.6, "#fff", "#ffe0b0");
+  }
+  retrato(id, col2, lado4, dura4 = 960) {
     const W2 = this.scale.width, H = this.scale.height, u = this.u, P = PODERES[id], alto3 = W2 > H, h = alto3 ? H * 0.6 : W2 * 0.86, y = H * (alto3 ? 0.46 : 0.4), d = lado4, C = this.add.container(0, 0), k = h * 0.2;
     const g = this.make.graphics({ add: false }), q = { v: 0 }, pinta2 = () => {
       const a = h / 2 * q.v;
@@ -12268,7 +12433,7 @@ var Capa = class extends Phaser.Scene {
     const tx = alto3 ? W2 * (d > 0 ? 0.69 : 0.31) : W2 / 2, ts = t.scale;
     t.setX(tx + d * W2 * 0.5).setScale(ts * 1.6);
     C.add([f, o, v, s, r, r2, t]).setMask(g.createGeometryMask());
-    const T3 = this.tweens, mueve2 = this.time.addEvent({ delay: 16, loop: true, callback: () => {
+    const T3 = this.tweens, mueve3 = this.time.addEvent({ delay: 16, loop: true, callback: () => {
       v.tilePositionX -= d * 46;
       pinta2();
     } });
@@ -12278,9 +12443,9 @@ var Capa = class extends Phaser.Scene {
     T3.add({ targets: r2, alpha: 0, duration: 330, delay: 120 });
     T3.add({ targets: r, x: x0 + d * W2 * 0.035, duration: 900, delay: 210 });
     T3.add({ targets: t, x: tx, scale: ts, duration: 220, delay: 140, ease: "Back.out" });
-    return new Promise((ok) => this.time.delayedCall(960, () => {
+    return new Promise((ok) => this.time.delayedCall(dura4, () => {
       T3.add({ targets: q, v: 0, duration: 120, onUpdate: () => b.forEach((z) => z.setY(y + z.getData("m") * h / 2 * q.v)), onComplete: () => {
-        mueve2.remove();
+        mueve3.remove();
         C.clearMask(true);
         C.destroy();
         b.forEach((z) => z.destroy());
@@ -12290,18 +12455,21 @@ var Capa = class extends Phaser.Scene {
   }
   combo(n, col2, lado4) {
     const W2 = this.scale.width, H = this.scale.height, u = W2 > H ? this.u : W2 / 52, x2 = lado4 > 0 ? W2 > H ? W2 * 0.15 : W2 * 0.24 : W2 > H ? W2 * 0.85 : W2 * 0.76, y = H * (W2 > H ? 0.3 : 0.24);
-    this.cb?.forEach((o) => o.destroy());
+    this.cb?.forEach((o) => {
+      this.tweens.killTweensOf(o);
+      o.setVisible(false);
+    });
     const pal = n >= 12 ? "\xA1ANIMALADA!" : n >= 8 ? "\xA1QU\xC9 PALIZA!" : n >= 4 ? "\xA1AS\xCD SE HACE!" : "";
-    const a = this.txt(x2, y, String(n), u * 11), b = this.txt(x2, y + u * 7.4, n > 1 ? "GOLPES" : "GOLPE", u * 3.6, "#fff", "#ffe0b0");
+    const a = this.letra(String(n), u * 11, "#fff8d0", "#ffb21e").setPosition(x2, y).setVisible(true), b = this.letra(n > 1 ? "GOLPES" : "GOLPE", u * 3.6, "#fff", "#ffe0b0").setPosition(x2, y + u * 7.4).setVisible(true);
     this.cb = [a, b];
-    if (pal) this.cb.push(this.txt(x2, y + u * 11.6, pal, u * 3.4, "#ffffff", "#" + col2[1].toString(16).padStart(6, "0")));
+    if (pal) this.cb.push(this.letra(pal, u * 3.4, "#ffffff", "#" + col2[1].toString(16).padStart(6, "0")).setPosition(x2, y + u * 11.6).setVisible(true));
     a.setScale(1.7).setAngle(-6);
     this.tweens.add({ targets: a, scale: 1, duration: 110, ease: "Quad.out" });
     this.tcb?.remove();
     this.tcb = this.time.delayedCall(1300, () => {
       const c = this.cb;
       this.cb = null;
-      this.tweens.add({ targets: c, alpha: 0, x: x2 - lado4 * u * 10, duration: 220, onComplete: () => c?.forEach((o) => o.destroy()) });
+      this.tweens.add({ targets: c, alpha: 0, x: x2 - lado4 * u * 10, duration: 220, onComplete: () => c?.forEach((o) => o.setVisible(false)) });
     });
   }
   blanco(ms, c = 16777215, a = 0.9) {
@@ -12572,16 +12740,19 @@ var Espectaculo = class {
       if (T3) {
         T3.e.remove();
         f.im?.clearTint();
-        g.tweens.add({ targets: T3.o, alpha: 0, duration: 320, onComplete: () => T3.o.forEach((z) => z.destroy()) });
+        g.tweens.killTweensOf(T3.o);
+        g.tweens.add({ targets: T3.o, alpha: 0, duration: 320, onComplete: () => T3.o.forEach((z) => z.setVisible(false)) });
       }
       return;
     }
     if (this.ti) return;
-    const y0 = f.y;
-    const v = g.cameras.main.worldView, b = g.add.rectangle(v.centerX, v.centerY, v.width * 3, v.height * 3, 791576).setDepth(16.2).setAlpha(0), l = this.im("luz", f.x, f.y, 16742944, 21), p = g.add.circle(f.x, f.y, 2.6, 16756800).setStrokeStyle(1.4, TINTA).setDepth(21.1);
-    g.tweens.add({ targets: b, alpha: 0.8, duration: 260 });
-    const N3 = [[16.3, 0.62, -26, 14, 2371898, 3425357], [16.35, 0.46, 4, -26, 3227979, 4873318]].flatMap(([p2, k, dy, vel, ca, cb]) => ["t", "a", "b"].map((z) => Object.assign(g.add.tileSprite(v.centerX, f.y + dy, v.width * 1.6 / k, 400, "e_niebla_" + z).setOrigin(0.5, 0.25).setDepth(p2).setTint(z === "t" ? TINTA : z === "a" ? ca : cb).setAlpha(0), { k, dy, vel }))), su = g.add.rectangle(v.centerX, y0 + 60, v.width * 3, v.height * 2, 3227979).setOrigin(0.5, 0).setDepth(16.34).setAlpha(0);
+    const { b, l, p, su, N: N3 } = this.creaNiebla(), y0 = f.y, o = [b, l, p, su, ...N3];
     let t = 0;
+    g.tweens.killTweensOf(o);
+    o.forEach((z) => z.setVisible(true).setAlpha(0));
+    l.setAlpha(1);
+    p.setAlpha(1);
+    g.tweens.add({ targets: b, alpha: 0.8, duration: 260 });
     const e = g.time.addEvent({ delay: 16, loop: true, callback: () => {
       t += 0.016;
       const w = g.cameras.main.worldView, x2 = f.x + f.face * boca[0], y = f.y + boca[1], k = 1 + Math.sin(t * 5) * 0.25;
@@ -12589,13 +12760,24 @@ var Espectaculo = class {
       f.im?.setTint(5926008);
       l.setPosition(x2, y).setScale(0.22 * k);
       p.setPosition(x2, y);
-      su.setX(w.centerX).setAlpha(Math.min(1, t / 0.2));
+      su.setPosition(w.centerX, y0 + 60).setAlpha(Math.min(1, t / 0.2));
       for (const s of N3) {
         s.tilePositionX = t * s.vel / s.k;
         s.setPosition(w.centerX, y0 + s.dy + (1 - Math.min(1, t / 0.35)) * 60 + Math.sin(t * 1.3 + s.k * 9) * 3).setScale(s.k).setAlpha(Math.min(1, t / 0.2));
       }
     } });
-    this.ti = { e, o: [b, l, p, su, ...N3] };
+    this.ti = { e, o };
+  }
+  // Los dos bancos de humo a ras de suelo, a distinta velocidad. Crearlos cuesta un tirón de 40 ms: se hacen una vez y se guardan
+  creaNiebla() {
+    if (this.nb) return this.nb;
+    const g = this.g, W2 = Math.max(g.cameras.main.worldView.width * 1.6, 800), b = g.add.rectangle(0, 0, W2 * 3, W2 * 3, 791576).setDepth(16.2), l = this.im("luz", 0, 0, 16742944, 21), p = g.add.circle(0, 0, 2.6, 16756800).setStrokeStyle(1.4, TINTA).setDepth(21.1), su = g.add.rectangle(0, 0, W2 * 3, W2 * 2, 3227979).setOrigin(0.5, 0).setDepth(16.34);
+    const N3 = [[16.3, 0.62, -26, 14, 2371898, 3425357], [16.35, 0.46, 4, -26, 3227979, 4873318]].flatMap(([p2, k, dy, vel, ca, cb]) => ["t", "a", "b"].map((z) => Object.assign(g.add.tileSprite(0, 0, W2 / k, 400, "e_niebla_" + z).setOrigin(0.5, 0.25).setDepth(p2).setTint(z === "t" ? TINTA : z === "a" ? ca : cb), { k, dy, vel })));
+    [b, l, p, su, ...N3].forEach((z) => z.setVisible(false));
+    g.events.once("shutdown", () => {
+      this.nb = this.ti = null;
+    });
+    return this.nb = { b, l, p, su, N: N3 };
   }
   // ---- impacto: nivel 0 toque, 1 golpe, 2 fuerte, 3 remate ----
   golpe(x2, y, d, n = 1, col2 = this.e) {
@@ -14860,9 +15042,85 @@ function fiesta2(v) {
   return f;
 }
 
-// client/src/lucha/vista.js
+// client/src/lucha/movimiento.js
 var lim2 = (v, a, b) => v < a ? a : v > b ? b : v;
+var calma3 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var NADA = { x: 0, y: 0, sx: 1, sy: 1, a: 0 };
+function mueve2(v, f, g, face3, dt) {
+  const M = v.mov || (v.mov = { x: 0, y: 0, sx: 1, sy: 1, a: 0, e: "", hs: 0, rec: 0 });
+  if (calma3 || v.suelto) return NADA;
+  let x2 = 0, y = 0, sx = 1, sy = 1, a = 0, v0 = 22;
+  const e = f.e, vx = f.vx * f.f, golpeado = f.hs > M.hs && ["dano", "vuela", "guarda"].includes(e);
+  if (golpeado) M.rec = e === "guarda" ? 0.45 : Math.min(1.25, 0.55 + f.hs * 0.06);
+  M.hs = f.hs;
+  if (f.hs <= 0) M.rec *= Math.exp(-dt * 9);
+  if (e === "golpe" && g && g.i) {
+    const p = 0.75 + (g.gs?.[0]?.peso || 0) * 0.35, act2 = g.a, t = f.t;
+    if (t < g.i) {
+      const q2 = t / g.i;
+      a = -0.085 * p * Math.sin(q2 * 2.4);
+      sx = 1 - 0.05 * p * q2;
+      sy = 1 + 0.035 * p * q2;
+      x2 = -3.5 * p * q2;
+      v0 = 30;
+    } else if (t < g.i + act2) {
+      a = 0.075 * p;
+      sx = 1 + 0.075 * p;
+      sy = 1 - 0.045 * p;
+      x2 = 5 * p;
+      v0 = 90;
+      if (f.hs > 0) x2 += 2.5 * p;
+    } else {
+      const q2 = 1 - lim2((t - g.i - act2) / Math.max(1, g.r * 0.75), 0, 1);
+      a = 0.05 * p * q2 * q2;
+      x2 = 3.5 * p * q2;
+      sy = 1 - 0.02 * p * Math.sin(q2 * 3.1);
+      v0 = 16;
+    }
+  } else if (e === "quieto" || e === "anda") {
+    const s = Math.sin(v.t * 5.4);
+    sy = 1 + s * 0.013;
+    sx = 1 - s * 9e-3;
+    if (e === "anda") {
+      a = lim2(vx / 9e3, -0.05, 0.06);
+      y = -Math.abs(Math.sin(v.paso * Math.PI * 2)) * 1.6;
+    }
+  } else if (e === "corre" || e === "dash") {
+    a = 0.12;
+    sx = 1.05;
+    sy = 0.97;
+    y = -Math.abs(Math.sin(v.paso * Math.PI * 2)) * 2.4;
+  } else if (e === "salto") {
+    const q2 = lim2(Math.abs(f.vy) / 1300, 0, 1);
+    sy = 1 + 0.07 * q2;
+    sx = 1 - 0.05 * q2;
+    a = lim2(vx / 14e3, -0.06, 0.08);
+  }
+  if (M.rec > 0.02 && e !== "vuela") {
+    const r = M.rec;
+    a -= 0.19 * r;
+    x2 -= 4 * r;
+    sx *= 1 - 0.05 * r;
+    sy *= 1 - 0.03 * r;
+    if (golpeado) v0 = 200;
+  }
+  if (e === "vuela") {
+    sx *= 1.05;
+    sy *= 0.97;
+  }
+  const q = 1 - Math.exp(-dt * v0);
+  M.x += (x2 - M.x) * q;
+  M.y += (y - M.y) * q;
+  M.sx += (sx - M.sx) * q;
+  M.sy += (sy - M.sy) * q;
+  M.a += (a - M.a) * q;
+  return { x: M.x * face3, y: M.y, sx: M.sx, sy: M.sy, a: M.a * face3 };
+}
+
+// client/src/lucha/vista.js
+var lim3 = (v, a, b) => v < a ? a : v > b ? b : v;
 var lerp5 = (a, b, k) => a + (b - a) * k;
+var calma4 = matchMedia("(prefers-reduced-motion: reduce)").matches;
 var Vista = class {
   constructor(g, i, id) {
     this.g = g;
@@ -14892,13 +15150,24 @@ var Vista = class {
   foto(c, n) {
     const k = c + n;
     if (this.fot === k) return;
+    if (this.fot) this.rastro();
     this.fot = k;
     const a = this.A.clips[c].f[n];
     this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]);
   }
+  // El dibujo anterior se apaga en tres o cuatro fotogramas detrás del nuevo: el ojo une los dos y no se ve el salto
+  rastro() {
+    const i = this.im;
+    if (this.suelto || calma4) return;
+    if (!this.ant) {
+      this.ant = this.g.add.image(0, 0, i.texture.key, i.frame.name).setVisible(false);
+      i.once("destroy", () => this.ant.destroy());
+    }
+    this.ant.setTexture(i.texture.key, i.frame.name).setOrigin(i.originX, i.originY).setPosition(i.x, i.y).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setDepth(i.depth - 0.05).setAlpha(this.va = 0.5).setVisible(true);
+  }
   pon(c, q) {
     const C = this.A.clips[c], n = C.f.length;
-    this.foto(c, C.l ? Math.floor((q % 1 + 1) % 1 * n) : lim2(Math.floor(q * n), 0, n - 1));
+    this.foto(c, C.l ? Math.floor((q % 1 + 1) % 1 * n) : lim3(Math.floor(q * n), 0, n - 1));
   }
   // Clips de golpe: tienen contados los fotogramas de preparar, dar y recoger, y cada tramo dura lo que diga el motor
   fase(c, t, i, a, r) {
@@ -14969,7 +15238,8 @@ var Vista = class {
       else this.estado(s, f, r, Math.abs(this.x - x0));
     }
     const T3 = f.hs > 0 && ["dano", "vuela", "guarda"].includes(f.e) && !this.suelto ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0, K5 = this.k;
-    this.im.setPosition(this.x + T3, this.y - this.bote).setScale(K5 * this.face * this.giro * (1 + this.sq), K5 * (1 - this.sq)).setRotation(this.ang);
+    const M = mueve2(this, f, f.e === "golpe" ? CABROS2[f.c]?.golpes?.[f.m] : null, this.face, dt);
+    this.im.setPosition(this.x + T3 + M.x, this.y - this.bote + M.y).setScale(K5 * this.face * this.giro * (1 + this.sq) * M.sx, K5 * (1 - this.sq) * M.sy).setRotation(this.ang + M.a);
     if (this.luz > 0) {
       this.luz -= dt;
       this.im.setTintFill(16777215);
@@ -14980,6 +15250,14 @@ var Vista = class {
         this.tin = c;
         this.im.clearTint();
         if (c !== 16777215) this.im.setTint(c);
+      }
+    }
+    if (this.va > 0) {
+      this.va -= dt * 7.5;
+      if (this.va > 0 && !this.suelto) this.ant.setAlpha(this.va);
+      else {
+        this.va = 0;
+        this.ant.setVisible(false);
       }
     }
     const h = Math.min(1, -this.y / 260);
@@ -15052,7 +15330,7 @@ var Vista = class {
         this.pon("tirado", f.t / 8);
         break;
       case "levanta":
-        this.pon("levanta", f.t / 17);
+        this.pon("levanta", f.t / 13);
         break;
       case "victoria":
         this.pon("victoria", this.t / D.victoria.d);
@@ -15075,7 +15353,7 @@ var Vista = class {
 var K4 = 100 / 230;
 var PIES = 1587;
 var CAPAS = ["fondo", "publico-1", "publico-2", "barra", "jamon-a", "jamon-b", "jamon-c", "primer"];
-var calma3 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var calma5 = matchMedia("(prefers-reduced-motion: reduce)").matches;
 var ANCHO2 = 3280 * K4 / 2;
 var preload3 = (g) => {
   for (const c of CAPAS) if (!g.textures.exists(`bar_${c}`)) g.load.image(`bar_${c}`, assets.url(`lucha/bar/${c}.webp`));
@@ -15101,6 +15379,25 @@ var Bar = class {
       j.v = j.a = 0;
       return j;
     });
+    this.luz(g);
+  }
+  // Luz: el fondo se enfría y se apaga con un tinte (gratis para la gráfica) y un charco de luz cálida deja a los luchadores delante
+  luz(g) {
+    this.fondo.setTint(9275053, 9275053, 15259856, 15259856);
+    this.quieto.setTint(9866670);
+    this.fiesta.setTint(11576508);
+    this.barra.setTint(12168900);
+    this.primer.setTint(5917792);
+    for (const j of this.jamones) j.setTint(10918068);
+    if (!g.textures.exists("bar_foco")) {
+      const c = g.textures.createCanvas("bar_foco", 256, 64), x2 = c.getContext(), q = x2.createRadialGradient(128, 128, 0, 128, 128, 128);
+      x2.scale(1, 0.25);
+      for (const [p, a] of [[0, 0.5], [0.45, 0.32], [0.8, 0.1], [1, 0]]) q.addColorStop(p, `rgba(255,206,132,${a})`);
+      x2.fillStyle = q;
+      x2.fillRect(0, 0, 256, 256);
+      c.refresh();
+    }
+    this.foco = g.add.image(0, 26, "bar_foco").setDepth(-9).setBlendMode("ADD").setDisplaySize(620, 150);
   }
   // Un golpe fuerte sacude los jamones y anima al público. k: 0 a 1
   sacude(k, x2 = 0) {
@@ -15113,18 +15410,19 @@ var Bar = class {
     this.animo = Math.max(0, this.animo - dt);
     this.fondo.x = x2 * 0.3;
     this.primer.x = -x2 * 0.22;
+    this.foco.x = x2;
     const px = x2 * 0.12, y = Y(1040);
     this.golpe *= Math.exp(-dt * 6);
     const on2 = this.animo > 0;
     this.fiesta.setVisible(on2);
     this.quieto.setVisible(!on2);
-    const b = calma3 ? 0 : on2 ? -Math.abs(Math.sin(this.t * 11)) * 4 : Math.sin(this.t * 2.2) * 0.9;
+    const b = calma5 ? 0 : on2 ? -Math.abs(Math.sin(this.t * 11)) * 4 : Math.sin(this.t * 2.2) * 0.9;
     this.fiesta.setPosition(px, y + b + 3);
     this.quieto.setPosition(px, y + b + 2);
     for (const j of this.jamones) {
       j.v += (-j.a * 26 - j.v * 1.5) * dt;
       j.a += j.v * dt;
-      j.setPosition(j.x0 + x2 * 0.22, Y(962)).setRotation(j.a + (calma3 ? 0 : Math.sin(this.t * 1.1 + j.f) * 0.025));
+      j.setPosition(j.x0 + x2 * 0.22, Y(962)).setRotation(j.a + (calma5 ? 0 : Math.sin(this.t * 1.1 + j.f) * 0.025));
     }
   }
 };
@@ -15132,9 +15430,9 @@ var Bar = class {
 // client/src/lucha/escena.js
 var Phaser4 = window.Phaser;
 var TIC = 1 / 60;
-var calma4 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var calma6 = matchMedia("(prefers-reduced-motion: reduce)").matches;
 var lerp6 = (a, b, k) => a + (b - a) * k;
-var lim3 = Phaser4.Math.Clamp;
+var lim4 = Phaser4.Math.Clamp;
 var az7 = (a, b) => a + Math.random() * (b - a);
 var hex2 = (c) => `#${c.toString(16).padStart(6, "0")}`;
 var nombre = (c) => CHARACTERS.find((q) => q.id === c).name;
@@ -15146,6 +15444,7 @@ var COLOR2 = { vino: VINO, botella: VINO, barril: CERVEZA };
 var SUENA = { platano: "bounce", bocata: "bounce", patito: "bounce", bloques: "block", botella: "block", jamon: "slam" };
 var MANOS = { barril: 1, vino: 1, sorpresa: 1, taburete: 1 };
 var RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], guantazo: [-0.15, 90, 66, 40], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
+var AVISOS = [["\xA1PILLADO!", "#ff8a6a"], ["\xA1POR ABAJO!", "#8fdcff"], ["\xA1POR ARRIBA!", "#8fdcff"], ["\xA1AGARRE!", "#ffe08a"], ["\xA1ARRIBA!", "#8dff7a"], ["\xA1PARADA!", "#8fdcff"], ["\xA1SIGUE!", "#8dff7a"], ["\xA1QUITA!", "#ffe23a"], ["\xA1CONTRA!", "#8dff7a"], ["\xA1GUARDIA ROTA!", "#8fdcff"], ["\xA1NI SE INMUTA!", "#ffe08a"], ["\xA1DEVUELTO!", "#8dff7a"], ["\xA1RESBAL\xD3N!", "#ffe23a"]];
 var LuchaScene = class extends Phaser4.Scene {
   constructor() {
     super("lucha");
@@ -15155,7 +15454,7 @@ var LuchaScene = class extends Phaser4.Scene {
   }
   preload() {
     if (window.__ARCHIVOS__) this.load.imageLoadType = "HTMLImageElement";
-    const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== "tactil", pon2 = (k, f) => {
+    const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== "tactil" && this.scale.height > 900, pon2 = (k, f) => {
       if (!this.textures.exists(k)) this.load.image(k, assets.url(f));
     };
     for (const id in ANIM2) for (let h = 0; h < ANIM2[id].hojas; h++) pon2(`l_${id}_${h}`, `lucha/${id}${hd ? "-hd" : ""}-${h}.webp`);
@@ -15173,7 +15472,7 @@ var LuchaScene = class extends Phaser4.Scene {
     this.X.ui.limpia();
     this.X.combo0();
     this.X.tam = 0.5;
-    Object.assign(this, { v: [], tiros: /* @__PURE__ */ new Map(), cosas: /* @__PURE__ */ new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], nube: null, noche: null, tose: false });
+    Object.assign(this, { v: [], tiros: /* @__PURE__ */ new Map(), cosas: /* @__PURE__ */ new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: /* @__PURE__ */ new Map(), nube: null, noche: null, tose: false });
     this.gfx = this.add.graphics().setDepth(19);
     input.pelea = true;
     input.weapon = 1;
@@ -15191,6 +15490,8 @@ var LuchaScene = class extends Phaser4.Scene {
   // La primera vez que se dibuja algo, la tarjeta gráfica se para: mejor durante la presentación que en mitad del primer súper
   calienta() {
     const L = this.textures.getTextureKeys().filter((k) => /^[ero]_/.test(k)).map((k) => this.add.image(0, -100, k).setScale(0.05).setAlpha(4e-3).setDepth(40));
+    for (const [s, c] of AVISOS) this.letrero(s, c);
+    this.X.ui.calienta();
     L.push(this.add.tileSprite(0, -100, 20, 20, "e_veloz").setAlpha(4e-3), this.add.tileSprite(0, -100, 20, 20, "e_haz_t").setAlpha(4e-3));
     const m = this.make.graphics({ add: false }).fillStyle(16777215).fillRect(0, 0, 4, 4), q = this.add.image(0, -100, "e_luz").setScale(0.02).setAlpha(0.01).setMask(m.createGeometryMask());
     this.time.delayedCall(500, () => {
@@ -15215,6 +15516,7 @@ var LuchaScene = class extends Phaser4.Scene {
       return v;
     });
     this.X.colores(this.ses.s.a[0].c);
+    if (this.ses.s.a.some((f) => f.c === "tono")) this.X.creaNiebla();
   }
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1e3), S3 = this.ses;
@@ -15268,7 +15570,7 @@ var LuchaScene = class extends Phaser4.Scene {
         if (R5) this.X.arco(f.x / 100 + f.f * R5[3], -f.y / 100 - R5[2], R5[0] * f.f, R5[1] * 0.62, f.f, PODERES[f.c].c);
       }
       if (g?.clip === "balanceo" && f.t === 16) this.X.arco(f.x / 100 + f.f * 36, -f.y / 100 - 70, -1.1 * f.f, 105, f.f, PODERES[f.c].c);
-      if ((f.e === "dash" || f.e === "rueda" || g && ["hombro", "desliza"].includes(f.m) || f.e === "vuela" && Math.abs(f.vx) > 700 || g && g.mov && f.m === "ea") && s.n % 4 === 0 && !calma4) this.X.eco(this.eco(v), PODERES[f.c].c[0], 130);
+      if ((f.e === "dash" || f.e === "rueda" || g && ["hombro", "desliza"].includes(f.m) || f.e === "vuela" && Math.abs(f.vx) > 700 || g && g.mov && f.m === "ea") && s.n % 4 === 0 && !calma6) this.X.eco(this.eco(v), PODERES[f.c].c[0], 130);
       if ((f.e === "dash" || f.e === "corre" || f.m === "desliza" && f.t < 20) && f.t % 9 === 2) this.X.humo(f.x / 100 - f.f * 18, -4, 20, 15259852);
     });
   }
@@ -15321,6 +15623,31 @@ var LuchaScene = class extends Phaser4.Scene {
         X.destello(v.x, v.y - 60, 200, col2);
         sfx("parry");
         break;
+      case "quita":
+        X.golpe(x2, y, 1, 1, col2);
+        X.onda(x2, y, 190, 320, 1, [16777215, col2[1], col2[2]]);
+        X.grieta(x2, 0, 150, col2);
+        this.rotulo(x2, y - 74, "\xA1QUITA!", "#ffe23a");
+        sfx("boom", 1.2, 0.8);
+        sfx("parry", 0.8);
+        this.sacude(9);
+        this.golpeZ = 0.05;
+        break;
+      case "parada":
+        X.destello(x2, y, 150, [1854463, 9428223, 16777215]);
+        X.estrella(x2, y, 70, [1854463, 9428223, 16777215]);
+        this.rotulo(x2, y - 64, "\xA1PARADA!", "#8fdcff");
+        v.luz = 0.05;
+        sfx("parry", 1.15);
+        this.sacude(4);
+        if (yo) vibra(30, 0.4);
+        break;
+      case "engancha":
+        X.humo(x2, -4, 30, 15259852);
+        X.destello(v.x, v.y - 50, 110, col2);
+        this.rotulo(v.x, v.y - 112, "\xA1SIGUE!", "#8dff7a");
+        sfx("dash", 1.25);
+        break;
       case "empuja":
         X.onda(x2, y, 90, 260, 1.4, [1854463, 9428223, 16777215]);
         sfx("parry", 0.8);
@@ -15332,7 +15659,11 @@ var LuchaScene = class extends Phaser4.Scene {
         break;
       case "salto":
         v.sq = -0.1;
-        if (e.n === 1) {
+        if (e.n === 4) {
+          X.onda(x2, y - 40, 60, 220, 1.6, [12101784, 16777215, 16777215]);
+          X.humo(x2, y - 20, 24, 15259852);
+          sfx("jump2", 0.9);
+        } else if (e.n === 1) {
           X.humo(x2, -4, 20, 15259852);
           sfx("jump");
         } else if (e.n === 2) {
@@ -15507,8 +15838,8 @@ var LuchaScene = class extends Phaser4.Scene {
   // Impacto claro y corto: la estrella dice dónde, las chispas hacia dónde y el tamaño cuánto. No tapa a los luchadores
   chispa(x2, y, f, n, col2) {
     const X = this.X;
-    X.estrella(x2, y, [34, 44, 56, 72][n], col2);
-    X.onda(x2, y, [22, 34, 52, 78][n], 180 + n * 40, 1, col2);
+    X.estrella(x2, y, [30, 38, 48, 62][n], [col2[0], col2[1], 16777215]);
+    X.onda(x2, y, [24, 38, 58, 88][n], 180 + n * 40, 1, col2);
     if (n > 2) X.explota(x2 + f * 14, y, 36, col2);
     const N3 = [4, 7, 11, 18][n], G4 = this.add.graphics().setDepth(35);
     const P = Array.from({ length: N3 }, () => {
@@ -15523,13 +15854,21 @@ var LuchaScene = class extends Phaser4.Scene {
       }
     }).then(() => G4.destroy());
   }
+  // Los rótulos se crean una sola vez y se reutilizan: hacer un texto nuevo en cada golpe cuesta varios milisegundos
+  letrero(s, c) {
+    const k = s + c, t = this.letras.get(k) || this.add.text(0, 0, s, { fontFamily: "Anton", fontSize: 23, color: c, stroke: "#12060a", strokeThickness: 6, resolution: 2.5 }).setOrigin(0.5).setDepth(36).setVisible(false);
+    this.letras.set(k, t);
+    return t;
+  }
   rotulo(x2, y, s, c) {
-    const t = this.add.text(x2, y, s, { fontFamily: "Anton", fontSize: 22, color: c, stroke: "#12060a", strokeThickness: 6, resolution: 3 }).setOrigin(0.5).setDepth(36).setScale(1.5);
+    const t = this.letrero(s, c);
+    this.tweens.killTweensOf(t);
+    t.setPosition(x2, y).setAlpha(1).setScale(1.5).setVisible(true);
     this.tweens.add({ targets: t, scale: 1, duration: 110 });
-    this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 520, duration: 260, onComplete: () => t.destroy() });
+    this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 520, duration: 260, onComplete: () => t.setVisible(false) });
   }
   sacude(k) {
-    if (!calma4) this.tiembla = Math.max(this.tiembla, k);
+    if (!calma6) this.tiembla = Math.max(this.tiembla, k);
   }
   // ---------- Súper ----------
   empiezaCine(v) {
@@ -15565,8 +15904,8 @@ var LuchaScene = class extends Phaser4.Scene {
       }
     };
     this.cine = o;
-    X.t(260).then(() => {
-      if (!this.dead && this.cine === o) X.ui.retrato(v.id, X.s, v.i ? -1 : 1);
+    X.t(90).then(() => {
+      if (!this.dead && this.cine === o) X.ui.retrato(v.id, X.s, v.i ? -1 : 1, 560);
     });
   }
   async acto(a, b, n0) {
@@ -15700,7 +16039,7 @@ var LuchaScene = class extends Phaser4.Scene {
       else if (p.k === "bloques" && p.q) o.i.setRotation(0).setVisible(p.t < tiroDe(p).vida - 90 || p.t % 12 < 7);
       else if (!p.q) o.i.rotation += p.vx / 100 * dt * 1.6;
       else o.i.rotation = 0;
-      if (p.on && !calma4 && s.n - (o.e || 0) > 2) {
+      if (p.on && !calma6 && s.n - (o.e || 0) > 2) {
         o.e = s.n;
         const col2 = PODERES[p.c].c, g = this.add.image(o.i.x, o.i.y, o.i.texture.key).setScale(o.i.scaleX).setRotation(o.i.rotation).setTintFill(col2[1]).setAlpha(0.5).setDepth(19);
         this.tweens.add({ targets: g, alpha: 0, duration: 160, onComplete: () => g.destroy() });
@@ -15756,6 +16095,7 @@ var LuchaScene = class extends Phaser4.Scene {
   // ---------- Objetos: caen del techo, esperan en el suelo, van en la mano, vuelan o hacen de trampa ----------
   dibujaCosas(s, k, dt) {
     const hay2 = /* @__PURE__ */ new Set();
+    let coger = 0;
     for (const p of s.cs) {
       hay2.add(p.id);
       const T3 = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1;
@@ -15799,7 +16139,7 @@ var LuchaScene = class extends Phaser4.Scene {
         o.g = (o.g || 0) + (rueda2 ? p.vx / 100 / (T3.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60;
         ang = o.g;
         d = p.t < 6 ? 19.95 : 21;
-        if (!calma4 && s.n - (o.eco || 0) > 2) {
+        if (!calma6 && s.n - (o.eco || 0) > 2) {
           o.eco = s.n;
           const g = this.add.image(i.x, i.y, i.texture.key).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(16773312).setAlpha(0.4).setDepth(18.9);
           this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() });
@@ -15811,17 +16151,15 @@ var LuchaScene = class extends Phaser4.Scene {
       o.som.setVisible(p.e !== 2).setPosition(x2, 1).setScale(p.e === 0 && !o.toco ? 1.5 - Math.min(1, alto3 / 360) * 0.9 : 1 - Math.min(0.6, alto3 / 300)).setAlpha(p.e === 0 && !o.toco ? 0.75 : 0.4);
       if (p.e === 1) o.toco = 1;
       const yo = s.a[this.ses.lado], mio = p.e === 1 && yo && !yo.ob && s.fase === "lucha" && Math.abs(yo.x - p.x) < 4200;
-      if (mio && !o.f) {
-        o.f = this.add.text(0, 0, "", { fontFamily: "Anton", fontSize: 17, color: "#ffe23a", stroke: "#12060a", strokeThickness: 5, resolution: 3 }).setOrigin(0.5).setDepth(36);
-      }
-      if (o.f) o.f.setVisible(!!mio).setText(`${tecla("golpe")}: COGER`).setPosition(x2, -h - 14 + Math.sin(this.now * 8) * 2);
+      if (mio) coger = 1;
+      if (mio) this.letrero(`${tecla("golpe")}: COGER`, "#ffe23a").setVisible(true).setAlpha(1).setScale(0.8).setPosition(x2, -h - 14 + Math.sin(this.now * 8) * 2);
     }
     for (const [id, o] of this.cosas) if (!hay2.has(id)) {
       o.i.destroy();
       o.som.destroy();
-      o.f?.destroy();
       this.cosas.delete(id);
     }
+    if (!coger) this.letras.get(`${tecla("golpe")}: COGER#ffe23a`)?.setVisible(false);
   }
   rompeCosa(k, x2, y) {
     const X = this.X, col2 = COLOR2[k] || MADERA;
@@ -15844,7 +16182,7 @@ var LuchaScene = class extends Phaser4.Scene {
   // ---------- Cámara ----------
   camara(s, dt) {
     const c = this.cameras.main, W2 = c.width, H = c.height, alto3 = H > W2 * 1.1, dedo2 = input.control === "tactil", [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena ? 60 : Math.max(-a.y, -b.y, 0), suelo2 = alto3 ? 0.62 : dedo2 ? 0.76 : 0.83;
-    let z = Math.min(W2 / Math.max(alto3 ? 330 : 470, d + 190), H / (292 + Math.max(0, sube - 60) * 0.75));
+    let z = Math.min(W2 / Math.max(alto3 ? 390 : 620, d + 230), H / (alto3 ? 340 : dedo2 ? 350 : 410) * 410 / (410 + Math.max(0, sube - 60) * 0.75));
     const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4));
     this.cam.z = this.cam.z ? lerp6(this.cam.z, z, q) : z;
     z = this.cam.z;
@@ -15855,7 +16193,7 @@ var LuchaScene = class extends Phaser4.Scene {
     x2 = this.cam.x;
     y = this.cam.y;
     const C = this.cine, F3 = this.fin;
-    if (C?.k > 0 && !calma4) {
+    if (C?.k > 0 && !calma6) {
       z *= 1 + 0.3 * C.k;
       x2 = lerp6(x2, C.v.x + C.v.face * 30, C.k * 0.8);
       y = lerp6(y, C.v.y - 62, C.k * 0.7);
@@ -15872,7 +16210,7 @@ var LuchaScene = class extends Phaser4.Scene {
     z *= 1 + this.golpeZ;
     const vw = W2 / z, vh = H / z;
     const M = ANCHO2 - 6;
-    x2 = vw < M * 2 ? lim3(x2, vw / 2 - M, M - vw / 2) : 0;
+    x2 = vw < M * 2 ? lim4(x2, vw / 2 - M, M - vw / 2) : 0;
     if (!alto3) y = Math.min(y, 110 - vh / 2);
     this.tiembla *= Math.exp(-dt * 11);
     const T3 = this.tiembla;
@@ -16096,7 +16434,7 @@ function pintaArena(ui2, mk, s, clock2) {
 function marcaDuelo(who, s, pid2) {
   const L = (id, d) => {
     const q = who(id);
-    return q ? `<div class="jarra ${d}" data-j="${id}"><div class="asa"></div><div class="vaso"><i class="pierde"></i><i class="birra"></i><span class="espuma"></span></div></div><div class="duelista ${d}" data-l="${id}" data-ch="${q.ch}" style="--c:${COLOR[cid(q)]}"><span class="n">${esc(q.bot ? CHARACTERS[q.ch].name : q.name)}</span><span class="rondas"></span><span class="trg"></span></div><div class="kid ${d}${id === pid2 ? " mia" : ""}" data-k2="${id}" style="--c:${COLOR[cid(q)]}"><i></i></div>` : "";
+    return q ? `<div class="jarra ${d}" data-j="${id}"><div class="asa"></div><div class="vaso"><i class="pierde"></i><i class="birra"></i><span class="espuma"></span></div></div><div class="duelista ${d}" data-l="${id}" data-ch="${q.ch}" style="--c:${COLOR[cid(q)]}"><img class="cara" src="${has(`lucha/cara/${cid(q)}.webp`) ? assets.url(`lucha/cara/${cid(q)}.webp`) : cara2(cid(q))}" alt=""><span class="n">${esc(q.bot ? CHARACTERS[q.ch].name : q.name)}</span><span class="rondas"></span><span class="trg"></span></div><div class="kid ${d}${id === pid2 ? " mia" : ""}" data-k2="${id}" style="--c:${COLOR[cid(q)]}"><i></i><em>S\xDAPER</em></div>` : "";
   };
   return `<div class="mk duelo">${L(s.v?.a, "i")}${L(s.v?.b, "d")}<div class="posa"></div>${MIO}</div>`;
 }
@@ -16492,7 +16830,7 @@ var DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown:
 var firma = (e) => `${e.tagName}|${JSON.stringify(e.dataset)}|${e.getAttribute("aria-label") || e.name || ""}`;
 function setupNavega(ui2) {
   const body = document.body, scr = ui2.scr, top = ui2.top;
-  let ult = null, raizUlt = null, vistaUlt = null, calma5 = 0, antes2 = {}, rep = 0;
+  let ult = null, raizUlt = null, vistaUlt = null, calma7 = 0, antes2 = {}, rep = 0;
   const enMenu = () => !input.active || ui2.paused;
   const raiz2 = () => top.querySelector(".capa") || top.querySelector(".final") || scr.querySelector(".selector") || scr;
   const lista = (r = raiz2()) => [...r.querySelectorAll("button, input")].filter((e) => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== "hidden");
@@ -16508,7 +16846,7 @@ function setupNavega(ui2) {
     const a = document.activeElement;
     return a && a !== body && raiz2().contains(a) && a.matches("button, input") ? a : null;
   };
-  function mueve2([dx, dy]) {
+  function mueve3([dx, dy]) {
     body.classList.add("nav");
     const l = lista(), a = actual();
     if (!l.length) return;
@@ -16531,17 +16869,17 @@ function setupNavega(ui2) {
     elige2(q);
   }
   function acepta() {
-    if (performance.now() < calma5) return;
+    if (performance.now() < calma7) return;
     const a = actual();
     if (!a) {
-      mueve2([0, 1]);
+      mueve3([0, 1]);
       return;
     }
     if (a.matches(".cab[aria-pressed=true]")) {
       raiz2().querySelector("[data-foco=hecho]")?.click();
       return;
     }
-    if (a.tagName === "INPUT") mueve2([0, 1]);
+    if (a.tagName === "INPUT") mueve3([0, 1]);
     else a.click();
   }
   function atras2() {
@@ -16561,14 +16899,14 @@ function setupNavega(ui2) {
       usa("teclado");
       e.preventDefault();
       e.stopImmediatePropagation();
-      mueve2(d);
+      mueve3(d);
     } else if (e.code === "Escape" && !e.repeat) {
       e.stopImmediatePropagation();
       atras2();
     } else if (e.code === "Enter" && !actual() && lista().length) {
       usa("teclado");
       e.preventDefault();
-      mueve2([0, 1]);
+      mueve3([0, 1]);
     } else if (ui2.paused) e.stopImmediatePropagation();
   }, true);
   addEventListener("pointerdown", () => body.classList.remove("nav"), true);
@@ -16585,7 +16923,7 @@ function setupNavega(ui2) {
     rotula();
     const r = raiz2(), vista = r === scr ? scr.firstElementChild?.classList[1] || ui2.view : r.className, nueva = vista !== vistaUlt || r !== raizUlt && r !== scr;
     vistaUlt = vista;
-    if (nueva) calma5 = performance.now() + (r.matches(".final") ? 1200 : 250);
+    if (nueva) calma7 = performance.now() + (r.matches(".final") ? 1200 : 250);
     raizUlt = r;
     if (!body.classList.contains("nav") || !enMenu() || actual()) return;
     const l = lista(r);
@@ -16631,7 +16969,7 @@ function setupNavega(ui2) {
         return;
       }
       const b = lista().find((e) => e.matches(".gor"));
-      if (b && t > calma5) b.click();
+      if (b && t > calma7) b.click();
       return;
     }
     if (!enMenu()) return;
@@ -16640,7 +16978,7 @@ function setupNavega(ui2) {
         rep = t + (p.dir !== a.dir ? 380 : 130);
         usa("mando");
         const d = p.dir;
-        mueve2(d & 1 ? [-1, 0] : d & 2 ? [1, 0] : d & 4 ? [0, -1] : [0, 1]);
+        mueve3(d & 1 ? [-1, 0] : d & 2 ? [1, 0] : d & 4 ? [0, -1] : [0, 1]);
       }
     }
     if (p.ok && !a.ok) {
@@ -16656,7 +16994,7 @@ function setupNavega(ui2) {
 
 // client/src/ayuda.js
 var NOMBRE = { teclado: "Teclado", mando: "Mando", tactil: "M\xF3vil" };
-var LUCHA = [["mover", "Moverse. Hacia atr\xE1s te cubres de pie"], ["salto", "Saltar. Otra vez en el aire: doble salto"], ["golpe", "Pu\xF1os. Repite para encadenar. Arriba lanza, abajo pega agachado y pegado al rival agarra. Encima de un objeto lo coges, y otra vez lo tiras (con arriba, por alto)"], ["patada", "Patadas. Se mezclan con los pu\xF1os. Arriba, alta; abajo, a los tobillos; en el aire y abajo, en picado"], ["sello", "Golpe \xFAnico: cabezazo. Con adelante, a dos pies; con atr\xE1s, a dos manos"], ["poder", "Especial. Cambia con adelante, con atr\xE1s y en el aire. Al ganar el combate, es el CABROTITI"], ["esquiva", "Correr: mant\xE9n adelante. Corriendo, pu\xF1o da con el hombro y patada se desliza. Con abajo, rodar. Hacia atr\xE1s, esquivar"], ["super", "S\xFAper, con el Ki lleno"], ["trago", "Echar un trago, una vez por ronda"], ["cubre", "Agacharse y cubrirse. Los golpes de arriba se paran de pie y los bajos, agachado"], ["burla", "Burlarse: da Ki, pero te quedas vendido"]];
+var LUCHA = [["mover", "Moverse. Hacia atr\xE1s te cubres de pie. Un toque adelante justo antes de un golpe lo para y deja vendido al rival"], ["salto", "Saltar. Otra vez en el aire: doble salto. Tambi\xE9n desde la pared y despu\xE9s de acertar un golpe"], ["golpe", "Pu\xF1os. Repite para encadenar. Arriba lanza, abajo pega agachado y pegado al rival agarra. Encima de un objeto lo coges, y otra vez lo tiras (con arriba, por alto)"], ["patada", "Patadas. Se mezclan con los pu\xF1os. Arriba, alta; abajo, a los tobillos; en el aire y abajo, en picado"], ["sello", "Golpe \xFAnico: cabezazo. Con adelante, a dos pies; con atr\xE1s, a dos manos. Si te est\xE1n pegando y tienes media barra de Ki, te los quitas de encima"], ["poder", "Especial. Cambia con adelante, con atr\xE1s y en el aire. Al ganar el combate, es el CABROTITI"], ["esquiva", "Correr: mant\xE9n adelante. Justo despu\xE9s de acertar un golpe, persigues al rival y sigues el combo. Corriendo, pu\xF1o da con el hombro y patada se desliza. Con abajo, rodar. Hacia atr\xE1s, esquivar"], ["super", "S\xFAper, con el Ki lleno"], ["trago", "Echar un trago, una vez por ronda"], ["cubre", "Agacharse y cubrirse. Los golpes de arriba se paran de pie y los bajos, agachado"], ["burla", "Burlarse: da Ki, pero te quedas vendido"]];
 var filas = (modo2) => {
   if (modo2 === "duelo" && input.sinColega) return LUCHA;
   const V = modo2 !== "aventura";
@@ -17192,7 +17530,7 @@ var game = new Phaser5.Game({
   banner: false,
   disableContextMenu: true,
   scale: { mode: Phaser5.Scale.NONE, zoom: 1 / dpr() },
-  render: { antialias: true, mipmapFilter: "LINEAR_MIPMAP_LINEAR", powerPreference: "high-performance" },
+  render: { antialias: true, antialiasGL: false, mipmapFilter: "LINEAR_MIPMAP_LINEAR", powerPreference: "high-performance" },
   input: { keyboard: false, mouse: false, touch: false },
   audio: { noAudio: true },
   scene: []
