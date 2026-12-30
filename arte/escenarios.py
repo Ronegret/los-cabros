@@ -1,5 +1,5 @@
 # La noria de la feria y la bodega del vino, escenarios de la arena. Usa los trazos de azotea.py y bar.py.
-# Uso: python3 arte/escenarios.py <carpeta> y después node arte/azotea.mjs <carpeta> feria|bodega
+# Uso: python3 arte/escenarios.py <carpeta> y después node arte/azotea.mjs <carpeta> noria|bodega
 import os,sys
 AQUI=os.path.dirname(os.path.abspath(__file__))
 s=open(os.path.join(AQUI,'azotea.py')).read().replace('os.path.abspath(__file__)','AQUI+"/x"');exec(s[:s.index("for i,(n,g,w,h)")])
@@ -126,7 +126,7 @@ def b_casa():
     return o+caja(x0-4,y0+13,x1-x0+8,30,'#7d6a6c',3.8,pol(rec(x0-4,y0+31,x1-x0+8,12),'#5d4c52'))+caja(x0+6,y0+43,x1-x0-12,16,'#4f3f48',3)
 G=lambda n,L:f'<linearGradient id="{n}" x1="0" y1="0" x2="0" y2="1">'+''.join(f'<stop offset="{a}" stop-color="{c}"/>' for a,c in L)+'</linearGradient>'
 D+=G('ocaso',((0,'#3b3560'),(.4,'#7a5580'),(.7,'#c07a78'),(1,'#e6ad7c')))+G('cueva',((0,'#2a2030'),(.6,'#4a3a48'),(1,'#6a5258')))
-CAPAS2={'feria':(500,(('cielo',f_cielo,1920,1080),('fondo',f_fondo,2400,900),('casa',f_casa,2000,1500),('rueda',f_rueda,712,712),('cabina',f_cabina,260,170))),'bodega':(620,(('cielo',b_cielo,1920,1080),('fondo',b_fondo,2400,900),('casa',b_casa,2480,1500)))}
+CAPAS2={'noria':(500,(('cielo',f_cielo,1920,1080),('fondo',f_fondo,2400,900),('casa',f_casa,2000,1500),('rueda',f_rueda,712,712),('cabina',f_cabina,260,170))),'bodega':(620,(('cielo',b_cielo,1920,1080),('fondo',b_fondo,2400,900),('casa',b_casa,2480,1500)))}
 for j,(esc,(ax,L)) in enumerate(CAPAS2.items()):
     AX,AY=ax,330
     for i,(n,g,w,h) in enumerate(L):

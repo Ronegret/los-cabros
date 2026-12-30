@@ -101,7 +101,6 @@
 .eligeduelo .dos img { display: block; width: 100%; height: min(36vh, 44vw, 320px); object-fit: contain; object-position: bottom; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 75%); border-bottom: var(--linea); padding-top: 8px; box-sizing: border-box; }
 .eligeduelo .dos b { display: block; font-size: clamp(24px, 5vh, 42px); line-height: 1.15; margin-top: 6px; } .eligeduelo .dos span { display: block; padding: 0 8px; font-size: 16px; }
 .eligeduelo .dos button:hover, .eligeduelo .dos button:focus-visible { transform: translateY(-5px); outline: 4px solid var(--ambar); }
-.eligeduelo .nivel { display: flex; gap: 10px; }
 /* Página de prueba de la arena */
 .eligearena .filas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 34px; } .eligearena .fila { display: flex; align-items: center; gap: 10px; color: var(--papel); font-size: 18px; } .eligearena .fila span { flex: none; } .eligearena .fila .btn { min-width: 46px; color: var(--tinta); } .eligearena .dos img { height: min(23vh, 34vw, 280px); } .eligearena { gap: clamp(5px, 1.4vh, 14px); } .eligearena h1 img { height: clamp(48px, 13vh, 150px); } .eligearena h2 { font-size: clamp(18px, 3.4vh, 32px); }
 .eligearena .lugares { display: flex; justify-content: center; gap: clamp(8px, 1.6vw, 18px); width: 100%; } .eligearena .lugares button { flex: 0 1 230px; min-width: 0; padding: 0 0 6px; border: var(--linea); border-radius: 8px; background: var(--papel); color: var(--tinta); overflow: hidden; cursor: pointer; font: inherit; box-shadow: 3px 4px 0 var(--tinta); }
@@ -109,3 +108,5 @@
 @media (max-height: 480px) { .eligeduelo .dos span, .eligearena .lugares span { display: none; } } @media (max-width: 480px) { .eligearena .lugares span { display: none; } .eligearena .fila { gap: 7px; font-size: 16px; } .eligearena .fila .btn { padding-inline: 12px; } }
 
 .eligearena .fila .eqs { margin-left: 18px; } .eligearena .fila .btn { white-space: nowrap; } @media (max-width: 480px) { .eligearena .fila { flex-wrap: wrap; justify-content: center; } .eligearena .fila .eqs { margin-left: 0; } }
+.eligeduelo .nivel { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (max-height: 480px) { .eligeduelo .dos span { display: none; } .eligeduelo { gap: 7px; } .eligeduelo h1 img { height: 15vh; } .eligeduelo .dos img { height: 27vh; } .eligeduelo .nivel { gap: 7px; } .eligeduelo .btn { padding-block: 5px; font-size: 16px; } }

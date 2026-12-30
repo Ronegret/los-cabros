@@ -8,7 +8,7 @@ import { COSAS as DUELO } from '../cosas.js';
 export const ESCENARIOS = {
   azotea: { id: 'azotea', name: 'La azotea del bar', x: 470, tablas: [[-330, -150, 112], [150, 330, 112], [-95, 95, 216]], fuera: { x: 930, arriba: 640, abajo: -400 }, salen: [-300, 300, -120, 120, 0], nacen: [-200, 200, -80, 80, 0] },
   // Las cabinas de la noria son tablas que dan vueltas; cada poco la noria se acelera
-  feria: { id: 'feria', name: 'La noria de la feria', x: 410, tablas: [], noria: { y: 268, r: 168, n: 4, w: 58, va: 5, corre: 17, cada: 1500, dura: 300 }, fuera: { x: 890, arriba: 700, abajo: -400 }, salen: [-300, 300, -120, 120, 0], nacen: [-200, 200, -80, 80, 0] },
+  noria: { id: 'noria', name: 'La noria de la feria', x: 410, tablas: [], noria: { y: 268, r: 168, n: 4, w: 58, va: 5, corre: 17, cada: 1500, dura: 300 }, fuera: { x: 890, arriba: 700, abajo: -400 }, salen: [-300, 300, -120, 120, 0], nacen: [-200, 200, -80, 80, 0] },
   // Por el suelo bajan barriles rodando: se saltan o se devuelven de un golpe
   bodega: { id: 'bodega', name: 'La bodega del vino', x: 520, tablas: [[-420, -230, 118], [230, 420, 118], [-130, 130, 168]], barriles: { cada: 560, avisa: 90, x: 500, y: 175 }, fuera: { x: 980, arriba: 640, abajo: -400 }, salen: [-320, 320, -130, 130, 0], nacen: [-200, 200, -80, 80, 0] },
 };

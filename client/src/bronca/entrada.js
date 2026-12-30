@@ -6,7 +6,7 @@ import { COLOR } from '../comun.js';
 import { ESCENARIOS } from '../../../shared/bronca/datos.js';
 
 const FRASE = { rodrigo: 'Pesa, puño y petaca', charles: 'Panzazo, trucos y energética' }, NIVEL = ['Fácil', 'Normal', 'Difícil'], RIVALES = ['tono', 'vegano', 'jano', 'sammy'], num = id => CHARACTERS.findIndex(c => c.id === id);
-const LUGAR = { azotea: 'La azotea', feria: 'La noria', bodega: 'La bodega' }, QUE = { azotea: 'Tejado con tres tablas', feria: 'Las cabinas dan vueltas', bodega: 'Ruedan barriles: salta o devuélvelos' };
+const LUGAR = { azotea: 'La azotea', noria: 'La noria', bodega: 'La bodega' }, QUE = { azotea: 'Tejado con tres tablas', noria: 'Las cabinas dan vueltas', bodega: 'Ruedan barriles: salta o devuélvelos' };
 // Peleas por equipos: rivales y compañeros que pone la máquina, y equipo de cada uno (tú, el primero)
 const DE = { 5: [0, 0, 1, 1], 6: [0, 0, 0, 1, 1], 7: [0, 0, 1, 1, 1] };
 let lugar = 'azotea', nivel = 1, cuantos = 1, resto = -1e4;
