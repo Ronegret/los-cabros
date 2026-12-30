@@ -151,7 +151,7 @@ export class BroncaScene extends LuchaScene {
     if (e.p === yo && firme) this.oyeN++;
   }
   pegado(e, x, y) {
-    const X = this.X, r = this.v[e.q], v = this.v[e.p], col = v ? PODERES[v.id].c : NARANJA, n = Math.min(3, e.u ? 3 : e.g), mio = e.p === this.ses.lado, ami = e.q === this.ses.lado, cerca = mio || ami || this.v.length < 3; r.luz = 0.045 + n * 0.012; r.bajo = r.y - y < 42; r.sq = -0.05; X.e = col;
+    const X = this.X, r = this.v[e.q], v = this.v[e.p], col = v ? PODERES[v.id].c : NARANJA, n = Math.min(3, e.u ? 3 : e.g), mio = e.p === this.ses.lado, ami = e.q === this.ses.lado, cerca = mio || ami || this.v.length < 3; r.luz = 0.045 + n * 0.012; r.bajo = r.y - y < 42; r.donde = r.y - y < 72 ? 'danobarriga' : 'danocara'; r.sq = -0.05; X.e = col;
     this.chispa(x, y, e.f, n, col); this.son.golpe(this.ses.s, e, n, cerca ? 1 : 0.5);
     this.sacude((1.5 + n * 3.2) * (cerca ? 1 : 0.5)); if (e.c && cerca) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.u && !this.cine) { X.onda(x, y, 120, 320, 1, col); if (cerca) this.golpeZ = 0.05; }
     if (mio && e.n > 1) this.cuentaGolpes(e.n, col); if (ami) vibra(25 + n * 20, 0.3 + n * 0.2); else if (mio) vibra(10 + n * 8, 0.15 + n * 0.1);

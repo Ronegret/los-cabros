@@ -7,7 +7,7 @@ if Q.get('solo'):  # nacido dibujado (encargo.py): todos sus clips vienen de la 
     for c, q in Q['clips'].items(): A.CLIPS[c] = (q['n'], q['d'], q['l'], None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
 else: lucha.instala(id_)
 if Q and not Q.get('solo'):  # clips dibujados (dibujados.py): traen sus propios fotogramas y tramos
-    for c, q in Q.items(): A.CLIPS[c] = (q['n'], *A.CLIPS[c][1:]); A.FASES.pop(c, None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
+    for c, q in Q.items(): A.CLIPS[c] = (q['n'], *(A.CLIPS[c][1:] if c in A.CLIPS else (q['d'], q['l'], None))); A.FASES.pop(c, None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
 meta = {}; [meta.update(json.load(open(f))) for f in glob.glob(f'{src}/meta*.json')]
 fr = []
 for c, (n, dur, bucle, _) in A.CLIPS.items():

@@ -49,11 +49,15 @@ export class Vista {
     if (this.va > 0) { this.va -= dt * 7.5; if (this.va > 0 && !this.suelto) this.ant.setAlpha(this.va); else { this.va = 0; this.ant.setVisible(false); } }
     const h = Math.min(1, -this.y / 260); this.som.setPosition(this.x, 1).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6);
   }
+  // Va por el reloj de la vista, que también corre en la arena y en la aventura. Un dibujo suelto encima de la guardia: el frenazo al dejar de correr, el empujón del ¡QUITA!
+  gesto(c, s) { if (this.A.clips[c]) { this.gc = c; this.gd = s; this.gt = this.t + s; } }
   // De pie, andar y subir los brazos no se alternan más deprisa de lo que ve el ojo: cada postura aguanta un mínimo. Los golpes no esperan nunca
   suave(q) { if (q !== this.bl && this.bl && this.t - this.bt < 0.09 && this.t >= this.bt) return this.bl; if (q !== this.bl) { this.bl = q; this.bt = this.t; } return q; }
   estado(s, f, r, d) {
     const D = this.A.clips; if (f.e !== 'quieto' && f.e !== 'anda') this.bl = null;
     if (s.fase === 'intro' && s.ronda === 1 && f.e === 'quieto' && s.ft < 104) { this.pon('burla', s.ft / 104); return; }
+    if (f.e === 'quieto' && (this.ex === 'corre' || this.ex === 'dash')) this.gesto('frenazo', 0.11); this.ex = f.e;
+    if (this.gt > this.t && f.e === 'quieto') { this.pon(this.gc, 1 - (this.gt - this.t) / this.gd); return; } this.gt = 0;
     switch (f.e) {
       case 'anda': this.paso += d * (f.vx * f.f < 0 ? -1 : 1) / 74; this.libre(this.suave(f.vx * f.f < 0 && this.alerta(s, f, r) ? 'cubre' : 'anda')); break;
       case 'cubre': if (this.viene(s, f, r)) this.pon('cubrebajo', 0); else this.pon('agachado', f.t / 5); break;
@@ -63,7 +67,7 @@ export class Vista {
       case 'salto': if (f.sa && f.t < 20) this.pon('doble', f.t / 20); else if (f.da && f.t < 11) this.pon('impulso', f.t / 11); else this.pon('salto', 0.5 - f.vy / 2700); break;
       case 'aterriza': this.pon('aterriza', f.t / Math.max(4, f.st)); break;
       case 'golpe': { const g = CABROS[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r); break; }
-      case 'dano': this.pon(this.bajo ? 'danobajo' : 'dano', f.hs > 0 ? 0.2 : 0.3 + 0.7 * f.t / Math.max(1, f.st)); break;
+      case 'dano': this.pon(this.bajo ? 'danobajo' : D[this.donde] ? this.donde : 'dano', f.hs > 0 ? 0.2 : 0.3 + 0.7 * f.t / Math.max(1, f.st)); break;
       case 'mareo': this.pon('mareo', this.t / D.mareo.d); break;
       case 'guarda': if (f.b & 8 && f.y === 0) this.pon('cubrebajo', 0); else this.pon('cubregolpe', f.hs > 0 ? 0 : 0.4 + 0.6 * f.t / Math.max(1, f.st)); break;
       case 'preso': this.pon('dano', 0.4); break;

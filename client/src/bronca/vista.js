@@ -9,7 +9,7 @@ const lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b
 const cuerpo = c => LUCHADOR[c].cuerpo, oscuro = (c, k) => ((c >> 16 & 255) * k << 16) | ((c >> 8 & 255) * k << 8) | (c & 255) * k;
 // Baile del que gana: [clip, fotograma, mira al revés]. Un paso por golpe de música. Los nuevos se añaden aquí
 const BAILE = {
-  rodrigo: [['golpeup', 1], ['carga', 0], ['golpeup', 1, 1], ['carga', 0, 1], ['patadagiro', 0], ['agachado', 0], ['golpeup', 1], ['golpeup', 1, 1]],
+  rodrigo: [['baile', 0], ['baile', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2], ['agachado', 0], ['baile', 2, 1], ['victoria', 0]],
   charles: [['victoria', 0], ['barrigazo', 1], ['victoria', 0, 1], ['barrigazo', 1, 1], ['patadagiro', 0], ['agachado', 0], ['victoria', 0], ['victoria', 2]],
 }, PASO = 60 / 138;
 

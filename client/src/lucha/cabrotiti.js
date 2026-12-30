@@ -12,7 +12,7 @@ export const preload = (g, url) => { for (const k of PIEZAS) if (!g.textures.exi
 export const TITULO = { rodrigo: 'LA ÚLTIMA RONDA', charles: 'PARTIDA BORRADA', tono: 'SIESTA ETERNA', ...Object.fromEntries(Object.entries(REMATES).map(([k, r]) => [k, r.titulo])) };
 // Baile de cada uno, un gesto por tiempo: [clip, dibujo, espejo, salto]. Solo con dibujos que ya existen
 const BAILE = {
-  rodrigo: [['gancho', 1, 0, 1], ['cubrebajo', 0, 0, 0], ['gancho', 1, 1, 1], ['cubrebajo', 0, 1, 0], ['patadagiro', 0, 0, 0], ['patadagiro', 1, 0, 1], ['patadafrontal', 1, 0, 0], ['directo', 1, 1, 1]],
+  rodrigo: [['baile', 0, 0, 1], ['baile', 1, 0, 0], ['baile', 0, 1, 1], ['baile', 1, 1, 0], ['baile', 2, 0, 1], ['cubrebajo', 0, 0, 0], ['baile', 2, 1, 1], ['victoria', 0, 0, 0]],
   charles: [['victoria', 0, 0, 1], ['barrigazo', 1, 0, 0], ['victoria', 1, 1, 1], ['barrigazo', 1, 1, 0], ['patadagiro', 0, 0, 0], ['patadagiro', 1, 0, 1], ['cubrebajo', 0, 0, 0], ['victoria', 0, 1, 1]],
   otro: [['gancho', 1, 0, 1], ['cubrebajo', 0, 0, 0], ['gancho', 1, 1, 1], ['cubrebajo', 0, 1, 0]],
 };

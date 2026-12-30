@@ -3,7 +3,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const [seg = '45', puerto = '8472'] = process.argv.slice(2), R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist-juego'), M = { html: 'text/html', webp: 'image/webp', mp3: 'audio/mpeg', json: 'application/json' };
 const guion = `<script>(async()=>{const e=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s),manda=b=>fetch('/informe',{method:'POST',body:b});
-while(!q('[data-a=solo]'))await e(200);await e(800);q('[data-a=solo]').click();while(!q('.grupo'))await e(200);const n=window.__red;for(let i=0;i<3;i++)await n.ask('bot',{});await n.ask('bot',{level:3});
+while(!q('[data-a=solo]'))await e(200);await e(800);q('[data-a=solo]').click();while(!window.__red?.room)await e(200);const n=window.__red;for(let i=0;i<3;i++)await n.ask('bot',{});await n.ask('bot',{level:3});
 const T=['KeyA','KeyD','Space','KeyJ','KeyK','KeyL'],tecla=(t,c)=>window.dispatchEvent(new KeyboardEvent(t,{code:c,key:c.slice(-1).toLowerCase(),bubbles:true}));
 for(const [m,s] of [['bronca','azotea'],['lucha','bar'],['etapas','barrio']]){await n.ask('mode',m);const r=await n.ask('start',s);let c0=performance.now();while(!(n.room.state==='playing'&&n.room.sim?.time>0)&&performance.now()-c0<30000)await e(100);const carga=Math.round(performance.now()-c0);await e(2500);
 let F=[],a=0,oculta=0,vivo=1,otra=0;const f=t=>{if(a)F.push(t-a);a=t;if(vivo)requestAnimationFrame(f)};requestAnimationFrame(f);const fin=performance.now()+${+seg}*1000;
