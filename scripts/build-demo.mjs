@@ -23,7 +23,7 @@ const js = (await build({ entryPoints: [at('client/src/main.js')], bundle: true,
 const phaser = await readFile(at('node_modules/phaser/dist/phaser.min.js'), 'utf8');
 
 const html = `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>${AR ? 'Los Cabros: arena nueva' : D ? 'Los Cabros: duelo nuevo' : 'Los Cabros'}</title>
+<html lang="es"><head><meta charset="utf-8"><title>${AR ? 'Los Cabros: arena nueva' : D ? 'Los Cabros: duelo nuevo' : 'Los Cabros'}</title>${AR ? '<meta name="claude:search" content="Juego de lucha en dibujo de cómic para probar una arena en la azotea de un bar, de dos a cinco luchadores contra la máquina. Se elige personaje, rivales y dificultad; gana quien no sale volando de la pantalla. Caen objetos que se recogen y se tiran. Pelea de plataformas tipo Smash, con teclado, mando o pantalla táctil.">' : ''}
 <meta name="claude:search" content="${AR ? 'Juego de pelea 2D de 2 a 5 cabros en la azotea de un bar, con dibujo de cómic: manda a los demás a la calle, tira plátanos, barriles y cajas de vino. Se juega contra la máquina con teclado, mando o controles táctiles.' : D ? 'Juego de lucha 2D uno contra uno con dibujo de cómic en un bar: Rodrigo contra Charles, con combos, poderes y súper. Se juega contra la máquina con teclado, mando o controles táctiles.' : 'Juego de navegador en 2D de pelea y plataformas con dibujo de cómic. Tres modos: arena contra varios rivales, duelo uno contra uno y aventura por niveles con jefes. Se juega con teclado o con mandos táctiles contra la máquina.'}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>${css}</style></head><body><div id="juego"></div><div id="ui"></div>

@@ -105,7 +105,7 @@ export class BroncaScene extends LuchaScene {
       case 'nace': X.destello(x, y - 40, 200, col); sfx('check', 0.8, 0.5); break;
       case 'tiempo': this.ui.big('¡TIEMPO!', 1300); sfx('down'); break;
       case 'final': X.ui.blanco(220, 0xffffff, 0.8); this.sacude(12); sfx('ko'); if (e.p >= 0) this.time.delayedCall(250, () => !this.dead && this.ui.big('K.O.', 1300)); break;
-      case 'gana': this.ui.big(`GANA ${v.nom.toUpperCase()}`, 2200); X.destello(v.x, v.y - 60, 220, col); this.fin = { v, k: 0 }; sfx('win'); this.fiesta(v, col); break;
+      case 'gana': this.ui.big(v.nom === 'Tú' ? '¡GANAS TÚ!' : `¡GANA ${v.nom.toUpperCase()}!`, 2200); X.destello(v.x, v.y - 60, 220, col); this.fin = { v, k: 0 }; sfx('win'); this.fiesta(v, col); break;
       default:
     }
     if (e.p === yo && firme) this.oyeN++;
