@@ -1,5 +1,7 @@
 // Un luchador en pantalla: convierte el estado del motor en el fotograma que toca. No guarda reglas.
 import { CABROS } from '../../../shared/lucha/golpes.js';
+import { RONDAS } from '../../../shared/lucha/motor.js';
+import { baila } from './cabrotiti.js';
 import { ANIM } from './anim.js';
 
 const lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k;
@@ -8,7 +10,7 @@ export class Vista {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
     for (const c in A.clips) A.clips[c].f.forEach((f, n) => T[f[8]].has(c + n) || T[f[8]].add(c + n, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q));
     this.k = 100 / A.alto / q; this.som = g.add.ellipse(0, 0, 64, 13, 0x120a10, 0.42).setDepth(16.5); this.im = g.add.image(0, 0, `l_${id}_${A.clips.reposo.f[0][8]}`, 'reposo0').setDepth(20 + i * 0.1);
-    this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null;
+    this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0;
   }
   // Fotograma n del clip c
   foto(c, n) { const k = c + n; if (this.fot === k) return; this.fot = k; const a = this.A.clips[c].f[n]; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
@@ -29,12 +31,12 @@ export class Vista {
   dibuja(s, f, r, k, dt) {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
     if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = Math.min(0, lerp(this.a.y, this.b.y, k) + this.off.y); this.face = f.f; }
-    this.sq *= Math.exp(-dt * 13); const o = this.orden;
+    this.sq *= Math.exp(-dt * 13); this.giro = 1; this.bote = 0; if (this.tb && f.e !== 'victoria') { this.tb = 0; this.ang = 0; } const o = this.orden;
     if (o) { o.t += dt; const C = this.A.clips[o.c]; if (!C.l && o.t > o.d + 0.12) this.orden = null; else this.pon(o.c, C.l ? o.t / C.d : o.t / o.d); }
-    if (!this.orden) this.estado(s, f, r, Math.abs(this.x - x0));
+    if (!this.orden) { if (f.e === 'victoria' && f.vic >= RONDAS) baila(this, this.tb = (this.tb || 0) + dt); else this.estado(s, f, r, Math.abs(this.x - x0)); }
     // Temblor del que recibe mientras dura el parón
     const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) && !this.suelto ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0, K = this.k;
-    this.im.setPosition(this.x + T, this.y).setScale(K * this.face * (1 + this.sq), K * (1 - this.sq)).setRotation(this.ang);
+    this.im.setPosition(this.x + T, this.y - this.bote).setScale(K * this.face * this.giro * (1 + this.sq), K * (1 - this.sq)).setRotation(this.ang);
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
     const h = Math.min(1, -this.y / 260); this.som.setPosition(this.x, 1).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6);
   }
@@ -63,5 +65,5 @@ export class Vista {
   }
   // Si viene un golpe y se está yendo hacia atrás, sube los brazos antes de que llegue
   alerta(s, f, r) { return !!(f.b & (f.f > 0 ? 1 : 2)) && this.viene(s, f, r); }
-  viene(s, f, r) { return (r.e === 'golpe' && !['trago', 'burla'].includes(r.m) && Math.abs(r.x - f.x) < 14000) || s.pr.some(p => p.p !== f.i && p.on && Math.abs(p.x - f.x) < 14000); }
+  viene(s, f, r) { return (r.e === 'golpe' && !['trago', 'burla'].includes(r.m) && Math.abs(r.x - f.x) < 14000) || s.pr.some(p => p.p !== f.i && p.on && Math.abs(p.x - f.x) < 14000) || s.cs.some(p => p.e === 3 && p.p !== f.i && Math.abs(p.x - f.x) < 14000); }
 }

@@ -13,7 +13,7 @@ export class LuchaSim {
   get time() { return this.s ? this.s.n / 60 : 0; }
   addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: id }; this.players.set(pid, p); if (this.orden.length < 2 && !this.s && CABROS[id]) this.orden.push(pid); this.pide = true; return p; }
   removePlayer(pid) { const i = this.orden.indexOf(pid); this.players.delete(pid); if (i >= 0 && this.s && !this.done) { this.ida = 1 - i; this.done = true; } else if (i >= 0 && !this.s) { this.orden.splice(i, 1); const q = [...this.players.keys()].find(k => !this.orden.includes(k) && CABROS[this.players.get(k).c]); if (q) this.orden.push(q); } }
-  empieza() { const [a, b] = this.orden.map(k => this.players.get(k)); this.s = crea(a.c, b.c); this.m = [mente(this.o.semilla ?? 7 + a.id * 31), mente((this.o.semilla ?? 7) * 5 + b.id * 17)]; for (const [i, p] of [a, b].entries()) if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); }
+  empieza() { const [a, b] = this.orden.map(k => this.players.get(k)); this.s = crea(a.c, b.c, (this.o.semilla ?? Math.floor(Math.random() * 1e9)) + 1); this.m = [mente(this.o.semilla ?? 7 + a.id * 31), mente((this.o.semilla ?? 7) * 5 + b.id * 17)]; for (const [i, p] of [a, b].entries()) if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); }
   // d: [tic del primero, botones, botones...] o 'E' para pedir el estado entero
   input(pid, d) {
     if (d === 'E') { this.pide = true; return; } const i = this.orden.indexOf(pid); if (i < 0 || !Array.isArray(d) || !this.s || this.players.get(pid).bot) return;
@@ -40,7 +40,7 @@ export class LuchaSim {
 
 // ---------- Navegador ----------
 // lado: 0 o 1 si juegas, -1 si miras. manda(datos): envía tus botones. suceso(e, firme): algo que dibujar o que suena
-const FIRMES = new Set(['ko', 'acto', 'finacto', 'fin', 'ronda', 'ya', 'tiempo', 'perfecto', 'gana']); // no se enseñan hasta que el servidor los confirma
+const FIRMES = new Set(['ko', 'acto', 'finacto', 'fin', 'ronda', 'ya', 'tiempo', 'perfecto', 'gana', 'remate', 'cabrotiti', 'fincabro', 'tarde']); // no se enseñan hasta que el servidor los confirma
 export class Sesion {
   constructor({ manda, suceso, retraso = 0 }) { Object.assign(this, { manda, suceso, retraso, lado: -1, conf: null, s: null, mios: new Map(), suyos: new Map(), vistos: new Map(), margen: 3, ritmo: 0, rebobina: 0, peor: 0 }); }
   // El rival suele seguir con lo que tenía pulsado

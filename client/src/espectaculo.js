@@ -77,14 +77,16 @@ const OBJETOS = {
   peter: ['peter_dentadura', 'peter_muela', 'peter_torno_gigante'],
   sammy: ['sammy_jarra', 'sammy_maracas'],
 };
+export const COSAS_TEX = ['cosa_platano', 'cosa_cascara', 'cosa_barril', 'cosa_vino', 'cosa_sorpresa', 'cosa_botella', 'cosa_taburete', 'cosa_jamon', 'cosa_bocata', 'cosa_tabla', 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_cristal', 'jarra_espuma'];
 export const TODOS = Object.keys(PODERES);
 const ruta = f => assets.url(`poderes/${f}`);
 export const hay = () => has('poderes/fx/luz.webp');
 // Texturas de ayuda y, por cada cabro de la partida, su retrato y sus objetos
-export function preload(scene, ids = TODOS) {
+export function preload(scene, ids = TODOS, cosas = false) {
   if (!hay()) return; const L = scene.load, si = (k, f) => scene.textures.exists(k) || f();
   for (const n of ['luz', 'niebla_t', 'niebla_a', 'niebla_b', 'rayos', 'veloz', 'trama', ...Object.entries(FORMAS).flatMap(([k, q]) => [...q].map(c => k + '_' + c)), ...HOJAS.flatMap(h => [...'tabc'].slice(0, h[5] + 1).map(c => h[0] + '_' + c))]) si('e_' + n, () => L.image('e_' + n, ruta(`fx/${n}.webp`)));
   for (const i of ids) { si('r_' + i, () => L.image('r_' + i, ruta(`cara/${i}.webp`))); for (const k of OBJETOS[i]) si('o_' + k, () => L.image('o_' + k, ruta(`obj/${k}.webp`))); }
+  if (cosas) for (const k of COSAS_TEX) si('o_' + k, () => L.image('o_' + k, ruta(`obj/${k}.webp`)));
 }
 
 // Capa de pantalla: retrato, combos y rótulos. No se mueve con la cámara
@@ -169,7 +171,7 @@ export class Espectaculo {
 
   // ---- la lata de Rodrigo ----
   // Cerveza que salta al dar. d: hacia dónde sale (1 derecha, -1 izquierda)
-  salpica(x, y, d, r = 70) { const e = this.dibujo('salpica', x - d * r * .1, y, [0xe88c14, 0xffcd46, 0xfffaeb], 36).setScale(r / 100 * d, r / 100); e.list.forEach(s => s.setOrigin(.42, .57)); e.last.once('animationcomplete', () => e.destroy()); }
+  salpica(x, y, d, r = 70, col = [0xe88c14, 0xffcd46, 0xfffaeb]) { const e = this.dibujo('salpica', x - d * r * .1, y, col, 36).setScale(r / 100 * d, r / 100); e.list.forEach(s => s.setOrigin(.42, .57)); e.last.once('animationcomplete', () => e.destroy()); }
   // La lata llega: salpica, se aplasta y cae rebotando hasta el suelo (y de los pies)
   rompeLata(x, y, d, suelo = y + 62) { this.salpica(x, y, d); this.estrella(x, y, 62, [0xe88c14, 0xffcd46, 0xfffaeb]); const o = this.obj('rodrigo_lata_rota', x, y, 24), h0 = suelo - 10 - y; this.cuenta(900, q => { const t = q * .9, h = t < .25 ? h0 * (1 - (t / .25) ** 2) : t < .6 ? 26 * (1 - ((t - .425) / .175) ** 2) : 0; o.setPosition(x - d * 80 * Math.min(t, .7), suelo - 10 - h).setAngle(-d * 600 * Math.min(t, .6)).setAlpha(q > .8 ? (1 - q) * 5 : 1); }).then(() => o.destroy()); }
   // Vuelo completo. En la pelea la posición la manda el motor: usar obj('rodrigo_lata', x, y, 30) y, al dar, rompeLata
