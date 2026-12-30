@@ -38,7 +38,9 @@ export class LuchaScene extends Phaser.Scene {
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: new Map(), nube: null, noche: null, tose: false });
     this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play('duelo'); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
-    this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
+    // Si cambia el tamaño o la nitidez del lienzo, se reencuadra antes de pintar: sin salto
+    const encuadra = () => { if (this.dead || !this.v.length || !this.ses?.s) return; this.cam.z = 0; this.camara(this.ses.s, 0); }; this.scale.on('resize', encuadra);
+    this.events.once('shutdown', () => { this.scale.off('resize', encuadra); this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
   }
   // La primera vez que se dibuja algo, la tarjeta gráfica se para: mejor durante la presentación que en mitad del primer súper
   calienta() {
@@ -222,8 +224,8 @@ export class LuchaScene extends Phaser.Scene {
 
   // ---------- Cámara ----------
   camara(s, dt) {
-    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena ? 60 : Math.max(-a.y, -b.y, 0), suelo = alto ? 0.62 : dedo ? 0.76 : 0.83;
-    let z = Math.min(W / Math.max(alto ? 390 : 620, d + 230), H / (alto ? 340 : dedo ? 350 : 410) * 410 / (410 + Math.max(0, sube - 60) * 0.75)); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
+    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena || s.acto ? 60 : Math.max(-a.y, -b.y, 0), suelo = alto ? 0.62 : dedo ? 0.76 : 0.83;
+    let z = Math.min(W / Math.max(alto ? 390 : 620, d + 230), H / (alto ? 340 : dedo ? 350 : 410) * 410 / (410 + Math.max(0, sube - 60) * 0.75)) * (s.acto && !s.acto.c && !calma ? 1.32 : 1); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
     let x = (a.x + b.x) / 2, y = -H / z * (suelo - 0.5) - Math.max(0, sube - 150) * 0.45; const m = 1 - Math.exp(-dt * 8); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
     const C = this.cine, F = this.fin; if (C?.k > 0 && !calma) { z *= 1 + 0.3 * C.k; x = lerp(x, C.v.x + C.v.face * 30, C.k * 0.8); y = lerp(y, C.v.y - 62, C.k * 0.7); }
     if (F) { F.t += dt; F.k = lerp(F.k, F.t < (F.dura || 1.1) ? 1 : 0, 1 - Math.exp(-dt * (F.t < (F.dura || 1.1) ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + (F.z || 0.25) * F.k; x = lerp(x, F.v.x, F.k * (F.z ? 0.95 : 0.3)); y = lerp(y, F.v.y - (F.z ? 74 : 55), F.k * (F.z ? 0.9 : 0.4)); }
