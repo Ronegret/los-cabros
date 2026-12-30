@@ -7,7 +7,20 @@ import { COSAS as DUELO } from '../cosas.js';
 // El tejado es macizo hasta abajo (hay pared a los lados) y las tablas se atraviesan desde abajo.
 export const ESCENARIOS = {
   azotea: { id: 'azotea', name: 'La azotea del bar', x: 470, tablas: [[-330, -150, 112], [150, 330, 112], [-95, 95, 216]], fuera: { x: 930, arriba: 640, abajo: -400 }, salen: [-300, 300, -120, 120, 0], nacen: [-200, 200, -80, 80, 0] },
+  // Las cabinas de la noria son tablas que dan vueltas; cada poco la noria se acelera
+  feria: { id: 'feria', name: 'La noria de la feria', x: 410, tablas: [], noria: { y: 268, r: 168, n: 4, w: 58, va: 5, corre: 17, cada: 1500, dura: 300 }, fuera: { x: 890, arriba: 700, abajo: -400 }, salen: [-300, 300, -120, 120, 0], nacen: [-200, 200, -80, 80, 0] },
+  // Por el suelo bajan barriles rodando: se saltan o se devuelven de un golpe
+  bodega: { id: 'bodega', name: 'La bodega del vino', x: 520, tablas: [[-420, -230, 118], [230, 420, 118], [-130, 130, 168]], barriles: { cada: 560, avisa: 90, x: 500, y: 175 }, fuera: { x: 980, arriba: 640, abajo: -400 }, salen: [-320, 320, -130, 130, 0], nacen: [-200, 200, -80, 80, 0] },
 };
+// Seno de 0 a 90 grados en 16 pasos: con una tabla, todos los navegadores calculan lo mismo. Una vuelta son 6400
+const SEN = [0, 980, 1951, 2903, 3827, 4714, 5556, 6344, 7071, 7730, 8315, 8819, 9239, 9569, 9808, 9952, 10000], cuarto = a => { const i = Math.trunc(a / 100); return i > 15 ? 10000 : SEN[i] + Math.trunc((SEN[i + 1] - SEN[i]) * (a - i * 100) / 100); };
+export const seno = a => { a = ((a % 6400) + 6400) % 6400; const q = Math.trunc(a / 1600), r = a - q * 1600, v = q & 1 ? cuarto(1600 - r) : cuarto(r); return q > 1 ? -v : v; };
+// Tablas en centésimas [izquierda, derecha, alto] con la noria en el giro dado
+const FIJAS = Object.fromEntries(Object.values(ESCENARIOS).map(e => [e.id, e.tablas.map(t => t.map(v => v * 100))])), VISTAS = new Map();
+export function tablasEn(esc, giro) {
+  const N = ESCENARIOS[esc].noria; if (!N) return FIJAS[esc]; const k = `${esc}${giro}`; let L = VISTAS.get(k); if (L) return L;
+  L = Array.from({ length: N.n }, (_, i) => { const a = giro + i * 6400 / N.n, x = Math.trunc(seno(a + 1600) * N.r / 100), y = N.y * 100 + Math.trunc(seno(a) * N.r / 100); return [x - N.w * 100, x + N.w * 100, y]; }); if (VISTAS.size > 400) VISTAS.clear(); VISTAS.set(k, L); return L;
+}
 
 export const VIDAS = 3, TIEMPO = 240 * 60;
 // Salida despedido: base + aumento por cada euro de cuenta, en px por tic, según el peso del golpe (0 a 3)

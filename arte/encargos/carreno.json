@@ -1,0 +1,73 @@
+{
+ "id": "carreno",
+ "fondo": "#00B140",
+ "aspecto": "Adult man in his thirties, a party-loving physiotherapist and show-off. Thick black hair combed up and back in a small quiff, full well-trimmed black beard and moustache, thick black eyebrows, light warm skin, smug half-lidded confident look with one eyebrow raised (his signature expression). Short-sleeved pink holiday shirt with blue flowers, worn completely open over a bare hairless chest and stomach, chunky gold chain necklace, black leather belt with a plain silver buckle, blue jeans with the hems turned up, red low-top sneakers with a white rubber toe cap and white soles. Muscular arms, big hands. Empty hands in guard. No green anywhere on him. Three-quarter view facing right in a fighting guard: left foot forward (towards the right edge), right foot back, knees bent, both fists closed and level with straight wrists, never hanging, left fist in front of the chin and right fist by the jaw. Mouth closed. Stocky comic proportions: broad torso and shoulders, big forearms and hands, short sturdy legs, large expressive head. Thick dark outline, flat colours, one flat shadow. Full body with both feet visible. No logos, brands, letters or numbers anywhere.",
+ "clips": {
+  "pistola": [
+   "Left foot forward, weight on the bent right back leg. Right hand holds a purple T-shaped massage gun by its grip next to the right hip, round red head pointing right; left forearm raised as a guard. Eyes on the target to the right.",
+   "Weight on the bent left front leg, right heel lifted. Right arm fully stretched to the right at chest height pressing the purple massage gun forward, straight wrist, round red head pointing right; left fist beside the chin. Shoulders tense from the vibration, smug look.",
+   "Standing on both bent legs, left foot forward. Right elbow bends back bringing the massage gun to the ribs, head tilted up; left fist guards the chin."
+  ],
+  "selfi": [
+   "Left foot forward, torso leaning back a little. Right hand takes a plain dark smartphone out of the back jeans pocket and holds it at waist height; left hand smooths the quiff. Eyes looking down at the phone.",
+   "Weight on the right back leg, left leg straight in front. Right arm stretched high and forward to the right, holding the plain smartphone upright with the lens facing right; left hand on the hip, chin raised, one eyebrow up in his best photo face.",
+   "Both feet flat, knees relaxed. Right elbow bent holding the phone in front of the face at chin height, head bowed looking at the screen, completely distracted; left hand strokes the beard."
+  ],
+  "electrodos": [
+   "Crouched low, left foot forward, weight on the right back leg. Both elbows pulled back at the ribs, each open hand showing one square white adhesive electrode patch on the palm, two thin cables hanging from the patches to a small box on the belt. Eyes fixed to the right.",
+   "Long lunge onto the bent left front leg, right leg stretched behind. Both arms stretched to the right at chest height, palms open and flat, just having stuck the patches on: palms empty, wrists straight. Determined look.",
+   "Weight goes back to the right back leg. Left arm still half stretched with the open hand, right hand at the belt with the thumb on the button of the small control box from which two cables run out to the right. Mischievous look."
+  ],
+  "descarga": [
+   "Feet wide apart, left foot forward, knees bent. Right fist holds up a small white control box in front of the chest, left thumb about to press its round red button. Looks right with one eyebrow raised.",
+   "Firm stance on both legs, torso pushed forward. Both hands squeeze the small control box with straight arms towards the right at chest height, thumb pressing the red button; hair standing on end, teeth clenched with closed lips.",
+   "Weight on the right back leg, left foot forward. Right hand lowers the control box to the hip, left hand flattens the ruffled quiff. Satisfied look to the right."
+  ],
+  "crujido": [
+   "Deep crouch, left foot forward, both hands low at knee height to the right with fingers interlocked and palms up, forearms parallel. Looks up to the right.",
+   "Legs driving straight up on tiptoe, left leg in front. Both arms shoot straight up over the head with fingers interlocked and palms to the ceiling, as if cracking someone's back; chest puffed out, gaze upwards.",
+   "Lands on both bent legs, left foot forward. Hands separate and come down in front of the chest, right fist inside the left palm cracking his own knuckles; looks right."
+  ],
+  "dosmanos": [
+   "Left foot forward, weight on the right back leg. Both arms open wide at shoulder height, big open palms facing each other, fingers together. Eyes on the target to the right.",
+   "Weight on the bent left front leg. Both arms stretched to the right, the two open palms clapping together at head height in a double massage slap, wrists firm. Cheeky look.",
+   "Standing on both bent legs, left foot forward. Rubs his two palms together in front of the chest as if spreading massage oil, elbows close to the body, looks right."
+  ],
+  "dospies": [
+   "Leaps off both feet leaning back, both arms stretched down behind him as if resting his hands on a massage table; left knee starts to rise in front, right leg behind. Looks right.",
+   "In the air, body reclined, both knees tucked against the chest with the feet together, soles facing right, both open hands behind the hips. Looks right between the knees.",
+   "In the air, body horizontal and face up, both legs fully stretched to the right with feet together, white rubber soles and toe caps facing right at chest height, arms back. Lips pressed together.",
+   "Falls on his back on the floor: shoulders and hips touch the ground, both knees bent with feet in the air towards the right, elbows on the floor, looks to the right."
+  ],
+  "cabezazo": [
+   "Left foot forward. Right arm stretched up to the right holding the plain smartphone to take a selfie, left fist at the waist, head and torso thrown back. Looks at the phone.",
+   "Weight on the bent left front leg. Torso and forehead thrust to the right in a headbutt, quiff forward, left fist by the chest; the right arm stays up holding the phone, still taking the photo.",
+   "Straightens up on both legs, left foot forward. Left hand rubs his forehead, right hand brings the phone to his chest and he looks at the screen with a pleased face."
+  ],
+  "trago": [
+   "Feet apart, left foot forward. Left hand holds a plain red party funnel shaped like a megaphone, narrow end near the mouth; right hand holds a balloon glass with an amber drink at chest height. Looks at the glass.",
+   "Leans back over the right back leg. Left hand keeps the narrow end of the funnel on his lips, right arm raised high tips the glass into the wide end. Eyes closed.",
+   "Leans back even further, belly out, funnel held vertically at the lips with both hands, empty glass hooked on a finger of the right hand, cheeks full. Eyes wide open.",
+   "Upright, left foot forward. Right fist clenched in front of the chest, left hand lowers the funnel to the hip, lips tight and eyebrows up with energy, looks right."
+  ],
+  "burla": [
+   "Standing at ease, weight on the right back leg, left foot forward. Hands on hips, chest out, looks sideways to the right with one eyebrow raised.",
+   "Leans the torso forward to the right and cups the right hand behind the right ear so the crowd shouts; left hand on the hip. Listens with raised eyebrows.",
+   "Turns the head the other way and cups the left hand behind the left ear, right arm stretched back with the open palm up; weight on the left front leg.",
+   "Raises both arms with open palms up, asking the audience for more noise, feet wide apart, chin up.",
+   "Right hand waves dismissively at the rival to the right with the palm down, left hand opens the shirt collar showing the gold chain. Closed-mouth half smile."
+  ],
+  "victoria": [
+   "Feet apart, left foot forward. Right hand takes the plain smartphone out of the back pocket, left hand smooths the quiff. Looks at the phone.",
+   "Crouches on the bent left front leg with the right knee near the floor. Right arm stretched up holding the phone to fit someone lying on the floor into the selfie, left hand making a V sign beside the cheek. Looks at the phone.",
+   "Same crouch, the right arm still up with the phone, left arm stretched low with the thumb up towards the floor at the right, winks one eye.",
+   "Stands tall, left foot forward. Right hand proudly shows the phone with its back turned to us, left fist on the hip, chin up, closed-mouth smile."
+  ],
+  "baile": [
+   "Low squat, left foot forward. Both open hands pat down in front of the hips as if massaging a back, elbows out, head to the left.",
+   "Same low squat, weight moved onto the left front leg. Both fists together push down in front like kneading, shoulders up, head to the right.",
+   "Stands up with hips pushed to the right, weight on the left leg, right foot on tiptoe. Right arm up holding the plain smartphone for a selfie, left hand behind the head.",
+   "Hips pushed to the left, weight on the right leg, left foot on tiptoe. Both hands hold open the shirt front showing the gold chain, chin up, one eyebrow raised."
+  ]
+ }
+}
