@@ -6,13 +6,13 @@ import { buildArt, buildWorld, PAL } from './art.js';
 import { S, tex } from './pen.js';
 import { Rig } from './rig.js';
 import { PoseRig, hasPoses } from './poserig.js';
-import { preload, loadBg } from './assets.js';
+import { preload, preloadBg, has } from './assets.js';
 import { EnemyView } from './views.js';
 import { sfx, play } from './audio.js';
 
 const Phaser = window.Phaser, lerp = (a, b, t) => a + (b - a) * t;
 const hex = c => parseInt(c.slice(1), 16);
-const makeRig = (scene, id, k = 1) => (hasPoses(id) ? new PoseRig(scene, id, k) : new Rig(scene, id, k));
+const makeRig = (scene, id, k = 1) => (hasPoses(id) && scene.textures.exists(`pose_${id}_win`) ? new PoseRig(scene, id, k) : new Rig(scene, id, k));
 export const TEAM = ['#ffc62e', '#7be0a1', '#8fdcff', '#ff8fc0', '#ff9a5a'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -21,9 +21,9 @@ export function fitZoom(scene, h = 600, w = 640) { const { width, height } = sce
 
 export function addBackdrop(scene, w, bg) {
   buildWorld(scene, w); let big = null;
-  loadBg(scene, bg, key => { if (!scene.sys.isActive()) return; big = [0, 1, 2].map(() => scene.add.image(0, 0, key).setOrigin(0, 1).setDepth(-96)); L[1].setVisible(false); L[2].setVisible(false); });
   const L = [scene.add.image(0, 0, `cielo${w}`).setOrigin(0).setDepth(-100)];
   for (const [k, d] of [['lejos', -95], ['cerca', -90]]) L.push(scene.add.tileSprite(0, 0, 1024, 640, `${k}${w}`).setOrigin(0, 1).setDepth(d));
+  if (scene.textures.exists(`bg_${bg}`)) { big = [0, 1, 2].map(() => scene.add.image(0, 0, `bg_${bg}`).setOrigin(0, 1).setDepth(-96)); L[1].setVisible(false); L[2].setVisible(false); }
   tex(scene, 'foso', 8, 256, q => { q.g.fillStyle = q.grad(0, 0, 0, 256, 'rgba(12,9,20,0)', 'rgba(12,9,20,.92)', '#0c0914'); q.g.fillRect(0, 0, 8, 256); }, 1);
   const pit = scene.add.image(0, 0, 'foso').setOrigin(0).setDepth(-80), deep = scene.add.rectangle(0, 0, 10, 10, 0x0c0914).setOrigin(0).setDepth(-80);
   return () => {
@@ -31,7 +31,7 @@ export function addBackdrop(scene, w, bg) {
     L[0].setPosition(x, y).setDisplaySize(vw, vh); pit.setPosition(x, 640).setDisplaySize(vw, 240); deep.setPosition(x, 879).setSize(vw, Math.max(10, y + vh - 879));
     if (big) {
       // Fondo ilustrado: copias en espejo con paralaje, con el cuarto inferior tras el suelo
-      const k = Math.max(vh * 0.95, 760) / 1080, bw = 1920 * k, off = x * 0.8, n = Math.floor((x - off) / bw);
+      const k = Math.max(vh * 0.95, bg.startsWith('duelo') ? 560 : 760) / 1080, bw = 1920 * k, off = x * 0.8, n = Math.floor((x - off) / bw);
       big.forEach((b, i) => b.setScale(k).setPosition(off + (n + i) * bw, Math.max(672 + 270 * k, y + vh * 0.9) + lag * 0.25).setFlipX((n + i) % 2 !== 0)); return;
     }
     for (const [i, f, off] of [[1, 0.12, 20], [2, 0.35, 60]]) { const s = L[i]; if (Math.abs(s.width - vw) > 2) s.setSize(vw, 640); s.setPosition(x, 672 + off * 0.4 + lag * (1 - f) * 0.6); s.tilePositionX = x * f + (i === 2 ? w * 200 : 0); }
@@ -42,12 +42,13 @@ export class GameScene extends Phaser.Scene {
   constructor() { super('juego'); }
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, mode: d.mode, ui: d.ui, room: d.room }); }
 
-  preload() { preload(this); }
+  bgId() { const M = MODES[this.mode]; return M.versus ? this.levelId : ['barrio', 'kaiju', 'poligono'][M.level(this.levelId).world]; }
+  preload() { const M = MODES[this.mode], a = M.level(this.levelId).arena; preloadBg(this, this.bgId()); preload(this, (this.room()?.members || []).map(m => CHARACTERS[m.ch].id), a?.k); }
   create() {
     buildArt(this); this.M = MODES[this.mode]; this.versus = this.M.versus;
     this.L = this.M.level(this.levelId); this.pal = PAL[this.L.world];
     Object.assign(this, { snaps: [], clock: 0, me: null, pend: [], outbox: [], seq: this.seq || 0, acc: 0, off: { x: 0, y: 0 }, prev: { x: 0, y: 0 }, pv: new Map(), ev: new Map(), sv: new Map(), dv: new Map(), items: [], bubbles: [], taken: [], shakeT: 0, punch: 0, now: 0, bossId: 0, last: null });
-    this.backdrop = addBackdrop(this, this.L.world, this.versus ? this.levelId : ['barrio', 'kaiju', 'poligono'][this.L.world]);
+    this.backdrop = addBackdrop(this, this.L.world, this.bgId());
     this.buildLevel(); this.buildFx();
     this.cam = { x: this.L.spawn.x, y: this.L.spawn.y - 130 };
     input.weapon = 1; input.onSay = () => this.net.emit('say');
@@ -211,6 +212,11 @@ export class GameScene extends Phaser.Scene {
     this.flashImg('x_luz', v.x, v.y - 44, 0.4, big ? 5 : 2, big ? 600 : 320, { add: true, tint: big ? 0xffe07a : col }); this.float(v.x, v.y - 116, c.spec.call, big ? '#ffc62e' : '#fff6e0', big ? 34 : 23);
     if (big) { this.ui.hyper(c, TEAM[(v.id - 1) % 5]); this.shake(16); sfx('hyper'); } else sfx('weapon');
   }
+  // Quien entra con la partida empezada: se cargan sus dibujos y se rehace su muñeco
+  lateArt(id, pid) {
+    if (!hasPoses(id) || this.textures.exists(`pose_${id}_win`)) return; preload(this, [id]);
+    this.load.once('complete', () => { const v = this.pv.get(pid); if (v) { v.kill(); this.pv.delete(pid); } }); if (!this.load.isLoading()) this.load.start();
+  }
   bossDown(x, y) { play(null); sfx('boom'); this.shake(22); this.cameras.main.flash(260, 255, 246, 224); for (let i = 1; i < 7; i++) this.time.delayedCall(i * 170, () => { const a = x + (Math.random() - 0.5) * 180, b = y + (Math.random() - 0.5) * 160; this.flashImg('x_pum', a, b, 0.2, 1.6, 340, { rot: Math.random() * 6 }); this.burst('fuego', a, b, 10); sfx('boom'); this.shake(12); }); this.time.delayedCall(1300, () => sfx('win')); this.ui.toast('¡Jefe derrotado!', 'Esta ronda la paga él', '#ffc62e'); }
   jumpFx(v, n) { if (!v) return; v.rig.sq = -0.2; if (n === 2) this.flashImg('x_luz', v.x, v.y, 0.2, 0.9, 260, { add: true, tint: 0x8fdcff }); this.puff(v.x, v.y, n === 2 ? 5 : 3); }
   fireFx(v, w, up) {
@@ -250,7 +256,7 @@ export class GameScene extends Phaser.Scene {
       const mem = this.room().members.find(m => m.pid === b.id); if (!mem || b.s === 2) continue; seen.add(b.id);
       let v = this.pv.get(b.id);
       if (!v || v.ch !== mem.ch) {
-        v?.kill(); const own = b.id === this.pid, col = TEAM[(b.id - 1) % 5]; v = { id: b.id, ch: mem.ch, rig: makeRig(this, CHARACTERS[mem.ch].id), face: 1, x: b.m[0], y: b.m[1] }; v.rig.box.setDepth(own ? 21 : 20); v.sh = this.add.image(0, 0, 'x_sombra').setDepth(5).setScale(0.7, 1);
+        v?.kill(); const own = b.id === this.pid, col = TEAM[(b.id - 1) % 5]; v = { id: b.id, ch: mem.ch, rig: makeRig(this, CHARACTERS[mem.ch].id), face: 1, x: b.m[0], y: b.m[1] }; v.rig.box.setDepth(own ? 21 : 20); this.lateArt(CHARACTERS[mem.ch].id, b.id); v.sh = this.add.image(0, 0, 'x_sombra').setDepth(5).setScale(0.7, 1);
         v.tag = own ? this.add.image(0, 0, 'x_flecha').setScale(0.5).setTint(hex(col)).setDepth(46) : this.text(0, 0, mem.name, 15, col).setOrigin(0.5, 1).setDepth(46); v.kill = () => { v.rig.box.destroy(); v.sh.destroy(); v.tag.destroy(); }; this.pv.set(b.id, v);
       }
       const own = b.id === this.pid, a = A.p.find(q => q.id === b.id) || b; let vx, vy, gr, fx, w, dash, stun, blk;
@@ -330,11 +336,11 @@ export class GameScene extends Phaser.Scene {
 // Fondo vivo del menú: la pandilla al completo esperando en la calle
 export class MenuScene extends Phaser.Scene {
   constructor() { super('menu'); }
-  preload() { preload(this); }
+  preload() { preloadBg(this, 'menu'); preload(this, CHARACTERS.map(c => c.id), null, ['idle', 'win']); }
   create() {
     buildArt(this); this.backdrop = addBackdrop(this, 0, 'menu'); this.t = 0; this.pick = 0;
     this.add.tileSprite(-3000, 672, 8000, 900, 'suelo0').setOrigin(0).setTileScale(0.5); this.add.tileSprite(-3000, 671, 8000, 26, 'borde0').setOrigin(0).setTileScale(0.5);
-    this.add.image(560, 674, 'm_bar').setOrigin(0.5, 1).setScale(0.62); this.add.image(600, 610, 'x_luz').setBlendMode(1).setTint(0xffb347).setScale(3).setAlpha(0.5); this.add.image(40, 675, 'm_sombrilla').setOrigin(0.5, 1).setScale(1 / S * 1.15);
+    if (!has('backgrounds/menu.jpg')) { this.add.image(560, 674, 'm_bar').setOrigin(0.5, 1).setScale(0.62); this.add.image(600, 610, 'x_luz').setBlendMode(1).setTint(0xffb347).setScale(3).setAlpha(0.5); this.add.image(40, 675, 'm_sombrilla').setOrigin(0.5, 1).setScale(1 / S * 1.15); }
     this.rigs = CHARACTERS.map((c, i) => { const back = i % 2, x = 40 + i * 46; const r = makeRig(this, c.id, back ? 0.9 : 1.02); r.x0 = x; r.box.setPosition(x, back ? 673 : 690).setDepth(back ? 5 : 7); this.add.image(x, back ? 674 : 691, 'x_sombra').setScale(0.75, 1).setDepth(4); return r; });
     this.spot = this.add.image(0, 0, 'x_flecha').setScale(0.6).setTint(0xffc62e).setDepth(9).setVisible(false);
     this.ready?.(); this.events.emit('listo');

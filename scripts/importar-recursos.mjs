@@ -22,5 +22,9 @@ writeFileSync(path.join(out, 'music/loops.json'), JSON.stringify(loops, null, 1)
 for (const f of list('sfx').filter(f => f.endsWith('.ogg'))) ff('-i', path.join(src, 'sfx', f), '-b:a', '80k', path.join(out, 'sfx', f.replace('.ogg', '.mp3')));
 if (list('backgrounds').length) mkdirSync(path.join(out, 'backgrounds'), { recursive: true });
 for (const f of list('backgrounds').filter(f => f.endsWith('.jpg'))) copyFileSync(path.join(src, 'backgrounds', f), path.join(out, 'backgrounds', f));
-for (const c of list('characters')) for (const f of list(`characters/${c}`).filter(f => f.endsWith('.png'))) { mkdirSync(path.join(out, 'characters', c), { recursive: true }); copyFileSync(path.join(src, 'characters', c, f), path.join(out, 'characters', c, f)); }
+// Dibujos a 512x512 en WebP: pesan unas 5 veces menos y, al ser potencia de dos, la tarjeta gráfica los reduce sin dientes de sierra
+for (const kind of ['characters', 'bosses']) for (const c of list(kind)) for (const f of list(`${kind}/${c}`).filter(f => f.endsWith('.png'))) {
+  mkdirSync(path.join(out, kind, c), { recursive: true });
+  ff('-i', path.join(src, kind, c, f), '-vf', 'scale=512:512:flags=lanczos', '-c:v', 'libwebp', '-quality', '88', path.join(out, kind, c, f.replace('.png', '.webp')));
+}
 console.log('Recursos listos en client/assets');

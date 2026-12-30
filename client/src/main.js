@@ -13,7 +13,7 @@ await Promise.all(['20px Bangers', '700 20px "Barlow Semi Condensed"'].map(f => 
 const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
-  scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { antialias: true, powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
+  scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { antialias: true, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
 });
 const resize = () => { game.scale.setZoom(1 / dpr()); game.scale.resize(Math.round(innerWidth * dpr()), Math.round(innerHeight * dpr())); };
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
