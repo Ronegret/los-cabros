@@ -23,7 +23,7 @@ const js = (await build({ entryPoints: [at('client/src/main.js')], bundle: true,
 const phaser = await readFile(at('node_modules/phaser/dist/phaser.min.js'), 'utf8');
 
 const html = `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>${V ? 'Los Cabros: La penúltima' : D ? 'Los Cabros: duelo nuevo' : 'Los Cabros'}</title>
+<html lang="es"><head><meta charset="utf-8"><title>${V ? 'Los Cabros: La penúltima' : D ? 'Los Cabros: duelo nuevo' : 'Los Cabros'}</title>${V ? '<meta name="claude:search" content="Juego de aventura en cómic por etapas, de avanzar y pegar (beat em up). Eliges a Rodrigo o a Charles, cruzas la calle de los bares entre croquetas, patinetes y palomas, saltas zanjas y andamios y peleas con el jefe Don Promesas para liberar a Toño. Con teclado, mando o móvil.">' : ''}
 <meta name="claude:search" content="${V ? 'Primera etapa de la aventura de Los Cabros: Rodrigo y Charles cruzan el barrio a golpes para rescatar a Toño. Acción 2D con dibujo de cómic, plataformas y jefe final. Teclado, mando o táctil.' : D ? 'Juego de lucha 2D uno contra uno con dibujo de cómic en un bar: Rodrigo contra Charles, con combos, poderes y súper. Se juega contra la máquina con teclado, mando o controles táctiles.' : 'Juego de navegador en 2D de pelea y plataformas con dibujo de cómic. Tres modos: arena contra varios rivales, duelo uno contra uno y aventura por niveles con jefes. Se juega con teclado o con mandos táctiles contra la máquina.'}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>${css}</style></head><body><div id="juego"></div><div id="ui"></div>
