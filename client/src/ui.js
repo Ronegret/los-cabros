@@ -37,7 +37,7 @@ export class UI {
 
   // ---------- Partida ----------
   game(on, mode) {
-    this.mode = mode === 'lucha' ? 'duelo' : mode; document.body.dataset.modo = mode || ''; input.sinColega = mode === 'lucha'; this.versus = mode !== 'aventura'; this.scr.onclick = null; if (on) { this.scr.innerHTML = ''; this.view = 'game'; this.layer(); }
+    this.mode = { lucha: 'duelo', bronca: 'arena' }[mode] || mode; document.body.dataset.modo = mode || ''; input.sinColega = mode === 'lucha' || mode === 'bronca'; input.bronca = mode === 'bronca'; this.versus = mode !== 'aventura'; this.scr.onclick = null; if (on) { this.scr.innerHTML = ''; this.view = 'game'; this.layer(); }
     this.hudEl.hidden = !on; this.hudEl.classList.toggle('pelea', this.mode !== 'aventura'); this.touch.classList.toggle('si', !!on); input.active = !!on; this.paused = false; limpia(); if (!on) { input.yo = null; return; } input.modo = this.mode; input.onSinKi = () => this.noKi();
     this.cache = {}; this.hudEl.innerHTML = `<div class="golpeado"></div><div class="hyper"><img alt=""><b class="cx"></b></div><div class="marcador"></div><div class="feed"></div><div class="toast"><b class="cx"></b><span></span></div><div class="impacto"></div><div class="big cx"></div><div class="combo cx"></div><div class="dcha"><span class="chapas cx"></span><button class="ico" aria-label="Pausa">${I.pausa}</button></div>`;
     this.hudEl.querySelector('.ico').onclick = () => this.pause(); chuleta(this); giraMovil(this);

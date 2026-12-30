@@ -36,5 +36,5 @@ body.nav { cursor: none; } body.nav button { cursor: none; }
 
 /* En la partida esta capa está vacía: no debe comerse los toques, el ratón ni el botón de pausa */
 .pantalla:empty { pointer-events: none !important; }
-[data-modo=lucha] .tb.b-colega { display: none; } /* en el duelo nuevo ese botón es la patada */
-[data-modo=lucha] .chuleta { gap: 6px 12px; font-size: 14.5px; top: auto; bottom: calc(26px + 5vh); }
+:is([data-modo=lucha], [data-modo=bronca]) .tb.b-colega { display: none; } /* en el duelo nuevo ese botón es la patada */
+:is([data-modo=lucha], [data-modo=bronca]) .chuleta { gap: 6px 12px; font-size: 14.5px; top: auto; bottom: calc(26px + 5vh); } [data-modo=bronca] .chuleta { bottom: auto; top: 88px; } [data-modo=bronca] .cuenta .cara { object-fit: cover; object-position: 50% 0; }

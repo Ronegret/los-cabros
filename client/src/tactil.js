@@ -45,7 +45,7 @@ export function setupTactil(capa) {
   // Solo se enseñan los botones que ahora sirven para algo
   const col = capa.querySelector('.b-colega'), cuenta = col.querySelector('span'); let ultimo = ''; const ver = () => {
     const as = input.colega || 0, t = as > 0 ? `${as} s` : 'Colega'; if (cuenta.textContent !== t) { cuenta.textContent = t; col.classList.toggle('gastado', as > 0); }
-    for (const [q, a, b] of [['golpe', 'Golpe', 'Puño'], ['esquiva', 'Esquiva', 'Corre'], ['cubre', 'Cubre', 'Abajo']]) { const e = capa.querySelector(`.b-${q} span`), n = input.sinColega ? b : a; if (e.textContent !== n) e.textContent = n; }
+    for (const [q, a, b] of [['golpe', 'Golpe', 'Puño'], ['esquiva', 'Esquiva', input.bronca ? 'Cubre' : 'Corre'], ['cubre', 'Cubre', 'Abajo']]) { const e = capa.querySelector(`.b-${q} span`), n = input.sinColega ? b : a; if (e.textContent !== n) e.textContent = n; }
     const m = input.yo, c = ['tactil', capa.classList.contains('si') ? 'si' : '', input.modo === 'duelo' ? 'duelo' : '', input.sinColega ? 'lucha' : '', input.pelea ? 'pelea' : '', input.pelea && superListo(m) ? 'con-super' : '', input.pelea && m?.tn > 0 ? 'con-trago' : '', input.weapons.some(w => w > 1) ? 'con-arma' : '', ajustes.botones].filter(Boolean).join(' ');
     if (c !== ultimo || capa.className !== c) capa.className = ultimo = c;
   };

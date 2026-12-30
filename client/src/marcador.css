@@ -43,7 +43,7 @@
 /* ---------- Ajustes dentro del juego ---------- */
 .hud .mk{--u:min(1vw,1.78vh);position:absolute;inset:var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l);pointer-events:none}
 .mk.duelo{right:calc(56px + var(--sa-r))}
-.mk .n{max-width:calc(var(--u)*24);overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.cuenta .n{max-width:calc(var(--u)*9)}
+.mk .n{padding-top:.22em;margin-top:-.22em;max-width:calc(var(--u)*24);overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.cuenta .n{max-width:calc(var(--u)*9)}
 .cuenta .e{color:var(--tinta)}.cuenta.yo-soy{outline:calc(var(--u)*.3) solid var(--oro)}
 .mk .posa.min{font-size:calc(var(--u)*2.5)}
 .cuenta .trg,.duelista .trg{font:700 calc(var(--u)*1.2)/1 "Barlow Semi Condensed",sans-serif;background:var(--c);color:#fff;padding:.15em .4em;border-radius:.3em;position:absolute;left:0;top:calc(var(--u)*-2.1);white-space:nowrap}.duelista .trg{position:static;font-size:max(12px,calc(var(--u)*1.5))}.trg:empty{display:none}

@@ -8,6 +8,8 @@ import { COLOR, esc } from './comun.js';
 import { input, tecla } from './input.js';
 
 const cara = id => (has(`marcador/c-${id}.webp`) ? assets.url(`marcador/c-${id}.webp`) : face(id));
+// En la arena nueva, el retrato de cómic de quien ya lo tiene
+const dibujada = id => { const f = input.bronca && ['cara', 'busto'].map(q => `lucha/${q}/${id}.webp`).find(has); return f && assets.url(f); };
 const cid = m => CHARACTERS[m.ch].id;
 const chapas = (n, t) => Array.from({ length: t }, (_, i) => `<span class="chapa${i < n ? '' : ' no'}"></span>`).join('');
 const txt = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
@@ -15,7 +17,7 @@ const x = (el, v) => { const t = `scaleX(${Math.max(0, Math.min(1, v)).toFixed(3
 const MIO = '<div class="mio"><b class="t1"></b><b class="t2"></b><b class="t3"></b><div class="fx"></div></div>';
 
 export function marcaArena(who, s, pid) {
-  return `<div class="mk"><div class="posa min"></div>${MIO}<div class="cuentas">${s.p.map(p => { const q = who(p.id); return q ? `<div class="cuenta${p.id === pid ? ' yo-soy' : ''}" data-a="${p.id}" style="--c:${COLOR[cid(q)]}"><img class="cara" src="${cara(cid(q))}" alt=""><div class="n">${esc(q.name)}</div><div class="e"></div><div class="vidas"></div><span class="trg"></span><div class="ki"><i></i></div></div>` : ''; }).join('')}</div></div><div class="arma cx"></div>`;
+  return `<div class="mk"><div class="posa min"></div>${MIO}<div class="cuentas">${s.p.map(p => { const q = who(p.id); return q ? `<div class="cuenta${p.id === pid ? ' yo-soy' : ''}" data-a="${p.id}" style="--c:${COLOR[cid(q)]}"><img class="cara" src="${dibujada(cid(q)) || cara(cid(q))}" alt=""><div class="n">${esc(q.bot ? CHARACTERS[q.ch].name : q.name)}</div><div class="e"></div><div class="vidas"></div><span class="trg"></span><div class="ki"><i></i></div></div>` : ''; }).join('')}</div></div><div class="arma cx"></div>`;
 }
 export function pintaArena(ui, mk, s, clock) {
   txt(mk.querySelector('.posa'), s.v.cd > 0 ? '' : clock(s.v.t));
@@ -54,7 +56,7 @@ export function pintaMio(mk, m, me, P) {
 }
 
 // ---------- Final ----------
-const gano = (modo, c) => (modo === 'lucha' && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
+const gano = (modo, c) => (modo === 'bronca' && has(`lucha/busto/${c}.webp`) ? assets.url(`lucha/busto/${c}.webp`) : (modo === 'lucha' || modo === 'bronca') && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
 const nom = m => (m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const linea = m => { const t = CABROS[cid(m)].pelea?.trago; return `${t && m.drinks ? n1(Math.round(m.drinks), ...(t.cuenta || ['trago', 'tragos'])) : n1(Math.round(m.drinks || 0), 'trago', 'tragos')}, ${n1(Math.round(m.deaths || 0), 'caída', 'caídas')}`; };
 function datos(R) {
@@ -66,7 +68,7 @@ export function final(R, host) {
   const tit = c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>';
   return `<div class="mk final${R.rows.length > 4 ? ' n5' : ''}" style="--k:${c ? COLOR[c] : '#3a2a4a'}"><i class="rayos"></i><div class="escena">
     <div class="gan">${tit}${c ? `<img class="pj" src="${gano(R.mode, c)}" alt="">` : ''}${g && !g.bot && g.name !== CHARACTERS[g.ch].name ? `<p>${esc(g.name)}</p>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}</div>
-    <div class="tique"><h4>LA CUENTA</h4><p class="donde">${esc(D.sub)}</p>${D.filas.map(m => `<div class="f"><img src="${cara(cid(m))}" alt=""><span><b>${esc(nom(m))}</b>${linea(m)}</span><span class="eu">${Math.round(m.paga || 0)} €</span></div>`).join('')}<div class="tot"><span>TOTAL</span><span>${D.total} €</span></div>${D.paga ? `<div class="sello cae">PAGA ${esc(nom(D.paga)).toUpperCase()}</div>` : ''}</div></div>
+    <div class="tique"><h4>LA CUENTA</h4><p class="donde">${esc(D.sub)}</p>${D.filas.map(m => `<div class="f"><img src="${dibujada(cid(m)) || cara(cid(m))}" alt=""><span><b>${esc(nom(m))}</b>${linea(m)}</span><span class="eu">${Math.round(m.paga || 0)} €</span></div>`).join('')}<div class="tot"><span>TOTAL</span><span>${D.total} €</span></div>${D.paga ? `<div class="sello cae">PAGA ${esc(nom(D.paga)).toUpperCase()}</div>` : ''}</div></div>
     <div class="bajo">${host ? '<button class="btn pri gor" data-k="otra">Revancha</button>' : ''}<button class="btn" data-k="foto">Guardar foto</button>${host ? '<button class="btn" data-k="lobby">Volver al lobby</button><button class="btn" data-k="modalidad">Otro modo</button>' : '<span class="nota">El anfitrión decide qué viene ahora</span>'}</div></div>`;
 }
 const carga = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -75,7 +77,7 @@ export async function foto(R) {
   const D = datos(R), W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d'), k = D.gana && cid(D.gana); c.width = W; c.height = H;
   const bg = g.createRadialGradient(W / 2, 380, 60, W / 2, 380, 900); bg.addColorStop(0, k ? COLOR[k] : '#7a3a5a'); bg.addColorStop(0.75, '#2C0C12'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const T = (s, px, x0, y, col, al = 'left', max) => { g.font = `${px}px Anton, sans-serif`; g.textAlign = al; g.fillStyle = col; g.fillText(s, x0, y, max); };
-  const [tit, pj, ...caras] = await Promise.all([k && titulo(`gana-${k}`) ? carga(titulo(`gana-${k}`)) : null, k ? carga(gano(R.mode, k)) : null, ...D.filas.map(m => carga(cara(cid(m))))]);
+  const [tit, pj, ...caras] = await Promise.all([k && titulo(`gana-${k}`) ? carga(titulo(`gana-${k}`)) : null, k ? carga(gano(R.mode, k)) : null, ...D.filas.map(m => carga(dibujada(cid(m)) || cara(cid(m))))]);
   if (pj) { const h = 520; g.drawImage(pj, W / 2 - h * pj.width / pj.height / 2, 190, h * pj.width / pj.height, h); }
   if (tit) g.drawImage(tit, 190, 24, 700, 700 * tit.height / tit.width); else T(k ? `GANA ${nom(D.gana).toUpperCase()}` : 'EMPATE', 110, W / 2, 150, '#FFF6E2', 'center', 980);
   const alto = 78, n = D.filas.length, y0 = 700, h = 170 + n * alto + 160, x0 = 150, x1 = W - 150; g.fillStyle = '#FFF6E2'; g.beginPath(); g.moveTo(x0, y0); for (let i = 0, p = (x1 - x0) / 30; i < 30; i++) { g.lineTo(x0 + (i + 0.5) * p, y0 - 14); g.lineTo(x0 + (i + 1) * p, y0); } g.lineTo(x1, y0 + h); for (let i = 30, p = (x1 - x0) / 30; i > 0; i--) { g.lineTo(x0 + (i - 0.5) * p, y0 + h + 14); g.lineTo(x0 + (i - 1) * p, y0 + h); } g.fill();
