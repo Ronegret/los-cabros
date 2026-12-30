@@ -13,13 +13,14 @@ import { sound, toggleSound } from './audio.js';
 import { COLOR, esc, I } from './comun.js';
 
 const CARTEL = {
-  bronca: { who: [['rodrigo', '-golpe'], ['jano', ''], ['charles', '-golpe']], tag: 'Todos contra todos', txt: 'Sube la cuenta de los demás y échalos del tejado', n: '2 a 5' },
+  bronca: { who: [['rodrigo', '-golpe'], ['jano', ''], ['charles', '-golpe']], tag: 'Todos contra todos', txt: 'Sube la cuenta de los demás y mándalos a la calle', n: '2 a 5' },
   lucha: { who: [['rodrigo', ''], ['charles', '']], tag: 'Uno contra uno', txt: 'Combos, súper y remate. Quien gana se queda', n: '2 a 5, por turnos' },
   etapas: { who: [['migue', ''], ['rodrigo', ''], ['polonio', ''], ['charles', ''], ['vegano', '']], tag: 'Todos juntos', txt: 'Cruzad la ciudad y rescatad a los vuestros', n: '1 a 5' },
 };
 const TITULO = { bronca: 'arena', lucha: 'duelo', etapas: 'aventura' };
 const retrato = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
 // Cabro de cuerpo entero en cómic (arte/sala.py). p: '', '-golpe' o '-gana', si existe
+const fondo = (modo, sitio) => (modo === 'bronca' && sitio !== 'azotea' && has(`lucha/${sitio}/mini.webp`) ? `lucha/${sitio}/mini.webp` : `sala/cartel-${modo}.webp`); // el cartel enseña el escenario elegido
 const cuerpo = (id, p = '') => { const f = [`sala/${id}${p}.webp`, `sala/${id}.webp`].find(has); return f ? assets.url(f) : pose(id, 'idle'); };
 const MAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>';
 const FLE = d => `<svg viewBox="0 0 20 30" aria-hidden="true"><path d="${d < 0 ? 'M15 4 5 15l10 11' : 'M5 4l10 11L5 26'}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -95,7 +96,7 @@ function modo(ui, r, me, host, local) {
   const M = MODES[r.mode], gente = r.members.filter(m => !m.bot), solo = gente.length === 1, faltan = gente.filter(m => m.on && !m.ready), turno = M.turnos ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : [], cambia = (M.turnos ? turno.slice(0, 2) : gente).filter(m => !m.bot && m.want !== m.ch), sin = M.versus && r.members.length < 2, jefe = gente.find(m => m.pid === r.host);
   const carta = m => { const v = gente.filter(q => r.votes[q.pid] === m.id), k = CARTEL[m.id], L = lugares(r, m.id), st = L.find(q => q.id === ui.stage[m.id]) || L[m.versus ? 0 : L.length - 1]; ui.stage[m.id] = st.id;
     return `<article class="cartel m-${m.id} ${r.mode === m.id ? 'on' : ''}"><button class="tapa" data-voto="${m.id}" data-foco="v${m.id}" aria-pressed="${r.votes[me.pid] === m.id}" aria-label="${solo ? 'Jugar' : 'Votar'} ${m.name}"></button>
-      <div class="dibu n${k.who.length}" style="--f:url(\'${new URL(assets.url(`sala/cartel-${m.id}.webp`), document.baseURI)}\')">${k.who.map(([w, p]) => `<img src="${cuerpo(w, p)}" alt="">`).join('')}</div>
+      <div class="dibu n${k.who.length}" style="--f:url(\'${new URL(assets.url(fondo(m.id, st.id)), document.baseURI)}\')">${k.who.map(([w, p]) => `<img src="${cuerpo(w, p)}" alt="">`).join('')}</div>
       <div class="inf">${titulo(TITULO[m.id]) ? `<img class="tit" src="${titulo(TITULO[m.id])}" alt="${m.name}">` : `<b class="an tit">${m.name}</b>`}<b class="an sub">${k.tag}</b><p>${k.txt}</p>
       ${host ? `<div class="lugar"><button data-mapa="-1" data-modo="${m.id}" data-foco="a${m.id}" aria-label="Anterior">${FLE(-1)}</button><span>${st.name}</span><button data-mapa="1" data-modo="${m.id}" data-foco="s${m.id}" aria-label="Siguiente">${FLE(1)}</button></div>` : ''}${host && m.etapas ? `<button class="est no dureza" data-dureza="1" data-foco="dureza" aria-label="Dificultad: cambiar">Dificultad: ${NIVELES[r.dif].nombre}</button>` : ''}
       <div class="votos">${v.map(q => `<i style="--k:${col(q)}"><img src="${retrato(CHARACTERS[q.ch].id)}" alt="${nom(q)}"></i>`).join('') || (solo ? '' : '<em>Sin votos</em>')}<span class="n">${k.n}</span></div></div></article>`; };

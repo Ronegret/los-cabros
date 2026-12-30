@@ -77,9 +77,9 @@ async function duelo(ch, level) {
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level }); pid = r.pid; const q = await n.ask('start', 'bar'); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la arena nueva: tu cabro, los rivales y a pelear
-async function arena(ch, rivales, level) {
+async function arena(ch, rivales, level, esc = 'azotea') {
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'bronca'); await n.ask('char', ch); pid = r.pid;
-  for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); const q = await n.ask('start', 'azotea'); if (q?.error) ui.note(q.error);
+  for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la aventura nueva
 async function etapa(ch, con, cual = 'barrio', dif = 'normal') {
