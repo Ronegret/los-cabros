@@ -6,6 +6,7 @@ import { buildArt, buildWorld, PAL } from './art.js';
 import { S, tex } from './pen.js';
 import { Rig } from './rig.js';
 import { PoseRig, hasPoses } from './poserig.js';
+import { Actor, hasAnim } from './actor.js';
 import { preload, preloadBg, has } from './assets.js';
 import { EnemyView } from './views.js';
 import { sfx, play } from './audio.js';
@@ -16,7 +17,7 @@ import { ESTILO } from './cabros/index.js';
 
 const Phaser = window.Phaser, lerp = (a, b, t) => a + (b - a) * t;
 const hex = c => parseInt(c.slice(1), 16);
-const makeRig = (scene, id, k = 1) => (hasPoses(id) && scene.textures.exists(`pose_${id}_win`) ? new PoseRig(scene, id, k) : new Rig(scene, id, k));
+const makeRig = (scene, id, k = 1) => (hasAnim(scene, id) ? new Actor(scene, id, k) : hasPoses(id) && scene.textures.exists(`pose_${id}_win`) ? new PoseRig(scene, id, k) : new Rig(scene, id, k));
 const RESTOS = new Set(['cubito', 'maletin', 'cartel', 'tostada', 'tomate', 'palta', 'botella', 'dentadura', 'brava', 'barril', 'molotov']), DERECHO = new Set(['nota', 'llama', 'gato']); // DERECHO: proyectiles que no dan vueltas
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -202,7 +203,7 @@ export class GameScene extends Phaser.Scene {
       case 'beam': sfx('beam'); this.shake(12); break;
       case 'flash': snd('flash', e.x); this.flashImg('x_luz', e.x + e.f * 90, e.y, 1, 4, 380, { add: true }); break;
       case 'bell': snd('bell', e.x); break; case 'ding': snd('ding', e.x); break; case 'coo': break;
-      case 'say': this.say(`p${e.p}`, e.s); break;
+      case 'say': this.say(`p${e.p}`, e.s); if (e.b) this.pv.get(e.p)?.rig.burla?.(); break;
       case 'esay': { const q = this.ev.get(e.e); if (q) this.say(`e${e.e}`, e.s, ENEMIES[q.k].h + 34); break; }
       case 'boss': this.bossId = e.e; this.ui.bossIntro(ENEMIES[e.k]); play('boss'); sfx('rage'); break;
       case 'rage': sfx('rage'); this.shake(14); this.say(`e${e.e}`, { promesas: '¡ELECCIONES ANTICIPADAS!', gordzilla: '¡¡GRAAAAAZIAS!!', frigotron: '¡MODO DESCONGELACIÓN!' }[e.k], ENEMIES[e.k].h + 34); break;
@@ -226,11 +227,11 @@ export class GameScene extends Phaser.Scene {
   }
   // Quien entra con la partida empezada: se cargan sus dibujos y se rehace su muñeco
   lateArt(id, pid) {
-    if (!hasPoses(id) || this.textures.exists(`pose_${id}_win`)) return; preload(this, [id]);
+    if (!hasPoses(id) || this.textures.exists(`pose_${id}_win`) || hasAnim(this, id)) return; preload(this, [id]);
     this.load.once('complete', () => { const v = this.pv.get(pid); if (v) { v.kill(); this.pv.delete(pid); } }); if (!this.load.isLoading()) this.load.start();
   }
   bossDown(x, y) { play(null); sfx('boom'); this.shake(22); this.cameras.main.flash(260, 255, 246, 224); for (let i = 1; i < 7; i++) this.time.delayedCall(i * 170, () => { const a = x + (Math.random() - 0.5) * 180, b = y + (Math.random() - 0.5) * 160; this.flashImg('x_pum', a, b, 0.2, 1.6, 340, { rot: Math.random() * 6 }); this.burst('fuego', a, b, 10); sfx('boom'); this.shake(12); }); this.time.delayedCall(1300, () => sfx('win')); this.ui.toast('¡Jefe derrotado!', 'Esta ronda la paga él', '#ffc62e'); }
-  jumpFx(v, n) { if (!v) return; v.rig.sq = -0.2; if (n >= 2) { v.rig.salto?.(); ESTILO[CHARACTERS[v.ch].id].impulso(this, v, n, hex(this.colOf(v.id))); } else this.puff(v.x, v.y, 3); }
+  jumpFx(v, n) { if (!v) return; v.rig.sq = -0.2; if (n >= 2) { v.rig.salto?.(n); ESTILO[CHARACTERS[v.ch].id].impulso(this, v, n, hex(this.colOf(v.id))); } else this.puff(v.x, v.y, 3); }
   fireFx(v, w, up) {
     if (!v) return; v.rig.attack(w, up);
     if (w <= 1) { sfx('swing'); if (w === 1) { const f = v.face, i = this.add.image(v.x + f * 32, v.y - (up ? 86 : 46), 'x_arco').setDepth(30).setScale(0.5 * f, 0.5).setAlpha(0.95).setRotation(up ? -1.1 * f : -0.35 * f); this.tweens.add({ targets: i, rotation: i.rotation + 0.7 * f, alpha: 0, scaleX: 0.68 * f, scaleY: 0.68, duration: 190, onComplete: () => i.destroy() }); } }
@@ -338,12 +339,13 @@ export class GameScene extends Phaser.Scene {
   }
   // Gesto de cómic sobre la cabeza; si hay dibujo de la cara con esa expresión, sale la cara
   gesto(v, k, s = 0.8) {
-    const id = CHARACTERS[v.ch].id; v.gT = Math.max(v.gk === k ? v.gT : 0, s); if (v.gk === k) return; v.gst?.destroy(); v.gk = k;
+    const id = CHARACTERS[v.ch].id; if (v.rig.expresa && k !== 'mareo') { if (v.gk2 !== k || this.now > (v.gkT || 0)) { v.gk2 = k; v.gkT = this.now + s; this.ui.gesto?.(v.id, k); } return; } // ya lo lleva en la cara
+    v.gT = Math.max(v.gk === k ? v.gT : 0, s); if (v.gk === k) return; v.gst?.destroy(); v.gk = k;
     const cara = `pose_${id}_${k}`, hay = this.textures.exists(cara); v.gst = this.add.image(v.x, v.y - 102, hay ? cara : `x_g_${k}`).setDepth(47); v.gst.cara = hay; v.gst.k = hay ? 58 / 768 : 0.5; this.ui.gesto?.(v.id, k);
   }
   // Copia del muñeco que se queda atrás y se desvanece
   estela(v, col, a = 0.35, ms = 230) {
-    const q = v.rig.im; if (calm || !q) return; const f = v.rig.box, i = this.add.image(f.x + q.x * f.scaleX, f.y + q.y * f.scaleY, q.texture.key).setOrigin(q.originX, q.originY).setScale(q.scaleX * f.scaleX, q.scaleY * f.scaleY).setRotation(q.rotation * Math.sign(f.scaleX || 1)).setTintFill(col).setAlpha(a).setDepth(18);
+    const q = v.rig.im; if (calm || !q) return; const f = v.rig.box, i = this.add.image(f.x + q.x * f.scaleX, f.y + q.y * f.scaleY, q.texture.key, q.frame.name).setOrigin(q.originX, q.originY).setScale(q.scaleX * f.scaleX, q.scaleY * f.scaleY).setRotation(q.rotation * Math.sign(f.scaleX || 1)).setTintFill(col).setAlpha(a).setDepth(18);
     this.tweens.add({ targets: i, alpha: 0, duration: ms, onComplete: () => i.destroy() }); return i;
   }
   // Anillo que crece o se cierra; chato < 1 lo tumba en el suelo

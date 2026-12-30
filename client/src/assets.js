@@ -1,5 +1,6 @@
 // Recursos opcionales (fondos, música, efectos y poses). El juego funciona sin ellos: lo que exista sustituye a lo dibujado por código.
 import { CHARACTERS } from '../../shared/config.js';
+import { ANIM } from './anim/index.js';
 export const assets = { files: new Set(), base: 'assets/', url: f => (window.__ARCHIVOS__?.[f]) || assets.base + f };
 export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt', 'win'];
 // Dibujos que mejoran el movimiento si existen; sin ellos se usan los de arriba
@@ -16,6 +17,7 @@ export function preload(scene, ids = [], boss, poses = POSES) {
   if (window.__ARCHIVOS__) scene.load.imageLoadType = 'HTMLImageElement';
   for (const c of CHARACTERS) {
     if (!scene.textures.exists(`cara_${c.id}`)) scene.load.image(`cara_${c.id}`, img(`img/cara-${c.id}.webp`));
+    if (ids.includes(c.id) && poses === POSES && ANIM[c.id] && has(`characters/${c.id}/anim.webp`)) { add(scene, `anim_${c.id}`, `characters/${c.id}/anim.webp`); continue; }
     if (ids.includes(c.id) && POSES.every(p => has(`characters/${c.id}/${p}.webp`))) for (const p of poses) add(scene, `pose_${c.id}_${p}`, `characters/${c.id}/${p}.webp`);
     if (ids.includes(c.id) && poses === POSES) for (const p of [...EXTRA, ...GESTOS]) if (has(`characters/${c.id}/${p}.webp`)) add(scene, `pose_${c.id}_${p}`, `characters/${c.id}/${p}.webp`);
   }

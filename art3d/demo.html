@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Rodrigo en movimiento</title>
+<meta name="claude:search" content="Banco de pruebas de animación de un personaje de videojuego: un luchador calvo y barbudo en 3D que corre, salta, vuela, pega con un barril y se burla. Se maneja con teclado o con botones táctiles, y cada movimiento se puede ver por separado y a cámara lenta. Fondo oscuro con luz dorada.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Semi+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#1c0f0c;color:#fff3dc;font:500 17px/1.5 'Barlow Semi Condensed',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 clamp(32px,6vw,52px)/1.05 Anton,Impact,sans-serif;margin:0;text-align:center}
+h2{font-size:32px}
+header{padding:18px 16px 14px;text-align:center}header p{margin:6px auto 0;max-width:60ch}
+#esc{position:relative;height:min(62vh,560px);background:#2b1510 url(fondo.jpg) center 70%/cover;overflow:hidden;touch-action:none}
+#esc canvas{position:absolute;inset:0;width:100%;height:100%}
+#nom{position:absolute;left:0;right:0;top:12px;text-align:center;font:400 28px/1 Anton,Impact,sans-serif;color:#ffc62e;text-shadow:0 3px 0 #1c0f0c,0 0 12px #1c0f0c;pointer-events:none}
+button{font:700 17px/1.1 'Barlow Semi Condensed',system-ui,sans-serif;color:#fff3dc;background:#4a2117;border:0;border-radius:10px;min-height:46px;padding:8px 14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid #fff3dc;outline-offset:2px}button[aria-pressed=true],button.on{background:#ffc62e;color:#1c0f0c}
+#mando{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;background:#7a2416}
+#mando div{display:flex;flex-wrap:wrap;gap:8px}#mando div+div{justify-content:flex-end}#mando button{background:#1c0f0c;min-width:52px}#mando button.on{background:#ffc62e}
+section{max-width:1240px;margin:auto;padding:30px 16px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:16px}
+#lento{display:block;margin:14px auto 0}
+.caras{background:#7a2416}#caras{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}
+figure{margin:0;text-align:center;font-weight:700}figure i{display:block;aspect-ratio:1;background:url(caras.webp) 0 0/800% 100%}
+@media(max-width:600px){#mando{padding:10px 8px;gap:6px}#mando div{gap:5px;flex-wrap:nowrap}#mando button{min-width:44px;font-size:15px}#lista{grid-template-columns:repeat(3,minmax(0,1fr))}#lista button{font-size:15px;padding:6px 4px}#caras{grid-template-columns:repeat(4,minmax(0,1fr))}#esc{height:52vh}#mando button{padding:8px 9px}}
+</style></head><body>
+<header><h1>Rodrigo en movimiento</h1><p>Muévelo tú, o toca un movimiento de la lista para verlo repetido. Teclado: A y D corren, espacio salta, J pega, L carga y T se burla.</p></header>
+<div id="esc"><canvas id="cv"></canvas><div id="nom" aria-live="polite">Cargando…</div></div>
+<div id="mando"><div><button data-k="izq" aria-label="Correr a la izquierda">◀</button><button data-k="der" aria-label="Correr a la derecha">▶</button></div><div><button data-k="salto">Saltar</button><button data-k="pega">Pegar</button><button data-k="carga">Cargar</button><button data-k="burla">Burla</button></div></div>
+<section><h2>Movimiento a movimiento</h2><div id="lista"></div><button id="lento" aria-pressed="false">Cámara lenta</button></section>
+<div class="caras"><section><h2>Sus caras</h2><div id="caras"></div></section></div>
+<script type="module">
+import A from './rodrigo.js';
+const $ = s => document.querySelector(s), cv = $('#cv'), g = cv.getContext('2d'), im = new Image(), C = A.clips;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NOMBRE = { reposo: 'En guardia', corre: 'Correr', frena: 'Frenar', salto: 'Saltar', doble: 'Doble salto', impulso: 'Impulso', vuelo: 'Volar', aterriza: 'Aterrizar', puno: 'Puñetazo', golpe: 'Barrilazo', golpeup: 'Barrilazo arriba', carga: 'Cargar poder', suelta: 'Soltar poder', embiste: 'Esquivar', bloqueo: 'Bloquear', dano: 'Recibir golpe', victoria: 'Victoria', burla: 'Burla' };
+const CARAS = ['decidido', 'furia', 'grito', 'susto', 'dolor', 'risa', 'burla', 'mareo'], CARA = ['Decidido', 'Furia', 'Grito', 'Susto', 'Dolor', 'Risa', 'Burla', 'Mareo'];
+$('#lista').innerHTML = Object.keys(NOMBRE).map(k => `<button data-c="${k}" aria-pressed="false">${NOMBRE[k]}</button>`).join('');
+$('#caras').innerHTML = CARAS.map((c, i) => `<figure><i style="background-position-x:${i * 100 / 7}%"></i>${CARA[i]}</figure>`).join('');
+let W = 0, H = 0, z = 1, mira = null, lento = 1, tm = 0, humo = [], ant = 0;
+const p = { x: 0, y: 0, vx: 0, vy: 0, f: 1, n: 0, suelo: true, ph: 0, acc: null, ta: 0, aire: null, tv: 0, cae: 9, q: 0 }, on = {};
+const mide = () => { const d = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; z = d; };
+const tam = new ResizeObserver(mide); tam.observe(cv);
+const clip = (c, t) => { p.c = c; p.q = t / C[c].d; };
+const haz = c => { p.acc = c; p.ta = 0; };
+const suelta = () => { if (mira) { mira = null; marca(); } };
+const marca = () => document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === mira));
+const polvo = (n, x = p.x, k = 1) => { for (let i = 0; i < n; i++) humo.push({ x: x + (Math.random() - .5) * 26, y: p.y, vx: (Math.random() - .5) * 90 - p.vx * .12, vy: -Math.random() * 50 * k, t: 0, r: 6 + Math.random() * 9 }); };
+const empieza = k => {
+  suelta(); on[k] = true;
+  if (k === 'salto') { if (p.suelo) { p.vy = -760; p.suelo = false; p.n = 1; p.aire = null; polvo(5); } else if (p.n < 4) { p.n++; p.vy = -560; p.aire = p.n === 2 ? 'doble' : 'impulso'; p.tv = 0; if (p.n > 2) p.vx = p.f * 520; polvo(6); } p.acc = null; }
+  if (k === 'pega' && p.acc !== 'golpe' && p.acc !== 'puno') { p.par = !p.par; haz(p.par ? 'golpe' : 'puno'); }
+  if (k === 'carga') haz('carga'); if (k === 'burla' && p.suelo) haz('burla');
+};
+const acaba = k => { on[k] = false; if (k === 'carga' && p.acc === 'carga') { haz('suelta'); polvo(8); } };
+function paso(dt) {
+  p.ta += dt; p.tv += dt; p.cae += dt; tm += dt; const dir = (on.der ? 1 : 0) - (on.izq ? 1 : 0), fijo = p.suelo && ['carga', 'suelta', 'golpe', 'puno'].includes(p.acc);
+  if (dir && !fijo) p.f = dir; if (dir && p.acc === 'burla') p.acc = null;
+  const meta = fijo ? 0 : dir * 310; p.vx += Math.max(-1, Math.min(1, (meta - p.vx) / 40)) * (p.suelo ? 2400 : 900) * dt; if (!dir && Math.abs(p.vx) < 30 && p.suelo) p.vx = 0;
+  const vuela = !p.suelo && on.salto && p.vy > 0 && p.n > 1; p.vy = p.suelo ? 0 : Math.min(vuela ? 110 : 900, p.vy + 1900 * dt); p.x += p.vx * dt; p.y += p.vy * dt;
+  if (p.y >= 0 && !p.suelo) { p.y = 0; p.suelo = true; p.cae = 0; p.n = 0; p.aire = null; polvo(7); }
+  const lim = W / 2 / K() - 30; if (p.x > lim) p.x = -lim; if (p.x < -lim) p.x = lim;
+  if (p.acc && p.acc !== 'carga' && p.ta >= C[p.acc].d) p.acc = null;
+  const v = Math.abs(p.vx), a0 = p.ph; if (p.suelo) p.ph += v * dt / (A.paso * 100 / A.alto); if (p.suelo && v > 200 && Math.floor(p.ph * 2) !== Math.floor(a0 * 2)) polvo(2, p.x - p.f * 8);
+  if (p.acc) clip(p.acc, p.ta); else if (!p.suelo) { if (p.aire && p.tv < C[p.aire].d * (p.aire === 'impulso' ? 1.6 : 1)) clip(p.aire, p.tv); else if (vuela) clip('vuelo', tm); else { p.c = 'salto'; p.q = .5 + p.vy / 1300; } }
+  else if (v > 26) { if (p.vx * p.f < -60) clip('frena', 0); else { p.c = 'corre'; p.q = p.ph; } } else if (p.cae < C.aterriza.d) clip('aterriza', p.cae); else clip('reposo', tm);
+}
+const K = () => Math.min(H / 190, 2.6, W / 170); // tamaño en pantalla: 100 unidades de alto
+function pinta() {
+  const k = K(), sy = H * .86; g.setTransform(z, 0, 0, z, 0, 0); g.clearRect(0, 0, W, H); g.translate(W / 2, sy); g.scale(k, k);
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(p.x, 1, 27 * Math.max(.4, 1 + p.y / 300), 5, 0, 0, 7); g.fill();
+  for (const h of humo) { g.fillStyle = `rgba(232,205,170,${.4 * (1 - h.t / .5)})`; g.beginPath(); g.arc(h.x, h.y - 4, h.r * (.5 + h.t * 1.6), 0, 7); g.fill(); }
+  const { f, l } = C[p.c], n = f.length, i = l ? Math.floor(((p.q % 1) + 1) % 1 * n) : Math.min(n - 1, Math.max(0, Math.floor(p.q * n))), a = f[i], s = 100 / A.alto;
+  g.translate(p.x, p.y); g.scale(p.f * s, s); g.imageSmoothingQuality = 'high'; g.drawImage(im, a[0], a[1], a[2], a[3], -a[4], -a[5], a[2], a[3]);
+  const t = NOMBRE[p.c]; if (t !== ant) { ant = t; $('#nom').textContent = t; }
+}
+let ult = 0;
+function bucle(ms) {
+  const dt = Math.min(.05, (ms - ult) / 1000) * lento; ult = ms;
+  if (mira) { tm += dt; const c = C[mira], d = c.l ? c.d : c.d + .45; p.x = p.y = 0; p.f = 1; clip(mira, c.l ? tm : Math.min(tm % d, c.d - .001)); if (['salto', 'doble', 'impulso', 'vuelo'].includes(mira)) p.y = -45; } else paso(dt);
+  for (const h of humo) { h.t += dt; h.x += h.vx * dt; h.y += h.vy * dt; } humo = humo.filter(h => h.t < .5); pinta(); requestAnimationFrame(bucle);
+}
+document.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('on'); empieza(k); }); for (const v of ['pointerup', 'pointercancel']) b.addEventListener(v, () => { b.classList.remove('on'); acaba(k); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
+const TEC = { KeyA: 'izq', ArrowLeft: 'izq', KeyD: 'der', ArrowRight: 'der', Space: 'salto', KeyW: 'salto', ArrowUp: 'salto', KeyJ: 'pega', KeyL: 'carga', KeyT: 'burla' };
+addEventListener('keydown', e => { const k = TEC[e.code]; if (!k || e.ctrlKey || e.metaKey) return; e.preventDefault(); if (!e.repeat) empieza(k); });
+addEventListener('keyup', e => { const k = TEC[e.code]; if (k) acaba(k); }); addEventListener('blur', () => { for (const k in on) acaba(k); });
+$('#lista').addEventListener('click', e => { const c = e.target.dataset.c; if (!c) return; mira = mira === c ? null : c; tm = 0; Object.assign(p, { vx: 0, vy: 0, y: 0, suelo: true, acc: null }); marca(); if (innerWidth < 900) $('#esc').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }); });
+$('#lento').addEventListener('click', e => { lento = lento === 1 ? .25 : 1; e.target.setAttribute('aria-pressed', lento !== 1); });
+im.onload = () => { mide(); window.__p = p; requestAnimationFrame(t => { ult = t; bucle(t); }); }; im.onerror = () => { $('#nom').textContent = 'No se ha podido cargar el personaje. Recarga la página.'; }; im.src = 'anim.webp';
+</script></body></html>

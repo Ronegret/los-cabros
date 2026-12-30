@@ -30,7 +30,7 @@ Para jugar con amigos, crea una sala y comparte el enlace. En la misma wifi bast
 | K o Mayús | Esquivar |
 | W / S | Apuntar arriba / bajar de plataformas (en duelo, bloquear) |
 | Q E | Cambiar de arma |
-| T | Soltar una frase |
+| T | Burla: animación y frase (también en el botón BURLA del móvil) |
 
 En el móvil salen los mandos en pantalla.
 

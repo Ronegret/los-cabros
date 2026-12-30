@@ -105,7 +105,7 @@ export class Room {
         if (this.ticks - (m.said ?? -999) < 90) return;
         m.said = this.ticks;
         const l = CHARACTERS[m.ch].lines, s = l[Math.floor(Math.random() * l.length)];
-        if (this.sim) this.sim.ev('say', { p: m.pid, s }); else this.broadcast('frase', { pid: m.pid, s });
+        if (this.sim) this.sim.ev('say', { p: m.pid, s, b: 1 }); else this.broadcast('frase', { pid: m.pid, s });
         return;
       }
       case 'start': {

@@ -15,7 +15,7 @@ export class UI {
       <button class="tb" data-btn="SPEC" style="right:calc(94px + var(--sa-r));bottom:calc(106px + var(--sa-b));background:#ffce3de6">ESPECIAL</button>
       <button class="tb" data-btn="DASH" style="right:calc(16px + var(--sa-r));bottom:calc(112px + var(--sa-b))">ESQUIVA</button>
       <button class="tb p" id="t-arma" style="right:calc(172px + var(--sa-r));bottom:calc(104px + var(--sa-b))">ARMA</button>
-      <button class="tb p" id="t-frase" style="right:calc(200px + var(--sa-r));bottom:calc(30px + var(--sa-b))">FRASE</button></div>
+      <button class="tb p" id="t-frase" style="right:calc(200px + var(--sa-r));bottom:calc(30px + var(--sa-b))">BURLA</button></div>
       <div class="pantalla"></div><div class="encima"></div>`;
     this.q = s => root.querySelector(s); this.hudEl = this.q('.hud'); this.scr = this.q('.pantalla'); this.top = this.q('.encima'); this.touch = this.q('.tactil');
     setupInput(root); input.onPause = () => (this.paused ? this.resume() : this.pause());
@@ -97,7 +97,7 @@ export class UI {
   // ---------- Capas ----------
   layer(html, fn) { this.top.innerHTML = html ? `<div class="capa"><div class="panel" role="dialog" aria-modal="true">${html}</div></div>` : ''; if (fn) this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => fn(b.dataset.k))); }
   pause() {
-    if (this.view !== 'game') return; this.paused = true; this.act('pausa', true); const host = this.r.host === this.pid, k = [['A D', 'Moverse'], ['Espacio', 'Saltar. En el aire: doble salto y luego impulsos para volar; mantén para planear'], ['J o clic', 'Golpear o disparar'], ['L', `Especial. Mantén para cargarlo y suéltalo. ${this.mode === 'aventura' ? 'Gasta Ki' : 'Con el Ki lleno, W + L lanza el súper'}`], ['K o Mayús', 'Esquivar'], ['W', 'Apuntar arriba'], ['S', this.mode === 'duelo' ? 'Bloquear' : 'Bajar de plataformas'], ['Q E', 'Cambiar de arma'], ['T', 'Soltar una frase']];
+    if (this.view !== 'game') return; this.paused = true; this.act('pausa', true); const host = this.r.host === this.pid, k = [['A D', 'Moverse'], ['Espacio', 'Saltar. En el aire: doble salto y luego impulsos para volar; mantén para planear'], ['J o clic', 'Golpear o disparar'], ['L', `Especial. Mantén para cargarlo y suéltalo. ${this.mode === 'aventura' ? 'Gasta Ki' : 'Con el Ki lleno, W + L lanza el súper'}`], ['K o Mayús', 'Esquivar'], ['W', 'Apuntar arriba'], ['S', this.mode === 'duelo' ? 'Bloquear' : 'Bajar de plataformas'], ['Q E', 'Cambiar de arma'], ['T', 'Burlarte']];
     this.layer(`<h2 class="cx">Pausa</h2>${matchMedia('(pointer:coarse)').matches ? `<p>Palanca para moverte; hacia arriba apunta y hacia abajo ${this.mode === 'duelo' ? 'bloquea' : 'baja de plataformas'}.${this.mode === 'aventura' ? '' : ' Con el Ki lleno, palanca arriba y ESPECIAL lanza el súper.'} Mantén ESPECIAL para cargar tu poder. Tras el doble salto, sigue tocando SALTO para volar.</p>` : `<div class="teclas">${k.map(([a, b]) => `<kbd>${a}</kbd><span>${b}</span>`).join('')}</div>`}<div class="acc"><button class="btn pri" data-k="seguir">Seguir jugando</button><button class="btn" data-k="son">Sonido: ${sound.on ? 'sí' : 'no'}</button>${host ? '<button class="btn" data-k="sala">Volver a la sala</button>' : ''}<button class="btn" data-k="salir">Salir</button></div>`, a => { if (a === 'son') { toggleSound(); this.pause(); } else { this.resume(); if (a !== 'seguir') this.act(a === 'sala' ? 'lobby' : 'salir'); } });
   }
   resume() { this.paused = false; this.layer(); this.act('pausa', false); }
