@@ -16,5 +16,6 @@ def VINETA(d, cara, cosa):  # colores de su lámina
     H, a, r, w = cara.shape, d['alb'], d['rep'], d['zon']; z = r[..., 2]; l = cv2.medianBlur((a.max(-1) * 255).astype('u1'), 5) / 255.; m = cv2.GaussianBlur(a, (0, 0), 1.5); cal = m[..., 0] - m[..., 2]
     cab, bra, pie = w[..., 0] > .5, w[..., 1] > .5, w[..., 2] > .5; piel = (cal > .16) & (m[..., 0] > .34); k = np.full(H, 1)  # 1 camiseta
     k[bra & (piel | (z < 1.80))] = 2; k[pie & ~bra] = 3; k[(z < .235) & pie] = 4; k[cab] = 2; k[cab & ~((cal > .2) & (l > .52))] = 5; k[cosa] = 6; k[cara] = 2
-    P = np.array([[1, 1, 1], hexa('3d4046'), hexa('d9a07a'), hexa('b9a27c'), hexa('f1efe9'), hexa('3a2a22'), [1, 1, 1]], 'f4'); S = np.array([[1, 1, 1], [.66, .66, .72], [.80, .68, .64], [.76, .72, .70], [.80, .82, .88], [.62, .6, .6], [.62, .6, .66]], 'f4')
-    c = P[k]; tat = (k == 2) & bra & (z > 1.36) & (l < .52); c = np.where(tat[..., None], c * hexa('8f8480'), c); c = np.where((cosa | cara)[..., None], a, c); return c, S[k], k
+    par = [('ffffff', 'ffffff'), ('4a4540', '2e221c'), ('edb78f', 'c28d71'), ('bba587', '927b65'), ('f8f4ea', 'c7c4c2'), ('554338', '3f2b21'), ('ffffff', 'a89a9a')]  # luz y sombra de cada zona, medidas en la lámina
+    P = np.array([hexa(a) for a, _ in par], 'f4'); S = np.array([hexa(b) / hexa(a) for a, b in par], 'f4')
+    c = P[k]; tat = (k == 2) & bra & (z > 1.36) & (l < cv2.blur(l.astype('f4'), (41, 41)) - .005) & (l < .6); c = np.where(tat[..., None], c * hexa('8a8788'), c); c = np.where((cosa | cara)[..., None], a, c); return c, S[k], k

@@ -3,7 +3,7 @@ Blender solo da datos por píxel (color de la textura, normal, profundidad, posi
 from skimage.morphology import skeletonize
 import os, tempfile, cv2, numpy as np, bpy, OpenEXR
 from estudio2 import Estudio2, V, norm
-LUZ = V(.42, -.62, .66); LUZ = LUZ / norm(LUZ); hexa = lambda h: np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], 'f4') / 255
+LUZ = V(-.52, -.58, .68); LUZ = LUZ / norm(LUZ); hexa = lambda h: np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], 'f4') / 255
 class Comic(Estudio2):
     HONDO = .035
     def __init__(s, id_, npz, tex, tam=840):
@@ -43,6 +43,6 @@ class Comic(Estudio2):
         def limpia(m, a): q, l, st, _ = cv2.connectedComponentsWithStats(m.astype('u1'), connectivity=8); return (st[:, 4] >= a)[l] & (l > 0)
         g = s.tam / 420; e = lambda t: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (t | 1, t | 1)); tin = lambda m, t: cv2.dilate(m.astype('u1'), e(int(t)))
         T = tin(limpia(L1, 14), 5 * g / 2 + 2) | tin(limpia(L2, 24), 2 * g) | tin(limpia(L3, 34), 1.6 * g); T = cv2.GaussianBlur(T.astype('f4'), (0, 0), 1.4); T = np.clip((T - .5) * 2.4 + .5, 0, 1); s.partes = (L1, L2, L3)
-        neg = V(.07, .06, .075); a = np.maximum(A.astype('f4'), T); c = np.where(A[..., None], c, neg); c = c * (1 - T[..., None]) + neg * T[..., None]
+        neg = V(.141, .059, .031) * .8; a = np.maximum(A.astype('f4'), T); c = np.where(A[..., None], c, neg); c = c * (1 - T[..., None]) + neg * T[..., None]
         o = cv2.resize(np.dstack([c * a[..., None], a]).astype('f4'), (s.tam, s.tam), interpolation=cv2.INTER_AREA); o[..., :3] /= o[..., 3:].clip(1e-3); cv2.imwrite(f, (o[..., [2, 1, 0, 3]].clip(0, 1) * 255 + .5).astype('u1'))
     def pixel(s, p): x, y = super().pixel(p); return x / 2, y / 2
