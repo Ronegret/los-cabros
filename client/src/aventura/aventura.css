@@ -28,3 +28,4 @@
 .eligeetapa .et-ops { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; } .eligeetapa .nivel { flex-wrap: wrap; justify-content: center; }
 @media (max-height: 480px) { .eligeetapa h1 img { height: 15vh; } .eligeetapa .dos img { height: 27vh; } .eligeetapa .btn { padding: 4px 12px; font-size: 15px; min-height: 40px; } }
 .cartel .dureza { position: relative; z-index: 2; margin-top: 6px; }
+.m-etapas { --m: #7a3fc4; --r: #5c2a9c; --mt: var(--papel); }
