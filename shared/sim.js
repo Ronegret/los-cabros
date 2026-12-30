@@ -1,4 +1,4 @@
-import { BTN, DT, TICK, T, PHYS, KI_MAX, ITEMS, ENEMIES, RULES, WEAPONS, CHARACTERS, CHAPAS_PER_SEED } from './config.js';
+import { BTN, DT, TICK, T, PHYS, KI_MAX, ITEMS, ENEMIES, RULES, WEAPONS, CHARACTERS, CHAPAS_PER_SEED, GESTO } from './config.js';
 import { LEVELS, levelIndex } from './levels.js';
 import { stepPlayer, newPlayer, moveBody, MOVE_KEYS } from './physics.js';
 import { stepBoss } from './bosses.js';
@@ -10,7 +10,7 @@ const r1 = v => Math.round(v * 10) / 10;
 // La furgoneta es mucho más baja que el robot
 const VAN = { ...ENEMIES.frigotron, w: 150, h: 80 };
 const dim = e => (e.s === 'furgo' ? VAN : ENEMIES[e.k]);
-export const newStats = () => ({ kills: 0, dmg: 0, friend: 0, drinks: 0, water: 0, deaths: 0, chapas: 0, burgers: 0 });
+export const newStats = () => ({ kills: 0, dmg: 0, friend: 0, drinks: 0, water: 0, deaths: 0, chapas: 0, burgers: 0, paga: 0 });
 
 // Simulación autoritativa de un nivel. No sabe nada de red ni de pantallas: entra gente con entradas, salen instantáneas.
 export class Sim {
@@ -66,7 +66,7 @@ export class Sim {
       const [seq, btn, w] = it;
       if (!Number.isInteger(seq) || !Number.isInteger(btn) || !Number.isInteger(w)) continue;
       const last = p.queue.length ? p.queue[p.queue.length - 1][0] : p.ack;
-      if (seq > last && p.queue.length < 60) p.queue.push([seq, btn & 255, w]);
+      if (seq > last && p.queue.length < 60) p.queue.push([seq, btn & 511, w]);
     }
   }
 
@@ -84,12 +84,72 @@ export class Sim {
   }
   drop(k, x, y) { this.drops.push({ id: this.nextId++, k, x, y: y - 16, vx: this.rand(-90, 90), vy: -380, life: 14 }); }
 
+  // ---------- Pelea: lo que comparten la arena y el duelo ----------
+  pel(p) { return this.pvp ? CABROS[CHARACTERS[p.ch].id].pelea : undefined; }
+  vivo(p) { return this.players.get(p.id) === p && p.st === 0; }
+  cab(p, k, o) { this.ev('cabro', { p: p.id, k, x: Math.round(p.x), y: Math.round(p.y), f: p.face, ...o }); }
+  // Deja a cero todo lo que no debe pasar de una vida o de una ronda a la siguiente
+  limpia(p) {
+    const P = this.pel(p);
+    Object.assign(p, { anc: 0, act: 0, rev: 0, vm: 1, vt: 0, res: 0, tn: P?.trago ? P.trago.n || 1 : 0, tr: 0, arm: 0, flojo: 0, noAt: 0, mach: 0, paso: 0, pasoT: -99, z: {} });
+    this.shots = this.shots.filter(s => s.own !== p.id || !s.suyo);
+  }
+  // Golpes con trato especial: { multi } forma parte de una ráfaga, { agarre } no se puede bloquear
+  con(op, fn) { const a = this.op; this.op = op; const r = fn(); this.op = a; return r; }
+  pega(p, q, dmg, kx, ky, op) { this.con(op || this.op, () => this.strike(p, q, dmg, kx, ky)); }
+  // Paso previo a cualquier golpe entre jugadores. g: { dmg, kx, ky }. Devuelve false si no llega a dar.
+  antes(p, q, g) {
+    if (p.flojo > 0) g.dmg *= 0.8;
+    this.pel(p)?.pega?.(this, p, q, g);
+    return this.pel(q)?.recibe?.(this, q, p, g) !== false;
+  }
+  cubre(p, q) { return q.blk && q.gr && q.stun <= 0 && q.face === -(Math.sign(q.x - p.x) || p.face); }
+  // Aturdir: con tope y sin encadenar
+  aturde(p, q, s, k) {
+    if (q.st !== 0 || q.inv > 0.1 || q.dash > 0 || q.arm > 0 || this.tick < (q.noAt || 0)) return false;
+    if (this.cubre(p, q)) { this.ev('block', { p: q.id, x: Math.round(q.x), y: Math.round(q.y - 46) }); return false; }
+    s = Math.min(GESTO.aturde, s);
+    Object.assign(q, { stun: Math.max(q.stun, s), vx: 0, chg: 0, rush: 0, noAt: this.tick + Math.round((s + GESTO.inmune) * TICK) });
+    this.ev('aturde', { p: q.id, k, s }); return true;
+  }
+  ritmo(p, vm, vt) { p.vm = vm; p.vt = vt; } // más rápido o más lento durante un rato
+  clava(p, s) { p.anc = Math.max(p.anc, s); p.act = 3; p.vx = 0; p.chg = 0; }
+  delante(p, d, alto = 70) {
+    let best = null, b = d;
+    for (const q of this.foes(p)) { const x = (q.x - p.x) * p.face; if (x > -20 && x < b && Math.abs(q.y - p.y) < alto && q.inv <= 0.1 && q.dash <= 0) { b = x; best = q; } }
+    return best;
+  }
+  // Agarre: el rival va donde diga pon(t de 0 a 1) hasta que acaba o le pegan a quien agarra
+  agarra(p, q, s, pon, fin) {
+    let t = 0; this.clava(p, s); q.chg = q.rush = q.slam = 0; q.noAt = this.tick + Math.round((s + GESTO.inmune) * TICK);
+    const va = () => {
+      if (!this.vivo(p) || !this.vivo(q) || p.stun > 0) { q.stun = Math.min(q.stun, 0.2); p.anc = 0; return; }
+      t += DT; q.stun = 0.15; q.vx = q.vy = 0; p.anc = Math.max(p.anc, DT * 2); p.act = 3;
+      if (t >= s) { p.anc = 0; fin?.(); return; }
+      const r = pon(t / s, t); if (r) { q.x = r[0]; q.y = Math.min(r[1], this.suelo(r[0], p.y) ?? r[1]); }
+      this.after(DT, va);
+    };
+    q.stun = 0.15; this.after(DT, va);
+  }
+  // Suelo firme bajo un punto, o null
+  suelo(x, y) { let s = null; for (const w of this.level.solids) if (!w.hazard && x > w.x && x < w.x + w.w && w.y >= y - 30 && (s === null || w.y < s)) s = w.y; return s; }
+  bebe(p) {
+    const T = this.pel(p)?.trago; if (!T) return;
+    p.tr = T.dura ?? GESTO.efecto; p.stats.drinks++; T.hace?.(this, p); this.ev('trago', { p: p.id, n: T.nombre });
+  }
+  tic(p) {
+    for (const k of ['arm', 'flojo']) p[k] = Math.max(0, (p[k] || 0) - DT);
+    if (p.tr > 0 && (p.tr = Math.max(0, p.tr - DT)) === 0) this.pel(p)?.trago?.acaba?.(this, p);
+    if (this.live !== false) this.pel(p)?.tic?.(this, p);
+  }
+
   // ---------- Bucle principal ----------
   step() {
     this.tick++;
     for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].at <= this.tick) this.later.splice(i, 1)[0].fn();
     const b = this.bounds();
     for (const p of this.players.values()) this.stepPlayer(p, b);
+    if (this.pvp) for (const p of this.players.values()) if (p.st === 0) this.tic(p);
     for (const e of this.enemies) this.stepEnemy(e);
     this.enemies = this.enemies.filter(e => !e.dead);
     for (const s of this.shots) this.stepShot(s);
@@ -115,10 +175,16 @@ export class Sim {
   }
 
   advance(p, btn, w, b) {
-    const out = stepPlayer(p, btn, w, this.weapons, this.level.solids, b, this.rules);
+    const P = this.pel(p);
+    if (p.chg > 0) { if ((btn & BTN.ATK) && !(p.pb & BTN.ATK)) p.mach = Math.min(8, (p.mach || 0) + 1); } else p.mach = 0;
+    const mach = p.mach, out = stepPlayer(p, btn, w, this.weapons, this.level.solids, b, this.rules);
     if (out.jump || out.dash || out.bounce) this.ev(out.dash ? 'dash' : out.bounce ? 'bounce' : 'jump', { p: p.id, x: r1(p.x), y: r1(p.y), n: out.jump });
     if (out.fire >= 0) this.fire(p, out.fire, btn);
-    if (out.spec) { p.fz = out.lv; this.ev('spec', { p: p.id, h: out.hyper ? 1 : 0, lv: Math.round(out.lv * 100) / 100, x: r1(p.x), y: r1(p.y) }); if (out.hyper) hyper(this, p, btn); else if (out.lv > 0) CABROS[CHARACTERS[p.ch].id].lanza(this, p, btn, out.lv); else special(this, p, btn); }
+    if (out.spec) { p.fz = out.lv; this.ev('spec', { p: p.id, h: out.hyper ? 1 : 0, lv: Math.round(out.lv * 100) / 100, x: r1(p.x), y: r1(p.y) }); if (P) { if (out.hyper) { p.inv = Math.max(p.inv, 0.35); P.super(this, p, btn); } else if (out.lv > 0) P.cargado(this, p, btn, out.lv, mach); else P.especial(this, p, btn); } else if (out.hyper) hyper(this, p, btn); else if (out.lv > 0) CABROS[CHARACTERS[p.ch].id].lanza(this, p, btn, out.lv); else special(this, p, btn); }
+    if (out.bebe) this.ev('bebe', { p: p.id });
+    if (out.trago) this.bebe(p);
+    if (out.mofa) this.ev('say', { p: p.id, b: 1, s: P?.frase || CHARACTERS[p.ch].lines[0] });
+    if (out.burla) { p.ki = Math.min(KI_MAX, p.ki + GESTO.kiBurla); this.ev('mofa', { p: p.id }); }
     if (out.slam) { const cab = CABROS[CHARACTERS[p.ch].id]; if (p.fz > 0 && cab.cae) cab.cae(this, p, p.fz); else slam(this, p); }
     if (p.rush > 0) rush(this, p);
     if (p.gr && !p.one && this.level.solids.some(s => s.k !== 'pinchos' && !s.one && p.y === s.y && p.x > s.x + 40 && p.x < s.x + s.w - 40)
@@ -194,7 +260,7 @@ export class Sim {
       for (const e of this.enemies) { const d = dim(e); if (inBox(e.x, e.y, d.w / 2, d.h)) this.hitEnemy(e, dmg, p, f * (w ? 420 : 220), w ? -260 : -120); }
 for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg, f * (w ? 420 : 220) * (c.push || 1), up ? -620 : w ? -280 : -140);
       // El bate devuelve los proyectiles
-      if (w === 1) for (const s of this.shots) if ((this.pvp ? s.own !== p.id : !s.own) && !s.ground && !s.beam && inBox(s.x, s.y, s.r + 10, s.r * 2 + 10)) {
+      if (w === 1) for (const s of this.shots) if ((this.pvp ? s.own !== p.id : !s.own) && !s.ground && !s.beam && !s.fijo && inBox(s.x, s.y, s.r + 10, s.r * 2 + 10)) {
         s.own = p.id; s.dmg *= 2.2; s.life = 3; s.homing = 0; s.wait = 0;
         s.vx = f * Math.max(620, Math.abs(s.vx) * 1.4); s.vy = up ? -520 : -120; this.ev('parry', { p: p.id, x: r1(s.x), y: r1(s.y) });
       }
@@ -377,6 +443,7 @@ for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg
       for (const p of this.alive()) if (p.x > s.x && p.x < s.x + s.w && p.y - 66 < s.y + s.r && p.y > s.y - s.r) this.hurt(p, s.dmg, Math.sign(p.x - s.ox) || 1);
       return;
     }
+    if (s.quieto) { s.tic?.(s); return; }
     if (s.zone) { // charco de fuego
       if (this.tick % 18 === 0) { const o = this.players.get(s.own); if (o) this.area(o, s.x, s.y - 14, s.r, s.dmg, 120, -160); }
       return;
@@ -386,6 +453,7 @@ for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg
       if (n) { const a = Math.atan2(n.p.y - 37 - s.y, n.p.x - s.x), v = Math.hypot(s.vx, s.vy), c = Math.atan2(s.vy, s.vx), q = Math.atan2(Math.sin(a - c), Math.cos(a - c)); const na = c + Math.max(-s.homing * DT, Math.min(s.homing * DT, q)); s.vx = Math.cos(na) * v; s.vy = Math.sin(na) * v; }
     }
     const owner = this.players.get(s.own);
+    s.tic?.(s); if (s.dead || s.quieto) return;
     if (s.boom && s.t > 0.42) {
       if (!owner) { s.dead = true; return; }
       if (!s.back) { s.back = true; s.hits = {}; }
@@ -399,8 +467,9 @@ for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg
       if (w.hazard || s.x < w.x || s.x > w.x + w.w || s.y + s.r * 0.6 < w.y || s.y > w.y + w.h) continue;
       if (w.one && (s.vy <= 0 || s.y - s.vy * DT > w.y)) continue;
       if (!s.own && w.one) continue; // lo que cae del cielo atraviesa plataformas
+      const top = s.y - s.vy * DT <= w.y + 2 || s.y - w.y < 16;
+      if (s.posa && top) { s.y = w.y; s.posa(s, w); if (s.dead || s.quieto) return; }
       if (s.roll || s.rebote) {
-        const top = s.y - s.vy * DT <= w.y + 2 || s.y - w.y < 16;
         if (s.rebote && s.rebote-- > 0) { if (top) { s.y = w.y - s.r * 0.6; s.vy = -Math.abs(s.vy) * 0.8 - 160; } else { s.vx *= -1; s.x += s.vx * DT * 2; } this.ev('bote', { x: r1(s.x), y: r1(s.y) }); continue; }
         if (s.roll && top) { s.y = w.y - s.r * 0.6; s.vy = 0; continue; }
       }
@@ -417,6 +486,7 @@ for (const q of this.foes(p)) if (inBox(q.x, q.y, 17, 74)) this.strike(p, q, dmg
         crash(); return;
       }
       if (owner) for (const q of this.foes(owner)) if (Math.abs(q.x - s.x) < 17 + s.r && s.y > q.y - 76 - s.r * 0.5 && s.y < q.y + s.r * 0.5) {
+        if (s.toca) { s.toca(q, s, owner); if (s.dead) return; continue; }
         if (s.pierce) { if (!s.hits['p' + q.id]) { s.hits['p' + q.id] = 1; this.strike(owner, q, s.dmg, Math.sign(s.vx) * 320, -240); } continue; }
         if (!s.splash) this.strike(owner, q, s.dmg, Math.sign(s.vx) * 340, -260);
         crash(); return;

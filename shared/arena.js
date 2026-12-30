@@ -14,6 +14,7 @@ export const ARENA = {
   gap: 0.09,                // respiro entre golpes: deja pasar los de las embestidas (uno cada 0,1 s)
   escape: 4,                // al quinto golpe seguido, medio segundo invulnerable para salir de la melé
   launch: 300, launchKi: 22, // a partir de esta velocidad se recupera el doble salto y un mínimo de Ki
+  kiGolpe: 3, kiRecibe: 0.1,
   back: 1, backInv: 2.2, backKi: 60, burger: 15, drunkHit: 1.25,
   dropMin: 3, dropMax: 5.5, dropCap: 5,
   ammo: [-1, -1, 4, 3, 6],
@@ -80,6 +81,7 @@ export class ArenaSim extends Sim {
     let slot = 0; while (used.has(slot)) slot++;
     const p = super.addPlayer(id, ch), s = this.level.spawns[slot % this.level.spawns.length];
     Object.assign(p, { slot, x: s.x, y: s.y - 2, face: s.x > this.level.width / 2 ? -1 : 1, pct: 0, lives: ARENA.lives, weps: [0, 1], ammo: [...ARENA.ammo], by: 0, byT: -1e9, combo: 0, out: 0 });
+    this.limpia(p);
     if (this.cd) p.stun = ARENA.countdown - this.time;
     else {
       // Entrar tarde no da ventaja: quien se fue conserva su marcador y quien llega nuevo iguala al que peor va
@@ -105,6 +107,7 @@ export class ArenaSim extends Sim {
     }
   }
   placeUp(p) {
+    this.limpia(p);
     const s = this.level.spawns[p.slot % this.level.spawns.length];
     Object.assign(p, { x: s.x, y: Math.min(s.y, F * T) - 9 * T, vx: 0, vy: 0, gr: 0, one: false, belt: 0, jmp: 1, stun: 0, dash: 0, dcd: 0, sd: 0, cd: 0, slam: 0, chg: 0, imp: 0, flt: 0, rush: 0, cut: 0, buf: 0, coy: 0, drop: 0, ki: ARENA.backKi, w: 1, by: 0, combo: 0, face: s.x > this.level.width / 2 ? -1 : 1 });
   }
@@ -124,8 +127,11 @@ export class ArenaSim extends Sim {
   // ---------- Golpes ----------
   strike(p, q, dmg, kx, ky) {
     if (!this.live || q.st !== 0 || q.inv > 0 || q.dash > 0) return;
-    const b = BAL[CHARACTERS[p.ch].id] || {};
-    this.push(q, dmg * (b.atk || 1) * (p.fx[3] > 0 ? ARENA.drunkHit : 1), kx * (b.kb || 1), ky * (b.kb || 1), p);
+    const b = BAL[CHARACTERS[p.ch].id] || {}, g = { dmg, kx, ky };
+    if (!this.antes(p, q, g)) return;
+    this.push(q, g.dmg * (b.atk || 1) * (p.fx[3] > 0 ? ARENA.drunkHit : 1), g.kx * (b.kb || 1), g.ky * (b.kb || 1), p);
+    p.ki = Math.min(KI_MAX, p.ki + Math.min(ARENA.kiGolpe, g.dmg * 0.15));
+    this.pel(q)?.duele?.(this, q, p, g);
   }
   hurt(q, dmg, dir = 0) {
     if (!this.live || q.st !== 0 || q.inv > 0 || q.dash > 0) return false;
@@ -134,18 +140,21 @@ export class ArenaSim extends Sim {
   }
   push(q, dmg, kx, ky, p) {
     const A = ARENA, add = dmg * A.dmg, before = q.pct;
-    q.pct = Math.min(999, q.pct + add);
+    q.pct = Math.min(999, q.pct + add); q.stats.paga += add; q.ki = Math.min(KI_MAX, q.ki + dmg * A.kiRecibe);
+    if (p) { q.by = p.id; q.byT = this.tick; p.stats.dmg += add; }
+    const avisa = () => this.ev('hurt', { p: q.id, d: Math.max(1, Math.round(q.pct) - Math.round(before)), x: r1(q.x), y: r1(q.y - 60) });
+    if (!dmg && !kx && !ky) return;
+    if (q.arm > 0) { q.inv = A.gap; avisa(); return; } // con armadura duele, pero no mueve
     const base = Math.hypot(kx, ky) || 1, soft = Math.min(1, A.maxPush / base);
     const m = (A.k0 + q.pct * A.k1) * (A.ref / q.mx) ** A.weight * soft;
     const lift = -ky > Math.abs(kx) * 1.2 ? A.up : 1;
     const v = Math.min(A.maxV, base * m * lift), vx = kx / base * v / lift, vy = ky / base * v;
-    q.combo = q.stun > 0 ? q.combo + 1 : 0;
+    q.combo = q.stun > 0 ? q.combo + (this.op?.multi ? 0.35 : 1) : 0;
     const stun = Math.min(A.stunMax, A.stun0 + v * A.stunK) * Math.max(0.35, 1 - A.combo * q.combo);
     Object.assign(q, { vx, vy, stun, inv: q.combo >= A.escape ? 0.5 : A.gap, gr: 0, coy: 0, buf: 0, dash: 0, slam: 0, chg: 0, imp: 0, flt: 0, rush: 0, cut: 0 });
     if (v > A.launch) { q.jmp = Math.min(q.jmp, 1); q.dcd = 0; q.ki = Math.max(q.ki, A.launchKi); }
-    this.ev('hurt', { p: q.id, d: Math.max(1, Math.round(q.pct) - Math.round(before)), x: r1(q.x), y: r1(q.y - 60) });
+    avisa();
     if (v > 900) this.ev('lanza', { p: q.id, x: r1(q.x), y: r1(q.y - 37), vx: Math.round(vx), vy: Math.round(vy) });
-    if (p) { q.by = p.id; q.byT = this.tick; p.stats.dmg += add; }
   }
   // La base aturde aunque el rival haya esquivado: se deshace en los que eran invulnerables
   area(p, x, y, r, dmg, push, lift, stun = 0) {
@@ -197,7 +206,7 @@ export class ArenaSim extends Sim {
     this.ev('ko', { p: p.id, by: by ? by.id : 0, x: Math.round(Math.max(b.x0, Math.min(b.x1, p.x))), y: Math.round(Math.max(b.y0, Math.min(b.y1, p.y))), l: p.lives });
     Object.assign(p, { fx: [0, 0, 0, 0], weps: [0, 1], ammo: [...ARENA.ammo], queue: [] });
     if (p.lives <= 0) { p.st = 2; p.out = this.tick; p.vx = p.vy = p.stun = 0; this.ev('fuera', { p: p.id }); return; }
-    p.pct = 0; p.st = 1; p.back = this.tick + ARENA.back * TICK; this.placeUp(p);
+    p.pct = 0; p.st = 1; p.brain = null; p.back = this.tick + ARENA.back * TICK; this.placeUp(p);
   }
   // Clasificación: vidas, quién aguantó más y porcentaje
   order(a, b) { return b.lives - a.lives || b.out - a.out || Math.round(a.pct) - Math.round(b.pct); }
@@ -218,12 +227,12 @@ export class ArenaSim extends Sim {
   }
 
   result() {
-    const rows = [...this.players.values()].sort(this.order).map((p, i) => ({ pid: p.id, ch: p.ch, pos: i + 1, lives: p.lives, pct: Math.round(p.pct), ...p.stats, dmg: Math.round(p.stats.dmg) }));
+    const rows = [...this.players.values()].sort((a, b) => this.order(a, b) || a.stats.paga - b.stats.paga).map((p, i) => ({ pid: p.id, ch: p.ch, pos: i + 1, lives: p.lives, pct: Math.round(p.pct), ...p.stats, dmg: Math.round(p.stats.dmg), paga: Math.round(p.stats.paga) }));
     return { winner: this.win, rows };
   }
   snapshot() {
     const s = super.snapshot();
-    for (const o of s.p) { const p = this.players.get(o.id); o.u = { pct: Math.round(p.pct), lives: p.lives, weps: [...p.weps], ammo: [...p.ammo], ko: p.stats.kills }; }
+    for (const o of s.p) { const p = this.players.get(o.id); o.u = { pct: Math.round(p.pct), lives: p.lives, weps: [...p.weps], ammo: [...p.ammo], ko: p.stats.kills, tr: Math.ceil(p.tr) }; }
     s.v = { t: this.left, cd: this.cd, over: !!this.overAt, win: this.win };
     return s;
   }

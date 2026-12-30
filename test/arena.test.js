@@ -169,7 +169,7 @@ test('las armas son de cada uno y tienen usos limitados', () => {
     assert.equal(n, uses); assert.deepEqual(p.weps, [0, 1]); assert.equal(p.w, 1);
   }
   s.consume(p, 'w3', 0, 0); const u = s.snapshot().p[0].u;
-  assert.deepEqual(Object.keys(u), ['pct', 'lives', 'weps', 'ammo', 'ko']); assert.equal(u.ammo[3], 3);
+  assert.deepEqual(Object.keys(u), ['pct', 'lives', 'weps', 'ammo', 'ko', 'tr']); assert.equal(u.ammo[3], 3);
   kill(s, 1); assert.deepEqual(p.weps, [0, 1]);
 });
 

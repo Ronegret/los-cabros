@@ -6,15 +6,18 @@ export const MAX_PLAYERS = 5;
 export const T = 48; // tamaño de casilla en px
 export const KI_MAX = 100;
 
-export const BTN = { L: 1, R: 2, U: 4, D: 8, JUMP: 16, ATK: 32, DASH: 64, SPEC: 128 };
+export const BTN = { L: 1, R: 2, U: 4, D: 8, JUMP: 16, ATK: 32, DASH: 64, SPEC: 128, BURLA: 256 };
 export const SPEC_CD = 0.8;
 export const CARGA_MIN = 0.2; // segundos manteniendo el especial antes de que empiece a cargar
 // Reglas que cambian de un modo a otro. Viajan al cliente porque afectan a la predicción del movimiento.
 export const RULES = {
   aventura: { kiRegen: 0, block: false, hyper: false },
-  arena: { kiRegen: 5, block: false, hyper: true },
-  duelo: { kiRegen: 4, block: true, hyper: true },
+  // propio: cada cabro pelea con lo suyo (cabros/<id>.js, bloque pelea), con su trago y su burla. carga: Ki del poder cargado.
+  arena: { kiRegen: 5, block: false, hyper: true, propio: true, carga: 15 },
+  duelo: { kiRegen: 4, block: true, hyper: true, propio: true, carga: 15 },
 };
+// Burla: dura y Ki que da si termina entera. Trago propio: lo que se tarda en beberlo y lo que dura su efecto.
+export const GESTO = { burla: 1, kiBurla: 10, trago: 0.7, efecto: 5, aturde: 1.3, inmune: 2, fuerte: 30 };
 export const HYPER_KI = 100;
 
 export const PHYS = {

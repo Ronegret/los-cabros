@@ -103,7 +103,7 @@ test('quien entra tarde va a la cola', () => {
 });
 test('forma de la instantánea y escenarios', () => {
   const s = mk([0, 1, 2, 3, 4]); assert.equal(s.players.size, MAX_PLAYERS); run(s, 5); const n = s.snapshot();
-  assert.deepEqual(Object.keys(n.p[0].u).sort(), ['act', 'combo', 'sub', 'wins']);
+  assert.deepEqual(Object.keys(n.p[0].u).sort(), ['act', 'combo', 'sub', 'tr', 'wins']);
   assert.deepEqual(Object.keys(n.v).sort(), ['a', 'b', 'cd', 'phase', 'queue', 'round', 'score', 't', 'winR']);
   assert.deepEqual(STAGES.map(q => q.world), [0, 1, 2]); for (const q of STAGES) assert.equal(stageLevel(q.id).id, q.id);
 });

@@ -56,7 +56,7 @@ export class GameScene extends Phaser.Scene {
     this.backdrop = addBackdrop(this, this.L.world, this.bgId());
     this.buildLevel(); this.buildFx();
     this.cam = { x: this.L.spawn.x, y: this.L.spawn.y - 130 };
-    input.weapon = 1; input.onSay = () => this.net.emit('say');
+    input.weapon = 1; input.pelea = this.versus; input.onSay = () => this.net.emit('say');
     this.fxPost = null;
     play(this.versus ? this.mode : `w${this.L.world}`); this.zoomNow = 0; this.touchy = matchMedia('(pointer: coarse)').matches;
     this.events.once('shutdown', () => { this.dead = true; }); this.dead = false;
@@ -183,7 +183,7 @@ export class GameScene extends Phaser.Scene {
       case 'die': { const b = ENEMIES[e.k].boss, y = e.y - ENEMIES[e.k].h / 2, col = { croqueta: 0xe8ab55, croquetita: 0xe8ab55, paloma: 0x94a0b6, caja: 0xd8402c, tostadora: 0xdfe6ee, roomba: 0x4a5262 }[e.k] ?? 0xffc62e; this.burst('trozo', e.x, y, b ? 50 : 12, col); this.puff(e.x, y, b ? 26 : 7); snd('die', e.x); if (b) this.bossDown(e.x, y); break; }
       case 'boom': this.flashImg('x_pum', e.x, e.y, 0.15, e.r / 62, 340, { rot: Math.random() * 6 }); this.flashImg('x_luz', e.x, e.y, 0.5, e.r / 28, 420, { add: true, tint: 0xffb347 }); this.burst('fuego', e.x, e.y, 16); this.puff(e.x, e.y, 9, 0x6a6070); this.burst('trozo', e.x, e.y, 7, 0x8a7a78); snd('boom', e.x); if (this.near(e.x)) this.shake(e.r / 11); break;
       case 'crash': this.burst('trozo', e.x, e.y, RESTOS.has(e.k) ? 7 : 2, { cubito: 0xa8e6ff, maletin: 0x8fd18a, cartel: 0xfff6e0, tostada: 0xf2d09a, tomate: 0xff4b38, palta: 0x4faa3c }[e.k] ?? 0xffe9a0); snd('crash', e.x); break;
-      case 'hurt': this.float(e.x, e.y - 20, this.mode === 'arena' ? `${e.d}%` : `-${e.d}`, mine ? '#ff5b45' : '#ffffff', 18 + Math.min(16, e.d / 2)); if (this.versus) { snd('hit', e.x); this.shake(2 + e.d / 6); } snd('hurt', e.x); this.burst('chispa', e.x, e.y + 20, 6, 0xff7a6a); if (mine) { this.shake(9); this.ui.hurt(); } break;
+      case 'hurt': this.float(e.x, e.y - 20, this.mode === 'arena' ? `+${e.d} €` : `-${e.d}`, mine ? '#ff5b45' : '#ffffff', 18 + Math.min(16, e.d / 2)); if (this.versus) { snd('hit', e.x); this.shake(2 + e.d / 6); } snd('hurt', e.x); this.burst('chispa', e.x, e.y + 20, 6, 0xff7a6a); if (mine) { this.shake(9); this.ui.hurt(); } break;
       case 'friend': if (this.versus) break; if (mine) this.ui.toast('¡Que es de los tuyos!', 'Le has dado a un amigo', '#ff5b45'); if (Math.random() < 0.6) this.say(`p${e.q}`, ['¡Oye, que soy yo!', '¿Pero tú de qué vas?', 'Esto lo hablamos luego.'][Math.floor(Math.random() * 3)]); break;
       case 'down': snd('down', e.x); this.puff(e.x, e.y - 20, 8); break;
       case 'up': this.flashImg('x_luz', e.x, e.y - 40, 0.3, 2.4, 500, { add: true, tint: 0x9dff6a }); snd('check', e.x); break;

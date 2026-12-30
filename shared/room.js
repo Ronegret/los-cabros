@@ -105,7 +105,7 @@ export class Room {
         if (this.ticks - (m.said ?? -999) < 90) return;
         m.said = this.ticks;
         const l = CHARACTERS[m.ch].lines, s = l[Math.floor(Math.random() * l.length)];
-        if (this.sim) this.sim.ev('say', { p: m.pid, s, b: 1 }); else this.broadcast('frase', { pid: m.pid, s });
+        if (this.sim) { if (!MODES[this.mode].versus) this.sim.ev('say', { p: m.pid, s, b: 1 }); } else this.broadcast('frase', { pid: m.pid, s });
         return;
       }
       case 'start': {
@@ -210,11 +210,12 @@ export class Room {
     if (this.sim.done) this.finish();
   }
 
+  // Primero quien gana y al final quien paga: el último clasificado y, en empate, a quien más le han dado
   finishVersus() {
     const r = this.sim.result(), row = m => r.rows.find(q => q.pid === m.pid) || newStats();
-    const rows = this.members.map(m => ({ ...newStats(), ...row(m), pid: m.pid, name: m.name, ch: m.ch, bot: !!m.bot })).sort((a, b) => (b.pid === r.winner) - (a.pid === r.winner) || (a.pos ?? 9) - (b.pos ?? 9) || (b.wins ?? 0) - (a.wins ?? 0));
+    const rows = this.members.map(m => ({ ...newStats(), ...row(m), pid: m.pid, name: m.name, ch: m.ch, bot: !!m.bot })).sort((a, b) => (b.pid === r.winner) - (a.pid === r.winner) || (a.pos ?? 9) - (b.pos ?? 9) || (b.wins ?? 0) - (a.wins ?? 0) || (b.rounds ?? 0) - (a.rounds ?? 0) || a.paga - b.paga);
     if (r.winner) this.wins[r.winner] = (this.wins[r.winner] || 0) + 1;
-    this.state = 'result'; this.result = { mode: this.mode, level: this.levelId, time: Math.round(this.sim.time), winner: r.winner, rows, awards: awards(rows, true), next: null };
+    this.state = 'result'; this.result = { mode: this.mode, level: this.levelId, time: Math.round(this.sim.time), winner: r.winner, paga: rows.length > 1 ? rows.at(-1).pid : null, rows, awards: awards(rows, true), next: null };
     this.sync(); this.broadcast('result', this.result);
   }
 

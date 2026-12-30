@@ -59,7 +59,7 @@ export class DuelSim extends Sim {
     p.mx = p.hp = R(CHARACTERS[ch].hp * DUELO.vida * AJUSTE[CHARACTERS[ch].id][0]);
     Object.assign(p, { st: 2, x: CENTRO, y: SUELO, inv: 0, wins: 0, score: 0, sub: p.hp, combo: 0, chain: 0, chT: -999, tap: -999, c0: 0, spike: 0, dealt: 0 });
     Object.assign(p.stats, { rounds: 0, maxCombo: 0, perfects: 0 });
-    this.line.push(id);
+    this.limpia(p); this.line.push(id);
     return p;
   }
   removePlayer(id) {
@@ -87,6 +87,7 @@ export class DuelSim extends Sim {
     this.shots = []; this.later = []; this.drops = [];
     [this.a, this.b].forEach((id, i) => {
       const p = this.players.get(id), f = i ? -1 : 1;
+      this.limpia(p);
       Object.assign(p, {
         st: 0, hp: p.mx, sub: p.mx, ki: DUELO.kiInicio, x: CENTRO - f * 190, y: SUELO, vx: 0, vy: 0, gr: 1, face: f, jmp: 0, coy: 0, buf: 0, dash: 0, dcd: 0, drop: 0,
         cd: 0, stun: DUELO.cuenta, cut: 0, one: false, belt: 0, sd: 0, slam: 0, chg: 0, imp: 0, flt: 0, blk: 0, rush: 0, fx: [0, 0, 0, 0], inv: 0, combo: 0, chain: 0, spike: 0, dealt: 0,
@@ -196,26 +197,30 @@ export class DuelSim extends Sim {
     if (this.phase !== 'fight' || q.st !== 0 || q.inv > 0 || q.dash > 0) return;
     const c = CHARACTERS[p.ch], m = this.move, dir = (m || this.src ? Math.sign(q.x - p.x) : Math.sign(kx)) || p.face, x = R(q.x), y = R(q.y - 46);
     const wall = dir > 0 ? q.x > MUROS[1] - 40 : q.x < MUROS[0] + 40;
+    const g = { dmg, kx, ky }, op = this.op;
+    if (!this.antes(p, q, g)) return;
+    ({ dmg, kx, ky } = g);
     dmg *= AJUSTE[c.id][1] * (m ? m.d : 1) * (p.fx[3] > 0 ? DUELO.malBeber : 1) * (q.fx[3] > 0 ? DUELO.malBeber : 1);
     if (m && wall && p.gr) p.vx = -dir * 240; // en la esquina retrocede quien pega
 
-    if (q.blk && q.gr && q.stun <= 0 && q.face === -dir) {
+    if (!op?.agarre && q.blk && q.gr && q.stun <= 0 && q.face === -dir) {
       const chip = Math.min(q.hp - 1, R(dmg * DUELO.bloqueo)); // el desgaste no remata
-      q.hp -= chip; p.stats.dmg += chip; p.dealt += chip; q.vx = dir * 260; p.ki = Math.min(KI_MAX, p.ki + 2);
+      q.hp -= chip; q.stats.paga += chip; p.stats.dmg += chip; p.dealt += chip; q.vx = dir * 260; p.ki = Math.min(KI_MAX, p.ki + 2);
       q.ki = Math.max(0, q.ki - DUELO.kiBloqueo - dmg * DUELO.kiPorDmg);
       this.ev('block', { p: q.id, x, y });
       if (q.ki <= 0) { q.ki = DUELO.kiTrasRotura; q.blk = 0; q.stun = DUELO.rotura; q.vx = dir * 90; this.ev('guard', { p: q.id }); }
       return;
     }
 
-    if (q.stun <= 0 || !p.combo) { p.combo = 0; q.c0 = this.tick; }
-    const n = ++p.combo;
-    dmg = Math.max(1, R(dmg * Math.max(DUELO.minimo, 1 - DUELO.escala * (n - 1)) * this.rand(0.95, 1.05)));
-    q.hp = Math.max(0, q.hp - dmg); p.stats.dmg += dmg; p.dealt += dmg; p.stats.maxCombo = Math.max(p.stats.maxCombo, n);
+    if (q.stun <= 0 || !p.combo) { p.combo = 0; p.esc = 0; q.c0 = this.tick; }
+    const n = ++p.combo; p.esc += op?.multi && n > 1 ? 0.35 : 1; // una ráfaga cuenta como poco más de un golpe
+    dmg = Math.max(1, R(dmg * Math.max(DUELO.minimo, 1 - DUELO.escala * (p.esc - 1)) * this.rand(0.95, 1.05)));
+    q.hp = Math.max(0, q.hp - dmg); q.stats.paga += dmg; p.stats.dmg += dmg; p.dealt += dmg; p.stats.maxCombo = Math.max(p.stats.maxCombo, n);
     p.ki = Math.min(KI_MAX, p.ki + DUELO.kiGolpe / (1 + (n - 1) * 0.25)); q.ki = Math.min(KI_MAX, q.ki + dmg * DUELO.kiRecibe);
     q.combo = 0; q.chain = 0; q.rush = 0; q.slam = 0; q.blk = 0; q.spike = 0; q.cut = 0;
     this.ev('hurt', { p: q.id, d: dmg, x: R(q.x), y: R(q.y - 60) });
     if (n > 1) this.ev('combo', { p: p.id, n });
+    this.pel(q)?.duele?.(this, q, p, g);
 
     if (q.hp <= 0) {
       Object.assign(q, { st: 1, back: 0, stun: 0, vx: dir * 520, vy: -520, gr: 0, fx: [0, 0, 0, 0] });
@@ -223,7 +228,8 @@ export class DuelSim extends Sim {
       this.endRound(p, q, true);
       return;
     }
-    if (n >= DUELO.topeGolpes || this.tick - q.c0 > DUELO.topeTiempo * TICK) {
+    if (q.arm > 0) return; // con armadura duele, pero no mueve
+    if (p.esc >= DUELO.topeGolpes || this.tick - q.c0 > DUELO.topeTiempo * TICK) {
       // Salida garantizada: cae lejos e invulnerable
       Object.assign(q, { stun: 0.45, inv: DUELO.invSalida, vx: dir * 460, vy: -400, gr: 0 }); p.combo = 0;
       this.ev('salida', { p: q.id });
@@ -248,13 +254,13 @@ export class DuelSim extends Sim {
   result() {
     const all = [...this.players.values()].sort((x, y) => x.id - y.id), top = Math.max(0, ...all.map(p => p.score)), best = all.filter(p => p.score === top);
     const w = best.find(p => p.id === this.a) || best.sort((x, y) => y.stats.rounds - x.stats.rounds || y.stats.dmg - x.stats.dmg)[0];
-    return { winner: w ? w.id : null, rows: all.map(p => ({ pid: p.id, ...p.stats, dmg: R(p.stats.dmg), wins: p.score })) };
+    return { winner: w ? w.id : null, rows: all.map(p => ({ pid: p.id, ...p.stats, dmg: R(p.stats.dmg), paga: R(p.stats.paga / DUELO.vida), wins: p.score })) };
   }
 
   snapshot() {
     const s = super.snapshot(), left = Math.max(0, Math.ceil((this.until - this.tick) / TICK));
     s.p.sort((x, y) => x.id - y.id);
-    for (const o of s.p) { const p = this.players.get(o.id); o.u = { combo: p.combo, wins: p.wins, sub: R(p.sub), act: p.id === this.a || p.id === this.b }; }
+    for (const o of s.p) { const p = this.players.get(o.id); o.u = { combo: p.combo, wins: p.wins, sub: R(p.sub), act: p.id === this.a || p.id === this.b, tr: Math.ceil(p.tr) }; }
     s.v = {
       a: this.a, b: this.b, round: this.round, phase: this.phase, winR: this.winR, queue: [...this.line],
       t: this.phase === 'cd' ? DUELO.ronda : this.phase === 'fight' ? left : 0, cd: this.phase === 'cd' && this.bouts ? left : 0,

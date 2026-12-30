@@ -9,6 +9,9 @@ const typing = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName || ''
 export function readButtons() { const b = keys | touch | mouse | input.tap; input.tap = 0; return b; }
 export function cycle(d = 1) { const w = [...input.weapons].sort(), i = w.indexOf(input.weapon); input.weapon = w[(i + d + w.length) % w.length]; }
 
+// En las peleas la burla es un movimiento más; en la aventura solo se dice la frase
+const burla = () => { if (input.pelea) input.tap |= BTN.BURLA; else input.onSay?.(); };
+
 export function setupInput(root) {
   addEventListener('keydown', e => {
     if (typing() || !input.active) return;
@@ -16,7 +19,7 @@ export function setupInput(root) {
     if (KEYS[e.code]) { keys |= KEYS[e.code]; input.tap |= e.repeat ? 0 : KEYS[e.code]; e.preventDefault(); }
     if (e.repeat) return;
     const n = /^Digit([1-5])$/.exec(e.code); if (n && input.weapons.includes(n[1] - 1)) input.weapon = n[1] - 1;
-    if (e.code === 'KeyE') cycle(1); if (e.code === 'KeyQ') cycle(-1); if (e.code === 'KeyT') input.onSay?.();
+    if (e.code === 'KeyE') cycle(1); if (e.code === 'KeyQ') cycle(-1); if (e.code === 'KeyT') burla();
   });
   addEventListener('keyup', e => { if (KEYS[e.code]) keys &= ~KEYS[e.code]; });
   addEventListener('blur', () => { keys = touch = mouse = 0; });
@@ -42,5 +45,5 @@ export function setupInput(root) {
     for (const ev of ['pointerup', 'pointercancel']) el.addEventListener(ev, () => { touch &= ~b; el.classList.remove('on'); });
   }
   root.querySelector('#t-arma').addEventListener('pointerdown', e => { e.preventDefault(); cycle(1); });
-  root.querySelector('#t-frase').addEventListener('pointerdown', e => { e.preventDefault(); input.onSay?.(); });
+  root.querySelector('#t-frase').addEventListener('pointerdown', e => { e.preventDefault(); burla(); });
 }

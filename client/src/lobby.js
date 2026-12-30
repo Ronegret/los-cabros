@@ -104,14 +104,3 @@ export function presenta(ui, r, mode, lugar, ms) {
   d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `Arena en ${esc(lugar)}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
   ui.hudEl.append(d); setTimeout(() => d.remove(), ms);
 }
-
-// ---------- Victoria: podio para arena y duelo ----------
-export function podio(R, host) {
-  const gana = R.rows.find(q => q.pid === R.winner), c = gana && CHARACTERS[gana.ch].id, cab = m => CHARACTERS[m.ch], dato = m => (R.mode === 'duelo' ? `${Math.round(m.rounds || 0)} rondas · combo de ${Math.round(m.maxCombo || 0)}` : `${Math.round(m.kills || 0)} KO · ${Math.round(m.dmg || 0)} de daño`);
-  const P = R.rows.slice(0, 3), resto = R.rows.slice(3), orden = P.length > 2 ? [1, 0, 2] : P.length > 1 ? [1, 0] : [0], premio = (a, k) => { const m = a && R.rows.find(q => q.pid === a.pid); return a ? `<div class="premio p${k}"><b class="an">${a.title}</b><span>${nom(m)}: ${a.text}</span></div>` : ''; };
-  return `<div class="victoria" style="--k:${c ? COLOR[c] : '#3a2a4a'}"><i class="rayos"></i>${Array.from({ length: 26 }, (_, i) => `<i class="conf" style="--x:${(i * 37) % 100}%;--t:${(i * 53) % 100 / 40}s;--k:${Object.values(COLOR)[i % 12]}"></i>`).join('')}
-    ${c ? rot(`gana-${c}`, `¡Gana ${nom(gana)}!`) : '<h1 class="rot an">Empate</h1>'}${gana && !gana.bot && gana.name !== cab(gana).name ? `<p class="eti quien">${esc(gana.name)}</p>` : ''}
-    <div class="podio">${orden.map(i => { const m = P[i]; return `<div class="puesto n${i + 1}" style="--k:${COLOR[cab(m).id]}"><img src="${pose(cab(m).id, i ? 'idle' : 'win')}" alt=""><div class="caja"><b class="an">${i + 1}</b><span class="an">${nom(m)}</span><small>${dato(m)}</small></div></div>`; }).join('')}</div>
-    <div class="premios-v">${R.awards.slice(0, 2).map(premio).join('')}</div>${resto.length ? `<p class="eti resto">${resto.map((m, i) => `${i + 4}. ${nom(m)}`).join('   ')}</p>` : ''}
-    <div class="bajo">${host ? '<button class="btn min" data-k="lobby">A la sala</button><button class="btn pri gor" data-k="otra">Revancha</button><button class="btn min" data-k="modalidad">Otro modo</button>' : '<span class="eti">El anfitrión decide qué viene ahora</span>'}</div></div>`;
-}
