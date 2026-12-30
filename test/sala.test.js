@@ -69,3 +69,10 @@ test('en el duelo se pueden sumar máquinas hasta cinco aunque solo haya dos cab
   const r = await sala(1, 'lucha'); for (let i = 0; i < 4; i++) assert.ok((await r.H('a', 'bot', {})).ok);
   assert.equal(new Set(r.members.map(m => m.ch)).size, 5); assert.ok((await r.H('a', 'start', 'bar')).ok);
 });
+
+test('arena por equipos: al azar quedan repartidos y contra la máquina las personas van juntas', async () => {
+  const r = await sala(4, 'bronca'); assert.ok((await r.H('b', 'reparto', 'azar')).error, 'solo el Host'); assert.ok((await r.H('a', 'reparto', 'nada')).error);
+  assert.ok((await r.H('a', 'reparto', 'azar')).ok); await r.H('a', 'start', 'azotea'); ticks(r, 5 * TICK); assert.deepEqual(Object.values(r.eqs).sort(), [0, 0, 1, 1]); assert.ok(r.sim.s.eqs);
+  const z = await sala(2, 'bronca'); await z.H('a', 'lobby'); await z.H('a', 'bot', {}); await z.H('a', 'bot', {}); await z.H('a', 'reparto', 'maquina'); await z.H('b', 'ready', true); await z.H('a', 'start', 'azotea'); for (const m of z.members) assert.equal(z.eqs[m.pid], m.bot ? 1 : 0);
+  await z.H('a', 'lobby', 'modo'); await z.H('a', 'reparto', 'todos'); await z.H('a', 'start', 'azotea'); assert.equal(z.eqs, null);
+});

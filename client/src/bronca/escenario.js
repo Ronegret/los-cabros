@@ -4,7 +4,7 @@ import { ESCENARIOS, tablasEn } from '../../../shared/bronca/datos.js';
 // lejos: alto y escala mínima del fondo, su tinte y el color que lo cierra por debajo. luz: [x, radio] de las luces cálidas sobre la pelea
 const PINTA = {
   azotea: { capas: ['cielo', 'ciudad', 'azotea'], tinte: 0x8c84ad, y: 130, luz: [[-240, 300], [0, 380], [240, 300]] },
-  feria: { capas: ['cielo', 'fondo', 'casa', 'rueda', 'cabina'], tinte: 0x9a90b8, y: 60, bajo: 0x1c1528, luz: [[-230, 300], [0, 360], [230, 300]] },
+  noria: { capas: ['cielo', 'fondo', 'casa', 'rueda', 'cabina'], tinte: 0x9a90b8, y: 60, bajo: 0x1c1528, luz: [[-230, 300], [0, 360], [230, 300]] },
   bodega: { capas: ['cielo', 'fondo', 'casa'], tinte: 0xa598b0, y: 40, bajo: 0x1d1520, luz: [[-300, 280], [0, 360], [300, 280]] },
 };
 const VUELTA = Math.PI * 2 / 6400;
@@ -15,7 +15,7 @@ export class Escenario {
     this.cielo = g.add.image(0, 0, `${esc}_${a}`).setDepth(-30); this.lejos = g.add.image(0, 0, `${esc}_${b}`).setDepth(-25).setTint(P.tinte); if (P.bajo) this.bajo = g.add.rectangle(0, 0, 10, 10, P.bajo).setOrigin(0.5, 0).setDepth(-25); this.casa = g.add.image(0, -330, `${esc}_${c}`).setOrigin(0.5, 0).setScale(0.5).setDepth(-10);
     // Luz cálida sobre el suelo: separa la pelea del fondo
     this.luz = P.luz.map(([q, r]) => g.add.image(q, -120, 'e_luz').setTint(0xffa850).setBlendMode(1).setAlpha(0.3).setScale(r / 128, r / 190).setDepth(-11));
-    const N = this.N = ESCENARIOS[esc].noria; if (N) { this.rueda = g.add.image(0, -N.y, 'feria_rueda').setScale(0.5).setDepth(-10.5); this.cabinas = Array.from({ length: N.n }, () => g.add.image(0, 0, 'feria_cabina').setOrigin(0.5, 24 / 170).setScale(0.5).setDepth(-9)); this.brillo = g.add.image(0, -N.y, 'e_luz').setTint(0xffc060).setBlendMode(1).setScale(3.4).setAlpha(0).setDepth(-11); }
+    const N = this.N = ESCENARIOS[esc].noria; if (N) { this.rueda = g.add.image(0, -N.y, 'noria_rueda').setScale(0.5).setDepth(-10.5); this.cabinas = Array.from({ length: N.n }, () => g.add.image(0, 0, 'noria_cabina').setOrigin(0.5, 24 / 170).setScale(0.5).setDepth(-9)); this.brillo = g.add.image(0, -N.y, 'e_luz').setTint(0xffc060).setBlendMode(1).setScale(3.4).setAlpha(0).setDepth(-11); }
     const B = this.B = ESCENARIOS[esc].barriles; if (B) this.foco = g.add.image(0, -B.y - 60, 'e_luz').setTint(0xff4030).setBlendMode(1).setScale(1.3).setAlpha(0).setDepth(-9);
   }
   sacude() {}

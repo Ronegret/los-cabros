@@ -2,7 +2,7 @@
 import { sfx, bucle, ambiente, prepara, despierto } from '../audio.js';
 import { CABROS } from '../../../shared/lucha/golpes.js';
 
-const PESA = new Set(['pesazo', 'balanceo', 'arranque', 'plomo']), PIES = new Set(['patada', 'patadabaja', 'patadafrontal', 'patadagiro', 'deslizada', 'dospies', 'picado', 'aire2', 'barrido']);
+export const PESA = new Set(['pesazo', 'balanceo', 'arranque', 'plomo']), PIES = new Set(['patada', 'patadabaja', 'patadafrontal', 'patadagiro', 'deslizada', 'dospies', 'picado', 'aire2', 'barrido']);
 export const COSA = { barril: 'barril', vino: 'cristal', botella: 'cristal', sorpresa: 'madera', taburete: 'madera', jamon: 'blando', bocata: 'blando', platano: 'resbala', cascara: 'resbala' };
 const TIRO = { pesa: 'metal', lata: 'lata', bloques: 'madera', coche: 'lata' }, az = (a, b) => a + Math.random() * (b - a);
 export class Sonido {

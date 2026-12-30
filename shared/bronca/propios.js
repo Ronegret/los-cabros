@@ -22,7 +22,7 @@ export function cambia(s, f, m) {
   if (c === 'carreno') { const r = parcheado(s, f); if (r) { if (r.x !== f.x) f.f = r.x > f.x ? 1 : -1; return 'chispa'; } } return m;
 }
 // Lo que corre: chupitos y el humo de Toño, que frena a los demás
-export const veloz = (s, f) => (100 + f.c2 * 20) * (s.pr.some(p => p.k === 'humo' && p.p !== f.i && p.t > 10 && Math.abs(p.x - f.x) < 10500 && f.y - p.y > -3000 && f.y - p.y < 13000) ? 0.62 : 1) / 100;
+export const veloz = (s, f) => (100 + f.c2 * 20) * (s.pr.some(p => p.k === 'humo' && s.a[p.p].eq !== f.eq && p.t > 10 && Math.abs(p.x - f.x) < 10500 && f.y - p.y > -3000 && f.y - p.y < 13000) ? 0.62 : 1) / 100;
 export const brinco = f => 1 + f.c3 * 0.1;
 
 // Cada tic, antes de decidir. true: esta vez no decide él
@@ -37,7 +37,7 @@ export function cadaTic(s, f, ev) {
 export function cursa(s, f, g, ev) {
   if (g.carga && f.t > g.carga.en && f.cg < g.carga.max && f.b & BTN.SPEC && f.t <= g.i) { f.t = g.carga.en; if (++f.cg === g.carga.max) ev.push({ t: 'cargado', p: f.i }); }
   if (g.saca?.includes(f.t)) echa(s, f, g, ev);
-  if (g.atrae && f.t < g.i && f.t > 3) for (const r of s.a) { const d = f.x - r.x; if (r !== f && vivo(r) && r.g && r.g === f.g && Math.abs(d) < g.atrae && Math.abs(d) > 5200 && r.inv <= 0 && !NO.has(r.e)) r.x += Math.sign(d) * 520; }
+  if (g.atrae && f.t < g.i && f.t > 3) for (const r of s.a) { const d = f.x - r.x; if (r.eq !== f.eq && vivo(r) && r.g && r.g === f.g && Math.abs(d) < g.atrae && Math.abs(d) > 5200 && r.inv <= 0 && !NO.has(r.e)) r.x += Math.sign(d) * 520; }
   if (g.bebe === f.t) chupito(s, f, ev);
   if (g.pasea && f.g) f.vx = ent((f.b & BTN.R ? 1 : f.b & BTN.L ? -1 : 0) * cab(f).anda * 80);
   if (f.m === 'ea' && es(f) === 'carreno' && f.co === 1 && f.t > g.i + g.a && !(f.b & BTN.SPEC)) { const r = parcheado(s, f); if (r) { f.bE = 0; if (r.x !== f.x) f.f = r.x > f.x ? 1 : -1; golpe(s, f, 'chispa', ev); } } // descarga al soltar el botón
@@ -87,7 +87,7 @@ export function despues(s, f, r, h, d, ev) {
 }
 
 // ---------- Proyectiles con vida propia ----------
-const tapa = (p, T, m = 0) => [p.x - (T.r + m) * 100, p.x + (T.r + m) * 100, p.y - (T.r + m) * 100, p.y + (T.r + m) * 100], rivales = (s, p) => s.a.filter(r => r.i !== p.p && vivo(r) && r.e !== 'baja');
+const tapa = (p, T, m = 0) => [p.x - (T.r + m) * 100, p.x + (T.r + m) * 100, p.y - (T.r + m) * 100, p.y + (T.r + m) * 100], rivales = (s, p) => s.a.filter(r => r.eq !== s.a[p.p].eq && vivo(r) && r.e !== 'baja');
 const cerca = (s, p) => rivales(s, p).reduce((m, r) => (!m || Math.abs(r.x - p.x) + Math.abs(r.y - p.y) < Math.abs(m.x - p.x) + Math.abs(m.y - p.y) ? r : m), null);
 const da = (s, f, r, p, T, ev, d) => golpea(s, f, r, T, p.x, p.y, ev, d || (p.vx > 0 ? 1 : p.vx < 0 ? -1 : f.f));
 // Da al primero que toque y todavía no haya tocado; devuelve a quién y si ha entrado

@@ -13,7 +13,7 @@ const corre = (s, n, B, log = []) => { for (let i = 0; i < n; i++) paso(s, B(i),
 test('cada uno pelea con lo suyo y sus números son enteros', () => {
   for (const c of Object.keys(LUCHADOR)) assert.equal(LUCHADOR[c].cuerpo, c);
   const ids = Object.keys(LUCHADOR); for (let j = 0; j < 24; j++) {
-    const L = Array.from({ length: 2 + j % 4 }, (_, i) => ids[(j + i * 5) % 12]), esc = ['azotea', 'feria', 'bodega'][j % 3], s = crea(L, esc, j + 1), r = crea(L, esc, j + 1), m = L.map((_, i) => mente(j * 7 + i)); let k = 0, q = null;
+    const L = Array.from({ length: 2 + j % 4 }, (_, i) => ids[(j + i * 5) % 12]), esc = ['azotea', 'noria', 'bodega'][j % 3], s = crea(L, esc, j + 1), r = crea(L, esc, j + 1), m = L.map((_, i) => mente(j * 7 + i)); let k = 0, q = null;
     while (s.fase !== 'fin' && k++ < 18000) { const B = L.map((_, i) => piensa(s, i, m[i], 2)); paso(s, B); paso(r, B); if (k === 1500) q = copia(s); for (const o of [...s.a, ...s.pr]) for (const v of Object.values(o)) if (typeof v === 'number' && !Number.isInteger(v)) assert.fail(JSON.stringify(o)); }
     assert.equal(s.fase, 'fin', L.join()); assert.equal(huella(s), huella(r)); assert.ok(q);
   }
@@ -36,5 +36,5 @@ test('la pelota de Jano la devuelve cualquiera y entonces es suya', () => {
 });
 test('nadie se queda parado con botones al azar', () => {
   let z = 9; const az = n => (z = (Math.imul(z, 1103515245) + 12345) & 0x7fffffff, (z >> 8) % n), ids = Object.keys(LUCHADOR);
-  for (let j = 0; j < 12; j++) { const L = Array.from({ length: 4 }, (_, i) => ids[(j + i * 3) % 12]), s = crea(L, ['feria', 'bodega', 'azotea'][j % 3], j + 2), q = L.map(() => ({ k: '', n: 0 })), b = [0, 0, 0, 0]; for (let i = 0; i < 4000 && s.fase !== 'fin'; i++) { paso(s, b.map((v, k) => (b[k] = i % 5 === 0 ? az(1024) : v))); s.a.forEach((f, k) => { const e = `${f.e}${f.m}${f.x}${f.y}`; q[k].n = e === q[k].k ? q[k].n + 1 : 0; q[k].k = e; if (s.fase === 'lucha' && f.e !== 'fuera') if (q[k].n >= 330) assert.fail(`${f.c} ${e}`); }); } }
+  for (let j = 0; j < 12; j++) { const L = Array.from({ length: 4 }, (_, i) => ids[(j + i * 3) % 12]), s = crea(L, ['noria', 'bodega', 'azotea'][j % 3], j + 2), q = L.map(() => ({ k: '', n: 0 })), b = [0, 0, 0, 0]; for (let i = 0; i < 4000 && s.fase !== 'fin'; i++) { paso(s, b.map((v, k) => (b[k] = i % 5 === 0 ? az(1024) : v))); s.a.forEach((f, k) => { const e = `${f.e}${f.m}${f.x}${f.y}`; q[k].n = e === q[k].k ? q[k].n + 1 : 0; q[k].k = e; if (s.fase === 'lucha' && f.e !== 'fuera') if (q[k].n >= 330) assert.fail(`${f.c} ${e}`); }); } }
 });

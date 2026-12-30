@@ -5,6 +5,7 @@ import { LUCHADOR } from '../../../shared/bronca/datos.js';
 import { input } from '../input.js';
 import { COLOR } from '../comun.js';
 const ROPA = { rodrigo: [['', 0], ['Rojo', 0xe03a2c], ['Amarillo', 0xf2b21e], ['Azul', 0x3a78e0]], charles: [['', 0], ['Verde', 0x36a86a], ['Morado', 0x9a50c8], ['Rojo', 0xd84030]] };
+export const EQUIPOS = [{ nom: 'NARANJA', c: 0xff8a1f, col: '#ff9a3c' }, { nom: 'AZUL', c: 0x2f8fff, col: '#5aaeff' }];
 const hex = c => `#${c.toString(16).padStart(6, '0')}`;
 // miembros de la sala -> Map pid: { id, nom, ropa, col }. Fuera de la página de prueba cada uno es quien es
 export function viste(M) { const n = {}; input.trajes = window.__ARENA__ ? new Map(M.map(m => { const id = LUCHADOR[CHARACTERS[m.ch].id].cuerpo, R = ROPA[id] || [['', 0]], [t, c] = R[n[id] = (n[id] ?? -1) + 1] || R.at(-1); return [m.pid, { id, nom: m.bot ? t || CHARACTERS.find(q => q.id === id).name : m.name, ropa: c, col: c ? hex(c) : COLOR[id] }]; })) : new Map(); return input.trajes; }

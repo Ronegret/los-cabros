@@ -8,13 +8,14 @@ const ADELANTO = 4, GUARDA = 240, LEJOS = 30, N = 8, BOTONES = 1023; // N: clave
 
 // ---------- Servidor (o navegador, si se juega solo) ----------
 export class BroncaSim {
+  // o.eq: { pid: 0 o 1 } para pelear por equipos. Se lee al empezar la pelea
   constructor(esc, o = {}) { Object.assign(this, { players: new Map(), orden: [], o, esc: esc || 'azotea', s: null, cola: [], ult: [], sale: [], pide: true, done: false, nivel: 2, events: [] }); }
   get time() { return this.s ? this.s.n / 60 : 0; }
   // Quien llega con la pelea empezada mira hasta la siguiente
   addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: globalThis.__ARENA__ ? LUCHADOR[id].cuerpo : id }; this.players.set(pid, p); if (this.orden.length < 5 && !this.s && LUCHADOR[id]) this.orden.push(pid); this.pide = true; return p; }
   removePlayer(pid) { const i = this.orden.indexOf(pid); if (!this.s) { this.players.delete(pid); if (i >= 0) this.orden.splice(i, 1); return; } if (i < 0) { this.players.delete(pid); return; } if (!this.done) { retira(this.s, i); this.ult[i] = 0; this.cola[i].clear(); this.pide = true; } this.idos = (this.idos || new Set()).add(pid); }
   empieza() {
-    const sem = this.o.semilla ?? 1 + Math.floor(Math.random() * 1e9), P = this.orden.map(k => this.players.get(k)); this.s = crea(P.map(p => p.c), this.esc, sem);
+    const sem = this.o.semilla ?? 1 + Math.floor(Math.random() * 1e9), P = this.orden.map(k => this.players.get(k)); this.s = crea(P.map(p => p.c), this.esc, sem, this.o.eq ? this.orden.map(k => (this.o.eq[k] ? 1 : 0)) : null);
     this.m = P.map((p, i) => mente(sem + p.id * 31 + i * 17)); this.cola = P.map(() => new Map()); this.ult = P.map(() => 0); P.forEach((p, i) => { if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); });
   }
   // d: [tic del primero, botones, botones...] o 'E' para pedir el estado entero
@@ -36,14 +37,14 @@ export class BroncaSim {
   }
   // Primero quien gana; después, quien más aguantó. Paga el último
   result() {
-    const s = this.s, orden = this.orden.map((pid, i) => ({ pid, i, f: s?.a[i] })).sort((a, b) => (b.i === s?.gana) - (a.i === s?.gana) || (b.f?.vi || 0) - (a.f?.vi || 0) || (b.f?.sal || 0) - (a.f?.sal || 0));
-    return { winner: s && s.gana >= 0 ? this.orden[s.gana] : null, rows: orden.map(({ pid, f }, k) => ({ pid, ch: this.players.get(pid)?.ch, pos: k + 1, wins: k === 0 && s?.gana >= 0 ? 1 : 0, rounds: 0, dmg: f ? Math.round(f.dtot / 10) : 0, maxCombo: f?.max || 0, drinks: f?.beb || 0, paga: f ? Math.round(f.pag / 10) : 0, deaths: f?.cai || 0, kills: f?.kos || 0 })) };
+    const s = this.s, orden = this.orden.map((pid, i) => ({ pid, i, f: s?.a[i] })).sort((a, b) => (b.i === s?.gana) - (a.i === s?.gana) || (s?.gana >= 0 ? (b.f.eq === s.a[s.gana].eq) - (a.f.eq === s.a[s.gana].eq) : 0) || (b.f?.vi || 0) - (a.f?.vi || 0) || (b.f?.sal || 0) - (a.f?.sal || 0));
+    return { winner: s && s.gana >= 0 ? this.orden[s.gana] : null, rows: orden.map(({ pid, f }, k) => ({ pid, ch: this.players.get(pid)?.ch, pos: k + 1, ...(s?.eqs && { eq: f.eq }), wins: s?.gana >= 0 && f?.eq === s.a[s.gana].eq ? 1 : 0, rounds: 0, dmg: f ? Math.round(f.dtot / 10) : 0, maxCombo: f?.max || 0, drinks: f?.beb || 0, paga: f ? Math.round(f.pag / 10) : 0, deaths: f?.cai || 0, kills: f?.kos || 0 })) };
   }
 }
 
 // ---------- Navegador ----------
 // lado: tu puesto, -1 si miras. manda(datos): envía tus botones. suceso(e, firme): algo que dibujar o que suena
-const FIRMES = new Set(['ko', 'nace', 'acto', 'finacto', 'final', 'fin', 'ya', 'tiempo', 'gana', 'llega']); // no se enseñan hasta que el servidor los confirma
+const FIRMES = new Set(['ko', 'nace', 'acto', 'finacto', 'final', 'fin', 'ya', 'tiempo', 'gana', 'llega', 'remate', 'cabrotiti', 'fincabro', 'tarde', 'adios', 'presta']); // no se enseñan hasta que el servidor los confirma
 export class Sesion {
   constructor({ manda, suceso, retraso = 0 }) { Object.assign(this, { manda, suceso, retraso, lado: -1, conf: null, s: null, mios: new Map(), suyos: new Map(), vistos: new Map(), usa: new Map(), ultB: new Map(), margen: 3, ritmo: 0, rebobina: 0, peor: 0 }); }
   boton(i, n) { if (i === this.lado) return this.mios.get(n) ?? this.ultMio ?? 0; return this.suyos.get(n * N + i) ?? this.ultSuyo?.[i] ?? 0; }

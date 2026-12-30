@@ -12,13 +12,14 @@ const cara = id => { const f = [`lucha/busto/${id}.webp`, `lucha/cara/${id}.webp
 const dibujada = id => { const f = input.bronca && ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f && assets.url(f); };
 const cid = m => input.bronca && input.trajes?.get(m.pid)?.id || CHARACTERS[m.ch].id;
 const mote = m => input.bronca && input.trajes?.get(m.pid)?.nom || (m.bot ? CHARACTERS[m.ch].name : m.name), tono = m => input.bronca && input.trajes?.get(m.pid)?.col || COLOR[cid(m)];
+const eq = m => input.bronca && input.equipos?.get(m.pid), EQ = ['#ff8a1f', '#2f8fff'], EQN = ['NARANJA', 'AZUL'];
 const chapas = (n, t) => Array.from({ length: t }, (_, i) => `<span class="chapa${i < n ? '' : ' no'}"></span>`).join('');
 const txt = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 const x = (el, v) => { const t = `scaleX(${Math.max(0, Math.min(1, v)).toFixed(3)})`; if (el && el.dataset.v !== t) { el.dataset.v = t; el.style.transform = t; } };
 const MIO = '<div class="mio"><b class="t1"></b><b class="t2"></b><b class="t3"></b><div class="fx"></div></div>';
 
 export function marcaArena(who, s, pid) {
-  return `<div class="mk${input.bronca ? ' bronca' : ''}"><div class="posa min"></div>${MIO}<div class="cuentas">${s.p.map(p => { const q = who(p.id); return q ? `<div class="cuenta${p.id === pid ? ' yo-soy' : ''}" data-a="${p.id}" style="--c:${tono(q)}"><img class="cara" src="${dibujada(cid(q)) || cara(cid(q))}" alt=""><div class="n">${esc(mote(q))}</div><div class="e"></div><div class="vidas"></div><span class="trg"></span><div class="ki"><i></i></div></div>` : ''; }).join('')}</div></div><div class="arma cx"></div>`;
+  return `<div class="mk${input.bronca ? ' bronca' : ''}"><div class="posa min"></div>${MIO}<div class="cuentas">${s.p.map((p, i) => { const q = who(p.id), e = q && eq(q), corte = i && e !== undefined && e !== null && e !== eq(who(s.p[i - 1].id) || q) ? '<i class="corte cx">VS</i>' : ''; return q ? `${corte}<div class="cuenta${p.id === pid ? ' yo-soy' : ''}" data-a="${p.id}" style="--c:${EQ[e] || tono(q)}"><img class="cara" src="${dibujada(cid(q)) || cara(cid(q))}" alt=""><div class="n">${esc(mote(q))}</div><div class="e"></div><div class="vidas"></div><span class="trg"></span><div class="ki"><i></i></div></div>` : ''; }).join('')}</div></div><div class="arma cx"></div>`;
 }
 export function pintaArena(ui, mk, s, clock) {
   txt(mk.querySelector('.posa'), s.v.cd > 0 ? '' : clock(s.v.t));
@@ -58,11 +59,11 @@ export function pintaMio(mk, m, me, P) {
 
 // ---------- Final ----------
 const gano = (modo, c) => (modo === 'bronca' && has(`lucha/busto/${c}.webp`) ? assets.url(`lucha/busto/${c}.webp`) : (modo === 'lucha' || modo === 'bronca') && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
-const nom = m => (m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const nom = m => (input.trajes?.get(m.pid)?.nom && m.bot ? input.trajes.get(m.pid).nom : m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const linea = m => { const t = CABROS[cid(m)].pelea?.trago; return `${t && m.drinks ? n1(Math.round(m.drinks), ...(t.cuenta || ['trago', 'tragos'])) : n1(Math.round(m.drinks || 0), 'trago', 'tragos')}, ${n1(Math.round(m.deaths || 0), 'caída', 'caídas')}`; };
 function datos(R) {
   const lugar = MODES[R.mode].stages.find(q => q.id === R.level)?.name || '', min = Math.max(1, Math.round(R.time / 60)), filas = [...R.rows].reverse(), gana = R.rows.find(q => q.pid === R.winner), paga = R.rows.find(q => q.pid === R.paga);
-  return { sub: `${lugar}. ${n1(R.rows.length, 'cabro', 'cabros')}. ${n1(min, 'minuto', 'minutos')}.`, filas, gana, paga, total: R.rows.reduce((a, r) => a + Math.round(r.paga || 0), 0) };
+  return { sub: `${lugar}. ${n1(R.rows.length, 'cabro', 'cabros')}. ${n1(min, 'minuto', 'minutos')}.`, filas, gana, paga, eq: gana && gana.eq !== undefined ? gana.eq : null, total: R.rows.reduce((a, r) => a + Math.round(r.paga || 0), 0) };
 }
 // Quien gana, en cómic: retrato con la jarra si lo tiene y, si no, de cuerpo entero
 const heroe = c => { const f = [`lucha/cara/${c}-gana.webp`, `sala/${c}-gana.webp`, `sala/${c}.webp`].slice(['rodrigo', 'charles'].includes(c) ? 0 : 1).find(has); return `<img class="pj${f?.startsWith('lucha') ? ' busto' : ''}" src="${f ? assets.url(f) : pose(c, 'win')}" alt="">`; };
@@ -81,10 +82,10 @@ export function suma(raiz) {
 }
 export function final(R, host) {
   const D = datos(R), g = D.gana, c = g && cid(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid), rt = m => dibujada(cid(m)) || cara(cid(m));
-  const tit = c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>', otro = g && !g.bot && g.name !== CHARACTERS[g.ch].name;
+  const eq = D.eq, tit = eq !== null ? `<h1 class="eqt" style="color:${EQ[eq]}">Gana el equipo ${EQN[eq].toLowerCase()}</h1>` : c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>', otro = g && !g.bot && g.name !== CHARACTERS[g.ch].name;
   return marco({
-    color: c ? COLOR[c] : '#7a4a9a', izq: `${tit}${c ? heroe(c) : ''}<div class="placa">${otro ? `<b>${esc(g.name)}</b>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}${R.sigue ? `<p>Ahora: ${R.sigue.map(esc).join(' contra ')}</p>` : ''}</div>`,
-    donde: esc(D.sub), filas: D.filas.map(m => ({ cara: rt(m), nombre: nom(m), txt: linea(m), eu: `${Math.round(m.paga || 0)} €`, paga: m === D.paga, color: COLOR[cid(m)] })), total: D.total, sello: D.paga ? `PAGA ${esc(nom(D.paga)).toUpperCase()}` : '', pagador: D.paga && D.paga !== g ? rt(D.paga) : '',
+    color: eq !== null ? EQ[eq] : c ? COLOR[c] : '#7a4a9a', izq: `${tit}${c ? heroe(c) : ''}<div class="placa">${eq !== null ? `<p>${R.rows.filter(q => q.eq === eq).map(q => esc(mote(q))).join(', ').replace(/, ([^,]*)$/, ' y $1')}</p>` : otro ? `<b>${esc(g.name)}</b>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}${R.sigue ? `<p>Ahora: ${R.sigue.map(esc).join(' contra ')}</p>` : ''}</div>`,
+    donde: esc(D.sub), filas: D.filas.map(m => ({ cara: rt(m), nombre: nom(m), txt: linea(m), eu: `${Math.round(m.paga || 0)} €`, paga: m === D.paga, color: COLOR[cid(m)] })), total: D.total, sello: D.paga ? `PAGA ${eq !== null ? `EL ${EQN[1 - eq]}` : esc(nom(D.paga)).toUpperCase()}` : '', pagador: D.paga && D.paga !== g ? rt(D.paga) : '',
     botones: `${host ? `<button class="btn pri gor" data-k="otra">${R.sigue ? 'Siguiente duelo' : 'Revancha'}</button>` : ''}${window.__DEMO__ ? '' : '<button class="btn" data-k="foto">Guardar foto</button>'}${host ? '<button class="btn" data-k="lobby">Volver a la sala</button><button class="btn" data-k="modalidad">Otro modo</button>' : '<span class="nota">El anfitrión decide qué viene ahora</span>'}`,
   });
 }
@@ -103,14 +104,14 @@ export async function foto(R) {
   const D = datos(R), W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d'), k = D.gana && cid(D.gana); c.width = W; c.height = H;
   const bg = g.createRadialGradient(W / 2, 380, 60, W / 2, 380, 900); bg.addColorStop(0, k ? COLOR[k] : '#7a3a5a'); bg.addColorStop(0.75, '#2C0C12'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const T = (s, px, x0, y, col, al = 'left', max) => { g.font = `${px}px Anton, sans-serif`; g.textAlign = al; g.fillStyle = col; g.fillText(s, x0, y, max); };
-  const [tit, pj, ...caras] = await Promise.all([k && titulo(`gana-${k}`) ? carga(titulo(`gana-${k}`)) : null, k ? carga(gano(R.mode, k)) : null, ...D.filas.map(m => carga(dibujada(cid(m)) || cara(cid(m))))]);
+  const [tit, pj, ...caras] = await Promise.all([k && D.eq === null && titulo(`gana-${k}`) ? carga(titulo(`gana-${k}`)) : null, k ? carga(gano(R.mode, k)) : null, ...D.filas.map(m => carga(dibujada(cid(m)) || cara(cid(m))))]);
   if (pj) { const h = 520; g.drawImage(pj, W / 2 - h * pj.width / pj.height / 2, 190, h * pj.width / pj.height, h); }
-  if (tit) g.drawImage(tit, 190, 24, 700, 700 * tit.height / tit.width); else T(k ? `GANA ${nom(D.gana).toUpperCase()}` : 'EMPATE', 110, W / 2, 150, '#FFF6E2', 'center', 980);
+  if (tit) g.drawImage(tit, 190, 24, 700, 700 * tit.height / tit.width); else T(D.eq !== null ? `GANA EL ${EQN[D.eq]}` : k ? `GANA ${nom(D.gana).toUpperCase()}` : 'EMPATE', 110, W / 2, 150, '#FFF6E2', 'center', 980);
   const alto = 78, n = D.filas.length, y0 = 700, h = 170 + n * alto + 160, x0 = 150, x1 = W - 150; g.fillStyle = '#FFF6E2'; g.beginPath(); g.moveTo(x0, y0); for (let i = 0, p = (x1 - x0) / 30; i < 30; i++) { g.lineTo(x0 + (i + 0.5) * p, y0 - 14); g.lineTo(x0 + (i + 1) * p, y0); } g.lineTo(x1, y0 + h); for (let i = 30, p = (x1 - x0) / 30; i > 0; i--) { g.lineTo(x0 + (i - 0.5) * p, y0 + h + 14); g.lineTo(x0 + (i - 1) * p, y0 + h); } g.fill();
   T('LA CUENTA', 58, W / 2, y0 + 70, '#2C0C12', 'center'); g.font = '600 26px ui-monospace, Menlo, Consolas, monospace'; g.fillText(D.sub, W / 2, y0 + 112);
   D.filas.forEach((m, i) => { const y = y0 + 140 + i * alto; g.fillStyle = '#2C0C1244'; g.fillRect(x0 + 36, y, x1 - x0 - 72, 2); if (caras[i]) g.drawImage(caras[i], x0 + 36, y + 7, 66, 66); T(nom(m).toUpperCase(), 34, x0 + 118, y + 38, '#2C0C12', 'left', 400); g.font = '600 22px ui-monospace, Menlo, Consolas, monospace'; g.fillText(linea(m), x0 + 118, y + 66); T(`${Math.round(m.paga || 0)} €`, 42, x1 - 40, y + 54, '#2C0C12', 'right'); });
   const yt = y0 + 140 + n * alto; g.fillRect(x0 + 36, yt, x1 - x0 - 72, 5); T('TOTAL', 42, x0 + 40, yt + 58, '#2C0C12'); T(`${D.total} €`, 42, x1 - 40, yt + 58, '#2C0C12', 'right');
-  if (D.paga) { const s = `PAGA ${nom(D.paga).toUpperCase()}`; g.save(); g.translate(x1 - 200, y0 + h - 62); g.rotate(-0.14); g.font = '62px Anton, sans-serif'; const w = Math.min(560, g.measureText(s).width) + 50; g.fillStyle = '#FFF6E2'; g.fillRect(-w / 2, -48, w, 96); g.strokeStyle = '#C2181C'; g.lineWidth = 9; g.strokeRect(-w / 2, -48, w, 96); T(s, 62, 0, 24, '#C2181C', 'center', 560); g.restore(); }
+  if (D.paga) { const s = `PAGA ${D.eq !== null ? `EL ${EQN[1 - D.eq]}` : nom(D.paga).toUpperCase()}`; g.save(); g.translate(x1 - 200, y0 + h - 62); g.rotate(-0.14); g.font = '62px Anton, sans-serif'; const w = Math.min(560, g.measureText(s).width) + 50; g.fillStyle = '#FFF6E2'; g.fillRect(-w / 2, -48, w, 96); g.strokeStyle = '#C2181C'; g.lineWidth = 9; g.strokeRect(-w / 2, -48, w, 96); T(s, 62, 0, 24, '#C2181C', 'center', 560); g.restore(); }
   const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) return;
   const f = new File([blob], 'los-cabros-la-cuenta.png', { type: 'image/png' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }

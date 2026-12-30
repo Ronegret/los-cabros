@@ -141,7 +141,7 @@
   .modo .bajo { grid-template-columns: auto 1fr; gap: 8px; } .modo .bajo > .juega { order: 0; justify-self: stretch !important; padding-inline: 10px; } .modo .bajo > .nota { grid-column: 1 / -1; order: -1; }
   .modo:has(.nota:not(:empty)) .carteles { bottom: calc(112px + var(--sa-b)); }
   .modo .inf { padding: 4px 8px; gap: 3px; } .modo .inf p { display: none; } .modo .inf .tit { height: 36px; } .modo .votos { min-height: 28px; } .modo .votos i { width: 26px; } .modo .lugar { min-height: 34px; width: 100%; justify-content: space-between; }
-  .modo .m-etapas .inf { grid-template-columns: auto minmax(0, 1fr); } .modo .m-etapas .inf > * { grid-column: 1 / -1; } .modo .m-etapas .dureza { grid-column: 1; margin: 0; min-height: 30px; font-size: 11px; padding-inline: 8px; } .modo .m-etapas .votos { grid-column: 2; }
+  .modo :is(.m-etapas, .m-bronca):has(.dureza) .inf { grid-template-columns: auto minmax(0, 1fr); } .modo :is(.m-etapas, .m-bronca):has(.dureza) .inf > * { grid-column: 1 / -1; } .modo .cartel .dureza { grid-column: 1; margin: 0; min-height: 30px; font-size: 11px; padding-inline: 8px; } .modo :is(.m-etapas, .m-bronca):has(.dureza) .votos { grid-column: 2; }
   .selector { gap: 6px; } .dato { padding: 8px 10px; } .dato p { font-size: 13px; }
 }
 @media (max-aspect-ratio: 9/10) and (max-height: 640px) {
@@ -178,3 +178,4 @@
 @media (max-height: 460px) and (orientation: landscape) { .franja::before { display: none; } }
 @media (max-aspect-ratio: 9/10) and (min-height: 781px) { .modo:has(.nota:not(:empty)) .carteles { bottom: calc(196px + var(--sa-b)); } }
 @media (max-height: 460px) and (orientation: landscape) { .v-arena .rotulo, .v-etapa .rotulo { left: calc(14px + var(--sa-l, 0px)); top: calc(12px + var(--sa-t)); translate: 0 0; } }
+.eligearena .fila .eqs { margin-left: 18px; } .eligearena .fila .btn { white-space: nowrap; } @media (max-width: 480px) { .eligearena .fila { flex-wrap: wrap; justify-content: center; } .eligearena .fila .eqs { margin-left: 0; } }
