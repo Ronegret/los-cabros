@@ -117,7 +117,7 @@ export const ETAPAS = [
     .punto(7040).i('semilla', 7090).i('burger', 7140).cartel(7060, 'batidora').jefe('batidora', 7220, 7950)
     .casa(['taquilla', 20], ['tombola', 520], ['churreria', 1090], ['tiro', 1950], ['noria', 2590], ['tombola', 3290], ['bruja', 4150], ['taquilla', 5530], ['churreria', 6000], ['tiro', 6530], ['escenario', 7585])
     .cosa('poste', 260, 1040, 1700, 1940, 3270, 3930, 4870, 5520, 6380, 7120).cosa('globos', 430, 2520, 4160, 6420).cosa('caballito', 1420, 3620, 5880).cosa('vallaf', 1500, 4700, 7030),
-  new Obra('metro', 'El último metro', 'A Luis lo han pillado con traje y sin billete. El Revisor lo tiene retenido en cocheras.', 8130)
+  new Obra('metro', 'El último metro', 'A Luis lo han pillado sin billete, y encima invitaba a chupitos. El Revisor lo tiene en cocheras.', 8130)
     .es({ mundo: 'metro', musica: 'duelo', libera: 'luis', fin: '¡Fin de trayecto!', limpia: '¡VÍA LIBRE!', hoyo: '¡A LA VÍA!' })
     .tira(['taburete', 520], ['botella', 860], ['barril', 1260], ['platano', 1560], ['vino', 2120], ['sorpresa', 2420, 206], ['barril', 3560], ['jamon', 3900], ['taburete', 4040], ['botella', 5340], ['barril', 5480], ['vino', 5900], ['bocata', 6440], ['taburete', 7120])
     .calle([-400, 1720], [1860, 4160], [5240, 8700])
