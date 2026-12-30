@@ -59,7 +59,7 @@ export function pintaMio(mk, m, me, P) {
 
 // ---------- Final ----------
 const gano = (modo, c) => (modo === 'bronca' && has(`lucha/busto/${c}.webp`) ? assets.url(`lucha/busto/${c}.webp`) : (modo === 'lucha' || modo === 'bronca') && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
-const nom = m => (m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const nom = m => (input.trajes?.get(m.pid)?.nom && m.bot ? input.trajes.get(m.pid).nom : m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const linea = m => { const t = CABROS[cid(m)].pelea?.trago; return `${t && m.drinks ? n1(Math.round(m.drinks), ...(t.cuenta || ['trago', 'tragos'])) : n1(Math.round(m.drinks || 0), 'trago', 'tragos')}, ${n1(Math.round(m.deaths || 0), 'caída', 'caídas')}`; };
 function datos(R) {
   const lugar = MODES[R.mode].stages.find(q => q.id === R.level)?.name || '', min = Math.max(1, Math.round(R.time / 60)), filas = [...R.rows].reverse(), gana = R.rows.find(q => q.pid === R.winner), paga = R.rows.find(q => q.pid === R.paga);
@@ -67,9 +67,9 @@ function datos(R) {
 }
 export function final(R, host) {
   const D = datos(R), g = D.gana, c = g && cid(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid);
-  const tit = D.eq !== null ? `<h1 style="color:${EQ[D.eq]}">Gana el equipo ${EQN[D.eq].toLowerCase()}</h1>` : c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>';
-  return `<div class="mk final${R.rows.length > 4 ? ' n5' : ''}" style="--k:${c ? COLOR[c] : '#3a2a4a'}"><i class="rayos"></i><div class="escena">
-    <div class="gan">${tit}${c ? `<img class="pj" src="${gano(R.mode, c)}" alt="">` : ''}${D.eq !== null ? `<p>${R.rows.filter(q => q.eq === D.eq).map(q => esc(mote(q))).join(' y ')}</p>` : g && !g.bot && g.name !== CHARACTERS[g.ch].name ? `<p>${esc(g.name)}</p>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}</div>
+  const tit = D.eq !== null ? `<h1 class="eqt" style="color:${EQ[D.eq]}">Gana el equipo ${EQN[D.eq].toLowerCase()}</h1>` : c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>';
+  return `<div class="mk final${R.rows.length > 4 ? ' n5' : ''}" style="--k:${D.eq !== null ? EQ[D.eq] : c ? COLOR[c] : '#3a2a4a'}"><i class="rayos"></i><div class="escena">
+    <div class="gan">${tit}${c ? `<img class="pj" src="${gano(R.mode, c)}" alt="">` : ''}${D.eq !== null ? `<p>${R.rows.filter(q => q.eq === D.eq).map(q => esc(mote(q))).join(', ').replace(/, ([^,]*)$/, ' y $1')}</p>` : g && !g.bot && g.name !== CHARACTERS[g.ch].name ? `<p>${esc(g.name)}</p>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}</div>
     <div class="tique"><h4>LA CUENTA</h4><p class="donde">${esc(D.sub)}</p>${D.filas.map(m => `<div class="f"><img src="${dibujada(cid(m)) || cara(cid(m))}" alt=""><span><b>${esc(nom(m))}</b>${linea(m)}</span><span class="eu">${Math.round(m.paga || 0)} €</span></div>`).join('')}<div class="tot"><span>TOTAL</span><span>${D.total} €</span></div>${D.paga ? `<div class="sello cae">PAGA ${D.eq !== null ? `EL ${EQN[1 - D.eq]}` : esc(nom(D.paga)).toUpperCase()}</div>` : ''}</div></div>
     <div class="bajo">${host ? '<button class="btn pri gor" data-k="otra">Revancha</button>' : ''}<button class="btn" data-k="foto">Guardar foto</button>${host ? '<button class="btn" data-k="lobby">Volver al lobby</button><button class="btn" data-k="modalidad">Otro modo</button>' : '<span class="nota">El anfitrión decide qué viene ahora</span>'}</div></div>`;
 }
