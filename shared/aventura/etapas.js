@@ -1,9 +1,11 @@
 // Etapas de la aventura. Medidas en px desde el principio de la calle; las alturas van hacia arriba y la acera está en 0.
 // Pisos: 'suelo' es la calle (los huecos son zanjas); los demás se atraviesan saltando desde abajo y se dejan con abajo + salto.
 class Obra {
-  constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], casas: [], cosas: [], salida: 160 }); }
+  constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], casas: [], cosas: [], salida: 160 }); }
   calle(...t) { for (const [a, b] of t) this.pisos.push({ k: 'suelo', x0: a, x1: b, y: 0 }); return this; }
   piso(k, x, w, y) { this.pisos.push({ k, x0: x, x1: x + w, y }); return this; }
+  cinta(x, w, y, v) { this.pisos.push({ k: 'cinta', x0: x, x1: x + w, y, v }); return this; } // v: lo que arrastra, en centésimas de px por tic
+  prensa(...l) { for (const [x, y, fase] of l) this.prensas.push({ x, y, fase }); return this; }
   e(k, ...xs) { for (const x of xs) this.enemigos.push(Array.isArray(x) ? { k, x: x[0], y: x[1] } : { k, x, y: 0 }); return this; }
   i(k, x, y = 0) { this.items.push({ k, x, y }); return this; }
   ch(x, y, n = 5, paso = 34, arco = 0) { for (let i = 0; i < n; i++) this.chapas.push([x + i * paso, Math.round(y + (n > 1 ? Math.sin(i / (n - 1) * 3.14159) : 0) * arco)]); return this; }
@@ -12,6 +14,7 @@ class Obra {
   jefe(k, x0, x1) { this.zonas.push({ x0, x1, jefe: k, olas: [[[k, 0.78]]] }); return this; }
   cartel(x, t) { this.carteles.push({ x, t }); return this; }
   casa(...l) { this.casas.push(...l.map(([k, x]) => ({ k, x }))); return this; }
+  es(o) { return Object.assign(this, o); }
   cosa(k, ...xs) { for (const x of xs) this.cosas.push({ k, x }); return this; }
 }
 
@@ -34,7 +37,28 @@ export const ETAPAS = [
     // Plaza del mitin
     .punto(6330).i('semilla', 6400).i('burger', 6470).cartel(6390, 'super').jefe('promesas', 6620, 7330)
     .casa(['portal', 40], ['bar', 520], ['azul', 1000], ['carnes', 1470], ['obra', 2110], ['portal', 2700], ['kebab', 3180], ['azul', 3790], ['tejas', 4150], ['tejas2', 4890], ['carnes', 5420], ['bar', 5900], ['portal', 6330], ['plaza', 6980])
+    .es({ mundo: 'barrio', musica: 'w0', libera: 'tono', fin: '¡Barrio recuperado!', limpia: '¡CALLE LIMPIA!', hoyo: '¡A LA ZANJA!' })
     .cosa('farola', 250, 880, 1420, 2620, 3120, 3560, 4640, 5380, 5860, 6260).cosa('contenedor', 700, 3420, 5320).cosa('valla', 1900, 2530, 4880).cosa('cartelon', 1130, 2980, 5760, 6530),
+  new Obra('poligono', 'Cadena de frío', 'Frigotrón tiene a El Carreño en el congelador. Al polígono, y de noche.', 7620)
+    .es({ mundo: 'poligono', musica: 'w2', libera: 'carreno', fin: '¡Polígono cerrado!', limpia: '¡VÍA LIBRE!', hoyo: '¡AL FOSO!' })
+    .calle([-400, 1560], [1700, 2620], [2880, 3760], [4330, 8300])
+    // La entrada del polígono: ratas que tiran llaves y la primera bombona, con público
+    .ch(420, 40, 5).e('rata', 720).e('barril', 620).e('rata', 1010).e('bombona', 940).cartel(760, 'bombona').i('burger', 860)
+    .zona(1000, 1540, [['rata', 1], ['bombona', 0], ['rata', 0]], [['bombona', 1], ['rata', 1], ['patinete', 0], ['bombona', 0.5]])
+    // Contenedores: por arriba, chapas; por abajo, el portero
+    .ch(1590, 90, 4, 32, 40).piso('caja', 1760, 240, 92).ch(1800, 132, 5).piso('caja', 1930, 240, 184).ch(1960, 224, 6).i('chupito', 2140, 184).e('paloma', [2060, 320])
+    .cartel(2230, 'portero').e('portero', 2380).e('barril', 1790, 2520).punto(2560)
+    // Foso con una cinta que va al revés
+    .cinta(2610, 280, 62, -70).ch(2650, 100, 6)
+    .zona(2930, 3620, [['portero', 1], ['rata', 0], ['rata', 0.3]], [['bombona', 0.5], ['bombona', 1], ['patinete', 0], ['paloma', 0.7]])
+    // La nave: cintas y prensas sobre el foso grande
+    .punto(3690).cartel(3700, 'prensa').cinta(3750, 280, 56, 60).cinta(4060, 280, 104, -60).prensa([3890, 56, 0], [4200, 104, 110]).ch(3800, 94, 6).ch(4110, 142, 6)
+    .e('barril', 4400).i('cerveza', 4440).piso('camion', 4680, 330, 126).ch(4710, 164, 8).i('semilla', 4960, 126).e('rata', [4760, 126], [4900, 126]).prensa([4560, 0, 40], [5110, 0, 0], [5230, 0, 60]).e('bombona', 4840).e('patinete', 5200).e('portero', 5400)
+    .i('agua', 5330).punto(5480).i('burger', 5540)
+    .zona(5580, 6280, [['rata', 1], ['rata', 0], ['bombona', 0.5]], [['portero', 1], ['portero', 0]], [['patinete', 1], ['rata', 0], ['bombona', 1], ['paloma', 0.4], ['bombona', 0]])
+    // La cámara frigorífica
+    .punto(6380).i('semilla', 6440).i('burger', 6510).cartel(6420, 'frio').jefe('frigotron', 6660, 7400)
+    .casa(['nave', 30], ['after', 560], ['contenedores', 1060], ['taller', 1720], ['nave', 2300], ['desguace', 2880], ['fabrica', 3560], ['fabrica', 4170], ['muelle', 4790], ['taller', 5400], ['after', 5960], ['contenedores', 6420], ['camara', 7030])
+    .cosa('foco', 260, 1000, 1500, 2250, 2960, 3660, 4400, 5520, 6330).cosa('bidones', 540, 2460, 3400, 5700).cosa('valla', 1470, 2540, 4350).cosa('pale', 1300, 3140, 5340, 6150),
 ];
-ETAPAS[0].libera = 'tono';
 export const etapa = id => ETAPAS.find(e => e.id === id);

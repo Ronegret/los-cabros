@@ -4,7 +4,7 @@ import { mente, piensaCabro } from './colega.js';
 
 const BOTONES = 1023, CADA = 2; // una foto de cada dos paquetes: 15 por segundo
 export class EtapaSim {
-  constructor(id, o = {}) { this.id = id; this.players = new Map(); this.enemies = []; this.s = crea(id, o.semilla ?? 1 + Math.floor(Math.random() * 1e6)); this.done = false; this.sale = []; this.vez = 0; }
+  constructor(id, o = {}) { this.id = id; this.players = new Map(); this.enemies = []; this.s = crea(id, o.semilla ?? 1 + Math.floor(Math.random() * 1e6), o.dif); this.done = false; this.sale = []; this.vez = 0; }
   get time() { return this.s.n / 60; }
   addPlayer(pid, ch, c, bot) { if (this.players.has(pid)) return; const f = entra(this.s, pid, c); this.players.set(pid, { id: pid, ch, bot: bot ? mente(pid * 13) : null, ack: 0, queue: [], ult: 0 }); if (this.s.n > 200) { f.y = 20000; f.gr = 0; f.e = 'salto'; } }
   removePlayer(pid) { this.players.delete(pid); this.s.a = this.s.a.filter(p => p.pid !== pid); }
@@ -21,7 +21,7 @@ export class EtapaSim {
 }
 
 // Sucesos que solo cuentan cuando los confirma el servidor
-const FIRMES = new Set(['etapa', 'zona', 'ola', 'sigue', 'gana', 'punto', 'ko', 'todos', 'otravez', 'muere', 'jefeko', 'coge', 'cincuenta', 'arriba', 'vuelve', 'zanja', 'jefe', 'rota']);
+const FIRMES = new Set(['etapa', 'zona', 'ola', 'sigue', 'gana', 'punto', 'ko', 'todos', 'otravez', 'muere', 'jefeko', 'coge', 'cincuenta', 'arriba', 'vuelve', 'zanja', 'jefe', 'rota', 'boom', 'prensa']);
 export class SesionEtapa {
   constructor({ manda, suceso }) { Object.assign(this, { manda, suceso, s: null, yo: 0, sec: 0, pend: [], vistos: new Map(), ritmo: 0, margen: 2 }); }
   avisa(ev, n, firme) { for (const e of ev) { if (FIRMES.has(e.t) && !firme) continue; const k = `${e.t}|${e.p ?? ''}|${e.k ?? ''}|${e.q ?? e.e ?? e.i ?? ''}|${e.n ?? ''}`, u = this.vistos.get(k); if (u !== undefined && Math.abs(u - n) <= 12) continue; this.vistos.set(k, n); this.suceso(e); } }

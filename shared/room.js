@@ -172,7 +172,7 @@ export class Room {
     this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = M.versus ? PRESENTA : 0;
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit();
-    this.sim = M.make(id, M.versus ? {} : { weapons: this.progress.weapons });
+    this.sim = M.make(id, M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
     this.sim.nivel = this.botLevel; for (const m of this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
     // La vida de los enemigos depende de cuántos sois
     if (!M.versus) for (const e of this.sim.enemies.splice(0)) this.sim.spawn(e.k, e.x, e.y);
