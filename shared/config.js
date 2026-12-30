@@ -6,7 +6,7 @@ export const MAX_PLAYERS = 5;
 export const T = 48; // tamaño de casilla en px
 export const KI_MAX = 100;
 
-export const BTN = { L: 1, R: 2, U: 4, D: 8, JUMP: 16, ATK: 32, DASH: 64, SPEC: 128, BURLA: 256, COLEGA: 512, PATADA: 512 };
+export const BTN = { L: 1, R: 2, U: 4, D: 8, JUMP: 16, ATK: 32, DASH: 64, SPEC: 128, BURLA: 256, COLEGA: 512, PATADA: 512, COMPA: 1024 };
 export const SPEC_CD = 0.8;
 export const CARGA_MIN = 0.2; // segundos manteniendo el especial antes de que empiece a cargar
 // Reglas que cambian de un modo a otro. Viajan al cliente porque afectan a la predicción del movimiento.

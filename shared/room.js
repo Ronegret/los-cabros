@@ -147,7 +147,7 @@ export class Room {
       case 'bot': { // añade, quita o cambia la dificultad de los rivales de la máquina
         if (!isHost) return { error: 'Solo el Host añade rivales.' };
         if (this.state !== 'lobby') return { error: 'Ahora no se puede.' };
-        if (data?.level) this.botLevel = Math.max(1, Math.min(3, Math.floor(Number(data.level)) || 2));
+        if (data?.level) this.botLevel = Math.max(1, Math.min(MODES[this.mode].niveles || 3, Math.floor(Number(data.level)) || 2));
         else if (data?.del) this.members = this.members.filter(q => !(q.bot && q.pid === data.del));
         else {
           if (this.size >= MAX_PLAYERS) return { error: 'Ya sois cinco.' };

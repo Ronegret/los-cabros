@@ -2,10 +2,11 @@
 // El servidor decide qué botones cuentan en cada tic (orden confirmado). Si lo que habías supuesto del rival no era cierto, se rebobina y se recalcula.
 import { crea, paso, copia, huella } from './motor.js';
 import { LISTOS, CABROS } from './golpes.js';
+import { compa } from './parejas.js';
 import { mente, piensa } from './cpu.js';
 
 const ADELANTO = 4, GUARDA = 240, LEJOS = 30; // tics que piensa por delante la máquina, historial y predicción máxima
-export const BOTONES = 1023;
+export const BOTONES = 2047;
 
 // ---------- Servidor (o navegador, si se juega solo) ----------
 export class LuchaSim {
@@ -13,7 +14,7 @@ export class LuchaSim {
   get time() { return this.s ? this.s.n / 60 : 0; }
   addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: id }; this.players.set(pid, p); if (this.orden.length < 2 && !this.s && LISTOS[id]) this.orden.push(pid); this.pide = true; return p; }
   removePlayer(pid) { const i = this.orden.indexOf(pid); this.players.delete(pid); if (i >= 0 && this.s && !this.done) { this.ida = 1 - i; this.done = true; } else if (i >= 0 && !this.s) { this.orden.splice(i, 1); const q = [...this.players.keys()].find(k => !this.orden.includes(k) && LISTOS[this.players.get(k).c]); if (q) this.orden.push(q); } }
-  empieza() { const [a, b] = this.orden.map(k => this.players.get(k)); this.s = crea(a.c, b.c, (this.o.semilla ?? Math.floor(Math.random() * 1e9)) + 1); this.m = [mente(this.o.semilla ?? 7 + a.id * 31), mente((this.o.semilla ?? 7) * 5 + b.id * 17)]; for (const [i, p] of [a, b].entries()) if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); }
+  empieza() { const [a, b] = this.orden.map(k => this.players.get(k)); this.s = crea(a.c, b.c, (this.o.semilla ?? Math.floor(Math.random() * 1e9)) + 1, this.o.parejas ? [a, b].map(p => compa(p.c)) : null); this.m = [mente(this.o.semilla ?? 7 + a.id * 31), mente((this.o.semilla ?? 7) * 5 + b.id * 17)]; for (const [i, p] of [a, b].entries()) if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); }
   // d: [tic del primero, botones, botones...] o 'E' para pedir el estado entero
   input(pid, d) {
     if (d === 'E') { this.pide = true; return; } const i = this.orden.indexOf(pid); if (i < 0 || !Array.isArray(d) || !this.s || this.players.get(pid).bot) return;
@@ -45,7 +46,7 @@ export class Sesion {
   constructor({ manda, suceso, retraso = 0 }) { Object.assign(this, { manda, suceso, retraso, lado: -1, conf: null, s: null, mios: new Map(), suyos: new Map(), vistos: new Map(), margen: 3, ritmo: 0, rebobina: 0, peor: 0 }); }
   // El rival suele seguir con lo que tenía pulsado
   boton(i, n) { if (i === this.lado) return this.mios.get(n) ?? this.ultMio ?? 0; const v = this.suyos.get(n * 2 + i); return v ?? this.ultSuyo?.[i] ?? 0; }
-  avisa(ev, n, firme) { const cuenta = {}; for (const e of ev) { const base = `${e.t}${e.p ?? ''}${e.k ?? ''}${e.q ?? ''}`, k = `${n}|${base}|${(cuenta[base] = (cuenta[base] || 0) + 1)}`; if (FIRMES.has(e.t) && !firme) continue; if (this.vistos.has(k) || this.cerca(base, n)) continue; this.vistos.set(k, n); this.ultB ??= new Map(); this.ultB.set(base, n); this.suceso(e, firme, n); } }
+  avisa(ev, n, firme) { const cuenta = {}; for (const e of ev) { const base = `${e.t}${e.p ?? ''}${e.k ?? ''}${e.q ?? ''}${e.ay ?? ''}`, k = `${n}|${base}|${(cuenta[base] = (cuenta[base] || 0) + 1)}`; if (FIRMES.has(e.t) && !firme) continue; if (this.vistos.has(k) || this.cerca(base, n)) continue; this.vistos.set(k, n); this.ultB ??= new Map(); this.ultB.set(base, n); this.suceso(e, firme, n); } }
   // Al rebobinar, el mismo suceso puede caer un par de tics antes o después: no se repite
   cerca(base, n) { const u = this.ultB?.get(base); return u !== undefined && Math.abs(u - n) <= 3; }
   llega(m, yo) {

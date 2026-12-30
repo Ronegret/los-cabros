@@ -2,7 +2,7 @@
 // Aquí solo va la estructura; toda la apariencia está en lobby.css.
 import { PELEA } from '../../shared/pelea/index.js';
 import { CHARACTERS, MAX_PLAYERS, UNLOCKS } from '../../shared/config.js';
-import { MODES } from '../../shared/modes.js';
+import { MODES, esLucha } from '../../shared/modes.js';
 import { LEVELS, levelIndex } from '../../shared/levels.js';
 import { assets, face, pose, titulo } from './assets.js';
 import { sound, toggleSound } from './audio.js';
@@ -12,6 +12,7 @@ const CARTEL = {
   arena: { who: [['charles', 'special'], ['jano', 'special']], tag: 'Todos contra todos', txt: 'Sube el daño y échalos del mapa', n: '2 a 5' },
   duelo: { who: [['migue', 'attack'], ['sammy', 'attack']], tag: 'Uno contra uno', txt: 'Combos, bloqueo y golpe final', n: '2 a 5, por turnos' },
   lucha: { who: [['rodrigo', 'attack'], ['charles', 'attack']], tag: 'Rodrigo contra Charles', txt: 'La pelea rehecha desde cero', n: '2, los demás miran' },
+  parejas: { who: [['charles', 'special'], ['rodrigo', 'special']], tag: 'Con relevo y ayuda', txt: 'Dos cabros por equipo, y el que descansa se recupera', n: '2, los demás miran' },
   aventura: { who: [['vegano', 'jump'], ['luis', 'win'], ['isa', 'special']], tag: 'Todos juntos', txt: '9 niveles, 3 jefes y 7 cabros por desbloquear', n: '1 a 5' },
 };
 const MAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>';
@@ -40,7 +41,7 @@ export function lobby(ui, r, pid, local) {
     else if (d.abre !== undefined) { ui.eligiendo = !ui.eligiendo; ui.para = +d.abre && +d.abre !== pid ? +d.abre : null; otra(); }
     else if (d.voto) ui.act('vote', d.voto);
     else if (d.mapa) { const L = lugares(r, d.modo); ui.stage[d.modo] = L[(L.findIndex(q => q.id === ui.stage[d.modo]) + +d.mapa + L.length) % L.length].id; if (r.mode !== d.modo) ui.act('vote', d.modo); otra(); }
-    else if (d.quitar) ui.act('bot', { del: +d.quitar }); else if (d.echar) echar(ui, +d.echar); else if (d.dif) ui.act('bot', { level: r.botLevel % 3 + 1 });
+    else if (d.quitar) ui.act('bot', { del: +d.quitar }); else if (d.echar) echar(ui, +d.echar); else if (d.dif) ui.act('bot', { level: r.botLevel % (MODES[r.mode].niveles || 3) + 1 });
     else if (d.a === 'listo') ui.act('ready', !me.ready); else if (d.a === 'grupo') ui.act('step', 'grupo'); else if (d.a === 'modo') ui.act('step', 'modo'); else if (d.a === 'cambiar') ui.act('ready', false);
     else if (d.a === 'empezar') ui.act('empezar', ui.stage[r.mode]); else if (d.a === 'sonido') { b.innerHTML = toggleSound() ? I.son : I.mudo; ui.htmlSala = ''; } else if (d.a) ui.act(d.a);
   };
@@ -66,7 +67,7 @@ function grupo(ui, r, me, host, local) {
       ${host && m !== me ? `<button class="quita" ${m.bot ? 'data-quitar' : 'data-echar'}="${m.pid}" aria-label="Quitar a ${nom(m)}">×</button>` : ''}
       <div class="nom"><b class="an">${nom(m)}</b>${w ? `<small>${w} ${w === 1 ? 'victoria' : 'victorias'}</small>` : ''}
       ${m.bot && host ? '' : `<span class="est ${m.on && !m.ready ? 'no' : ''}">${!m.on ? 'Reconectando' : m.bot ? 'Máquina' : m.pid === r.host ? `${COR}${local ? 'Tú' : 'Anfitrión'}` : m.ready ? `${OK}Listo` : 'Eligiendo'}</span>`}
-      ${m.bot && host ? `<span class="par"><button class="est no" data-abre="${m.pid}">Cambiar</button><button class="est no" data-dif="1" aria-label="Dificultad: cambiar">${['Fácil', 'Normal', 'Difícil'][r.botLevel - 1]}</button></span>` : ''}</div></article>`; };
+      ${m.bot && host ? `<span class="par"><button class="est no" data-abre="${m.pid}">Cambiar</button><button class="est no" data-dif="1" aria-label="Dificultad: cambiar">${['Fácil', 'Normal', 'Difícil', 'Imposible'][r.botLevel - 1]}</button></span>` : ''}</div></article>`; };
   const hueco = i => `<article class="franja vacia">${i ? '' : `<button class="mas" data-a="${local ? 'bot' : 'compartir'}" data-foco="mas" aria-label="${local ? 'Añadir máquina' : 'Invitar'}">${MAS}</button>`}<div class="nom"><b class="an">Libre</b>${i ? '' : `<span class="par">${local ? '' : '<button class="est si" data-a="compartir" data-foco="inv">Invitar</button>'}${host ? '<button class="est no" data-a="bot" data-foco="bot">Máquina</button>' : ''}</span>`}</div></article>`;
   return `<div class="sala grupo"><main class="franjas" aria-label="Grupo">${r.members.map(franja).join('')}${Array.from({ length: libres }, (_, i) => hueco(i)).join('')}</main>
     <header class="alto">${rot('estamos-todos', '¿Estamos todos?')}${local ? '' : `<div class="codigo"><span class="an">Sala <b class="cod">${r.code}</b></span><button class="btn min" data-a="compartir" data-foco="cod">Invitar</button></div>`}</header>
@@ -101,8 +102,8 @@ function modo(ui, r, me, host, local) {
 
 // ---------- Presentación antes de pelear ----------
 export function presenta(ui, r, mode, lugar, ms) {
-  const duel = mode === 'duelo' || mode === 'lucha', L = duel ? r.members.slice(0, 2) : r.members, cola = duel ? r.members.slice(2) : [], d = document.createElement('div');
-  d.className = `presenta p-${mode === 'lucha' ? 'duelo p-lucha' : mode}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${mode === 'lucha' ? assets.url(`lucha/cara/${CHARACTERS[m.ch].id}.webp`) : pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, al mejor de 3` : `Arena en ${esc(lugar)}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
+  const duel = mode === 'duelo' || esLucha(mode), L = duel ? r.members.slice(0, 2) : r.members, cola = duel ? r.members.slice(2) : [], d = document.createElement('div');
+  d.className = `presenta p-${esLucha(mode) ? 'duelo p-lucha' : mode}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = `${L.map((m, i) => `<div class="lado" style="--k:${col(m)};--i:${i}"><img src="${esLucha(mode) ? assets.url(`lucha/cara/${CHARACTERS[m.ch].id}.webp`) : pose(CHARACTERS[m.ch].id, 'special')}" alt=""><b class="an">${nom(m)}</b></div>`).join('')}<div class="golpe">${titulo(duel ? 'vs' : 'a-pelear') ? `<img src="${titulo(duel ? 'vs' : 'a-pelear')}" alt="">` : 'VS'}</div><p class="eti">${duel ? `Duelo en ${esc(lugar)}, ${mode === 'parejas' ? 'por parejas' : 'al mejor de 3'}` : `Arena en ${esc(lugar)}`}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</p>`;
   ui.hudEl.append(d); setTimeout(() => d.remove(), ms);
 }

@@ -3,7 +3,7 @@ import { LuchaScene } from './lucha/escena.js';
 import { Sesion } from '../../shared/lucha/red.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
-import { MODES } from '../../shared/modes.js';
+import { MODES, esLucha } from '../../shared/modes.js';
 import { loadManifest } from './assets.js';
 import { unlock, play, sfx } from './audio.js';
 import { Fluidez } from './fluidez.js';
@@ -43,7 +43,7 @@ function home(msg) {
 function wire(n) {
   net = window.__red = n;
   n.on('room', r => { const was = room?.state; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else ui.r = r; const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
-  n.on('level', l => { result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); fluidez.nueva(); const g = game.scene.getScene('lucha'), nueva = l.mode === 'lucha'; ses = nueva ? new Sesion({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g) g.v = []; scene(nueva ? 'lucha' : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); });
+  n.on('level', l => { result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); ui.present(l.mode, MODES[l.mode].versus ? MODES[l.mode].stages.find(q => q.id === l.id).name : ''); fluidez.nueva(); const g = game.scene.getScene('lucha'), nueva = esLucha(l.mode); ses = nueva ? new Sesion({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g) g.v = []; scene(nueva ? 'lucha' : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); });
   n.on('l', m => { const g = game.scene.getScene('lucha'); if (!ses) return; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
   n.on('s', s => { const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
   n.on('result', r => { result = r; play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
@@ -58,8 +58,8 @@ async function enter(Kind, ev, data) {
   return true;
 }
 // Página de prueba del duelo nuevo: sin lobby, de la elección a la pelea
-async function duelo(ch, level, donde = 'bar') {
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
+async function duelo(ch, level, donde = 'bar', par = false) {
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', par ? 'parejas' : 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !par; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 async function act(a, d) {
   if (window.__DUELO__ && ['lobby', 'modalidad'].includes(a)) return home();

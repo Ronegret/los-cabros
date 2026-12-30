@@ -1,6 +1,6 @@
 // Un luchador en pantalla: convierte el estado del motor en el fotograma que toca. No guarda reglas.
 import { CABROS } from '../../../shared/lucha/golpes.js';
-import { RONDAS } from '../../../shared/lucha/motor.js';
+import { meta } from '../../../shared/lucha/motor.js';
 import { baila } from './cabrotiti.js';
 import { ANIM } from './anim.js';
 import { mueve } from './movimiento.js';
@@ -40,12 +40,12 @@ export class Vista {
     if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = Math.min(0, lerp(this.a.y, this.b.y, k) + this.off.y); this.face = f.f; }
     this.sq *= Math.exp(-dt * 13); this.giro = 1; this.bote = 0; if (this.tb && f.e !== 'victoria') { this.tb = 0; this.ang = 0; } const o = this.orden;
     if (o) { o.t += dt; const C = this.A.clips[o.c]; if (!C.l && o.t > o.d + 0.12) this.orden = null; else this.pon(o.c, C.l ? o.t / C.d : o.t / o.d); }
-    if (!this.orden) { if (f.e === 'victoria' && f.vic >= RONDAS) baila(this, this.tb = (this.tb || 0) + dt); else this.estado(s, f, r, Math.abs(this.x - x0)); }
+    if (!this.orden) { if (f.e === 'victoria' && f.vic >= meta(s)) baila(this, this.tb = (this.tb || 0) + dt); else this.estado(s, f, r, Math.abs(this.x - x0)); }
     // Temblor del que recibe mientras dura el parón
     const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) && !this.suelto ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0, K = this.k;
     const M = mueve(this, f, f.e === 'golpe' ? CABROS[f.c]?.golpes?.[f.m] : null, this.face, dt);
     this.im.setPosition(this.x + T + M.x, this.y - this.bote + M.y).setScale(K * this.face * this.giro * (1 + this.sq) * M.sx, K * (1 - this.sq) * M.sy).setRotation(this.ang + M.a);
-    if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
+    if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : this.frio && this.gemelo ? 0xb4c4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
     if (this.va > 0) { this.va -= dt * 7.5; if (this.va > 0 && !this.suelto) this.ant.setAlpha(this.va); else { this.va = 0; this.ant.setVisible(false); } }
     const h = Math.min(1, -this.y / 260); this.som.setPosition(this.x, 1).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6);
   }
