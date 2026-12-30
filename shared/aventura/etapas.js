@@ -46,7 +46,7 @@ export const ETAPAS = [
     .ch(420, 40, 5).e('rata', 720).e('barril', 620).e('rata', 1010).e('bombona', 940).cartel(760, 'bombona').i('burger', 860)
     .zona(1000, 1540, [['rata', 1], ['bombona', 0], ['rata', 0]], [['bombona', 1], ['rata', 1], ['patinete', 0], ['bombona', 0.5]])
     // Contenedores: por arriba, chapas; por abajo, el portero
-    .ch(1590, 90, 4, 32, 40).piso('caja', 1760, 240, 92).ch(1800, 132, 5).piso('caja', 1930, 240, 184).ch(1960, 224, 6).i('chupito', 2140, 184).e('paloma', [2060, 320])
+    .ch(1590, 90, 4, 32, 40).piso('caja', 1760, 240, 92).ch(1800, 132, 5).piso('caja', 2012, 240, 184).ch(2040, 224, 6).i('chupito', 2216, 184).e('paloma', [2120, 320])
     .cartel(2230, 'portero').e('portero', 2380).e('barril', 1790, 2520).punto(2560)
     // Foso con una cinta que va al revés
     .cinta(2610, 280, 62, -70).ch(2650, 100, 6)
@@ -58,7 +58,7 @@ export const ETAPAS = [
     .zona(5580, 6280, [['rata', 1], ['rata', 0], ['bombona', 0.5]], [['portero', 1], ['portero', 0]], [['patinete', 1], ['rata', 0], ['bombona', 1], ['paloma', 0.4], ['bombona', 0]])
     // La cámara frigorífica
     .punto(6380).i('semilla', 6440).i('burger', 6510).cartel(6420, 'frio').jefe('frigotron', 6660, 7400)
-    .casa(['nave', 30], ['after', 560], ['contenedores', 1060], ['taller', 1720], ['nave', 2300], ['desguace', 2880], ['fabrica', 3560], ['fabrica', 4170], ['muelle', 4790], ['taller', 5400], ['after', 5960], ['contenedores', 6420], ['camara', 7030])
-    .cosa('foco', 260, 1000, 1500, 2250, 2960, 3660, 4400, 5520, 6330).cosa('bidones', 540, 2460, 3400, 5700).cosa('valla', 1470, 2540, 4350).cosa('pale', 1300, 3140, 5340, 6150),
+    .casa(['nave', 30], ['after', 560], ['contenedores', 1060], ['taller', 1720], ['nave', 2300], ['desguace', 2880], ['fabrica', 3560], ['fabrica', 4170], ['muelle', 4790], ['taller', 5400], ['after', 5960], ['camara', 7030], ['nave', 7430])
+    .cosa('foco', 260, 1000, 1500, 2250, 2960, 3660, 4400, 5520, 6330).cosa('bidones', 540, 2460, 3400, 5700).cosa('verja', 1470, 2590, 6440).cosa('pale', 1300, 3140, 5340, 6150),
 ];
 export const etapa = id => ETAPAS.find(e => e.id === id);

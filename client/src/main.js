@@ -65,8 +65,8 @@ async function duelo(ch, level) {
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'lucha'); await n.ask('char', ch); await n.ask('bot', {}); await n.ask('bot', { level }); pid = r.pid; const q = await n.ask('start', 'bar'); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la aventura nueva
-async function etapa(ch, con) {
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'etapas'); await n.ask('char', ch); if (con >= 0) { await n.ask('bot', {}); const b = room.members.find(m => m.bot); if (b.ch !== con) await n.ask('char', { pid: b.pid, ch: con }); } pid = r.pid; const q = await n.ask('start', 'barrio'); if (q?.error) ui.note(q.error);
+async function etapa(ch, con, cual = 'barrio', dif = 'normal') {
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); n.room.libre = true; await n.ask('mode', 'etapas'); await n.ask('dif', dif); await n.ask('char', ch); if (con >= 0) { await n.ask('bot', {}); const b = room.members.find(m => m.bot); if (b.ch !== con) await n.ask('char', { pid: b.pid, ch: con }); } pid = r.pid; const q = await n.ask('start', cual); if (q?.error) ui.note(q.error);
 }
 async function act(a, d) {
   if ((window.__DUELO__ || window.__ETAPA__) && ['lobby', 'modalidad'].includes(a)) return home();
@@ -85,7 +85,7 @@ async function act(a, d) {
     case 'cerrado': ui.layer(); if (result) ui.result(result, pid); return;
     case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
-    case 'empezar': case 'lobby': case 'mode': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
+    case 'empezar': case 'lobby': case 'mode': case 'dif': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
   }
 }
 

@@ -10,6 +10,8 @@ const nom = id => CHARACTERS.find(c => c.id === id).name, T = k => `<kbd>${tecla
 const PISTA = {
   mover: () => `${T('mover')} te mueves. ${T('salto')} saltas y, otra vez en el aire, doble salto`, golpe: () => `${T('golpe')} puño y ${T('patada')} patada. Repite y mézclalos para encadenar`,
   salto: () => `Zanjas a la vista: ${T('salto')} y otra vez en el aire. Los andamios se suben saltando desde abajo`, poder: () => `${T('poder')} especial, gasta Ki. ${T('cubre')} justo antes del golpe y se lo devuelves`, super: () => `Con el Ki lleno, ${T('super')} suelta el súper. A Don Promesas pégale cuando se quede sin aliento`,
+  bombona: () => 'Las bombonas explotan. Dales antes de que se pongan rojas y revientan encima de los malos', portero: () => `El portero para los golpes de frente. Pégale por detrás, con ${T('sello')}, o cuando falle el puñetazo`,
+  prensa: () => 'Espera a que caiga la prensa y pasa corriendo. Las flechas dicen hacia dónde tira la cinta', frio: () => `Si Frigotrón saca pescado, agáchate con ${T('cubre')}. Si sopla frío, salta o ponte detrás`,
 };
 export class Marca {
   constructor(ui, pid, id) { this.ui = ui; this.pid = pid; this.E = etapa(id); this.el = document.createElement('div'); this.el.className = 'etapa'; this.el.innerHTML = '<div class="et-gente"></div><div class="et-jefe" hidden><b class="cx"></b><i><u></u></i></div><div class="et-ch cx"><i></i><b>0</b></div><div class="et-pista" role="status"></div><div class="et-ve cx" hidden>¡ADELANTE!<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M3 11h17V3l17 12-17 12v-8H3z"/></svg></div>'; ui.hudEl.append(this.el); this.q = c => this.el.querySelector(c); this.gente = ''; this.pista = ''; }
@@ -26,9 +28,9 @@ export class Marca {
 // Pantalla final de la etapa
 export function finEtapa(ui, R, host) {
   const E = etapa(R.level), nuevo = R.unlocked?.[0], n = v => Math.round(v || 0);
-  ui.top.innerHTML = `<div class="capa et-fin"><div class="panel" role="dialog" aria-modal="true" aria-label="Etapa superada"><h2 class="cx">¡Barrio recuperado!</h2><p>${E.nombre}, en ${clock(R.time)}${R.record ? '. Récord' : ''}</p>
+  ui.top.innerHTML = `<div class="capa et-fin"><div class="panel" role="dialog" aria-modal="true" aria-label="Etapa superada"><h2 class="cx">${E.fin}</h2><p>${E.nombre}, en ${clock(R.time)}${R.record ? '. Récord' : ''}</p>
     <div class="et-res">${nuevo !== undefined ? `<div class="et-nuevo" style="--k:${COLOR[CHARACTERS[nuevo].id]}"><img src="${pose(CHARACTERS[nuevo].id, 'win')}" alt=""><b class="cx">¡${CHARACTERS[nuevo].name} se une a la pandilla!</b></div>` : ''}
     <div class="et-filas">${R.rows.map(r => `<div style="--k:${COLOR[CHARACTERS[r.ch].id]}"><img src="${cara(CHARACTERS[r.ch].id)}" alt=""><b class="cx">${esc(r.bot ? CHARACTERS[r.ch].name : r.name)}</b><span><b>${n(r.kills)}</b> tumbados</span><span><b>${n(r.maxCombo)}</b> mejor combo</span><span><b>${n(r.chapas)}</b> chapas</span></div>`).join('')}</div></div>
-    <div class="acc">${host ? `<button class="btn pri" data-k="otra">Jugar otra vez</button>${window.__ETAPA__ ? '' : '<button class="btn" data-k="guardar">Guardar partida</button>'}<button class="btn" data-k="lobby">${window.__ETAPA__ ? 'Cambiar de cabro' : 'Volver a la sala'}</button>` : '<p>El anfitrión decide qué viene ahora.</p>'}</div></div></div>`;
-  ui.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => ui.act(b.dataset.k === 'otra' ? 'empezar' : b.dataset.k, R.level)));
+    <div class="acc">${host ? `${R.next ? '<button class="btn pri" data-k="sigue">Siguiente etapa</button>' : ''}<button class="btn ${R.next ? '' : 'pri'}" data-k="otra">Jugar otra vez</button>${window.__ETAPA__ ? '' : '<button class="btn" data-k="guardar">Guardar partida</button>'}<button class="btn" data-k="lobby">${window.__ETAPA__ ? 'Elegir etapa' : 'Volver a la sala'}</button>` : '<p>El anfitrión decide qué viene ahora.</p>'}</div></div></div>`;
+  ui.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => ui.act(['otra', 'sigue'].includes(b.dataset.k) ? 'empezar' : b.dataset.k, b.dataset.k === 'sigue' ? R.next : R.level)));
 }
