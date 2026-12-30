@@ -177,7 +177,7 @@ export class Room {
         else if (data?.del) this.members = this.members.filter(q => !(q.bot && q.pid === data.del));
         else {
           if (this.size >= MAX_PLAYERS) return { error: 'Ya sois cinco.' };
-          const used = this.members.map(q => q.ch), free = this.chars().filter(c => !used.includes(c)), ch = free[Math.floor(Math.random() * free.length)], pid = this.nextPid++;
+          const used = this.members.map(q => q.ch), free = this.chars().filter(c => !used.includes(c)), ch = free[Math.floor(Math.random() * free.length)] ?? this.freeChar(), pid = this.nextPid++;
           this.members.push({ id: `cpu${pid}`, pid, name: CHARACTERS[ch].name, ch, bot: true, on: true, left: 0 });
         }
         this.sync(); return { ok: true };

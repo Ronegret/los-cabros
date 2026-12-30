@@ -7,7 +7,7 @@ import { pose, titulo, has, assets, face } from './assets.js';
 import { COLOR, esc } from './comun.js';
 import { input, tecla } from './input.js';
 
-const cara = id => (has(`marcador/c-${id}.webp`) ? assets.url(`marcador/c-${id}.webp`) : face(id));
+const cara = id => { const f = [`lucha/busto/${id}.webp`, `lucha/cara/${id}.webp`, `marcador/c-${id}.webp`].find(has); return f ? assets.url(f) : face(id); }; // primero los retratos de cómic
 // En la arena nueva, el retrato de cómic de quien ya lo tiene
 const dibujada = id => { const f = input.bronca && ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f && assets.url(f); };
 const cid = m => input.bronca && input.trajes?.get(m.pid)?.id || CHARACTERS[m.ch].id;
@@ -70,7 +70,7 @@ export function final(R, host) {
   return `<div class="mk final${R.rows.length > 4 ? ' n5' : ''}" style="--k:${c ? COLOR[c] : '#3a2a4a'}"><i class="rayos"></i><div class="escena">
     <div class="gan">${tit}${c ? `<img class="pj" src="${gano(R.mode, c)}" alt="">` : ''}${g && !g.bot && g.name !== CHARACTERS[g.ch].name ? `<p>${esc(g.name)}</p>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}${R.sigue ? `<p>Ahora: ${R.sigue.map(esc).join(' contra ')}</p>` : ''}</div>
     <div class="tique"><h4>LA CUENTA</h4><p class="donde">${esc(D.sub)}</p>${D.filas.map(m => `<div class="f"><img src="${dibujada(cid(m)) || cara(cid(m))}" alt=""><span><b>${esc(nom(m))}</b>${linea(m)}</span><span class="eu">${Math.round(m.paga || 0)} €</span></div>`).join('')}<div class="tot"><span>TOTAL</span><span>${D.total} €</span></div>${D.paga ? `<div class="sello cae">PAGA ${esc(nom(D.paga)).toUpperCase()}</div>` : ''}</div></div>
-    <div class="bajo">${host ? `<button class="btn pri gor" data-k="otra">${R.sigue ? 'Siguiente duelo' : 'Revancha'}</button>` : ''}<button class="btn" data-k="foto">Guardar foto</button>${host ? '<button class="btn" data-k="lobby">Volver a la sala</button><button class="btn" data-k="modalidad">Otro modo</button>' : '<span class="nota">El anfitrión decide qué viene ahora</span>'}</div></div>`;
+    <div class="bajo">${host ? `<button class="btn pri gor" data-k="otra">${R.sigue ? 'Siguiente duelo' : 'Revancha'}</button>` : ''}${window.__DEMO__ ? '' : '<button class="btn" data-k="foto">Guardar foto</button>'}${host ? '<button class="btn" data-k="lobby">Volver a la sala</button><button class="btn" data-k="modalidad">Otro modo</button>' : '<span class="nota">El anfitrión decide qué viene ahora</span>'}</div></div>`;
 }
 const carga = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 // Foto de recuerdo: el mismo tique dibujado en un lienzo de 1080 x 1350

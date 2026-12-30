@@ -1,7 +1,7 @@
 import { esc } from './comun.js';
 const R = f => window.__ARCHIVOS__?.[`portada/${f}`] ?? `portada/${f}`;
 
-// Portada: vídeo en bucle, título y botones. `ir` recibe la acción, el nombre y el código de sala.
+// Portada: dibujo de fondo, título y botones. `ir` recibe la acción, el nombre y el código de sala.
 export function portada(ui, { name, saves, code }, act) {
   const demo = ui.demo, cont = saves.solo || !demo;
   ui.scr.innerHTML = `<main class="cubre"><video muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video><i class="sombra"></i><canvas aria-hidden="true"></canvas>
@@ -21,12 +21,12 @@ export function portada(ui, { name, saves, code }, act) {
   fondo(raiz);
 }
 
-// Vídeo según la orientación y brasas por encima. Se apaga solo al salir de la portada.
+// Dibujo según la orientación y brasas por encima. Se apaga solo al salir de la portada.
 function fondo(raiz) {
   const v = raiz.querySelector('video'), B = raiz.querySelector('canvas'), b = B.getContext('2d'), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, alto = matchMedia('(orientation:portrait)'), fin = new AbortController(), s = { signal: fin.signal };
-  const pon = () => { const n = alto.matches ? 'v' : 'h'; v.poster = R(`${n}.jpg`); if (window.__ARCHIVOS__) return; v.src = R(`${n}.mp4`); if (!quieto) v.play().catch(() => {}); };
+  const pon = () => { const n = alto.matches ? 'v' : 'h'; v.poster = R(`${n}.jpg`); }; // provisional: dibujo quieto con brasas, hasta que esté la portada animada en cómic
   let W, H; const mide = () => { const d = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; B.width = W * d; B.height = H * d; b.setTransform(d, 0, 0, d, 0, 0); };
-  alto.addEventListener('change', pon, s); addEventListener('resize', mide, s); addEventListener('pointerdown', () => !quieto && v.paused && v.play().catch(() => {}), s); pon(); mide(); if (quieto) return;
+  alto.addEventListener('change', pon, s); addEventListener('resize', mide, s); pon(); mide(); if (quieto) return;
   const k = document.createElement('canvas'); k.width = k.height = 64; const x = k.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.25, '#ffa030'); g.addColorStop(1, '#ffa03000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   const r = Math.random, P = [...Array(34)].map(() => ({ x: r(), y: r(), v: .04 + .1 * r(), s: .8 + 2.2 * r(), f: r() * 6 }));
   const pinta = n => { if (!raiz.isConnected) { fin.abort(); v.removeAttribute('src'); v.load(); return; } const T = n / 1000; b.clearRect(0, 0, W, H); b.globalCompositeOperation = 'lighter';

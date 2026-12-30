@@ -65,3 +65,7 @@ test('quien se cae suelta los botones, no pelea hasta volver y no se salta turno
 test('una persona que entra en una sala llena quita a una máquina que no pelea', async () => {
   const r = await sala(1); for (let i = 0; i < 4; i++) await r.H('a', 'bot', {}); await r.H('a', 'mode', 'lucha'); await r.H('a', 'start', 'bar'); ticks(r, 300); r.join('z', 'Z', 'z'); ticks(r, 5); assert.equal(r.state, 'playing'); assert.equal(r.size, 5);
 });
+test('en el duelo se pueden sumar máquinas hasta cinco aunque solo haya dos cabros con golpes', async () => {
+  const r = await sala(1, 'lucha'); for (let i = 0; i < 4; i++) assert.ok((await r.H('a', 'bot', {})).ok);
+  assert.equal(new Set(r.members.map(m => m.ch)).size, 5); assert.ok((await r.H('a', 'start', 'bar')).ok);
+});

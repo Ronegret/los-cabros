@@ -5,7 +5,7 @@ import { assets, face, pose, has } from '../assets.js';
 import { input, tecla } from '../input.js';
 import { COLOR, esc, clock } from '../comun.js';
 
-export const cara = id => (has(`lucha/cara/${id}.webp`) ? assets.url(`lucha/cara/${id}.webp`) : face(id));
+export const cara = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
 const nom = id => CHARACTERS.find(c => c.id === id).name, T = k => `<kbd>${tecla(k)}</kbd>`;
 const PISTA = {
   mover: () => `${T('mover')} te mueves. ${T('salto')} saltas y, otra vez en el aire, doble salto`, golpe: () => `${T('golpe')} puño y ${T('patada')} patada. Junto a un barril o un taburete, ${T('golpe')} lo coge y lo tira`,
