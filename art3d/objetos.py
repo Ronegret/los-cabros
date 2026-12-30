@@ -37,4 +37,8 @@ def raqueta():  # aro ovalado con cuerdas y mango
     for z in np.linspace(-.20, .20, 7): h = .33 * np.sqrt(1 - (z / .25) ** 2); P.append(tubo([(C[0] - h, 0, z), (C[0], 0, z), (C[0] + h, 0, z)], .006, V(.9, .9, .82)))
     v, t, c = une(*P); return v * 1.1 + V(0, 0, -.22), t, c, 0, .35
 def pelota(): v, t, c = _bola(.10, V(.62, .80, .03)); r = abs(np.hypot(v[:, 0] - .09, v[:, 1]) - .085) < .012; return v + V(.09, 0, -.30), t, np.where(r[:, None], V(.9, .9, .85), c), 0, .8
-OBJ = dict(pesa=pesa, petaca=petaca, lata=lata, mando=mando, apio=apio, batido=batido, raqueta=raqueta, pelota=pelota)
+def cigarro():  # liado, con la brasa en la punta; el filtro en el origen y sale hacia +X
+    P = [tubo([(0, 0, 0), (.02, 0, 0), (.10, 0, -.012)], .024, V(.62, .36, .12)), tubo([(.10, 0, -.012), (.20, 0, -.03), (.31, 0, -.055)], .024, V(.92, .90, .84)), _mueve(_bola(.030, V(1, .22, .02), 12), (.325, 0, -.058))]; return *une(*P), 0, .8
+def botellin():  # botellín pequeño de cristal marrón, sin marca, el cuello hacia el pulgar
+    v, t, c = torno([(-.22, .001), (-.22, .085), (-.20, .095), (.06, .095), (.14, .045), (.26, .038), (.27, .046), (.30, .046), (.30, .001)], col=V(.20, .075, .015)); c = np.where(((v[:, 2] > -.13) & (v[:, 2] < .02))[:, None], V(.80, .72, .50), c); return v + V(0, 0, -.22), t, c, 0, .3
+OBJ = dict(cigarro=cigarro, botellin=botellin, pesa=pesa, petaca=petaca, lata=lata, mando=mando, apio=apio, batido=batido, raqueta=raqueta, pelota=pelota)

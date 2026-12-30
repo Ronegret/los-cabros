@@ -49,16 +49,35 @@ def encaja(im, dx=0, dy=0):
     pre = np.array(im.convert('RGBA')).astype('f4'); pre[..., :3] *= pre[..., 3:] / 255; r = cv2.resize(pre, (N, N), interpolation=cv2.INTER_AREA)  # premultiplicado: sin halo del fondo
     r[..., :3] = r[..., :3] * 255 / np.maximum(r[..., 3:], 1); r[r[..., 3] < 6] = 0; q = N / im.width; return Image.fromarray(np.roll(r.clip(0, 255).astype('u1'), (round(dy * q), round(dx * q)), (0, 1)))
 
+def prestado(q, dib, obj):
+    """Un movimiento sin dibujo propio, hecho con otro que ya existe. q (en prestados.json): d dibujo, g giro sobre los pies, dx y dy, y o un objeto
+    (o nombre, h alto, a giro, centro x y o punto del asa, detras) con el polígono de la mano que le pasa por encima. Todo en píxeles del dibujo."""
+    im = Image.open(f'{dib}/{q["d"]}.png').convert('RGBA'); L = im.width; o = q.get('o')
+    if o:
+        i = Image.open(f'{obj}/{o["o"]}.webp').convert('RGBA'); i = i.resize((round(i.width * o['h'] / i.height), o['h']), Image.LANCZOS); a = np.radians(o['a']); k = .42 * o['h']
+        x, y = (o['asa'][0] - k * np.sin(a), o['asa'][1] + k * np.cos(a)) if 'asa' in o else (o['x'], o['y']); i = i.rotate(-o['a'], Image.BICUBIC, expand=True); c = Image.new('RGBA', im.size); c.paste(i, (round(x - i.width / 2), round(y - i.height / 2)))
+        if o.get('detras'): c.alpha_composite(im); im = c
+        else:
+            orig = im.copy(); im.alpha_composite(c)
+            if 'encima' in q: m = Image.new('L', im.size); ImageDraw.Draw(m).polygon([tuple(p) for p in q['encima']], fill=255); im.paste(orig, (0, 0), Image.composite(orig.getchannel('A'), Image.new('L', im.size), m))
+    if q.get('g'): im = im.rotate(-q['g'], Image.BICUBIC, center=(L / 2, 1258))
+    return encaja(im, q.get('dx', 0), q.get('dy', 0))
+
 if __name__ == '__main__':
     que, id_, src = sys.argv[1:4]; lucha.instala(id_)
     if que == 'guias': guias(src, sys.argv[4]); sys.exit()
     dib, sale = sys.argv[4:6]; os.makedirs(sale, exist_ok=True); meta = {}; [meta.update(json.load(open(f))) for f in glob.glob(f'{src}/meta*.json')]; nuevo = {}; clips = {}
     ajuste = json.load(open(f'{dib}/ajustes.json')) if os.path.exists(f'{dib}/ajustes.json') else {}  # {"directo_02": [dx, dy]} en píxeles del dibujo
+    presta = json.load(open(f'{dib}/prestados.json')) if os.path.exists(f'{dib}/prestados.json') else {}; obj = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../client/assets/poderes/obj')
     for f in glob.glob(f'{sale}/*'): os.remove(f)
     for c, (n, *_r) in A.CLIPS.items():
         K, p = claves(c) if c in CLAVES else (list(range(n)), None); F = [f'{dib}/{c}_{i:02d}.png' for i in K]; hay = [os.path.exists(f) for f in F]
         if c not in CLAVES or not all(hay):
             if any(hay): print(f'{c}: faltan', [os.path.basename(f) for f, h in zip(F, hay) if not h])
+            if c in presta:  # mientras no lleguen los suyos
+                for j, q in enumerate(presta[c]['f']): prestado(q, dib, obj).save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = meta[q['d']]
+                clips[c] = dict(n=len(presta[c]['f']), p=presta[c].get('p')); print(c, 'con dibujos prestados'); continue
+            print(c, 'SIGUE EN 3D')
             for i in range(n): os.symlink(os.path.abspath(f'{src}/{c}_{i:02d}.png'), f'{sale}/{c}_{i:02d}.png'); nuevo[f'{c}_{i:02d}'] = meta[f'{c}_{i:02d}']
             continue
         for j, (i, f) in enumerate(zip(K, F)):
