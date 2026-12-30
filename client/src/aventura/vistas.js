@@ -24,6 +24,7 @@ export class Cabro extends Vista {
   constructor(g, i, id) { super(g, i, id); this.face = 1; this.som.setDepth(16); }
   viene(s, f) { return s.en.some(e => (e.e === 'ataca' || e.e === 'avisa' || e.e === 'embiste') && Math.abs(e.x - f.x) < 11000 && Math.abs(e.y - f.y) < 9000) || s.pr.some(p => !p.p && !p.w && Math.abs(p.x - f.x) < 14000); }
   alerta() { return false; }
+  rastro() {} // aquí la estela entre posturas la lleva suaviza(); la del duelo se quedaría pintada, porque la apaga su propio dibuja()
   dibuja(s, f, k, dt) {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
     this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; this.face = f.f; this.sq *= Math.exp(-dt * 13);
