@@ -4,7 +4,7 @@ import { crea, paso, copia, huella, retira } from './motor.js';
 import { LUCHADOR } from './datos.js';
 import { mente, piensa } from './cpu.js';
 
-const ADELANTO = 4, GUARDA = 240, LEJOS = 30, N = 8, BOTONES = 1023; // N: claves por tic
+const ADELANTO = 4, GUARDA = 240, LEJOS = 30, N = 8, BOTONES = 1023, MUDO = 30; // N: claves por tic
 
 // ---------- Servidor (o navegador, si se juega solo) ----------
 export class BroncaSim {
@@ -16,7 +16,7 @@ export class BroncaSim {
   removePlayer(pid) { const i = this.orden.indexOf(pid); if (!this.s) { this.players.delete(pid); if (i >= 0) this.orden.splice(i, 1); return; } if (i < 0) { this.players.delete(pid); return; } if (!this.done) { retira(this.s, i); this.ult[i] = 0; this.cola[i].clear(); this.pide = true; } this.idos = (this.idos || new Set()).add(pid); }
   empieza() {
     const sem = this.o.semilla ?? 1 + Math.floor(Math.random() * 1e9), P = this.orden.map(k => this.players.get(k)); this.s = crea(P.map(p => p.c), this.esc, sem, this.o.eq ? this.orden.map(k => (this.o.eq[k] ? 1 : 0)) : null, this.o.fiesta ? 1 : 0);
-    this.m = P.map((p, i) => mente(sem + p.id * 31 + i * 17)); this.cola = P.map(() => new Map()); this.ult = P.map(() => 0); P.forEach((p, i) => { if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); });
+    this.m = P.map((p, i) => mente(sem + p.id * 31 + i * 17)); this.cola = P.map(() => new Map()); this.ult = P.map(() => 0); this.mudo = P.map(() => 0); P.forEach((p, i) => { if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); });
   }
   // d: [tic del primero, botones, botones...] o 'E' para pedir el estado entero
   input(pid, d) {
@@ -25,7 +25,7 @@ export class BroncaSim {
   }
   step() {
     if (!this.s) { if (this.orden.length < 2) return; this.empieza(); } const s = this.s, n = s.n + 1;
-    const b = this.cola.map((q, i) => { const v = q.get(n); q.delete(n); return v === undefined ? this.ult[i] : (this.ult[i] = v); });
+    const b = this.cola.map((q, i) => { const v = q.get(n); q.delete(n); if (v !== undefined) { this.mudo[i] = 0; return (this.ult[i] = v); } if (++this.mudo[i] > MUDO) this.ult[i] = 0; return this.ult[i]; }); // si faltan botones se repiten los últimos; si dejan de llegar, se queda quieto
     paso(s, b); this.sale.push(...b);
     this.orden.forEach((pid, i) => { if (this.players.get(pid)?.bot && !this.idos?.has(pid)) this.cola[i].set(s.n + ADELANTO, piensa(s, i, this.m[i], this.nivel)); });
     if (s.fase === 'fin' && s.ft > 20) this.done = true;
@@ -55,6 +55,7 @@ export class Sesion {
       const u = this.ultB.get(base); if (this.vistos.has(k) || (u !== undefined && u !== n && Math.abs(u - n) <= 3)) continue; this.vistos.set(k, n); this.ultB.set(base, n); this.suceso(e, firme, n);
     }
   }
+  // Si el navegador se ha parado (otra pestaña, una llamada) y va por detrás del servidor, salta a lo último en vez de alcanzarlo poco a poco
   llega(m, yo) {
     if (!m) return; const J = m.o.length; this.lado = m.o.indexOf(yo);
     if (m.e) { this.conf = copia(m.e); if (!this.s || Math.abs(this.s.n - m.e.n) > LEJOS * 2) { this.s = copia(m.e); this.vistos.clear(); this.ultB.clear(); } this.sucia = true; }
@@ -67,10 +68,11 @@ export class Sesion {
     m.f?.forEach((l, i) => { if (i !== this.lado) l.forEach((b, k) => { const n = c.n + 1 + k; if (n <= this.s.n && this.usa.get(n * N + i) !== b) this.sucia = true; this.suyos.set(n * N + i, b); }); });
     if (this.lado >= 0 && m.f) this.margen += (m.f[this.lado].length - this.margen) * 0.15;
     for (const n of this.mios.keys()) if (n < c.n) this.mios.delete(n); for (const M of [this.suyos, this.usa]) for (const k of M.keys()) if (k < c.n * N) M.delete(k); for (const [k, n] of this.vistos) if (n < c.n - GUARDA) this.vistos.delete(k);
+    const d = this.s.n - this.conf.n; if (this.lado >= 0 ? d < 0 : d < -LEJOS * 2) { this.salto = this.lado >= 0 ? this.ade || 6 : 0; this.sucia = true; } else if (this.margen >= 1) this.ade = d;
     if (this.sucia) this.repite();
   }
   avanza(s, ev) { const n = s.n + 1, B = s.a.map((_, i) => { const b = this.boton(i, n); this.usa.set(n * N + i, b); return b; }); paso(s, B, ev); }
-  repite() { this.sucia = false; const hasta = Math.max(this.s.n, this.conf.n), s = copia(this.conf); this.rebobina = hasta - s.n; this.peor = Math.max(this.peor, this.rebobina); while (s.n < hasta) { const ev = []; this.avanza(s, ev); this.avisa(ev, s.n, false); } this.s = s; }
+  repite() { this.sucia = false; const hasta = Math.max(this.s.n, this.conf.n + (this.salto || 0)), s = copia(this.conf); this.rebobina = hasta - s.n; this.peor = Math.max(this.peor, this.rebobina); while (s.n < hasta) { const ev = []; this.avanza(s, ev); this.avisa(ev, s.n, false); } this.s = s; this.salto = 0; }
   // Un tic del navegador. Acelera o espera un poco para que los botones lleguen al servidor justo a tiempo
   tic(btn) {
     if (!this.s) return 0; let veces = 1;

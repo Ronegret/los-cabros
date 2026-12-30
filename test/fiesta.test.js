@@ -43,3 +43,10 @@ test('si alguien se va con la cuenta encima la fiesta sigue y termina', () => {
   for (; t < 60 * 260 && !S.done; t++) { if (!fuera && S.s?.fi?.de === 0) { S.removePlayer(1); fuera = true; } if (S.s) S.s.a.forEach((f, i) => { if (!f.ido) S.input(i + 1, [S.s.n + 1, piensa(S.s, i, m[i], 2)]); }); S.step(); }
   assert.ok(fuera && S.done); assert.notEqual(S.result().winner, 1); assert.ok(!orden(S.s).some(f => f.i === 0));
 });
+test('quien deja el juego parado unos segundos vuelve al momento, y mientras tanto su cabro se queda quieto', () => {
+  const S = new BroncaSim('azotea', { semilla: 3 }); ids.slice(0, 3).forEach((c, i) => S.addPlayer(i + 1, 0, c)); const red = []; let t = 0; const viaje = f => red.push([t + 5, f]);
+  const C = [0, 1, 2].map(i => { const c = new Sesion({ manda: d => viaje(() => S.input(i + 1, d)), suceso: () => {}, retraso: 1 }); c.pid = i + 1; return c; }); let peor = 0;
+  for (; t < 1200; t++) { while (red.length && red[0][0] <= t) red.shift()[1](); S.step(); if (t % 2 === 0) { const p = S.paquete(); C.forEach(c => viaje(() => c.llega(structuredClone(p), c.pid))); }
+    const parado = t >= 300 && t < 700; if (t === 690) assert.equal(S.s.a[0].b, 0); for (const c of C) if (c.s && !(parado && c === C[0])) c.tic(c === C[0] && t < 700 ? BTN.R : 0); if (t > 760) peor = Math.max(peor, S.s.n - C[0].s.n); }
+  assert.ok(peor < 10, `va ${peor} tics por detrás`); assert.equal(C[0].fallos || 0, 0);
+});
