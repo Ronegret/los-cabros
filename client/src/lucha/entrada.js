@@ -3,7 +3,8 @@ import { CHARACTERS } from '../../../shared/config.js';
 import { LISTOS } from '../../../shared/lucha/golpes.js';
 import { assets } from '../assets.js';
 
-const FRASE = { rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], tono: ['Humo, juguetes y mucha calma', '#12A5A0'] }, NIVEL = ['Fácil', 'Normal', 'Difícil'];
+import { FRASES } from './nueve/index.js';
+const FRASE = { ...FRASES, rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], tono: ['Humo, juguetes y mucha calma', '#12A5A0'] }, NIVEL = ['Fácil', 'Normal', 'Difícil'];
 let nivel = 1, resto = -1;
 export function entrada(ui, act) {
   ui.game(false); ui.layer(); ui.view = 'title';

@@ -66,16 +66,16 @@ export const PODERES = {
 const OBJETOS = {
   rodrigo: ['rodrigo_lata', 'rodrigo_lata_rota', 'rodrigo_pesa', 'rodrigo_pesa_rojo', 'rodrigo_petaca'],
   charles: ['charles_lata', 'charles_mando', 'charles_pausa'],
-  migue: ['migue_notas', 'migue_sombrero'],
-  polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_ventanas'],
+  migue: ['migue_notas', 'migue_onda', 'migue_sombrero'],
+  polonio: ['polonio_papelera', 'polonio_portatil', 'polonio_reves', 'polonio_ventanas'],
   tono: ['tono_bloques', 'tono_cochecito', 'tono_humo', 'tono_patito', 'tono_unicornio'],
   vegano: ['vegano_berenjena', 'vegano_calabaza', 'vegano_lechuga'],
   carreno: ['carreno_electrodos', 'carreno_movil'],
   luis: ['luis_chupito', 'luis_chupito_fuego'],
-  isa: ['isa_gato_naranja', 'isa_gato_negro', 'isa_pata'],
+  isa: ['isa_gato_gordo', 'isa_gato_naranja', 'isa_gato_negro', 'isa_pata'],
   jano: ['jano_pelota', 'jano_pelota_fuego', 'jano_raqueta'],
-  peter: ['peter_dentadura', 'peter_muela', 'peter_torno_gigante'],
-  sammy: ['sammy_jarra', 'sammy_maracas'],
+  peter: ['peter_charco', 'peter_dentadura', 'peter_jeringa', 'peter_muela', 'peter_pasta', 'peter_torno', 'peter_torno_gigante'],
+  sammy: ['migue_notas', 'sammy_jarra', 'sammy_maracas', 'sammy_onda'],
 };
 export const COSAS_TEX = ['cosa_platano', 'cosa_cascara', 'cosa_barril', 'cosa_vino', 'cosa_sorpresa', 'cosa_botella', 'cosa_taburete', 'cosa_jamon', 'cosa_bocata', 'cosa_tabla', 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_unicornio', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_cristal', 'jarra_espuma'];
 export const TODOS = Object.keys(PODERES);

@@ -3,6 +3,7 @@
 //   carga { en, max }: se queda preparado en el tic en mientras se mantiene Especial, hasta max tics. crece: alcance de más con la carga entera
 //   saca [tics]: suelta su proyectil en esos tics. para [de, a]: contraataque. escudo: aguanta de frente mientras carga
 //   ef: lo que le pasa al que recibe (ver despues() en propios.js)
+export const NUEVE = ['migue', 'polonio', 'vegano', 'carreno', 'luis', 'isa', 'jano', 'peter', 'sammy'];
 export function nueve(G, cuerpo) {
   // Puños, golpe bajo, lanzamiento, aire y agarre con las medidas de cada uno: i tics de más, d daño (100 = normal), l alcance en px
   const manos = ({ i = 0, d = 100, l = 0, ag = 0 }, propio = {}) => { const D = v => Math.round(v * d / 100), B = (a, b, c, e) => [a, b + l, c, e]; return {
