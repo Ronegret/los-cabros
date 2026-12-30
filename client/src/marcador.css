@@ -171,3 +171,6 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 @media(max-aspect-ratio:9/10){[data-modo=bronca] .big{top:max(32vh,215px);font-size:clamp(44px,15vw,90px)}}
 /* Móvil tumbado: las barras de súper dejan sitio al botón de pausa */
 @media (max-height:480px) and (min-aspect-ratio:9/10){[data-control=tactil] .mk.duelo .kid.i{left:calc(64px + var(--sa-l,0px))}[data-control=tactil] .mk.duelo .kid.d{right:calc(64px + var(--sa-r,0px))}}
+@media(max-aspect-ratio:9/10){.final .bajo:has(.puntos){grid-template-columns:1fr auto}.final .bajo:has(.puntos)>.gor:first-child{grid-column:1/-1}.final .bajo .puntos{width:58px}}
+/* Con la pausa abierta, los carteles de la partida no la tapan */
+body:has(.capa .p-menu) .prueba{visibility:hidden}

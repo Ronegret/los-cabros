@@ -90,13 +90,15 @@ export function suma(raiz) {
   const e = raiz.querySelector('[data-suma]'), n = +e?.dataset.suma; if (!n || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t0 = performance.now() + 1700; e.textContent = '0 €';
   const f = t => { if (!e.isConnected) return; const k = Math.max(0, Math.min(1, (t - t0) / 800)); txt(e, `${Math.round(n * k)} €`); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
+// Lo que casi nunca se usa va detrás de los tres puntos
+const otras = L => { L = L.filter(Boolean); return L.length ? `<button class="btn puntos" data-mas aria-label="Más opciones"><svg viewBox="0 0 24 24" width="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></svg></button><div class="otras" hidden>${L.map(([k, t]) => `<button class="op" data-k="${k}">${t}</button>`).join('')}</div>` : ''; };
 export function final(R, host) {
   const D = datos(R), g = D.gana, c = g && cid(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid), rt = m => dibujada(cid(m)) || cara(cid(m));
   const eq = D.eq, tit = eq !== null ? `<h1 class="eqt" style="color:${EQ[eq]}">Gana el equipo ${EQN[eq].toLowerCase()}</h1>` : c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>', otro = g && !g.bot && g.name !== CHARACTERS[g.ch].name;
   return marco({
     color: eq !== null ? EQ[eq] : c ? COLOR[c] : '#7a4a9a', izq: `${tit}${c ? heroe(c) : ''}<div class="placa">${eq !== null ? `<p>${R.rows.filter(q => q.eq === eq).map(q => esc(mote(q))).join(', ').replace(/, ([^,]*)$/, ' y $1')}</p>` : otro ? `<b>${esc(g.name)}</b>` : ''}${premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}${R.sigue ? `<p>Ahora: ${R.sigue.map(esc).join(' contra ')}</p>` : ''}</div>`,
     donde: esc(D.sub), filas: D.filas.map(m => ({ cara: rt(m), nombre: nom(m), txt: linea(m), eu: `${Math.round(m.paga || 0)} €`, paga: m === D.paga, color: COLOR[cid(m)] })), total: D.total, sello: D.paga ? `PAGA ${eq !== null ? `EL ${EQN[1 - eq]}` : esc(nom(D.paga)).toUpperCase()}` : '', pagador: D.paga && D.paga !== g ? rt(D.paga) : '',
-    botones: `${host ? `<button class="btn pri gor" data-k="otra">${R.sigue ? 'Siguiente duelo' : 'Revancha'}</button>` : ''}${window.__DEMO__ ? '' : '<button class="btn" data-k="foto">Guardar foto</button>'}${host ? '<button class="btn" data-k="lobby">Volver a la sala</button><button class="btn" data-k="modalidad">Otro modo</button>' : '<span class="nota">El anfitrión decide qué viene ahora</span>'}`,
+    botones: host ? `<button class="btn pri gor" data-k="otra">${R.sigue ? 'Siguiente duelo' : 'Revancha'}</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([!window.__DEMO__ && ['foto', 'Guardar foto'], ['lobby', 'Volver a la sala']])}` : `<span class="nota">El anfitrión decide qué viene ahora</span>${window.__DEMO__ ? '' : '<button class="btn" data-k="foto">Guardar foto</button>'}`,
   });
 }
 // La aventura se gana entre todos: la misma cuenta, pero esta vez invita la casa
@@ -105,7 +107,7 @@ export function finalEtapa(R, E, reloj, host) {
   return marco({
     color: N ? COLOR[N.id] : '#12a5a0', clase: 'coop', izq: `<h1>${E.fin}</h1><div class="panda de${R.rows.length}">${R.rows.map((r, i) => cuerpo(cid(r), i)).join('')}</div><div class="placa">${N ? `<b>¡${N.name} se une a la pandilla!</b>` : ''}<p>${E.nombre}, en ${reloj}${R.record ? '. ¡Récord!' : ''}</p></div>`,
     donde: esc(E.nombre), filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(n(r.kills), 'tumbado', 'tumbados')}, ${n1(n(r.chapas), 'chapa', 'chapas')}`, eu: '0 €', color: COLOR[cid(r)] })), total: 0, sello: 'INVITA LA CASA',
-    botones: host ? `${R.next ? '<button class="btn pri gor" data-k="sigue">Siguiente etapa</button>' : ''}<button class="btn${R.next ? '' : ' pri gor'}" data-k="otra">Jugar otra vez</button>${window.__ETAPA__ ? '' : '<button class="btn" data-k="guardar">Guardar partida</button>'}<button class="btn" data-k="lobby">${window.__ETAPA__ ? 'Elegir etapa' : 'Volver a la sala'}</button>` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
+    botones: host ? `<button class="btn pri gor" data-k="${R.next ? 'sigue' : 'otra'}">${R.next ? 'Siguiente etapa' : 'Jugar otra vez'}</button><button class="btn" data-k="modalidad">${window.__ETAPA__ ? 'Elegir etapa' : 'Otro juego'}</button>${otras([R.next && ['otra', 'Repetir esta etapa'], !window.__ETAPA__ && ['guardar', 'Guardar partida'], !window.__ETAPA__ && ['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
   });
 }
 const carga = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });

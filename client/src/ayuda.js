@@ -1,6 +1,7 @@
 // Qué hace cada botón: hoja completa en la pausa y recordatorio corto al empezar a pelear. También la pantalla completa del móvil.
 import { input, tecla, alCambiar } from './input.js';
 import { pad } from './mandos.js';
+import { GUIA } from './gestos.js';
 import { store } from './net.js';
 
 const NOMBRE = { teclado: 'Teclado', mando: 'Mando', tactil: 'Móvil' };
@@ -15,7 +16,7 @@ const filas = modo => { if (modo === 'etapas') return ETAPA; if (input.bronca) r
 export function ayuda(modo, c) {
   const ver = ['teclado', 'mando', 'tactil'].filter(q => q === c || q === input.control || (q === 'mando' && pad.hay) || (q === 'teclado' && !matchMedia('(pointer: coarse)').matches) || q === 'mando');
   return `<div class="pestanas">${ver.map(q => `<button class="btn min" data-k="ver-${q}" aria-pressed="${q === c}">${NOMBRE[q]}</button>`).join('')}</div>
-    <div class="teclas">${filas(modo).filter(([k]) => !(c === 'tactil' && k === 'cubre' && !['duelo', 'etapas'].includes(modo))).map(([k, t]) => `<kbd>${tecla(k, c)}</kbd><span>${t}</span>`).join('')}${c === 'tactil' && !['duelo', 'etapas'].includes(modo) ? '<kbd>Palanca abajo</kbd><span>Bajar de una plataforma</span>' : ''}</div>`;
+    <div class="teclas">${c === 'tactil' && (input.sinColega || modo === 'etapas') ? GUIA(modo === 'etapas' ? modo : input.bronca ? 'arena' : 'duelo', input.parejas).map(([k, t]) => `<kbd>${k}</kbd><span>${t}</span>`).join('') : filas(modo).filter(([k]) => !(c === 'tactil' && k === 'cubre' && !['duelo', 'etapas'].includes(modo))).map(([k, t]) => `<kbd>${tecla(k, c)}</kbd><span>${t}</span>`).join('')}${c === 'tactil' && !input.sinColega && !['duelo', 'etapas'].includes(modo) ? '<kbd>Palanca abajo</kbd><span>Bajar de una plataforma</span>' : ''}</div>`;
 }
 
 // Las dos primeras peleas con cada control se recuerdan los botones durante la cuenta atrás

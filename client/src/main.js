@@ -92,7 +92,7 @@ async function act(a, d) {
   const name = d?.name || 'Cabro'; if (['solo', 'ready', 'vote', 'empezar'].includes(a)) llenaMovil();
   switch (a) {
     case 'solo': return enter(Local, 'create', { name });
-    case 'seguirsolo': if (await enter(Local, 'load', { name })) await net.ask('mode', 'etapas'); return;
+    case 'seguirsolo': if (await enter(Local, 'load', { name })) { await net.ask('mode', 'etapas'); ui.fase = true; ui.lobby(room, pid, true); } return;
     case 'crear': return enter(Online, 'create', { name });
     case 'unir': return enter(Online, 'join', { name, code: d.code });
     case 'cargar': if (await enter(Online, 'load', { name, saveCode: d.saveCode, copia: store.get('copia') ?? undefined })) { store.set('codigo', d.saveCode); await net.ask('mode', 'etapas'); } return;

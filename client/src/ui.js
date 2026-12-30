@@ -22,12 +22,12 @@ export class UI {
       <div class="pantalla"></div><div class="encima"></div>`;
     this.q = s => root.querySelector(s); this.hudEl = this.q('.hud'); this.scr = this.q('.pantalla'); this.top = this.q('.encima'); this.touch = this.q('.tactil');
     setupInput(); this.manos = setupTactil(this.touch); setupNavega(this); input.onPause = () => (this.paused ? this.resume() : this.pause());
-    root.addEventListener('click', e => { if (e.target.closest('button')) sfx('ui'); });
+    root.addEventListener('click', e => { e.target.closest('[data-mas]')?.nextElementSibling.toggleAttribute('hidden'); if (e.target.closest('button')) sfx('ui'); });
   }
   note(s, ok) { this.top.querySelector('.aviso')?.remove(); const d = document.createElement('div'); d.className = `aviso${ok ? ' ok' : ''}`; d.setAttribute('role', 'status'); d.textContent = s; this.top.append(d); setTimeout(() => d.remove(), 4000); }
 
   // ---------- Portada ----------
-  title(d) { this.view = 'title'; this.game(false); this.layer(); portada(this, d, this.act); }
+  title(d) { this.view = 'title'; this.elegido = false; this.rivales = false; this.hoja = null; this.eligiendo = false; this.game(false); this.layer(); portada(this, d, this.act); }
   askLoad(name, last) {
     this.layer(`<h2 class="cx">Partida guardada</h2><p>Escribe el código que recibiste al guardar. Tiene 12 letras y números.</p><input class="txt cod" maxlength="14" autocomplete="off" aria-label="Código de partida" placeholder="XXXX-XXXX-XXXX" value="${esc(last || '')}"><div class="acc"><button class="btn pri" data-k="ok">Continuar partida</button><button class="btn" data-k="no">Cancelar</button></div>`, k => { if (k === 'no') this.layer(); else this.act('cargar', { name, saveCode: this.top.querySelector('input').value }); });
   }
@@ -95,12 +95,17 @@ export class UI {
 
   // ---------- Capas ----------
   layer(html, fn) { this.top.innerHTML = html ? `<div class="capa"><div class="panel" role="dialog" aria-modal="true">${html}</div></div>` : ''; if (fn) this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => fn(b.dataset.k))); }
+  // ver: nada, 'como' (o el control que se quiere ver), 'ajustes' o 'salir'
   pause(ver) {
-    if (this.view !== 'game') return; this.paused = true; this.act('pausa', true); this.manos.suelta(); const host = this.r.host === this.pid;
-    this.layer(`<h2 class="cx p-pausa">Pausa</h2>${ayuda(this.mode, ver || input.control)}
-      <div class="acc"><button class="btn pri" data-k="seguir">Seguir jugando</button><button class="btn" data-k="son">Sonido: ${sound.on ? 'sí' : 'no'}</button>${input.control === 'teclado' ? '' : `<button class="btn" data-k="vib">Vibración: ${ajustes.vibra ? 'sí' : 'no'}</button>`}${input.control === 'tactil' ? `<button class="btn" data-k="tam">Botones: ${{ chico: 'pequeños', normal: 'normales', grande: 'grandes' }[ajustes.botones]}</button>` : ''}${puedeLlenar() ? '<button class="btn" data-k="llena">Pantalla completa</button>' : ''}${host ? '<button class="btn" data-k="sala">Volver a la sala</button>' : ''}<button class="btn" data-k="salir">Salir</button></div>`, a => {
+    if (this.view !== 'game') return; this.paused = true; this.act('pausa', true); this.manos.suelta(); const host = this.r.host === this.pid, C = ['teclado', 'mando', 'tactil'], op = (k, t) => `<button class="op" data-k="${k}">${t}</button>`, vuelve = '<button class="btn" data-k="menu">Volver</button>';
+    const html = ver === 'como' || C.includes(ver) ? `<h2 class="cx p-pausa">Cómo se juega</h2>${ayuda(this.mode, C.includes(ver) ? ver : input.control)}${vuelve}`
+      : ver === 'ajustes' ? `<div class="hoja p-menu"><h2 class="cx">Ajustes</h2>${op('son', `Sonido: ${sound.on ? 'sí' : 'no'}`)}${input.control === 'teclado' ? '' : op('vib', `Vibración: ${ajustes.vibra ? 'sí' : 'no'}`)}${input.control === 'tactil' ? op('tam', `Botones: ${{ chico: 'pequeños', normal: 'normales', grande: 'grandes' }[ajustes.botones]}`) : ''}${puedeLlenar() ? op('llena', 'Pantalla completa') : ''}${vuelve}</div>`
+      : ver === 'salir' ? `<div class="hoja p-menu"><h2 class="cx">¿Lo dejamos aquí?</h2>${host ? '<button class="btn gor pri" data-k="modalidad">Elegir otro juego</button>' : ''}<button class="btn gor" data-k="salir">${host ? 'Salir a la portada' : 'Salir de la sala'}</button>${op('menu', 'Volver')}</div>`
+      : `<div class="hoja p-menu"><h2 class="cx">Pausa</h2><button class="btn gor pri" data-k="seguir">Seguir jugando</button>${op('como', 'Cómo se juega')}${op('ajustes', 'Ajustes')}${op('dejar', 'Salir')}</div>`;
+    this.layer(html, a => {
       const otra = () => this.pause(ver); if (a === 'son') { toggleSound(); otra(); } else if (a === 'vib') { ajusta('vibra', !ajustes.vibra); vibra(40); otra(); } else if (a === 'tam') { ajusta('botones', { chico: 'normal', normal: 'grande', grande: 'chico' }[ajustes.botones]); this.manos.ver(); otra(); }
-      else if (a.startsWith('ver-')) this.pause(a.slice(4)); else { this.resume(); if (a === 'llena') llena(); else if (a !== 'seguir') this.act(a === 'sala' ? 'lobby' : 'salir'); }
+      else if (a === 'menu') this.pause(); else if (a === 'dejar') this.pause('salir'); else if (['como', 'ajustes'].includes(a)) this.pause(a);
+      else if (a.startsWith('ver-')) this.pause(a.slice(4)); else { this.resume(); if (a === 'llena') llena(); else if (a !== 'seguir') this.act(a); }
     });
   }
   resume() { this.paused = false; this.layer(); limpia(); this.act('pausa', false); }
