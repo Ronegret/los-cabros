@@ -49,7 +49,7 @@ export function poder(yo, d = 0) {
 export const GUIA = (modo, parejas) => [
   ['Palanca', modo === 'arena' ? 'Moverte. Abajo te cubres; abajo y a un lado, ruedas' : modo === 'etapas' ? 'Moverte. Abajo te cubres' : 'Moverte. Atrás o abajo te cubres'],
   ['Dos empujones', modo === 'arena' ? 'Rodar, o esquivar en el aire' : 'Esquivar'],
-  ['Golpe', 'Repite para encadenar. Arriba lo lanza. Mantén para el golpe único'],
+  ['Golpe', 'Repite para encadenar. Arriba lo lanza. Mantén para el golpe fuerte'],
   ['Salto', 'Otra vez en el aire, doble salto'],
   ['Especial', 'Cambia según hacia dónde empujes. En ámbar: súper, o CABROTITI al ganar'],
   ...(parejas ? [['Compa', 'Un toque, ayuda. Mantén, relevo']] : []),
