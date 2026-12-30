@@ -120,3 +120,5 @@
 body:has(.chuleta) .mk.duelo .mio{opacity:0}
 /* En el móvil tumbado la chuleta tapaba a los luchadores: sube delante del público */
 @media(min-aspect-ratio:9/10){body:has(.mk.duelo) .chuleta{top:37%;bottom:auto;max-width:calc(100vw - 150px)}}
+/* Móvil en vertical: las cuentas en dos filas, con los euros legibles */
+@media(max-aspect-ratio:9/10){.hud .mk.bronca .cuentas{--u:min(1.5vw,1.1vh);top:calc(max(66px,var(--u)*13));bottom:auto;justify-content:center;gap:calc(var(--u)*3.4) calc(var(--u)*2.2)}.mk.bronca .cuenta{height:calc(var(--u)*8)}.mk.bronca .cuenta .e{font-size:max(17px,calc(var(--u)*3.4))}.mk.bronca .cuenta .n{font-size:11px}}

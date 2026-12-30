@@ -1,6 +1,6 @@
 // La arena nueva en pantalla, de 2 a 5 cabros. Hereda del duelo impactos, súper y tics; aquí van la cámara para todos, los objetos y las caídas.
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
-import { LUCHADOR, ESCENARIOS, COSAS, provisional } from '../../../shared/bronca/datos.js';
+import { LUCHADOR, ESCENARIOS, COSAS, provisional, tablasEn } from '../../../shared/bronca/datos.js';
 import { enActo } from '../../../shared/bronca/motor.js';
 import { assets } from '../assets.js';
 import { sfx, play } from '../audio.js';
@@ -12,7 +12,7 @@ import { LuchaScene, TIRO, RASTRO } from '../lucha/escena.js';
 import { VistaBronca } from './vista.js';
 import { viste, sastre } from './trajes.js';
 import { medidor } from '../medidor.js';
-import { Azotea, preload as cargaAzotea } from './azotea.js';
+import { Escenario, preload as cargaEscenario } from './escenario.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
@@ -22,7 +22,7 @@ const COSA = { jarra: ['sammy_jarra', 34], chupito: ['luis_chupito', 26], petaca
 const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPER LISTO!', '#8dff7a'], bocata: ['¡LA CUENTA BAJA 20 €!', '#8dff7a'], chupito: ['¡ACELERADO!', '#c8e4ff', '¡MÁS FUERTE!', '#ffb27a', '¡MÁS FUERTE!', '#ffb27a', '¡QUÉ MAREO!', '#d8a8ff'] };
 
 // Rótulos que salen en mitad de un golpe: se dibujan todos al montar la pelea
-const AVISOS = [['¡BIEN CAÍDO!', '#8fdcff'], ['¡PARADO!', '#8fdcff'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡CUBIERTO!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡AGARRE!', '#ffe08a'], ['¡PILLADO!', '#ff8a6a'], ['¡PUÑO PARA TIRARLO!', '#fff6e0'], ['¡RESBALÓN!', '#ffe04a'], ['¡SORPRESA!', '#ffd45a']];
+const AVISOS = [['¡BIEN CAÍDO!', '#8fdcff'], ['¡PARADO!', '#8fdcff'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡CUBIERTO!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡AGARRE!', '#ffe08a'], ['¡PILLADO!', '#ff8a6a'], ['¡PUÑO PARA TIRARLO!', '#fff6e0'], ['¡RESBALÓN!', '#ffe04a'], ['¡BARRIL!', '#ff8a6a'], ['¡DEVUELTO!', '#ffe08a'], ['¡SORPRESA!', '#ffd45a']];
 export class BroncaScene extends LuchaScene {
   constructor() { super('bronca'); }
   preload() {
@@ -33,11 +33,11 @@ export class BroncaScene extends LuchaScene {
     for (const id of usan) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${id}-${h}.webp`);
     for (const id of this.elenco) if (ANIM[id]) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
     for (const id of this.elenco) if (!ANIM[id]) { const k = `r_${id}`; if (this.textures.exists(k) && !this.textures.get(k).busto) this.textures.remove(k); pon(k, `lucha/busto/${id}.webp`); }
-    cargaAzotea(this); cargaPoderes(this, this.elenco); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
+    this.esc = ESCENARIOS[this.levelId] ? this.levelId : 'azotea'; cargaEscenario(this, this.esc); cargaPoderes(this, this.elenco); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
   }
   create() {
     for (const id of this.elenco) this.textures.get(`r_${id}`)[ANIM[id] ? 'lucha' : 'busto'] = 1; this.telita();
-    this.bar = new Azotea(this); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5;
+    this.bar = new Escenario(this, this.esc); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5;
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0, letras: new Map(), golpes: { m: new Map(), u: 0 } }); this.cuentaGolpes(0);
     input.pelea = true; input.weapon = 1; play('arena'); this.calienta(); for (const [s, c] of AVISOS) this.letrero(s, c); this.cameras.main.setVisible(false);
     const enc = () => this.encuadra(); this.enc = null; this.scale.on('resize', enc); this.events.once('shutdown', () => { this.scale.off('resize', enc); this.dead = true; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true; if (window.__ARENA__) { window.__mide ||= medidor(this.game) || 1; }
@@ -64,7 +64,7 @@ export class BroncaScene extends LuchaScene {
     this.X.colores(this.ses.s.a[Math.max(0, this.ses.lado)].c);
   }
   // Alto del suelo (hacia arriba) bajo un cabro, o null si no hay
-  suelo(s, f) { const E = ESCENARIOS[s.esc], x = f.x / 100, y = f.y / 100; let h = Math.abs(x) <= E.x && y > -4 ? 0 : null; if (h !== null || y > 0) for (const q of E.tablas) if (x >= q[0] && x <= q[1] && y >= q[2] - 4 && (h === null || q[2] > h)) h = q[2]; return h; }
+  suelo(s, f) { const E = ESCENARIOS[s.esc], x = f.x / 100, y = f.y / 100; let h = Math.abs(x) <= E.x && y > -4 ? 0 : null; if (h !== null || y > 0) for (const q of tablasEn(s.esc, s.gn)) if (f.x >= q[0] && f.x <= q[1] && f.y >= q[2] - 400 && (h === null || q[2] / 100 > h)) h = q[2] / 100; return h; }
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta(); this.acc = Math.min(0.1, this.acc + ms / 1000);
     while (this.acc >= TIC) {
@@ -72,7 +72,7 @@ export class BroncaScene extends LuchaScene {
       if (S.tic(this.piloto ? this.piloto(S.s, S.lado) : input.active && !this.ui.paused ? readButtons() : 0)) { this.v.forEach((v, i) => { const f = S.s.a[i]; if (Math.hypot(f.x / 100 - v.b.x, -f.y / 100 - v.b.y) > 70) v.salta(f); else v.toma(f); }); this.mira(S.s); }
     }
     const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => { v.dibuja(s, s.a[i], this.suelo(s, s.a[i]), k, dt); const g = s.a[i].e === 'golpe'; if (g !== v.del) { v.del = g; v.im.setDepth((g ? 20.6 : 20) + i * 0.01); } });
-    this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
+    this.bar.mueve(s, k); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
   }
   mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && f.vi > 0 ? { ki: f.ki / 100, tn: f.tn, gr: f.g > 0 && f.e !== 'golpe', stun: S.s.fase !== 'lucha' || S.s.pausa || (S.s.acto && (S.s.a.length < 3 || enActo(S.s, f))) || !(LIBRES.has(f.e) || (f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, fx: [0, 0, 0, 0, 0, 0] } : null; }
   mira(s) {
@@ -112,6 +112,9 @@ export class BroncaScene extends LuchaScene {
       case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.4); break;
       case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, v.id === 'charles' ? '¡ACELERADO!' : '¡LA CUENTA BAJA 20 €!', hex(col[1])); sfx('drink'); break;
       case 'coge': if (COSAS[e.k].usa) { sfx('check', 1.3, 0.5); if (e.p === yo && !this.sabe) { this.sabe = 1; this.rotulo(x, y - 150, '¡PUÑO PARA TIRARLO!', '#fff6e0'); } } else { const B = BEBE[e.k]; X.destello(x, y - 60, 120, BIRRA); this.rotulo(x, y - 120, B[e.n * 2], B[e.n * 2 + 1]); sfx(e.k === 'bocata' ? 'eat' : 'drink'); } break;
+      case 'aviso': this.bar.aviso(e.k, Math.sign(x)); if (e.k === 'barril') { this.rotulo(x * 0.92, y - 20, '¡BARRIL!', '#ff8a6a'); sfx('block', 0.6, 0.6); } else { this.ui.big('¡LA NORIA SE ACELERA!', 900); sfx('hyper', 0.8, 0.5); } break;
+      case 'suelta': X.humo(x, y, 30, 0xe8d8cc); sfx('slam', 1.3, 0.5); break;
+      case 'devuelve': X.golpe(x, y, 1, 2, col); this.rotulo(x, y - 60, '¡DEVUELTO!', '#ffe08a'); sfx('parry', 0.8, 0.9); this.sacude(5); if (e.p === yo) vibra(40, 0.6); break;
       case 'llega': sfx('ui', 0.8, 0.6); break;
       case 'rompe': this.rompe(e, x, y); break;
       case 'resbala': X.humo(x, y - 6, 34, 0xffe88a); this.rotulo(x, y - 80, '¡RESBALÓN!', '#ffe04a'); sfx('throw', 1.6); this.sacude(3); break;
@@ -129,7 +132,7 @@ export class BroncaScene extends LuchaScene {
     if (e.p === yo && firme) this.oyeN++;
   }
   pegado(e, x, y) {
-    const X = this.X, r = this.v[e.q], v = this.v[e.p], col = PODERES[v.id].c, n = Math.min(3, e.u ? 3 : e.g), mio = e.p === this.ses.lado, ami = e.q === this.ses.lado, cerca = mio || ami || this.v.length < 3; r.luz = 0.045 + n * 0.012; r.bajo = r.y - y < 42; r.sq = -0.05; X.e = col;
+    const X = this.X, r = this.v[e.q], v = this.v[e.p], col = v ? PODERES[v.id].c : NARANJA, n = Math.min(3, e.u ? 3 : e.g), mio = e.p === this.ses.lado, ami = e.q === this.ses.lado, cerca = mio || ami || this.v.length < 3; r.luz = 0.045 + n * 0.012; r.bajo = r.y - y < 42; r.sq = -0.05; X.e = col;
     this.chispa(x, y, e.f, n, col); sfx('hit', az(0.92, 1.1) - n * 0.09, cerca ? 1 : 0.5); if (n > 1) sfx('slam', az(1.05, 1.2), cerca ? 0.5 : 0.25); if (n > 2) sfx('boom', 1.15, cerca ? 0.6 : 0.3);
     this.sacude((1.5 + n * 3.2) * (cerca ? 1 : 0.5)); if (e.c && cerca) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.u && !this.cine) { X.onda(x, y, 120, 320, 1, col); if (cerca) this.golpeZ = 0.05; }
     if (mio && e.n > 1) this.cuentaGolpes(e.n, col); if (ami) vibra(25 + n * 20, 0.3 + n * 0.2); else if (mio) vibra(10 + n * 8, 0.15 + n * 0.1);
@@ -145,7 +148,7 @@ export class BroncaScene extends LuchaScene {
     const X = this.X, V = this.cameras.main.worldView, v = this.v[e.p], col = PODERES[e.by >= 0 ? this.v[e.by].id : v.id].c, abajo = y > 300, arriba = y < -500, cx = lim(x, V.x + 30, V.right - 30), cy = lim(y, V.y + 40, V.bottom - 20);
     if (abajo) X.columna(cx, cy, Math.min(420, V.height * 0.7), 90, 620, col); else if (!arriba) X.haz(cx, cy, x > 0 ? -1 : 1, Math.min(460, V.width * 0.5), 110, 520, col); X.explota(cx, cy, 110, col); X.destello(cx, cy, 300, col); X.onda(cx, cy, 170, 380, 1, col);
     sfx('boom', 0.85); sfx('ko', 1.2, 0.5); this.sacude(13); if (e.p === this.ses.lado) vibra(200, 1);
-    const q = this.v[e.by]; const yo = this.ses.lado; this.ui.feed(e.p === yo ? (q ? `${q.nom} te manda a la calle` : 'Te caes del tejado') : e.by === yo ? `Mandas a ${v.nom} a la calle` : q ? `${q.nom} manda a ${v.nom} a la calle` : `${v.nom} se cae del tejado`); if (e.l === 0 && this.v.length > 2) this.time.delayedCall(200, () => !this.dead && this.ses?.s.fase === 'lucha' && this.ui.big(`${v.nom.toUpperCase()} HA PAGADO`, 1100));
+    const q = this.v[e.by]; const yo = this.ses.lado; this.ui.feed(e.p === yo ? (q ? `${q.nom} te manda a la calle` : 'Te caes tú solo') : e.by === yo ? `Mandas a ${v.nom} a la calle` : q ? `${q.nom} manda a ${v.nom} a la calle` : `${v.nom} se cae solo`); if (e.l === 0 && this.v.length > 2) this.time.delayedCall(200, () => !this.dead && this.ses?.s.fase === 'lucha' && this.ui.big(`${v.nom.toUpperCase()} HA PAGADO`, 1100));
     this.ui.gesto?.(this.orden[e.p], 'hit');
   }
   // Serpentinas mientras baila el que gana
