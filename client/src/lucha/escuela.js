@@ -9,19 +9,20 @@ const k = (...L) => L.map(q => `<kbd>${tecla(q)}</kbd>`).join(' + '), dist = s =
 // Se acerca y repite b durante 3 tics cada cierto tiempo
 const pega = (b, cada, lejos = 52) => (s, i, E) => { const f = s.a[i]; if (!['quieto', 'anda', 'gira', 'golpe'].includes(f.e)) return 0; if (dist(s) > lejos && f.e !== 'golpe') return hacia(s, i); const q = (s.n - E.desde) % cada; return q < 3 ? b(s, i) : 0; };
 const ESP = new Set(['e', 'ea', 'eb', 'eA', 'sin', 'lata']);
+// d: el texto; dedo: el del móvil, con sus mandos fáciles
 // ver(e, s, yo, E): lo que cuenta. Devuelve true (vale una vez) o un texto (solo vale una vez cada texto distinto). prep(s, f, r): deja la escena lista
 export const LECCIONES = [
-  { t: 'Muévete', d: () => `${k('mover')} para andar. Ahora salta con ${k('salto')} y corre con ${k('esquiva')}.`, n: 2, ver: (e, s, yo) => e.p === yo && ['salto', 'dash'].includes(e.t) && e.t },
-  { t: 'Encadena puños y patadas', d: () => `Acércate y pulsa ${k('golpe')} tres veces seguidas. Puedes mezclar con ${k('patada')}.`, n: 1, ver: (e, s, yo) => e.t === 'da' && e.p === yo && e.n >= 3 },
-  { t: 'Mándalo al aire', d: () => `Arriba + ${k('golpe')} lo levanta. Después ${k('salto')} y pégale en el aire.`, n: 1, ver: (e, s, yo) => e.t === 'da' && e.p === yo && !e.l && s.a[yo].y > 0 && s.a[1 - yo].la },
-  { t: 'Persíguelo', d: () => `Acierta un puño y pulsa ${k('esquiva')} enseguida: sales detrás de él y sigues pegando.`, n: 1, ver: (e, s, yo, E) => { if (e.t === 'engancha' && e.p === yo) E.nota = s.n; return e.t === 'da' && e.p === yo && E.nota && s.n - E.nota < 70; } },
-  { t: 'Rompe su guardia', d: () => `Se cubre agachado. Dale desde arriba: hacia atrás + ${k('sello')}. Si se cubre de pie, pégale por abajo.`, n: 1, boton: () => BTN.D, ver: (e, s, yo) => (e.t === 'da' && e.p === yo && e.v === 2) || (e.t === 'rota' && e.p !== yo) },
-  { t: 'Cúbrete', d: () => `Va a pegarte. Mantén hacia atrás, o ${k('cubre')}, y para dos golpes.`, n: 2, boton: pega(() => BTN.ATK, 75), ver: (e, s, yo) => e.t === 'cubre' && e.q === yo },
+  { t: 'Muévete', dedo: () => `${k('mover')} para andar. Ahora salta con ${k('salto')} y corre: dos empujones seguidos de palanca hacia el mismo lado.`, d: () => `${k('mover')} para andar. Ahora salta con ${k('salto')} y corre con ${k('esquiva')}.`, n: 2, ver: (e, s, yo) => e.p === yo && ['salto', 'dash'].includes(e.t) && e.t },
+  { t: 'Encadena puños y patadas', dedo: () => `Acércate y toca ${k('golpe')} tres veces seguidas: puño y patada se alternan solos.`, d: () => `Acércate y pulsa ${k('golpe')} tres veces seguidas. Puedes mezclar con ${k('patada')}.`, n: 1, ver: (e, s, yo) => e.t === 'da' && e.p === yo && e.n >= 3 },
+  { t: 'Mándalo al aire', dedo: () => `Palanca arriba + ${k('golpe')} lo levanta. Después ${k('salto')} y pégale en el aire.`, d: () => `Arriba + ${k('golpe')} lo levanta. Después ${k('salto')} y pégale en el aire.`, n: 1, ver: (e, s, yo) => e.t === 'da' && e.p === yo && !e.l && s.a[yo].y > 0 && s.a[1 - yo].la },
+  { t: 'Persíguelo', dedo: () => `Acierta un golpe y empuja la palanca hacia él enseguida: sales detrás y sigues pegando.`, d: () => `Acierta un puño y pulsa ${k('esquiva')} enseguida: sales detrás de él y sigues pegando.`, n: 1, ver: (e, s, yo, E) => { if (e.t === 'engancha' && e.p === yo) E.nota = s.n; return e.t === 'da' && e.p === yo && E.nota && s.n - E.nota < 70; } },
+  { t: 'Rompe su guardia', dedo: () => `Se cubre agachado. Dale desde arriba: palanca hacia atrás y mantén ${k('golpe')}.`, d: () => `Se cubre agachado. Dale desde arriba: hacia atrás + ${k('sello')}. Si se cubre de pie, pégale por abajo.`, n: 1, boton: () => BTN.D, ver: (e, s, yo) => (e.t === 'da' && e.p === yo && e.v === 2) || (e.t === 'rota' && e.p !== yo) },
+  { t: 'Cúbrete', dedo: () => 'Va a pegarte. Mantén la palanca hacia atrás o hacia abajo y para dos golpes.', d: () => `Va a pegarte. Mantén hacia atrás, o ${k('cubre')}, y para dos golpes.`, n: 2, boton: pega(() => BTN.ATK, 75), ver: (e, s, yo) => e.t === 'cubre' && e.q === yo },
   { t: 'Haz una parada', d: () => 'Cuando levante las dos manos, da un toque hacia delante: ni te toca y se queda vendido. Aquí va a cámara lenta; en la pelea, tócalo justo antes del golpe.', n: 1, boton: pega((s, i) => (hacia(s, i) ^ 3) | BTN.ATK | BTN.PATADA, 130, 56), margen: 1, ver: (e, s, yo) => e.t === 'parada' && e.p === yo },
-  { t: '¡Quítatelo de encima!', d: () => `Deja que te pegue y pulsa ${k('sello')} en plena paliza. Gasta media barra de energía.`, n: 1, llena: 5000, boton: pega(() => BTN.ATK, 9), ver: (e, s, yo) => e.t === 'quita' && e.p === yo },
-  { t: 'Usa los especiales', d: () => `${k('poder')} solo, hacia delante o hacia atrás: cada uno es distinto. Haz dos.`, n: 2, ver: (e, s, yo) => e.t === 'golpe' && e.p === yo && ESP.has(e.k) && e.k },
-  { t: 'Tírale un barril', d: () => `Ponte encima, cógelo con ${k('golpe')} y vuelve a pulsar para tirarlo.`, n: 1, cosa: 'barril', ver: (e, s, yo) => e.t === 'lanza' && e.p === yo },
-  { t: 'Suelta el súper', d: () => `Con la barra de energía llena, pulsa ${k('super')} cerca del rival.`, n: 1, llena: 10000, ver: (e, s, yo) => e.t === 'finacto' && e.p === yo },
+  { t: '¡Quítatelo de encima!', dedo: () => `Deja que te pegue y mantén ${k('golpe')} en plena paliza. Gasta media barra de energía.`, d: () => `Deja que te pegue y pulsa ${k('sello')} en plena paliza. Gasta media barra de energía.`, n: 1, llena: 5000, boton: pega(() => BTN.ATK, 9), ver: (e, s, yo) => e.t === 'quita' && e.p === yo },
+  { t: 'Usa los especiales', dedo: () => `${k('poder')} solo, o empujando la palanca hacia delante o hacia atrás: cada uno es distinto. Haz dos.`, d: () => `${k('poder')} solo, hacia delante o hacia atrás: cada uno es distinto. Haz dos.`, n: 2, ver: (e, s, yo) => e.t === 'golpe' && e.p === yo && ESP.has(e.k) && e.k },
+  { t: 'Tírale un barril', dedo: () => `Ponte encima, cógelo con ${k('golpe')} y vuelve a tocar para tirarlo.`, d: () => `Ponte encima, cógelo con ${k('golpe')} y vuelve a pulsar para tirarlo.`, n: 1, cosa: 'barril', ver: (e, s, yo) => e.t === 'lanza' && e.p === yo },
+  { t: 'Suelta el súper', dedo: () => `Con la energía llena, ${k('poder')} se pone en ámbar: tócalo cerca del rival.`, d: () => `Con la barra de energía llena, pulsa ${k('super')} cerca del rival.`, n: 1, llena: 10000, ver: (e, s, yo) => e.t === 'finacto' && e.p === yo },
   { t: 'Acaba con él', d: () => `Está a punto de caer. Túmbalo y, cuando salga el aviso, pulsa ${k('poder')} para hacerle un CABROTITI.`, n: 1, final: 1, ver: () => false },
 ];
 
@@ -38,7 +39,7 @@ export class Escuela {
   }
   pinta() {
     const L = this.L, n = LECCIONES.length; this.control = input.control; this.el.classList.toggle('bien', this.bien);
-    this.el.innerHTML = `<small>${this.i + 1} de ${n}</small><b class="cx">${this.bien ? '¡Bien hecho!' : L.t}</b><p>${L.d()}</p>${L.n > 1 ? `<span class="puntos">${Array.from({ length: L.n }, (_, j) => `<i class="${j < this.va ? 'si' : ''}"></i>`).join('')}</span>` : ''}${L.final ? '' : `<button class="btn min">Saltar${input.control === 'tactil' ? '' : ` <kbd>${tecla('burla')}</kbd>`}</button>`}`;
+    this.el.innerHTML = `<small>${this.i + 1} de ${n}</small><b class="cx">${this.bien ? '¡Bien hecho!' : L.t}</b><p>${(input.control === 'tactil' && L.dedo || L.d)()}</p>${L.n > 1 ? `<span class="puntos">${Array.from({ length: L.n }, (_, j) => `<i class="${j < this.va ? 'si' : ''}"></i>`).join('')}</span>` : ''}${L.final ? '' : `<button class="btn min">Saltar${input.control === 'tactil' ? '' : ` <kbd>${tecla('burla')}</kbd>`}</button>`}`;
   }
   suceso(e) {
     const s = this.g.ses.s; if (this.bien || s.fase !== 'lucha') return; if (e.t === 'golpe' && e.p === this.yo && e.k === 'burla') { this.pasa(); return; }
