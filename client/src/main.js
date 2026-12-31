@@ -33,8 +33,9 @@ const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaS
 const PELEAS = ['juego', ...new Set(Object.values(NUEVOS).map(q => q[0]))], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
-  scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { antialias: true, antialiasGL: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
+  scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { pixelArt: false, roundPixels: false, antialias: true, antialiasGL: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
 });
+// pixelArt en falso a propósito: con densidad mayor que 1 Phaser lo enciende solo, mueve la cámara a saltos de un punto y quita el suavizado
 // El tamaño en pantalla se escribe siempre a mano: Phaser no lo toca cuando la densidad es 1 y dejaba el lienzo más grande que la ventana
 const resize = () => {
   const a = dpr(), g = game.scene.getScene('juego'), l = PELEAS.slice(1).filter(k => game.scene.isActive(k)).map(k => game.scene.getScene(k))[0]; fluidez.pantalla(window.devicePixelRatio || 1); if (g?.zoomNow) g.zoomNow *= dpr() / a; if (l?.cam) l.cam.z *= dpr() / a;
@@ -61,6 +62,7 @@ function home(msg) { cierra();
 // Prepara la escena para una pelea. En un torneo se hace una vez por duelo, detrás del cuadro
 function pelea(n, l) {
   const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
+  if (ses) { ses.suave = !n.local; if (n.local) { const S = ses, tic = S.tic.bind(S); S.tic = b => { const r = tic(b); n.paso(); return r; }; } } // jugando solo, la sala da un paso por cada paso de la pantalla: dos relojes sueltos se corregían el uno al otro y todo temblaba
   if (ses) ses.escena = g; scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); return g;
 }
 // Mientras el grupo elige a qué jugar, el móvil ya va bajando los dibujos de quienes están en la sala
@@ -72,7 +74,7 @@ function adelanta(r) {
 }
 function wire(n) {
   net = window.__red = n;
-  n.on('room', r => { const was = room?.state, jefe = room?.host; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); adelanta(r); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
+  n.on('room', r => { const was = room?.state, jefe = room?.host, antes = room?.members || []; room = r; if (!pid) return; ui.ficha(r, pid); if (was === 'playing' && r.state === was) for (const m of r.members) if (!m.bot && !m.elige && m.pid !== pid && antes.every(q => q.pid !== m.pid || q.elige)) ui.note(`${m.name} entra a jugar`, 1); if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); adelanta(r); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
   n.on('level', l => {
     if (l.pid) pid = l.pid; // al entrar con la partida empezada llega antes que la respuesta de la sala
     result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); cuadro?.quita(); cuadro = MODES[l.mode].torneo ? new Cuadro(ui) : null; if (!cuadro) ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();
@@ -96,7 +98,7 @@ async function enter(Kind, ev, data) {
   if (r.error) { n.close(); net = null; ui.note(r.error); return false; }
   pid = r.pid; if (!n.local) { amigos?.enSala(n.seat); history.replaceState(null, '', `?sala=${r.code}`); }
   if (n.local && ev === 'create') await n.ask('bot', {});
-  if (room?.state === 'lobby') { ui.lobby(room, pid, n.local); }
+  if (room?.state === 'lobby') { ui.lobby(room, pid, n.local); } else if (room) ui.ficha(room, pid);
   return true;
 }
 // Página de prueba del duelo nuevo: sin lobby, de la elección a la pelea
@@ -113,6 +115,21 @@ async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0, 
 async function etapa(ch, con, cual = 'barrio', dif = 'normal', mas = []) {
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); n.room.libre = true; const los = n.room.chars.bind(n.room); n.room.chars = () => [...new Set([...los(), ch, ...(con >= 0 ? [con, ...mas] : [])])]; /* para probar a quien aún no se ha liberado */ await n.ask('mode', 'etapas'); await n.ask('dif', dif); await n.ask('char', ch); if (con >= 0) { await n.ask('bot', {}); for (const _ of mas) await n.ask('bot', {}); /* primero todos y luego cada uno con su cabro */ const L = [con, ...mas], B = room.members.filter(m => m.bot).map(m => m.pid); for (let i = 0; i < L.length; i++) for (let j = 0; j < L.length; j++) { const b = room.members.find(m => m.pid === B[j]); if (b.ch !== L[j] && !room.members.some(m => m.ch === L[j])) await n.ask('char', { pid: b.pid, ch: L[j] }); } } pid = r.pid; const q = await n.ask('start', cual); if (q?.error) ui.note(q.error);
 }
+// Jugando solo, la aventura empieza sin nadie más: quien quiera a la máquina de compañera la añade en «Quién juega». Para pelear sí hace falta un rival
+async function aSolas(antes) {
+  if (!MODES[room.mode].etapas) { if (room.members.length < 2) await net.ask('bot', {}); return; }
+  if (!MODES[antes].etapas) for (const m of room.members.filter(q => q.bot)) await net.ask('bot', { del: m.pid });
+}
+// Quien juega solo deja entrar a los demás: su aventura pasa a una sala de verdad y sigue desde el último punto. Si no se puede, no pierde nada
+async function abre() {
+  const L = net, suya = room, yo = pid, s = L.room.sim?.s, f = s?.a.find(p => p.pid === pid); if (s?.fase !== 'juega' || !f) return ui.note('Espera un momento a que empiece la etapa.');
+  const d = { cp: s.cp, zh: s.zh, ev: s.ev, ev2: s.ev2, oro: s.oro, n: s.n }, M = L.room.members, vuelve = m => { if (net !== L) { net?.close(); net = window.__red = L; pid = yo; room = suya; } L.paused = false; if (m) ui.note(m); };
+  Object.assign(d, { id: L.room.levelId, dif: L.room.dif, chapas: s.ch, vi: f.vi, ch: M.find(m => m.pid === pid).ch, maquinas: M.filter(m => m.bot).map(m => m.ch), etapas: L.room.progress.etapas });
+  L.paused = true; if (!(await amigos.despierto())) return vuelve(); if (net !== L) return;
+  const n = new Online(), r = await n.ask('create', { name: store.get('nombre') || 'Cabro' }); if (r.error) { n.close(); return vuelve(r.error); }
+  wire(n); pid = r.pid; const q = await n.ask('traslado', d); if (q.error) return vuelve(q.error);
+  L.close(); amigos.enSala(n.seat); history.replaceState(null, '', `?sala=${r.code}`); ui.pause();
+}
 async function act(a, d) {
   if ((window.__DUELO__ || window.__ARENA__ || window.__ETAPA__) && ['lobby', 'modalidad'].includes(a)) return home();
   if (d?.name !== undefined) store.set('nombre', d.name);
@@ -124,6 +141,8 @@ async function act(a, d) {
     case 'unir': return enter(Online, 'join', { name, code: d.code });
     case 'cargar': if (await enter(Online, 'load', { name, saveCode: d.saveCode, copia: store.get('copia') ?? undefined })) { store.set('codigo', d.saveCode); await net.ask('mode', 'etapas'); } return;
     case 'modalidad': { const r = await net.ask('lobby', 'modo'); if (r?.error) ui.note(r.error); return; }
+    case 'entra': { const r = await net.ask('entra', d); if (r?.error) ui.note(r.error); return; }
+    case 'invitar': return abre();
     case 'say': net.emit('say'); return;
     case 'mira': net.emit('mira', d); return;
     case 'salir': params.delete('sala'); if (!window.__DEMO__) history.replaceState(null, '', location.pathname); return home();
@@ -138,7 +157,7 @@ async function act(a, d) {
     case 'doble': { const r = await net.ask(a, d); if (r?.error) { ui.note(r.error); return; } if (d === 'torneo') while (room.members.length < 4 && !(await net.ask('bot', {}))?.error); return; } // el torneo se completa con la máquina
     case 'empezar': // la primera arena contra una máquina en la azotea sale guiada, y se puede saltar
       net.escuela = !!(net.local && room.mode === 'bronca' && room.reparto === 'todos' && room.members.length === 2 && room.botLevel === 1 && d === 'azotea' && !guiada && !store.get('arena-guia')); if (net.escuela) { guiada = true; store.set('arena-guia', 1); } // sin interrupción: sigue abajo
-    case 'lobby': case 'mode': case 'dif': case 'reparto': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
+    case 'lobby': case 'mode': case 'dif': case 'reparto': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const antes = room.mode, r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); else if (net?.local && ['vote', 'mode'].includes(a)) await aSolas(antes); return; }
   }
 }
 

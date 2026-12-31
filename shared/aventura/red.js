@@ -1,5 +1,5 @@
 // La aventura online. El servidor manda; cada navegador adelanta la partida con sus propios botones y se corrige con cada foto que llega.
-import { crea, entra, paso, copia, empaca, desempaca, vivo, CABROS } from './motor.js';
+import { crea, entra, retoma, paso, copia, empaca, desempaca, vivo, CABROS } from './motor.js';
 import { mente, piensaCabro } from './colega.js';
 
 const BOTONES = 1023, AUSENTE = 90, ESPERA = 90, CADA = 2; // una foto de cada dos paquetes: 15 por segundo
@@ -8,6 +8,7 @@ export class EtapaSim {
   get time() { return this.s.n / 60; }
   addPlayer(pid, ch, c, bot) { if (this.players.has(pid)) return; const f = entra(this.s, pid, c); this.players.set(pid, { id: pid, ch, bot: bot ? mente(pid * 13) : null, suple: mente(pid * 13), mudo: 0, ack: 0, queue: [], ult: 0 }); if (this.s.n > 200) { f.y = 20000; f.gr = 0; f.e = 'salto'; } }
   removePlayer(pid) { this.players.delete(pid); this.s.a = this.s.a.filter(p => p.pid !== pid); }
+  retoma(d) { retoma(this.s, d); }
   spawn() {}
   ev() {}
   // d: [número del primero, botones, botones...]. Se repiten los últimos por si se pierde un envío
@@ -39,8 +40,10 @@ export class SesionEtapa {
     for (const [n, ev] of m.v) this.avisa(ev, n, true); this.s = s; if (this.vistos.size > 400) for (const [k, n] of this.vistos) if (n < s.n - 60) this.vistos.delete(k);
     for (const [, b] of this.pend) this.un(s, b); this.s = s;
   }
+  // Con suave, en vez de saltarse un tic o dar dos, el reloj de la escena va un poco más deprisa o más despacio: no se nota ningún tirón
+  get prisa() { const m = this.margen; return !this.suave ? 1 : m < 0.6 ? 1 + Math.min(0.1, 0.04 + (0.6 - m) * 0.1) : m > 4 ? 1 - Math.min(0.08, 0.02 + (m - 4) * 0.03) : 1; }
   tic(btn) {
-    if (!this.s) return 0; let v = 1; this.ritmo += this.margen < 0.6 ? 0.1 : this.margen > 4 ? -0.08 : 0; if (this.ritmo >= 1) { this.ritmo--; v = 2; } else if (this.ritmo <= -1) { this.ritmo++; v = 0; } if (this.pend.length > ESPERA) { // sin respuesta: se insiste con los más recientes. Si se perdieron en un corte, sin esto la partida no volvería a moverse
+    if (!this.s) return 0; let v = 1; this.ritmo += this.suave ? 0 : this.margen < 0.6 ? 0.1 : this.margen > 4 ? -0.08 : 0; if (this.ritmo >= 1) { this.ritmo--; v = 2; } else if (this.ritmo <= -1) { this.ritmo++; v = 0; } if (this.pend.length > ESPERA) { // sin respuesta: se insiste con los más recientes. Si se perdieron en un corte, sin esto la partida no volvería a moverse
       if (++this.sin % 6 === 0) { const l = this.pend.slice(-3); this.manda([l[0][0], ...l.map(q => q[1])]); } return 0; }
     for (let i = 0; i < v; i++) { this.pend.push([++this.sec, btn]); const l = this.pend.slice(-3); this.manda([l[0][0], ...l.map(q => q[1])]); this.un(this.s, btn); } return v;
   }

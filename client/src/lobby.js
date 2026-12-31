@@ -19,7 +19,7 @@ const CARTEL = {
   etapas: { who: [['migue', ''], ['rodrigo', ''], ['polonio', ''], ['charles', ''], ['vegano', '']], tag: 'Todos juntos', mas: 'Un barrio tras otro, con sus jefes y cabros por encontrar' },
 };
 const TITULO = { bronca: 'arena', lucha: 'duelo', etapas: 'aventura' };
-const retrato = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
+export const retrato = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
 // Cabro de cuerpo entero en cómic (arte/sala.py). p: '', '-golpe' o '-gana', si existe
 const cuerpo = (id, p = '') => { const f = [`sala/${id}${p}.webp`, `sala/${id}.webp`].find(has); return f ? assets.url(f) : pose(id, 'idle'); };
 // El cartel enseña el escenario elegido si tiene dibujo propio (sala/lugar-<id>.webp)

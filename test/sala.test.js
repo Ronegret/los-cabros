@@ -50,6 +50,7 @@ test('entrar en cualquier momento y modo deja sitio, cabro y partida', async () 
   for (const k of MENU) for (const cuando of ['votando', 'cargando', 'peleando', 'resultado']) {
     const r = await sala(2, k); r.esperaCarga = true; if (cuando !== 'votando') await r.H('a', 'start', MODES[k].stages[0].id); if (cuando !== 'votando' && cuando !== 'cargando') { await r.H('a', 'cargado'); await r.H('b', 'cargado'); ticks(r, 300); } if (cuando === 'resultado') r.finish();
     r.got.length = 0; const q = r.join('z', 'Z', 'z'), m = r.member('z'), t = `${k} ${cuando}`; assert.ok(q.pid && CHARACTERS[m.ch], t); assert.equal(new Set(r.members.map(x => x.ch)).size, 3, t); await r.H('z', 'say');
+    if (k === 'etapas' && ['cargando', 'peleando'].includes(cuando)) { assert.ok(!r.sim.players.has(q.pid), t); assert.ok((await r.H('z', 'entra', r.member('a').ch)).error, t); assert.ok((await r.H('z', 'entra', m.ch)).ok, t); assert.ok(r.sim.players.has(q.pid), t); }
     const suyos = r.got.filter(g => g[0] === 'z'); if (cuando !== 'votando') assert.equal(suyos.find(g => g[1] === 'level')[2].pid, q.pid, t); assert.equal(suyos.some(g => g[1] === 'result'), cuando === 'resultado', t);
     if (cuando === 'votando') { await r.H('z', 'ready', true); assert.ok((await r.H('a', 'start', MODES[k].stages[0].id)).ok, t); }
   }
@@ -113,4 +114,13 @@ test('lo que mira cada uno al elegir llega al resto sin llenar la red y se borra
   await r.H('b', 'mira', 3); assert.equal(r.got.length, 0, 'se reparte en el siguiente turno'); ticks(r, 5); assert.equal(ve(), 3); assert.equal(de('room').at(-1).members[1].mira, 3);
   for (let i = 0; i < 60; i++) { await r.H('b', 'mira', i % 12); r.tick(); } assert.ok(de('mira').length <= 12 && de('mira').length > 5); assert.equal(de('room').length, 1);
   await r.H('b', 'mira', 'x'); ticks(r, 5); assert.equal(ve(), null); await r.H('b', 'mira', 4); ticks(r, 5); r.drop('b'); ticks(r, 5); assert.equal(ve(), null);
+});
+
+test('quien entra con la aventura empezada y no elige cabro entra solo a los veinte segundos', async () => {
+  const r = await sala(1, 'etapas'); await r.H('a', 'start', 'calle'); ticks(r, 60); const q = r.join('z', 'Z', 'z'); ticks(r, 10 * TICK); assert.ok(!r.sim.players.has(q.pid)); ticks(r, 11 * TICK); assert.ok(r.sim.players.has(q.pid)); assert.equal(r.member('z').elige, 0);
+});
+test('una aventura en solitario pasa a una sala desde su último punto, y los datos raros no rompen nada', async () => {
+  const r = await sala(1); assert.ok((await r.H('a', 'traslado', { id: 'nada' })).error); assert.ok((await r.H('a', 'traslado', null)).error);
+  assert.ok((await r.H('a', 'traslado', { id: 'calle', cp: 0, zh: 1, chapas: 37, vi: 2, n: 6000, dif: 'normal', ch: 0, etapas: {} })).ok); const s = r.sim.s; assert.deepEqual([s.cp, s.zh, s.ch, s.a[0].vi, r.mode, r.state], [0, 1, 37, 2, 'etapas', 'playing']); ticks(r, 300); assert.ok(s.a[0].hp > 0); assert.ok((await r.H('a', 'traslado', { id: 'calle' })).error);
+  for (const v of [NaN, -5, 1e99, 'x', {}, [], null]) { const q = await sala(1); await q.H('a', 'traslado', { id: 'calle', cp: v, zh: v, ev: v, ev2: v, oro: v, chapas: v, vi: v, n: v, ch: v, dif: v, etapas: v, maquinas: v }); ticks(q, 200); for (const k of ['cp', 'zh', 'ev', 'ev2', 'oro', 'ch', 'n']) assert.ok(Number.isInteger(q.sim.s[k]), `${k} ${v}`); }
 });

@@ -20,3 +20,7 @@ test('la aventura por etapas entre dos por internet: los dos avanzan y ven lo mi
   assert.equal(a.nivel.mode, 'etapas'); assert.ok(b.l); await espera(300); const f = s => s.ses.s.a.map(p => Math.round(p.x / 100)); console.log(f(a), f(b));
   for (const s of [a, b]) assert.ok(f(s).every(x => x > 180), 'avanzan'); f(a).forEach((x, i) => assert.ok(Math.abs(x - f(b)[i]) < 40));
 });
+test('la palanca no parpadea entre dos direcciones con el pulgar casi quieto', async () => {
+  const { direcciones } = await import('../client/src/mandos.js'); let ya = 0, cambios = 0;
+  for (let i = 0; i < 60; i++) { const g = (22.5 + (i % 2 ? 3 : -3)) * Math.PI / 180, d = direcciones(40 * Math.cos(g), 40 * Math.sin(g), 11, true, ya); if (i && d !== ya) cambios++; ya = d; } assert.ok(cambios <= 1);
+});
