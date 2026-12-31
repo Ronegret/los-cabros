@@ -40,11 +40,12 @@ def fuego(x,y,r,c):
     for i in range(18):
         a=i*math.pi/9;q=1 if i%2 else .72;o+=tinta([(x+math.cos(a)*r*.3,y+math.sin(a)*r*.3),(x+math.cos(a)*r*.6*q,y+math.sin(a)*r*.6*q),(x+math.cos(a)*r*q,y+math.sin(a)*r*q+r*.06)],6,c,pu=.6)+pol(elipse(x+math.cos(a)*r*q*1.08,y+math.sin(a)*r*q*1.08+r*.07,4.5,4.5,7),'#fff')
     return o
-def fondo():
+def fondo(parte=0):
     o=''
     for y0,y1,c in((0,420,'#1c1748'),(420,640,'#2a1f63'),(640,820,'#41297a'),(820,980,'#64348a'),(980,1400,'#8f3f8c')):o+=pol(rec(0,y0,W,y1-y0+2),c)
     for _ in range(150):x,y=R.uniform(0,W),R.uniform(20,900);r=R.uniform(1.6,4);o+=pol([(x-r,y),(x,y-r*2),(x+r,y),(x,y+r*2)],'#fff6d8',R.uniform(.4,.95))
     o+=pol(elipse(1290,560,118,118,30),'#fff0c0',.14)+forma(elipse(1290,560,82,82,28),'#fff0c8',3.6,s=pol(elipse(1312,540,15,13),'#e0cca0')+pol(elipse(1262,588,20,17),'#e0cca0')+pol(elipse(1270,528,9,8),'#e0cca0'))
+    if parte:o='' # solo lo de detrás del cielo (1: lejos, 2: cerca)
     for a in((720,560,150,'#ff8aa8'),(1720,470,170,'#ffe27a'),(2010,760,96,'#7ae0ff'),(1040,800,84,'#b6ff8a'),(3080,520,150,'#ffb04a')):o+=fuego(*a)
     q=-20
     while q<W:
@@ -55,6 +56,8 @@ def fondo():
     for i in range(0,90,5):o+=lin(X[i],Y[i],X[i],1360,5,'#241648')+lin(X[i],Y[i]+50,X[min(i+5,89)],Y[min(i+5,89)]+170,2.6,'#241648')
     o+=tinta(np.c_[X,Y],19,pu=.01)+tinta(np.c_[X,Y],10,'#3cb8b0',pu=.01)
     for k in range(4):i=34+k*3;a=math.atan2(Y[i+1]-Y[i-1],X[i+1]-X[i-1]);o+=f'<g transform="translate({X[i]:.0f} {Y[i]:.0f}) rotate({math.degrees(a):.0f})">'+forma(elipse(-6,-42,10,11,12),PIEL[k],2.6)+forma([(-24,-8),(-26,-34),(16,-34),(24,-22),(24,-8)],['#ffc23c','#ff6a55'][k%2],3)+'</g>'
+    if parte==1:return o
+    if parte==2:o=''
     for a in((-60,430,'#e0504a',0),(440,400,'#2fa7a0',1),(930,380,'#ffb02c',2),(1400,440,'#e0509a',0),(1930,380,'#2fa7a0',2),(2400,420,'#e0504a',1),(2890,440,'#ffb02c',0)):o+=puesto(*a)
     for x in(0,820,1640,2460,3280):o+=caja(x-13,880,26,620,'#5a3a80',3.6,pol(rec(x+3,880,12,620),'#3a2468'))+bomb(x,870,17,'#ffe27a')
     for x in(0,820,1640,2460):o+=guirn(x,900,x+820,900,74,21,9)

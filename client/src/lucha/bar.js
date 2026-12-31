@@ -5,16 +5,16 @@ const K = 100 / 230, PIES = 1587, CAPAS = ['fondo', 'publico-1', 'publico-2', 'b
 // sy: donde empieza el suelo alargado (scripts/suelo-alto.py). suelo y cielo: color que sigue más allá del dibujo. Los demás son tintes para que los luchadores destaquen; foco: luz a sus pies
 // capas (si las hay): altura en la lámina, cuánto acompaña a la cámara (más, más lejos) y orden. fy: altura del fondo cuando es solo una franja
 const LUGAR = {
-  bar: { sy: 1777, suelo: 0x2e2623, cielo: 0x2c2125, fondo: [0xc4bcd6, 0xd8ccd6], quieto: 0x968dae, fiesta: 0xb0a4bc, barra: 0xe4dcec, primer: 0x5a4c60, cuelga: 0xa698b4, foco: '255,206,132' },
-  playa: { sy: 1826, suelo: 0x231919, cielo: 0x493474, fondo: [0xb4a8cc, 0xe0ccd4], quieto: 0xc4b4cc, fiesta: 0xdccce0, barra: 0xb8a8bc, primer: 0xffffff, cuelga: 0xd8c8d8, foco: '255,196,120' },
-  feria: { sy: 1805, suelo: 0x2c2132, cielo: 0x15143e, fondo: [0xd8d0f0, 0xc8bcd8], quieto: 0xe0d8f0, fiesta: 0xffffff, barra: 0xbcb0cc, primer: 0xffffff, cuelga: 0xd8d0e4, foco: '255,214,150' },
-  club: { sy: 1826, suelo: 0x1a1125, cielo: 0x0b0f3a, fondo: [0xd8d0f0, 0xd0c4e0], quieto: 0xd8d0f0, fiesta: 0xffffff, barra: 0xc8bcd8, primer: 0xffffff, cuelga: 0xd0c8e4, foco: '255,150,230' },
-  santiago: { sy: 1826, suelo: 0x2f191a, cielo: 0x141a4e, fondo: [0xccc8e4, 0xc4bcd4], quieto: 0xdcd4ec, fiesta: 0xffffff, barra: 0xc4b8c8, primer: 0xffffff, cuelga: 0xd8d0dc, foco: '255,214,150' },
-  playanoche: { sy: 1841, suelo: 0x251c33, cielo: 0x120f3a, fondo: [0xd0c8ec, 0xc8bce0], quieto: 0xd8d0ec, fiesta: 0xffffff, barra: 0xb8b0d0, primer: 0xffffff, cuelga: 0xd8d0ec, foco: '255,170,230' },
-  terraza: { fy: 780, capas: { cielo: [0, 0.6, -19.6], monte: [700, 0.46, -19.4], cerca: [880, 0.18, -18] }, sy: 1841, suelo: 0x432d22, cielo: 0x2b3a78, fondo: [0xf4ecf4, 0xe0d4dc], quieto: 0xc4b4cc, fiesta: 0xe0d0e0, barra: 0xb4a8bc, primer: 0xffffff, cuelga: 0xe0d4dc, foco: '255,206,140' },
-  neones: { sy: 1841, suelo: 0x171525, cielo: 0x0f0c2c, fondo: [0xdcd4f0, 0xc4bcdc], quieto: 0xd0c8e8, fiesta: 0xffffff, barra: 0xc4bcd8, primer: 0xffffff, cuelga: 0xe0d8ec, foco: '255,190,210' },
-  isla: { sy: 1841, suelo: 0x48402d, cielo: 0x1f5f9c, fondo: [0xdcdce8, 0xccccd4], quieto: 0xc4bccc, fiesta: 0xe4dce0, barra: 0xb8b0bc, primer: 0xffffff, cuelga: 0xdcd4d4, foco: '255,220,160' },
-  rio: { sy: 1842, suelo: 0x333134, cielo: 0x2f8fd8, fondo: [0xd8e0ec, 0xc8ccd8], quieto: 0xc4c4d0, fiesta: 0xe4e0e4, barra: 0xb8b4c4, primer: 0xffffff, cuelga: 0xdcd8dc, foco: '255,236,190' },
+  bar: { fy: 640, sy: 1777, suelo: 0x2e2622, cielo: 0x2c2125, fondo: [0xe9e0fe, 0xfff3fe], quieto: 0xb4aad0, fiesta: 0xd2c4e0, barra: 0xffffff, primer: 0x5a4c60, cuelga: 0xc7b6d7, foco: '255,206,132' },
+  playa: { fy: 132, capas: { cielo: [0, 0.22, -19.6], lejos: [908, 0.16, -19.4] }, sy: 1819, suelo: 0x442f20, cielo: 0x493474, fondo: [0xc8bbe2, 0xf8e2eb], quieto: 0xdac8e2, fiesta: 0xf4e2f8, barra: 0xcdbbd1, primer: 0xffffff, cuelga: 0xefdeef, foco: '255,196,120' },
+  feria: { fy: 833, capas: { cielo: [0, 0.6, -19.6], lejos: [290, 0.34, -19.4] }, sy: 1797, suelo: 0x2d2132, cielo: 0x15143e, fondo: [0xd8d0f0, 0xc8bcd8], quieto: 0xe0d8f0, fiesta: 0xffffff, barra: 0xbcb0cc, primer: 0xffffff, cuelga: 0xd8d0e4, foco: '255,214,150' },
+  club: { fy: 640, sy: 1824, suelo: 0x1f1527, cielo: 0x0b0f3a, fondo: [0xd8d0f0, 0xd0c4e0], quieto: 0xd8d0f0, fiesta: 0xffffff, barra: 0xc8bcd8, primer: 0xffffff, cuelga: 0xd0c8e4, foco: '255,150,230' },
+  santiago: { fy: 760, capas: { cielo: [0, 0.6, -19.6], monte: [700, 0.46, -19.4], lejos: [780, 0.3, -19.2] }, sy: 1824, suelo: 0x2d1a19, cielo: 0x141a4e, fondo: [0xdedaf8, 0xd6cde7], quieto: 0xefe7ff, fiesta: 0xffffff, barra: 0xd6c9da, primer: 0xffffff, cuelga: 0xebe2ef, foco: '255,214,150' },
+  playanoche: { fy: 132, capas: { cielo: [0, 0.26, -19.6], lejos: [664, 0.2, -19.4] }, sy: 1841, suelo: 0x241b2f, cielo: 0x120f3a, fondo: [0xd0c8ec, 0xc8bce0], quieto: 0xd8d0ec, fiesta: 0xffffff, barra: 0xb8b0d0, primer: 0xffffff, cuelga: 0xd8d0ec, foco: '255,170,230' },
+  terraza: { fy: 780, capas: { cielo: [0, 0.6, -19.6], monte: [700, 0.46, -19.4], cerca: [880, 0.18, -18] }, sy: 1841, suelo: 0x402b21, cielo: 0x2b3a78, fondo: [0xffffff, 0xfceff8], quieto: 0xdecce6, fiesta: 0xfcebfc, barra: 0xccbfd5, primer: 0xffffff, cuelga: 0xfceff8, foco: '255,206,140' },
+  neones: { fy: 324, capas: { cielo: [0, 0.6, -19.6], lejos: [450, 0.4, -19.4] }, sy: 1841, suelo: 0x171522, cielo: 0x0f0c2c, fondo: [0xdcd4f0, 0xc4bcdc], quieto: 0xd0c8e8, fiesta: 0xffffff, barra: 0xc4bcd8, primer: 0xffffff, cuelga: 0xe0d8ec, foco: '255,190,210' },
+  isla: { fy: 132, capas: { cielo: [0, 0.22, -19.6], lejos: [896, 0.2, -19.4] }, sy: 1841, suelo: 0x4c4330, cielo: 0x1f5f9c, fondo: [0xfcfcff, 0xeaeaf3], quieto: 0xe2d9ea, fiesta: 0xfffcff, barra: 0xd4cbd9, primer: 0xffffff, cuelga: 0xfcf3f3, foco: '255,220,160' },
+  rio: { fy: 132, capas: { cielo: [0, 0.34, -19.6], lejos: [776, 0.24, -19.4] }, sy: 1842, suelo: 0x2f2d2f, cielo: 0x2f8fd8, fondo: [0xf8ffff, 0xe6eaf8], quieto: 0xe2e2ef, fiesta: 0xffffff, barra: 0xd4d0e2, primer: 0xffffff, cuelga: 0xfcf8fc, foco: '255,236,190' },
 };
 // Mientras un sitio no tenga su propia canción (music/duelo_<id>.mp3), suena la que mejor le va
 const laminas = id => [...CAPAS, ...Object.keys(LUGAR[id].capas || {})];

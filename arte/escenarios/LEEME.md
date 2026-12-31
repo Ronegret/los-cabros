@@ -8,8 +8,10 @@
 
 Sonido propio: una función por escenario en `arte/ambientes.py` (ocho segundos que encajan consigo mismos) y `python3 arte/ambientes.py <id>`. Lo pone solo `sonido.js`.
 
-## Fondo pintado y con capas (de momento, solo terraza)
+## Fondo pintado y con capas (los diez)
 
-1. `python3 hornea.py terraza x` saca las láminas y después `python3 terraza_real.py` repinta encima cielo, cordillera, ciudad, barra y público, con las piezas de `real.py` (cielo, sierra, edificios, contraluz, madera). Lo lejano va a media resolución.
-2. Se copian a `client/assets/lucha/terraza/` y se pasa `scripts/suelo-alto.py` y `mini.py`.
-3. En `bar.js`, `capas: { nombre: [altura, cuánto sigue a la cámara, orden] }` y `fy` (altura del fondo). Cuanto más lejos, más sigue a la cámara. Las mismas alturas van en `mini.py`. Una lámina pintada en Pinokio entra igual: opaca la del cielo, transparentes las demás.
+1. `python3 hornea.py <id> x` saca las láminas planas y `python3 pinta.py <id>` les da el acabado: bulto con luz desde arriba a la izquierda, resplandor de neones y bombillas, mar, arena, cielo y suelo según el material (`T` en pinta.py). Las piezas están en `real.py`. Escribe todo en `out/<id>/`.
+2. En `fondo(parte=0)`, parte 1 devuelve solo lo lejano y parte 2 solo lo cercano, sin cielo ni mar: así sale en capas.
+3. `club`, `santiago` y `bar` no tienen fondo por módulo: pinta.py lee sus láminas planas de git (03d2332). `terraza` y `santiago` pintan cielo, cordillera y ciudad con `terraza_real.py` y `santiago_real.py`, que llaman a pinta.py al acabar.
+4. Se copian las `.webp` a `client/assets/lucha/<id>/` y se pasan `scripts/suelo-alto.py` (su `sy` y `suelo` van en bar.js) y `mini.py`.
+5. En `bar.js`, `capas: { nombre: [altura, cuánto sigue a la cámara, orden] }` y `fy` (altura del fondo); pinta.py escribe las alturas al acabar. Las mismas van en `CA` de `mini.py`. Donde el sol o la luna se reflejan en el mar, el cielo sigue poco a la cámara para que el reflejo no se separe.

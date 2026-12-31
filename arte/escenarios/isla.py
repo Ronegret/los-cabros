@@ -13,12 +13,14 @@ def cara(x,y,w,h,k,g=3.4):
 def totem(x,y,w,n,k):
     h=w*.98;o=''.join(cara(x-w/2,y-h*(i+1),w,h,k+i) for i in range(n));t=y-h*n
     return o+forma([(x-w*.62,t-w*.42),(x-w*.28,t-w*.16),(x,t-w*.62),(x+w*.28,t-w*.16),(x+w*.62,t-w*.42),(x+w*.44,t+3),(x-w*.44,t+3)],'#ff6a4c',3.4)
-def fondo():
+def fondo(parte=0):
     o=cielo([(0,260,'#1f5f9c'),(260,460,'#2a7fb4'),(460,640,'#3fa2c2'),(640,800,'#6cc4c4'),(800,930,'#a8dcb8'),(930,1130,'#ffe6a0')])
     for x,y,w,c in((520,560,300,'#d8f0e4'),(2500,470,340,'#d8f0e4'),(1900,680,240,'#f0f8e0'),(900,360,260,'#78b8d0'),(2950,740,260,'#fff4d0'),(1150,740,200,'#e8f8e0')):
         for d,q in((0,1),(17,.72),(-15,.5)):o+=pol(cr([(x-w*q+d,y+d),(x-w*q*.3,y+d-13),(x+w*q*.5,y+d-9),(x+w*q,y+d),(x+w*q*.2,y+d+9)],6,True),c,.9)
+    if parte:o='' # solo lo de detrás del cielo (1: lejos, 2: cerca)
     # columna de humo quieta y resplandor de la boca
-    for x,y,r in((1410,840,56),(1450,772,74),(1520,700,92),(1610,620,112),(1730,540,130)):o+=pol(elipse(x,y,r*1.25,r*.8,18),'#5a5874',.55)+pol(elipse(x-r*.2,y-r*.16,r*.85,r*.5,16),'#8a86a0',.55)
+    if not parte:
+        for x,y,r in((1410,840,56),(1450,772,74),(1520,700,92),(1610,620,112),(1730,540,130)):o+=pol(elipse(x,y,r*1.25,r*.8,18),'#5a5874',.55)+pol(elipse(x-r*.2,y-r*.16,r*.85,r*.5,16),'#8a86a0',.55)
     o+=halo(VX,VY-6,190,'#ff9a3c',.18)
     # islotes, volcán con su lava
     o+=forma(cr([(2380,HOR+10),(2470,1050),(2590,1020),(2700,1046),(2790,HOR+10)],8),'#4f9a80',3.4)+forma(cr([(330,HOR+10),(420,1060),(540,1040),(640,1070),(720,HOR+10)],8),'#4f9a80',3.4)
@@ -28,9 +30,11 @@ def fondo():
     for x,l,w in((VX-52,96,21),(VX+4,186,27),(VX+56,120,19)):s+=pol(lava(x,l,w*1.7,0),'#ff7a2c',.35)+forma(lava(x,l,w,0),'#ff6a2c',3)+pol(lava(x-w*.12,l*.84,w*.46,0),'#ffd24a')
     o+=forma(V,'#84607c',4.4,s=clip(V,s))+tinta([(VX-86,VY),(VX-44,VY+12),(VX,VY-4),(VX+40,VY+14),(VX+86,VY)],9,'#ffd24a',pu=.02)
     P=cr([(760,HOR+16),(840,1080),(960,1060),(1080,1088),(1200,1072),(1330,1094),(1480,1076),(1620,1092),(1760,1070),(1900,1088),(2000,1076),(2090,HOR+16)],7);o+=forma(P,'#3f9a62',3.8,s=clip(P,''.join(pol(elipse(K.R.uniform(780,2060),K.R.uniform(1096,1124),K.R.uniform(26,56),13),'#2f7c54') for _ in range(40))))
+    if parte==1:return o
     o+=pol(rec(0,HOR,W,420),'#1fa6b4')+pol(rec(0,HOR,W,30),'#8cd4b4')+tinta(seg([(0,HOR),(W,HOR)],paso=100),3)
     for i in range(8):y=HOR+12+i*10;w=70*(.55+.45*math.sin(i*2.1)**2);o+=pol(cr([(VX-w,y),(VX,y-4),(VX+w,y),(VX,y+4)],5,True),'#ff9a4c',.8)
     for _ in range(80):x=K.R.uniform(0,W);y=HOR+K.R.uniform(12,90);l=K.R.uniform(30,110);o+=tinta(cr([(x,y),(x+l*.3,y-5),(x+l*.6,y+1),(x+l,y-3)]),2.8,['#eafff0','#127c94'][K.R.integers(2)],op=.75)
+    if parte==2:o=''
     P=cr([(0,1214),(300,1204),(700,1220),(1200,1206),(1640,1218),(2100,1204),(2700,1220),(W,1208)],8);o+=pol(np.r_[P+[0,-14],[(W,1500),(0,1500)]],'#fffbe4')+forma(np.r_[P,[(W+9,1500),(-9,1500)]],'#f2d490',3)
     # cabaña de paja, tótems y antorchas
     x=2180;o+=''.join(caja(x+a-9,1040,18,260,'#9a6a40',3.2) for a in(-120,120))+caja(x-126,1150,252,24,'#b8824c',3.2)

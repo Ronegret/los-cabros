@@ -3,6 +3,8 @@
 import numpy as np
 from PIL import Image,ImageDraw
 from scipy.ndimage import gaussian_filter as gf,map_coordinates as mc
+import cv2
+TINTA='#1a101e'
 W=1640 # media anchura del lienzo de kit.py
 hexa=lambda c:np.array([int(c[i:i+2],16) for i in(1,3,5)],float)/255
 mez=lambda a,b,t:a+(b-a)*t
@@ -50,6 +52,7 @@ def edificios(r,alto,filas,luces,bruma,x0=0,x1=W,ss=3):
             for i in range(24):k=i/24;yy=y+(base-y)*k;yz=y+(base-y)*(k+1/24);R(d,x,yy,x+f,yz+1,C(mez(c,B,k*.4)));R(d,x+f,yy,x+w,yz+1,C(mez(s,B,k*.4)))
             R(d,x,y,x+f,y+1,C(np.minimum(c*1.35,1)));R(d,x+w*.2,y-w*.09,x+w*.5,y,C(s))
             if r.uniform()<.3:R(d,x+w*.34,y-w*.42,x+w*.34+.8,y,C(s,.8));R(g,x+w*.34-.6,y-w*.42-.6,x+w*.34+1.4,y-w*.42+1,(255,70,50))
+            for ln in((x,y,x+.5,base),(x+f,y,x+f+.4,base),(x+w-.5,y,x+w,base),(x,y,x+w,y+.6)):R(d,*ln,C(mez(hexa(TINTA),mez(c,B,.3),.62))) # línea de tinta blanda
             vw=max(1.7,w*.05);vh=vw*1.25;px,py=vw*1.9,vh*2.05;enc=r.uniform(.16,.42);ti=r.integers(3)
             for ca,cb,osc in((x+vw,x+f-vw,1),(x+f+vw*.7,x+w-vw*.7,.62)):
                 q=px*(1 if osc==1 else .72)
@@ -80,3 +83,30 @@ def madera(P,r,luz,bombillas,V=-130,y0=272,tapa=(104,132),frente=(132,252)):
     br=br*(.6+.7*g2+.5*g)*paso(y,H*1.1,y0)*s;so=1-.6*np.exp(-np.clip(y-y0,0,None)/46)*s;lz=1-.42*(np.abs(x-WW/2)/(WW/2))**2.2*s
     C=C*(so*lz)[...,None]+hexa(luz)*np.clip(br,0,2)[...,None]*.2;t=(y>=tapa[0])&(y<tapa[1]);C=np.where(t[...,None],C*(.8+.35*np.exp(-((y-tapa[0]-5)/6)**2))[...,None],C)
     return np.dstack([np.clip(C,0,1),P[...,3]])
+def pincel(x,r=3): # pincelada (Kuwahara), la misma que usa la arena: arte/escenas3d/tinta.py
+    x=x.astype('f4');b=lambda i,ax,ay:cv2.boxFilter(i,-1,(r+1,r+1),anchor=(ax,ay),borderType=cv2.BORDER_REFLECT);L=[];l=x.mean(2)
+    for ax in(0,r):
+        for ay in(0,r):m=b(x,ax,ay);L.append((m,b(l*l,ax,ay)-b(l,ax,ay)**2))
+    V=np.stack([v for _,v in L]);w=1/(1e-5+np.maximum(V,0))**2;w/=w.sum(0);return sum(m*q[...,None] for (m,_),q in zip(L,w))
+def lineas(P,tinta='#1c0d12'): # dónde están las líneas de tinta de un dibujo: del color de la tinta y finas
+    o=((np.abs(P[...,:3]-hexa(tinta)).max(-1)<.055)&(P[...,3]>.5)).astype('u1');g=cv2.morphologyEx(o,cv2.MORPH_OPEN,np.ones((11,11),'u1'));return (o&(1-cv2.dilate(g,np.ones((3,3),'u1'))))>0
+def volumen(P,r,luz='#fff0d0',som='#2a1838',R=20,k=.55,gra=.07,tinta='#1c0d12',l=(-.55,-.68,.48)):
+    # de color plano a bulto: cada trozo entre líneas de tinta se redondea y se ilumina desde arriba a la izquierda. La tinta se queda como estaba
+    P=P.astype('f4');C,A=P[...,:3],P[...,3];L=lineas(P,tinta);D=cv2.distanceTransform(((A>.5)&~L).astype('u1'),cv2.DIST_L2,5);h=np.zeros_like(D)
+    for q,w in((R,.6),(R*2.6,.4)):u=np.clip(D/q,0,1);h+=w*q*np.sqrt(np.clip(1-(1-u)**2,0,1))
+    h=cv2.GaussianBlur(h,(0,0),2.6);gy,gx=np.gradient(h);m=np.sqrt(gx*gx*1.4+gy*gy*1.4+1);s=(-gx*1.18*l[0]-gy*1.18*l[1]+l[2])/m-l[2]
+    n=fbm(r,512,7,6,.62);y,x=np.mgrid[0:P.shape[0],0:P.shape[1]];t=n[y%512,(x+y//512*97)%512];t2=n[(y//3)%512,(x//4)%512]
+    G=cv2.resize(cv2.dilate(cv2.resize(D,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),np.ones((23,23),'u1')),(D.shape[1],D.shape[0]));s=s*(1-.8*paso(cv2.GaussianBlur(G,(0,0),12),34,80))+t2*.16;a=np.clip(s,0,1)[...,None]*k;b=np.clip(-s,0,1)[...,None]*k*1.25;q=C*(1+(t*gra)[...,None]);q=q*(1-b)+hexa(som)*b*.5;q=q+(1-q)*(hexa(luz)*(.35*C+.65*C.max(-1,keepdims=True)))*a*1.15
+    m=lambda I:I.max(-1)+.04;z=cv2.GaussianBlur(np.clip(m(q)/m(C),.35,1.9).astype('f4'),(0,0),1.3)[...,None];f=pincel(C,2);f=np.where(np.abs(f-C).max(-1,keepdims=True)>.05,C,f);q=np.clip(f*z,0,1)*.7+np.clip(q,0,1)*.3 # la luz va por encima, suave; el dibujo se queda nítido
+    w=cv2.GaussianBlur(L.astype('f4'),(0,0),.8)[...,None];q=q*(1-w)+C*w;return np.dstack([np.clip(q,0,1),A])
+def resplandor(I,umbral=.62,k=.7,s=(6,22,70)): # lo que da luz de verdad (neones, bombillas, pantallas) la reparte a su alrededor
+    C=I[...,:3].astype('f4');m=C.max(-1);sa=(m-C.min(-1))/(m+.01);e=C*(np.clip((m-umbral)/(1-umbral),0,1)*np.clip(sa*1.6,0,1))[...,None];b=sum(cv2.GaussianBlur(e,(0,0),q)*w for q,w in zip(s,(.55,.5,.55)))*k;O=1-(1-C)*(1-np.clip(b,0,1));return np.dstack([O,I[...,3:]]) if I.shape[2]>3 else O
+
+def perfil(I,k=.32): # línea de tinta blanda en el borde de lo lejano
+    A=I[...,3].astype('f4');e=np.clip(A-cv2.erode(A,np.ones((3,3),'u1')),0,1);e=cv2.GaussianBlur(e,(0,0),.6)[...,None]*k*1.4;return np.dstack([I[...,:3]*(1-e)+hexa(TINTA)*e,A])
+def torres(alto,tx,ty,cie,r,luz='#ffe0a0'): # edificio inventado: dos losas de cristal con el tejado en cuña, una hacia cada lado. Devuelve color, máscara y luces
+    y,x=np.mgrid[0:alto,0:W].astype(float);F=np.zeros((alto,W,3));A=np.zeros((alto,W));E=np.zeros((alto,W,3));re=rampa([(ty+q,c) for q,c in cie],y[:,0])[:,None]
+    for a,b,t,m,o in((6,31,30,.55,.74),(-32,8,0,-.42,1)):
+        u=(x-tx-a)/(b-a);cu=ty+t+(x-tx-(a+b)/2)*m+8;d=np.clip(np.minimum(np.minimum(x-tx-a,tx+b-x),y-cu)+.5,0,1);C=re*(o*(.7+.42*np.exp(-((u-.24)/.2)**2)))[...,None];C=C*np.where((y%6<1)|(np.abs((u*5)%1)<.09),.76,1)[...,None]
+        q=np.clip(1-np.minimum(np.minimum(np.abs(x-tx-a),np.abs(tx+b-x)),np.abs(y-cu)),0,1)[...,None]*.5;C=C*(1-q)+hexa(TINTA)*q;v=(r.uniform(size=d.shape)>.975)&(d>.9)&(y%6==3)&(y>cu+8);E=E*(1-d[...,None]);E[v]=hexa(luz)*.8;F=F*(1-d[...,None])+C*d[...,None];A=A+d*(1-A)
+    return np.clip(F,0,1),A,E

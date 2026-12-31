@@ -3,7 +3,16 @@ import kit;from PIL import Image
 n=sys.argv[1];M=importlib.import_module(n);D=f'out/{n}';os.makedirs(D,exist_ok=True)
 C=dict(fondo=M.fondo,barra=M.barra,**{'publico-1':lambda:M.publico(0),'publico-2':lambda:M.publico(1),'jamon-a':lambda:M.jamon(0),'jamon-b':lambda:M.jamon(1),'jamon-c':lambda:M.jamon(2),'primer':lambda:'<g filter="url(#b)">'+M.primer()+'</g>'})
 # CAPAS: el fondo en varias láminas {nombre: (función, recorte)}. SUELTAS: dibujos aparte, con su escala
-CA,SU=getattr(M,'CAPAS',{}),getattr(M,'SUELTAS',{});C.update({k:v[0] for k,v in {**CA,**SU}.items()})
+CA=dict(getattr(M,'CAPAS',{}))
+if 'parte' in M.fondo.__code__.co_varnames[:1]:CA.update(lejos=(lambda:M.fondo(1),(0,0,3280,1845)),cerca=(lambda:M.fondo(2),(0,0,3280,1845))) # para pinta.py: lo lejano y lo cercano, sin cielo ni mar
+for q in list(sys.modules.values()): # los halos planos en aros no: la luz la pone pinta.py
+    if CA and hasattr(q,'halo') and getattr(q,'__file__','').startswith(os.getcwd()):q.halo=lambda *a,**k:''
+if CA:
+    P0=kit.pol
+    def pol(P,c,op=1,*a,**k):return '' if op<=.2 and c!=kit.INK else P0(P,c,op,*a,**k)
+    for q in list(sys.modules.values()):
+        if getattr(q,'pol',None) is P0:q.pol=pol
+SU=getattr(M,'SUELTAS',{});C.update({k:v[0] for k,v in {**CA,**SU}.items()})
 for i,(k,g) in enumerate(C.items()):
     r=np.random.default_rng(20+i);kit.R=r;M.R=r;kit.CID[0]=i*10000;open(f'{D}/{k}.svg','w').write(kit.svg(g()).replace('<defs>','<defs>'+M.DEF))
 subprocess.check_call(['node','saca.cjs',D])

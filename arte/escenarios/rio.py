@@ -10,10 +10,11 @@ def cerro(P,c,c2,verde=None):
     if verde:
         for _ in range(int((P[-1][0]-P[0][0])/15)):x=K.R.uniform(P[0][0],P[-1][0]);s+=pol(elipse(x,HOR-K.R.uniform(0,70),K.R.uniform(26,50),26,12),verde[K.R.integers(2)])
     return forma(Q,c,4.2,s=clip(Q,s))
-def fondo():
+def fondo(parte=0):
     o=cielo([(0,300,'#2f8fd8'),(300,540,'#4aaae4'),(540,760,'#74c4ec'),(760,940,'#a2daf2'),(940,1130,'#d2f0f4')])
     o+=halo(700,470,210,'#fff6c8',.2)+forma(elipse(700,470,92,92,32),'#fff3b0',4)
     for a in((360,760,1.2),(1180,560,1.4),(1980,440,1.1),(1720,640,.9),(1000,820,.9),(2560,680,1.5),(3050,520,1.1),(1560,800,.8)):o+=nube(*a)
+    if parte:o='' # solo lo de detrás del cielo (1: lejos, 2: cerca)
     G=('#3f9a6c','#358460')
     o+=cerro([(2700,HOR+20),(2790,1010),(2900,900),(3010,850),(3120,900),(3340,1020)],'#7ab0a8','#5e948e')+cerro([(-60,1000),(120,900),(300,860),(460,950),(640,1060),(760,HOR+20)],'#7ab0a8','#5e948e')
     o+=cerro([(820,HOR+20),(960,1060),(1130,1010),(1300,1030),(1420,HOR+20)],'#5a9a7c','#467e68',G)
@@ -23,8 +24,10 @@ def fondo():
     o+=tinta(cr([(1730,1002),(1910,926),(2110,808)]),3.6)+tinta(cr([(1130,1008),(1430,1034),(1730,1002)]),3.6)+caja(1700,976,60,30,'#fff0d8',3)+caja(2082,786,58,28,'#fff0d8',3)
     for i,x in enumerate(range(2560,3280,60)):h=70+(i*53%80);o+=torre(x,HOR-h,54,['#fff0dc','#f4d8c0','#e8ecf0'][i%3],'#b8a8b0','#5a8ab0',HOR+20,.8,9,12,2.6)
     for i,x in enumerate(range(-20,700,60)):h=60+(i*47%90);o+=torre(x,HOR-h,54,['#fff0dc','#e8ecf0','#f4d8c0'][i%3],'#b8a8b0','#5a8ab0',HOR+20,.8,9,12,2.6)
+    if parte==1:return o
     o+=pol(rec(0,HOR,W,420),'#1fa0b8')+pol(rec(0,HOR,W,34),'#1684a8')+tinta(seg([(0,HOR),(W,HOR)],paso=100),3)
     for _ in range(80):x=K.R.uniform(0,W);y=HOR+K.R.uniform(10,80);l=K.R.uniform(30,110);o+=tinta(cr([(x,y),(x+l*.3,y-5),(x+l*.6,y+1),(x+l,y-3)]),2.8,['#ffffff','#0f7a9c'][K.R.integers(2)],op=.75)
+    if parte==2:o=''
     P=cr([(0,1206),(300,1196),(700,1212),(1200,1198),(1640,1210),(2100,1196),(2700,1212),(W,1200)],8);o+=pol(np.r_[P+[0,-16],[(W,1500),(0,1500)]],'#ffffff')+forma(np.r_[P,[(W+9,1500),(-9,1500)]],'#f8dc9c',3)
     def somb(x,y,r,c,c2):
         o=lin(x,y,x+r*.05,y+r*1.5,7,'#8a5238');D=np.r_[[(x+math.cos(t)*r,y-math.sin(t)*r*.62) for t in np.linspace(math.pi,0,20)]];B=np.linspace(x-r,x+r,7);s=''.join(pol([(x,y-r*.66),(B[i],y),(B[i+1],y)],[c,c2][i%2])+lin(x,y-r*.62,B[i],y,2.2) for i in range(6));return o+forma(D,c,3.6,s=clip(D,s))
