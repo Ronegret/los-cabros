@@ -122,6 +122,18 @@ def pasos(dib, sale, clips, meta, ref):
         if fijo: z = fijo['z'] * 7; S = [(f, z * i / len(S)) for i, (f, _) in enumerate(S)]
         clips[c] = dict(n=len(S), p=None, d=.55, l=1, z=round(z / 7), ph=[round(p / z, 3) for _, p in S]); print(c, len(S), 'dibujos; avanza', clips[c]['z'], clips[c]['ph'])
 
+def carrera(dib, sale, clips, meta, ref, vuelo=1.7):
+    """Correr con las dos piernas (corre/): 0 y 4 cae el pie de delante, 1 y 5 el peso encima, 2 y 6 empuja el de detrás, 3 y 7 en el aire. Sustituye a dash, con ph y z como pasos().
+    vuelo: lo que avanza una zancada entera entre lo que recorre el pie mientras apoya"""
+    F = [f'{dib}/corre/corre_{k:02d}.png' for k in range(8)]
+    if not all(map(os.path.exists, F)): return
+    L = pisa(F[1], 'd', 0)[1]; P = []; o = 0
+    for h in (0, 4):
+        x = [pisa(F[h], 'd', L)[0], pisa(F[h + 1], 'd', L)[0], pisa(F[h + 2], 'i', L)[0]]; a = x[0] - x[2]; b = min(max(x[0] - x[1], a * .25), a * .6); P += [o, o + b, o + a, o + a * (1 + vuelo) / 2]; o += a * vuelo
+    for f in glob.glob(f'{sale}/dash_??.png'): os.remove(f)
+    for j, f in enumerate(F): encaja(Image.open(f)).save(f'{sale}/dash_{j:02d}.png'); meta[f'dash_{j:02d}'] = ref
+    clips['dash'] = dict(n=8, p=None, d=.36, l=1, z=round(o / 7), ph=[round(p / o, 3) for p in P]); print('carrera avanza', clips['dash']['z'], clips['dash']['ph'])
+
 if __name__ == '__main__':
     que, id_, src = sys.argv[1:4]; lucha.instala(id_)
     if que == 'guias': guias(src, sys.argv[4]); sys.exit()
@@ -154,4 +166,4 @@ if __name__ == '__main__':
         for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
         for j, (im, m) in enumerate(L): im.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = m
         clips[c] = dict(n=len(L), p=tuple(map(len, T)) if len(T) > 1 else None, **(dict(d=d, l=l) if d else {})); print(c, 'con extra:', len(L))
-    entre(dib, sale, clips, nuevo); pasos(dib, sale, clips, nuevo, nuevo['reposo_00']); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
+    entre(dib, sale, clips, nuevo); pasos(dib, sale, clips, nuevo, nuevo['reposo_00']); carrera(dib, sale, clips, nuevo, nuevo['reposo_00']); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
