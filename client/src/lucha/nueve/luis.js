@@ -6,7 +6,7 @@ export default {
   // Reverencia, paso atrás, puntapié sin arrugarse y brindis
   baile: [['reposo', 1, 0, 0], ['cabezazo', 1, 0, 0], ['reposo', 1, 1, 0], ['cabezazo', 1, 1, 0], ['patadafrontal', 0, 0, 1], ['patadafrontal', 1, 0, 0], ['trago', 1, 0, 0], ['trago', 2, 0, 1]],
   async remate(C, X, a, b) {
-    const o = C.o, d = a.face, x = lim(b.x, 400), oculto = (k, h, z) => X.obj(k, x, -900, h).setDepth(z).setVisible(false);
+    const o = C.o, d = a.face, x = lim(b.x, 500), oculto = (k, h, z) => X.obj(k, x, -900, h).setDepth(z).setVisible(false);
     const pan = oculto('luis_panuelo', 40, 21.8).setFlipX(d < 0).setOrigin(d > 0 ? 0.12 : 0.88, 0.1), pla = oculto('luis_plancha', 70, 21.6).setFlipX(d < 0), per = oculto('luis_percha', 60, 19.9), cue = oculto('luis_cuerda', 420, 19.8).setDisplaySize(9, 420), pin = [-1, 1].map(() => oculto('luis_pinza', 21, 21.7)), copa = [0, 1].map(() => oculto('luis_chupito', 24, 22));
     // El rival es un papel: ancho y alto por separado
     const P = { sx: 1, sy: 1 }; bucle(C, () => { b.k = C.k0 * (P.sx + P.sy) / 2; b.sq = (P.sx - P.sy) / (P.sx + P.sy) * Math.exp(13 * Math.min(0.05, C.g.game.loop.delta / 1000)); });

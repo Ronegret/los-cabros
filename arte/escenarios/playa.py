@@ -79,7 +79,7 @@ def barra():
         o+=coco(x) if k==0 else pina(x) if k==1 else jarra(x,TAPA+2,42) if k==2 else ''.join(botella(x+d,TAPA+2,72-d*.3,c) for d,c in((0,'#2f8f6c'),(24,'#d8843c'),(46,'#5a8fc0')))
     return o
 def jamon(k):
-    c,c2,c3=[('#ff7a55','#d04a50','#ffd08a'),('#ffd45c','#e09a30','#fff3c0'),('#4fc0b0','#2a8a90','#d0fff0')][k];cx=90;y0=96;w,h=[(120,120),(104,138),(124,104)][k]
+    c,c2,c3=[('#ff7a55','#d04a50','#ffd08a'),('#ffd45c','#e09a30','#fff3c0'),('#4fc0b0','#2a8a90','#d0fff0')][k];cx=150;y0=96;w,h=[(120,120),(104,138),(124,104)][k]
     o=tinta(cr([(cx,0),(cx+2,40),(cx,y0)]),5)+pol(elipse(cx,y0+16+h/2,w*.95,h*.95,26),c3,.16)
     E=elipse(cx,y0+14+h/2,w/2,h/2,26);s=clip(E,pol(elipse(cx-6,y0+10+h/2,w*.26,h*.40),c3,.75)+pol(np.r_[[(cx+w*.28,y0)],[(cx+w*.42,y0+h/2),(cx+w*.2,y0+h+20),(cx+w,y0+h+20),(cx+w,y0)]],c2)+''.join(tinta(cr([(cx-w*.6,y0+14+h*t),(cx,y0+22+h*t),(cx+w*.6,y0+14+h*t)]),2.6,c2) for t in(.18,.34,.5,.66,.82)))
     return o+forma(E,c,3.8,s=s)+caja(cx-19,y0+6,38,13,'#6a4032',3)+caja(cx-17,y0+8+h,34,12,'#6a4032',3)+''.join(lin(cx+d,y0+h+20,cx+d,y0+h+42,3,c2) for d in(-8,0,8))
