@@ -1,4 +1,5 @@
 // La lucha en pantalla: cámara, impactos, súper, marcador y sonido. Las reglas y el online están en shared/lucha.
+import { libera } from '../memoria.js';
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
 import { CABROS, tiroDe } from '../../../shared/lucha/golpes.js';
 import { COSAS, RITMO } from '../../../shared/cosas.js';
@@ -35,6 +36,7 @@ export class LuchaScene extends Phaser.Scene {
   constructor(k = 'lucha') { super(k); }
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, mode: d.mode, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false }); }
   preload() {
+    libera(this, 'lucha', this.levelId);
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
     const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil' && this.scale.height > 900, pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
     // Solo las hojas de quienes pelean: las de los doce son 20 MB de descarga y 300 de memoria, demasiado para un móvil. Las de peleas anteriores se sueltan

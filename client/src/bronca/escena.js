@@ -1,4 +1,5 @@
 // La arena nueva en pantalla, de 2 a 5 cabros. Hereda del duelo impactos, súper y tics; aquí van la cámara para todos, los objetos y las caídas.
+import { libera } from '../memoria.js';
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
 import { LUCHADOR, ESCENARIOS, COSAS, provisional, tablasEn, tiroDe } from '../../../shared/bronca/datos.js';
 import { quedan } from '../../../shared/bronca/fiesta.js';
@@ -41,6 +42,7 @@ const SOLO = ['golpe', 'salto']; // botones táctiles que hacen falta en las pru
 export class BroncaScene extends LuchaScene {
   constructor() { super('bronca'); }
   preload() {
+    libera(this, 'bronca', this.levelId);
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
     const pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
     this.elenco = [...new Set((this.room()?.members || []).map(m => viste(this.room().members).get(m.pid)?.id || CHARACTERS[m.ch].id))]; const usan = new Set(this.elenco.map(c => LUCHADOR[c].cuerpo));

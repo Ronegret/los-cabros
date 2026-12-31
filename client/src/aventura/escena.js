@@ -1,4 +1,5 @@
 // La aventura en pantalla: cámara, golpes, sonido y marcador. Las reglas y el online están en shared/aventura.
+import { libera } from '../memoria.js';
 import { CHARACTERS } from '../../../shared/config.js';
 import { CABROS, COPAS, ENEMIGOS, LEMAS, OBJETOS, cogible, etapa, zona } from '../../../shared/aventura/motor.js';
 import { assets, face } from '../assets.js';
@@ -32,6 +33,7 @@ export class EtapaScene extends Phaser.Scene {
   constructor() { super('etapa'); }
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false, E: etapa(d.level) }); }
   preload() {
+    libera(this, 'etapas', this.levelId);
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
     const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil' && this.scale.height > 1000, L = (k, f) => this.textures.exists(k) || this.load.image(k, assets.url(f)), quien = this.quien = this.room().members.map(m => CHARACTERS[m.ch].id);
     for (const k of this.textures.getTextureKeys()) if (/^l_/.test(k) && !quien.some(id => k.startsWith(`l_${id}_`))) this.textures.remove(k); // las hojas de partidas anteriores se sueltan: en un móvil la memoria cuenta
