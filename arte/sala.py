@@ -22,11 +22,9 @@ for i, c in enumerate(IDS):
 D = sys.argv[2]
 for c, P in {'rodrigo': {'': 'reposo_00', '-golpe': 'directo_02'}, 'charles': {'': 'reposo_00', '-golpe': 'directo_02', '-gana': 'burla_04'}, 'carreno': {'': 'reposo_00', '-golpe': 'directo_02'}}.items():
     for p, f in P.items(): guarda(Image.open(f'{D}/{c}/{f}.png').convert('RGBA'), c + p)
-# Fondos de los tres carteles, con los escenarios del juego
+# Fondo del cartel de la arena; los de duelo y aventura salen de arte/carteles.py
 A = os.path.join(SALE, '..'); abre = lambda f: Image.open(f'{A}/{f}.webp').convert('RGBA')
 def ancho(f, w): im = abre(f); return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 def cartel(n, capas):
     o = Image.new('RGBA', (800, 620)); [o.alpha_composite(im, (max(0, x), max(0, y)), (max(0, -x), max(0, -y))) for im, x, y in capas]; o.convert('RGB').save(f'{SALE}/cartel-{n}.webp', quality=82, method=6)
-cartel('lucha', [(ancho('lucha/bar/fondo', 1240), -220, -60)])
 cartel('bronca', [(ancho('lucha/azotea/cielo', 1110), -150, 0), (ancho('lucha/azotea/ciudad', 1100), -150, 170), (ancho('lucha/azotea/azotea', 1000), -100, 60)])
-cartel('etapas', [(ancho('aventura/cielo2', 1110), -310, 0), (ancho('aventura/lejos', 1100), -100, 190), (ancho('aventura/casa_bar', 720), -90, 40), (ancho('aventura/casa_kebab', 860), 625, 65), (ancho('aventura/suelo', 800), 0, 530)])

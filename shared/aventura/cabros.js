@@ -12,8 +12,6 @@ const mio = C => ({ ...C, golpes: { ...bajos(C.golpes), super: SUPER } });
 const EN_GRUPO = {
   // Su vida del duelo se ajusta contra un solo rival; aquí se queda como estaba
   rodrigo: C => ({ ...C, vida: 1000 }),
-  // El saque sale en un momento fijo y con la fuerza de medio cargar; atraviesa a la fila, como la bola del remate
-  jano: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, ea: { ...G.ea, carga: undefined, saca: undefined, tiro: { ...G.ea.tiro, en: 13, mas: undefined, vx: 15, pasa: 1, d: 50 } }, eA: { ...G.eA, saca: undefined, tiro: { ...G.eA.tiro, en: 8 } } } }; },
   // El selfi deja tontos a todos los que salen en la foto; los electrodos, si agarran, sueltan la descarga a los de alrededor
   carreno: C => ({ ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...C.golpes, e: { ...C.golpes.e, gs: C.golpes.e.gs.map(h => ({ ...h, ef: { para: 96 } })) }, ea: { ...C.golpes.ea, sigue: 'chispa' }, chispa: { ...C.golpes.chispa, gs: C.golpes.chispa.gs.map(h => ({ ...h, caja: [-60, 190, -10, 150] })) } } }),
   // El patito va más bajo y tumba más; desde el aire vacía la caja. La calada pega y deja una nube: quien entra va lento y tose (nube() en motor.js)
@@ -22,6 +20,16 @@ const EN_GRUPO = {
   migue: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro, k: 'notas', en: 9, mas: [17, 25], y: 44, r: 19, d: 30 } }, ea: { ...G.ea, tiro: { ...G.ea.tiro, k: 'zapa', en: 11, pasa: 1, gr: 0, d: 50 } } } }; },
   // Invita a la ronda: el chupito lo prueban también los compañeros que tenga cerca (ronda() en motor.js). Su contra aguanta más tiempo puesta y barre a los dos lados
   luis: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, ea: { ...G.ea, para: [2, 32] }, vuelta: { ...G.vuelta, gs: G.vuelta.gs.map(h => ({ ...h, caja: [-80, 112, 4, 120] })) } } }; },
+  // La lechuga va y vuelve atravesando a todos (vuelta() en motor.js) y el batido lo prueban también los compañeros que tenga cerca. La berenjena se carga y crece
+  vegano: C => { const G = C.golpes; return { ...C, vida: 960, trago: { ...C.trago, reparte: 8 }, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro, y: 46, ida: 30, d: 48 } } } }; },
+  // El azúcar hace bailar a la fila entera, la vuelta y media junta a todos los de alrededor antes de barrerlos y la cerveza contagia el paso a los compañeros
+  sammy: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, contagia: 240 }, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro, en: 12, pasa: 1, vida: 70 } }, ea: { ...G.ea, gs: G.ea.gs.map(h => ({ ...h, caja: [-80, 84, 4, 106] })) } } }; },
+  // La pelota rebota de un malo a otro, y cualquier cabro que le pegue la reaviva (peloteo() en motor.js). El saque se carga y atraviesa la fila; con la clara, además vuelve
+  jano: C => { const G = C.golpes, S = { ...G.ea.tiro, en: 13, mas: undefined, brio: G.ea.tiro.mas, y: 62, pasa: 1, bota: 1 }; return { ...C, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro, y: 50, rebota: 4, d: 42, vida: 240 } }, ea: { ...G.ea, tiro: S }, eaV: { ...G.ea, tiro: { ...S, ida: 42 } }, eA: { ...G.eA, tiro: { ...G.eA.tiro, en: 8, bota: 1, pasa: 1 } } } }; },
+  // La pasta deja un charco en el que resbala todo el que pase (charco() en motor.js), la anestesia duerme a los de delante y lleva dos copas, que le hacen pegar más
+  peter: C => { const G = C.golpes, P = G.e.tiro.varios.find(v => v.k === 'pasta'); return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, e: { ...G.e, tiro: { ...P, en: G.e.tiro.en, unta: 260, vida: 90 } }, ea: { ...G.ea, gs: G.ea.gs.map(h => ({ ...h, caja: [0, 104, 14, 84], ef: { para: 130, tipo: 3 } })) } } }; },
+  // Abre tres ventanas en abanico y a quien le salta una se queda colgado. El paso de salsa coge a los de delante y los lanza hacia atrás contra los suyos
+  polonio: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro, en: 12, mas: [22, 32], y: 46, abre: [0, -90, 90], ef: { para: 64, tipo: 4 } } } } }; },
   // De los tres gatos, aquí siempre sale el negro: deja aturdido. Va más bajo, que hay enemigos pequeños
   isa: C => { const T = C.golpes.e.tiro, n = T.varios.find(v => v.k === 'negro'); return { ...C, golpes: { ...C.golpes, e: { ...C.golpes.e, tiro: { ...n, en: T.en, y: 46, vy: 2, d: 62, ef: { para: 60 } } } } }; },
 };

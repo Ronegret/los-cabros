@@ -15,8 +15,9 @@ export const ESCENARIOS = {
 };
 // El mirador del cerro: dos cabinas de funicular, una a cada lado, tiradas por el mismo cable. Mientras una sube la otra baja, y abajo quedan fuera del borde: quien sale despedido puede caer encima y volver.
 // Aún sin pintar: no sale en las listas (Object.keys, Object.values), así que la sala no lo ofrece. Al pintarlo, pasarlo arriba con los demás y quitar EN_OBRAS
-export const EN_OBRAS = ['mirador', ...Object.keys(MUNDOS)];
-for (const id in MUNDOS) Object.defineProperty(ESCENARIOS, id, { enumerable: false, value: MUNDOS[id] });
+const LISTOS = ['obra']; // ya con su fondo bueno: salen en la sala
+export const EN_OBRAS = ['mirador', ...Object.keys(MUNDOS).filter(id => !LISTOS.includes(id))];
+for (const id in MUNDOS) Object.defineProperty(ESCENARIOS, id, { enumerable: LISTOS.includes(id), value: MUNDOS[id] });
 Object.defineProperty(ESCENARIOS, 'mirador', { enumerable: false, value: { id: 'mirador', name: 'El mirador del cerro', x: 420, tablas: [[-85, 85, 232]], funi: { x0: 590, y0: -60, x1: 188, y1: 178, w: 60, va: 300, para: 130 }, fuera: { x: 950, arriba: 660, abajo: -420 }, salen: [-300, 300, -120, 120, 0], nacen: [-200, 200, -80, 80, 0] } });
 // Seno de 0 a 90 grados en 16 pasos: con una tabla, todos los navegadores calculan lo mismo. Una vuelta son 6400
 const SEN = [0, 980, 1951, 2903, 3827, 4714, 5556, 6344, 7071, 7730, 8315, 8819, 9239, 9569, 9808, 9952, 10000], cuarto = a => { const i = Math.trunc(a / 100); return i > 15 ? 10000 : SEN[i] + Math.trunc((SEN[i + 1] - SEN[i]) * (a - i * 100) / 100); };

@@ -1,6 +1,11 @@
 # Calle, fachadas, plataformas y mobiliario de la aventura, con las mismas herramientas de tinta que el bar. 3 px por unidad del mundo.
 import pathlib
 _s=(pathlib.Path(__file__).resolve().parent/'bar.py').read_text();exec(_s[:_s.index("BOT=[")])
+_lin=lin
+def lin(x0,y0,x1,y1,w=2.4,col=INK,op=1,cu=0): # lo grueso (patas, barras, tubos) va de grosor entero: afinado en las puntas parecía cortado
+    if w<7 or op<1 or cu:return _lin(x0,y0,x1,y1,w,col,op,cu)
+    R.normal(0,1,2);R.uniform(0,1,2) # gasta el mismo azar que la otra, para que lo demás salga igual
+    return f'<path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}" stroke="{col}" stroke-width="{w}" stroke-linecap="round" fill="none"/>'
 K=3;C={};R=np.random.default_rng(5);RV=np.random.default_rng(8)
 def svg(n,w,h,s):C[n]=(int(w),int(h),f'<svg xmlns="http://www.w3.org/2000/svg" style="display:block" width="{int(w)}" height="{int(h)}">{s}</svg>')
 def txt(x,y,s,t,c,b=INK,g=0,bw=0,an='middle'):return f'<text x="{x}" y="{y}" font-family="Anton" font-size="{t}" text-anchor="{an}" fill="{c}" stroke="{b}" stroke-width="{bw or t*.13}" stroke-linejoin="round" paint-order="stroke" transform="rotate({g} {x} {y})">{s}</text>'
@@ -84,7 +89,7 @@ def carnes():
     w=1470;s=muro(w,H,'#8a5a62','#744a54')+tejas(0,8,w)
     for i,x in enumerate((130,440,900,1210)):s+=ventana(x,130,140,200,i in(1,),cort='#d8cbb4')+balcon(x-26,340,192,i%2==0)
     s+=caja(70,430,1330,120,'#7c2028',4.4)+txt(735,522,'JAMONES EL PATA NEGRA',78,'#fff0d4')
-    s+=caja(80,640,860,300,'#5a2a26',4)+caja(104,662,812,256,'#f0dcae',3,clip(rec(104,662,812,256),pol(rec(104,850,812,90),'#d9c08a')+''.join(lin(x,662,x,690,3)+forma([(x-14,690),(x+12,690),(x+34,770),(x+20,826),(x-22,826),(x-34,768)],'#8a3f26',3.2,True)+forma(elipse(x,800,20,20),'#d8505a',2.4) for x in range(170,900,104))))+lin(510,662,510,918,6,'#5a2a26')
+    s+=caja(80,640,860,300,'#5a2a26',4)+caja(104,662,812,256,'#f0dcae',3,clip(rec(104,662,812,256),pol(rec(104,850,812,90),'#d9c08a')+''.join(lin(x,662,x,690,3)+forma([(x-14,690),(x+12,690),(x+34,770),(x+20,826),(x-22,826),(x-34,768)],'#8a3f26',3.2,True)+forma(elipse(x,800,20,20),'#d8505a',2.4) for x in range(170,880,104))))+lin(510,662,510,918,6,'#5a2a26')
     s+=puerta(1010,660,190,350,'#4a3a34')+toldo(60,560,900,60,'#f0e4cc','#b3223a')+pegado(1250,760,1.3)+farolillo(990,650);return w,s
 def obra():
     w=1770;s=caja(6,230,w-12,H-230,'#8f7c70',4.4,ladrillo(0,250,w,H-330,26,op=.6)+pol(rec(w*.88,230,w*.12,H),'#7a685e'))
@@ -165,7 +170,7 @@ def chimenea():
     s=caja(20,60,90,150,'#9c5a44',3.8,ladrillo(10,60,110,150,4,op=.6))+caja(8,44,114,20,'#b8aca4',3.6)+caja(34,10,22,36,'#a8543c',3)+caja(74,18,22,28,'#a8543c',3);svg('chimenea',130,212,s)
 chimenea()
 def farola():
-    s=halo(130,96,130,a=.8)+caja(122,150,16,500,'#2f2b36',3.4)+forma([(100,650),(160,650),(150,610),(140,590),(120,590),(110,610)],'#2f2b36',3.4)+forma([(104,72),(156,72),(146,136),(114,136)],'#ffe6a0',3.4)+forma([(96,72),(130,42),(164,72)],'#2f2b36',3.4)+caja(108,136,44,14,'#2f2b36',3)+lin(130,72,130,136,3)+caja(108,330,44,12,'#2f2b36',2.6);svg('farola',260,652,s)
+    s=halo(130,96,95,a=.9)+caja(122,150,16,500,'#2f2b36',3.4)+forma([(100,650),(160,650),(150,610),(140,590),(120,590),(110,610)],'#2f2b36',3.4)+forma([(104,72),(156,72),(146,136),(114,136)],'#ffe6a0',3.4)+forma([(96,72),(130,42),(164,72)],'#2f2b36',3.4)+caja(108,136,44,14,'#2f2b36',3)+lin(130,72,130,136,3)+caja(108,330,44,12,'#2f2b36',2.6);svg('farola',260,652,s)
 farola()
 def conten():
     s=forma([(16,40),(284,40),(264,180),(36,180)],'#3f7a5a',4,s=pol([(220,40),(284,40),(264,180),(214,180)],'#2f5f46')+''.join(lin(x,60,x*.93+10,170,2.4,op=.6) for x in range(60,260,48)))+forma([(4,22),(296,22),(288,46),(12,46)],'#4f9470',4)+caja(50,178,24,20,'#2b2830',3)+caja(226,178,24,20,'#2b2830',3)+txt(150,132,'VIDRIO',36,'#fff0d4')+forma([(70,24),(66,-2+4),(96,4),(100,24)],'#d9c08a',3)+botella_(200,26,24);svg('contenedor',300,200,s)

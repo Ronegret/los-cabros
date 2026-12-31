@@ -1,4 +1,5 @@
 // La lucha en pantalla: cámara, impactos, súper, marcador y sonido. Las reglas y el online están en shared/lucha.
+import { libera } from '../memoria.js';
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
 import { CABROS, tiroDe } from '../../../shared/lucha/golpes.js';
 import { COSAS, RITMO } from '../../../shared/cosas.js';
@@ -16,7 +17,7 @@ import { Sonido, COSA } from './sonido.js';
 import { Escuela } from './escuela.js';
 import { Relevos, Aros } from './relevos.js';
 import { puedeAyuda, puedeRelevo, compa } from '../../../shared/lucha/parejas.js';
-import { Bar, ANCHO, preload as cargaBar } from './bar.js';
+import { Bar, ANCHO, temas, preload as cargaBar } from './bar.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
@@ -35,6 +36,7 @@ export class LuchaScene extends Phaser.Scene {
   constructor(k = 'lucha') { super(k); }
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, mode: d.mode, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false }); }
   preload() {
+    libera(this, 'lucha', this.levelId);
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
     const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil' && this.scale.height > 900, pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
     // Solo las hojas de quienes pelean: las de los doce son 20 MB de descarga y 300 de memoria, demasiado para un móvil. Las de peleas anteriores se sueltan
@@ -45,13 +47,13 @@ export class LuchaScene extends Phaser.Scene {
   }
   create() {
     for (const id of this.van) this.textures.get(`r_${id}`).lucha = 1;
-    this.quieto = this.tweens.paused = this.time.paused = false; this.anims.resumeAll(); this.bar = new Bar(this, this.levelId); this.son = new Sonido();
+    this.quieto = this.tweens.paused = this.time.paused = false; this.anims.resumeAll(); this.bar = new Bar(this, this.levelId); this.son = new Sonido(this.bar.e);
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], par: null, tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: new Map(), nube: null, noche: null, tose: false });
-    this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play([`duelo_${this.levelId}`, 'duelo_bar', 'duelo']); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
+    this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play(temas(this.levelId)); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
     // Si cambia el tamaño o la nitidez del lienzo, se reencuadra antes de pintar: sin salto
     const encuadra = () => { if (this.dead || !this.v.length || !this.ses?.s) return; this.cam.z = 0; this.camara(this.ses.s, 0); }; this.scale.on('resize', encuadra);
-    this.events.once('shutdown', () => { this.scale.off('resize', encuadra); this.son.fin(); this.escuela?.fin(); this.escuela = null; document.body.classList.remove('cabrotiti'); this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
+    this.events.once('shutdown', () => { this.anims.resumeAll(); this.anims.globalTimeScale = 1; /* las animaciones son de todo el juego: salir en pausa las dejaba paradas en los otros modos */ this.scale.off('resize', encuadra); this.son.fin(); this.escuela?.fin(); this.escuela = null; document.body.classList.remove('cabrotiti'); this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
   }
   // La primera vez que se dibuja algo, la tarjeta gráfica se para: mejor durante la presentación que en mitad del primer súper
   calienta() {
@@ -206,7 +208,7 @@ export class LuchaScene extends Phaser.Scene {
   // El motor ya ha dado el remate: cada muñeco vuelve a su sitio deslizándose
   // queda: tras el remate entero, el que gana baila donde ha acabado la escena, sin cruzar el barril ni la caja
   sueltaDobles(menos, queda) { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto || v === menos) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); if (queda) v.fijo = x - v.b.x; else v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
-  ko(v) { const X = this.X; X.ui.blanco(220, 0xffffff, 0.85); this.fin = { v, t: 0, k: 0 }; if (!v.suelto) this.chispa(v.x, v.y - 50, -v.face, 3, PODERES[this.v[1 - v.i].id].c); this.bar.sacude(1, v.x); this.bar.animo = 4; this.sacude(14); sfx('ko'); vibra(200, 1); this.time.delayedCall(350, () => !this.dead && this.ui.big('K.O.', 1500)); }
+  ko(v) { const X = this.X; X.ui.blanco(220, 0xffffff, 0.85); this.fin = { v, t: 0, k: 0 }; if (!v.suelto) this.chispa(v.x, v.y - 50, -v.face, 3, PODERES[this.v[1 - v.i].id].c); this.bar.sacude(1, v.x); this.bar.animo = 4; this.bar.ciudad.fuegos(); this.sacude(14); sfx('ko'); vibra(200, 1); this.time.delayedCall(350, () => !this.dead && this.ui.big('K.O.', 1500)); }
 
   // ---------- Proyectiles ----------
   dibujaTiros(s, k, dt) {
@@ -232,22 +234,24 @@ export class LuchaScene extends Phaser.Scene {
     const hay = new Set(); let coger = 0;
     for (const p of s.cs) {
       hay.add(p.id); const T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, y = -(p.y / 100) + T.r - T.h / 2 - p.vy / 100 * q;
-      if (!o) { o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), som: this.add.ellipse(x, 1, T.h * 0.9, 9, 0x120a10, 0.4).setDepth(16.4), n: 0 }; this.cosas.set(p.id, o); }
-      const i = o.i; if (o.e !== p.e) { if (p.e === 4) { i.setTexture('o_cosa_cascara'); o.h = 16; } o.e = p.e; o.t0 = this.now; } const h = o.h || T.h, esc = h / i.height; let d = 19, ang = 0, vis = true, sx = 1;
+      if (!o) { o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), k: 'o_cosa_' + p.k, som: this.add.ellipse(x, 1, T.h * 0.9, 9, 0x120a10, 0.4).setDepth(16.4), n: 0 }; o.alto = o.i.height; this.cosas.set(p.id, o); }
+      const i = o.i; if (o.e !== p.e) { if (p.e === 4) { o.k = 'o_cosa_cascara'; o.h = 16; o.alto = this.textures.get(o.k).getSourceImage().height; } i.setTexture(o.k); o.e = p.e; o.t0 = this.now; } const h = o.h || T.h, esc = h / o.alto; // sin línea alrededor (lo pidió Rodrigo): lo que se coge brilla y bota; lo lanzado deja estela
+      let d = 19, ang = 0, vis = true, sx = 1, G = 1; // G: lo que se coge crece un poco con la cámara lejos (móvil de pie)
       if (p.e === 0) { o.n += dt * (Math.abs(p.vx) + 40) * 0.02; ang = Math.sin(o.n * 6) * 0.25; }
-      else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (Math.sin(this.now * 4 + p.id) + 1) * 1.6; vis = p.t < RITMO.espera - 120 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; }
+      else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (calma ? 0 : Math.abs(Math.sin(this.now * 4 + p.id)) * 6); vis = p.t < RITMO.espera - 120 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; G = Math.min(1.35, Math.max(1, 1.5 * innerHeight / 720 / (this.cameras.main.zoom * innerWidth / this.cameras.main.width))); y -= h / 2 * (G - 1); }
       else if (p.e === 4) { y = -h / 2 + 1; d = 21; vis = p.t < T.vida - 120 || p.t % 12 < 7; }
       else if (p.e === 2) { // en la mano: delante del pecho; al coger peso para tirarlo, por encima de la cabeza
         const f = s.a[p.p], v = this.v[p.p], I = v.im, g = MANOS[p.k]; // sobre la palma de la mano de delante, que viene medida en cada dibujo; al cogerlo sube desde el suelo hasta ella
         if (v.pa) { const G = v.cen && T.r >= 17 ? v.cen : [0, 0], X = (v.pa[0] + G[0] * v.q) * I.scaleX, Y = (v.pa[1] + G[1] * v.q) * I.scaleY, c = Math.cos(I.rotation), z = Math.sin(I.rotation); o.pal = [(I.x + X * c - Y * z - v.x) * v.face, I.y + X * z + Y * c - v.y]; if (v.cen || o.pl) { const L = o.pl || o.pal, u = 1 - Math.exp(-dt * 30); o.pl = o.pal = [lerp(L[0], o.pal[0], u), lerp(L[1], o.pal[1], u)]; } } // de la palma a las dos manos, sin salto
         const P = o.pal || (v.A.clips.lleva ? [34, -30] : [30, -56 + h / 2]); o.alza = lerp(o.alza || 0, v.pa || !v.A.clips.lleva ? 1 : 0.35, 1 - Math.exp(-dt * 26)); x = v.x + v.face * lerp(30, P[0], o.alza); y = v.y + lerp(-14, P[1], o.alza) - h / 2 + 3; ang = g ? 0 : v.face * 0.12; d = v.im.depth + 0.3; // siempre entero y por delante del que lo lleva: lo grande sobre la cabeza, lo pequeño en la palma
-      } else { const rueda = T.que === 'rueda' && p.y <= T.r * 100 + 50; o.g = (o.g || 0) + (rueda ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; ang = o.g; d = 21; if (!calma && s.n - (o.eco || 0) > 2) { o.eco = s.n; const g = this.add.image(i.x, i.y, i.texture.key).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(0xfff0c0).setAlpha(0.4).setDepth(18.9); this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() }); } if (rueda && s.n % 8 === 0) this.X.humo(x - Math.sign(p.vx) * 18, -4, 14, 0xe8d8cc); }
-      i.setPosition(x, y).setRotation(ang).setScale(esc * sx, esc / sx).setDepth(d).setVisible(vis);
+      } else { const rueda = T.que === 'rueda' && p.y <= T.r * 100 + 50; o.g = (o.g || 0) + (rueda ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; ang = o.g; d = 21; if (!calma && s.n - (o.eco || 0) > 2) { o.eco = s.n; const g = this.add.image(i.x, i.y, o.k).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(0xfff0c0).setAlpha(0.4).setDepth(18.9); this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() }); } if (rueda && s.n % 8 === 0) this.X.humo(x - Math.sign(p.vx) * 18, -4, 14, 0xe8d8cc); }
+      i.setPosition(x, y).setRotation(ang).setScale(esc * sx * G, esc / sx * G).setDepth(d).setVisible(vis);
+      if (p.e === 1 && vis) (o.luz ||= this.add.image(0, 0, 'e_luz').setTint(0xfff0c8).setBlendMode('ADD').setDepth(16.8)).setPosition(x, y).setScale(T.h / 80 * G).setAlpha(calma ? 0.45 : 0.4 + 0.15 * Math.sin(this.now * 4 + p.id)); o.luz?.setVisible(p.e === 1 && vis);
       const alto = Math.max(0, -y - h / 2); o.som.setVisible(p.e !== 2).setPosition(x, 1).setScale(p.e === 0 && !o.toco ? 1.5 - Math.min(1, alto / 360) * 0.9 : 1 - Math.min(0.6, alto / 300)).setAlpha(p.e === 0 && !o.toco ? 0.75 : 0.4); if (p.e === 1) o.toco = 1;
       // flecha sobre el objeto cuando mi muñeco puede recogerlo
       const yo = s.a[this.ses.lado], mio = p.e === 1 && yo && !yo.ob && s.fase === 'lucha' && !s.acto && (!this.cine || this.cine.ya) && !this.escena && Math.abs(yo.x - p.x) < 4200; if (mio) coger = 1; if (mio) this.letrero(`${tecla('golpe')}: COGER`, '#ffe23a').setVisible(true).setAlpha(1).setScale(0.8).setPosition(x, 20 + Math.sin(this.now * 8) * 2);
     }
-    for (const [id, o] of this.cosas) if (!hay.has(id)) { o.i.destroy(); o.som.destroy(); this.cosas.delete(id); }
+    for (const [id, o] of this.cosas) if (!hay.has(id)) { o.i.destroy(); o.som.destroy(); o.luz?.destroy(); this.cosas.delete(id); }
     if (!coger) this.letras.get(`${tecla('golpe')}: COGER#ffe23a`)?.setVisible(false);
   }
   rompeCosa(k, x, y) {
@@ -271,7 +275,7 @@ export class LuchaScene extends Phaser.Scene {
     if (F) { F.t += dt; F.k = lerp(F.k, F.t < (F.dura || 1.1) ? 1 : 0, 1 - Math.exp(-dt * (F.t < (F.dura || 1.1) ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + (F.z ?? 0.25) * F.k; x = lerp(x, F.v.x, F.k * (F.z ? 0.95 : 0.3)); y = lerp(y, F.v.y - (F.z ? 74 : 55), F.k * (F.z ? 0.9 : 0.4)); }
     this.golpeZ *= Math.exp(-dt * 10); z *= 1 + this.golpeZ; this.libre = this.X.f && !calma ? lerp(this.libre || 0, 1, 1 - Math.exp(-dt * 8)) : lerp(this.libre || 0, 0, 1 - Math.exp(-dt * 22)); const M = ANCHO - 6 + 150 * this.libre; z = Math.max(z, W / (2 * M)); const vw = W / z, vh = H / z; // con el fondo del súper no se ve el decorado: la cámara puede centrar a los dos aunque estén contra la pared
     x = vw < M * 2 ? lim(x, vw / 2 - M, M - vw / 2) : 0; if (!alto) y = Math.min(y, 110 - vh / 2); this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla;
-    this.bar.primer.setVisible(!alto && !this.X.f); this.bar.paso(dt, x); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
+    this.bar.primer.setVisible(!alto && !this.X.f); this.bar.paso(dt, x); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender(); if (this.X.f) this.X.paso(0, 0); /* el fondo del súper, con la cámara de ahora y no la del fotograma anterior */
   }
 
   // ---------- Marcador ----------

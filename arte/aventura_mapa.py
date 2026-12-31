@@ -3,8 +3,9 @@ from aventura_calle import *
 import pathlib
 from PIL import Image,ImageFilter
 SAL=pathlib.Path(__file__).resolve().parent.parent/'client/assets/aventura';W,H=1920,1080;R=np.random.default_rng(21)
+# Desde el 31-12-2026 el mapa del juego es una lamina pintada: este guion ya no debe volver a escribir mapa.webp encima.
 # Pie de cada lugar, en tanto por ciento del mapa. Es la misma lista que SITIOS en client/src/aventura/mapa.js
-SITIOS=[(13,76),(25,40),(43,78),(55,41),(72,75),(87,43)]
+SITIOS=[(11,77),(29,85),(45,63),(62,84),(78,68),(90,86)]
 P=[(x*W/100,y*H/100) for x,y in SITIOS]
 def mancha(x,y,a,b,c,c2,n=14):
     Q=[(x+math.cos(t)*a*k,y+math.sin(t)*b*k) for t,k in zip(np.linspace(0,6.283,n,endpoint=False),R.uniform(.88,1.1,n))];S=[(q[0],q[1]+26) for q in Q]

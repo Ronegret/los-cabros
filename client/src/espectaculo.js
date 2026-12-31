@@ -172,7 +172,7 @@ class Capa extends Phaser.Scene {
   get u() { return Math.min(this.scale.width / 100, this.scale.height / 56); }
   txt(x, y, s, px, c1 = '#fff8d0', c2 = '#ffb21e') { const t = this.add.text(x, y, s, { fontFamily: 'Anton, Impact, sans-serif', fontSize: Math.round(px), color: '#fff', stroke: '#1a0508', strokeThickness: px * .16, align: 'center', lineSpacing: -px * .22, padding: { x: px * .15, y: px * .12 } }).setOrigin(.5); const g = t.context.createLinearGradient(0, 0, 0, t.height); g.addColorStop(.2, c1); g.addColorStop(.75, c2); return t.setFill(g); }
   // Textos de los combos: se crean una vez y se enseñan o esconden
-  letra(s, px, c1, c2) { const k = `${s}|${Math.round(px)}|${c2}`; this.letras ??= new Map(); let t = this.letras.get(k); if (!t) { t = this.txt(0, 0, s, px, c1, c2).setVisible(false).setDepth(-1); this.letras.set(k, t); } this.tweens.killTweensOf(t); return t.setAlpha(1).setScale(1).setAngle(0); }
+  letra(s, px, c1, c2) { const k = `${s}|${Math.round(px)}|${c2}`; this.letras ??= new Map(); let t = this.letras.get(k); if (!t) { t = this.txt(0, 0, s, px, c1, c2).setVisible(false).setDepth(-1); /* detrás del retrato del súper */ this.letras.set(k, t); } this.tweens.killTweensOf(t); return t.setAlpha(1).setScale(1).setAngle(0); }
   calienta() { const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52; for (let n = 2; n <= 14; n++) this.letra(String(n), u * 11, '#fff8d0', '#ffb21e'); this.letra('GOLPES', u * 3.6, '#fff', '#ffe0b0'); }
   retrato(id, col, lado, dura = 960) {
     const W = this.scale.width, H = this.scale.height, u = this.u, P = PODERES[id], alto = W > H, h = alto ? H * .6 : W * .86, y = H * (alto ? .46 : .4), d = lado, C = this.add.container(0, 0), k = h * .2;
@@ -187,7 +187,7 @@ class Capa extends Phaser.Scene {
     return new Promise(ok => this.time.delayedCall(dura, () => { if (!alto) T.add({ targets: t, alpha: 0, duration: 110, onComplete: () => t.destroy() }); T.add({ targets: q, v: 0, duration: 120, onUpdate: () => b.forEach(z => z.setY(y + z.getData('m') * h / 2 * q.v)), onComplete: () => { mueve.remove(); C.clearMask(true); C.destroy(); b.forEach(z => z.destroy()); ok(); } }); }));
   }
   combo(n, col, lado) {
-    const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? H < 450 ? .36 : .3 : .27); [...this.cb || [], ...this.cbv || []].forEach(o => { this.tweens.killTweensOf(o); o.setVisible(false); }); this.cbv = null; const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
+    const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? H < 450 ? .36 : .3 : this.bajaCombo ? this.bajaCombo : this.subeCombo ? .17 : .27); [...this.cb || [], ...this.cbv || []].forEach(o => { this.tweens.killTweensOf(o); o.setVisible(false); }); this.cbv = null; const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
     const a = this.letra(String(n), u * 11, '#fff8d0', '#ffb21e').setPosition(x, y).setVisible(true), b = this.letra(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4).setVisible(true); this.cb = [a, b]; if (pal) this.cb.push(this.letra(pal, u * 3.4, '#ffffff', '#' + col[1].toString(16).padStart(6, '0')).setPosition(x, y + u * 11.6).setVisible(true));
     a.setScale(1.35).setAngle(-6).setY(y - u * 1.9); this.tweens.add({ targets: a, scale: 1, y, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cbv = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
   }
@@ -201,6 +201,7 @@ export class Espectaculo {
       const k = `e_${n}_${z}`, t = g.textures.get(k); if (!t.has(0)) for (let i = 0; i < c * f; i++) t.add(i, 0, i % c * w, Math.floor(i / c) * h, w, h);
       if (!g.anims.exists(k)) g.anims.create({ key: k, frames: [...Array(c * f)].map((_, i) => ({ key: k, frame: i })), frameRate: n === 'expl' ? 30 : n === 'salpica' ? 20 : n === 'llama' ? 16 : 12, repeat: n === 'llama' ? -1 : 0 });
     }
+    g.anims.resumeAll(); g.anims.globalTimeScale = 1; // son de todo el juego: si se sale de otro modo en pausa o a cámara lenta, aquí seguirían paradas
     this.colores('rodrigo'); g.events.on('update', this.paso, this); g.events.once('shutdown', () => g.events.off('update', this.paso, this));
   }
   colores(id) { this.id = id; this.c = PODERES[id].c; this.s = PODERES[id].s; this.e = this.c; }
@@ -292,7 +293,7 @@ export class Espectaculo {
   }
   tiembla(k, ms) { if (!calma) this.g.cameras.main.shake(ms, k / 1000 * .9, true); }
   // Congela el dibujo un instante para que el golpe pese
-  pausa(ms) { if (!ms || calma || !this.enActo) return; const g = this.g; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = .04; this.quieto = true; clearTimeout(this.tp); this.tp = setTimeout(() => { if (!g.sys?.isActive()) return; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = 1; this.quieto = false; }, ms); }
+  pausa(ms) { if (!ms || calma || !this.enActo) return; const g = this.g, A = g.anims; g.tweens.timeScale = g.time.timeScale = A.globalTimeScale = .04; this.quieto = true; clearTimeout(this.tp); this.tp = setTimeout(() => { A.globalTimeScale = 1; /* es de todo el juego: se repone aunque ya se haya salido de la pelea */ if (!g.sys?.isActive()) return; g.tweens.timeScale = g.time.timeScale = 1; this.quieto = false; }, ms); }
   blanco(ms) { this.ui.blanco(ms); }
   gris(on) { if (on) { const v = this.g.cameras.main.worldView; this.gr = this.g.add.rectangle(v.centerX, v.centerY, v.width * 2, v.height * 2, 0x0a0718, .74).setDepth(17); } else { this.gr?.destroy(); this.gr = null; } }
   dentro(x, w) { const v = this.g.cameras.main.worldView, m = w / 2 + 8; return w + 16 > v.width ? v.centerX : Math.max(v.x + m, Math.min(v.right - m, x)); } // ningún rótulo se sale por los lados

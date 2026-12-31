@@ -3,12 +3,13 @@ import { BTN } from '../config.js';
 import { ahora, baldosa, laser, tren, LASER, LUZ } from './decorado.js';
 import { ayuda } from './retos.js';
 import { ayudaSecreto } from './secretos.js';
+import { piensaCalle } from './calle.js';
 import { ESCOTE, LENGUA, lenguaAlta } from './metro-torre.js';
 import { etapa, ENEMIGOS, vivo, zona, TIRO_E, prensa, PRENSA } from './motor.js';
 export const mente = (n = 1) => ({ r: n * 7919 % 2147483647 || 1, k: 0, b: 0 });
 const az = m => (m.r = (m.r * 16807) % 2147483647) / 2147483647;
 export function piensaCabro(s, pid, m, solo = false) {
-  const f = s.a.find(p => p.pid === pid); if (!f || !vivo(f) || s.fase !== 'juega') return 0; let b = 0; const E = etapa(s.et), P = ahora(s), pulsa = k => { if (s.n % 5 < 3) b |= k; }, hacia = d => { b |= d > 0 ? BTN.R : BTN.L; };
+  const f = s.a.find(p => p.pid === pid); if (!f || !vivo(f) || s.fase !== 'juega') return 0; if (etapa(s.et).hondo) return piensaCalle(s, f, m, solo, { BICHOS: ENEMIGOS, vivo, zona, az }); let b = 0; const E = etapa(s.et), P = ahora(s), pulsa = k => { if (s.n % 5 < 3) b |= k; }, hacia = d => { b |= d > 0 ? BTN.R : BTN.L; };
   const caido = s.a.find(p => p.e === 'ko' && p !== f && Math.abs(p.x - f.x) < 50000), otros = s.a.filter(p => p !== f && vivo(p)), lejos = otros.reduce((a, p) => (p.x > a ? p.x : a), 0) - f.x > 80000, gente = otros.filter(p => (m.gente || [s.a[0].pid]).includes(p.pid)), guia = solo ? null : (gente.length ? gente : otros).sort((x, y) => (lejos ? y.x - x.x : Math.abs(x.x - f.x) - Math.abs(y.x - f.x)))[0], cola = 7000 + s.a.indexOf(f) * 3200; // sigue a las personas, cada uno a su distancia; si la máquina sigue a la máquina, se quedan todos dando vueltas
   const L = s.en.filter(e => e.hp > 0 && !ENEMIGOS[e.k].quieto && Math.abs(e.x - f.x) < (e.z ? 90000 : 30000) && Math.abs(e.y - f.y) < (e.z ? 22000 : 9000) && (!guia || e.z || Math.abs(e.x - guia.x) < 42000)).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x)), e = L[0], hueco = d => !P.some(q => q.x0 * 100 <= f.x + d * 3400 && q.x1 * 100 >= f.x + d * 3400 && Math.abs(q.y * 100 - f.y) < 800);
   // Peligro cerca: rodar o saltar

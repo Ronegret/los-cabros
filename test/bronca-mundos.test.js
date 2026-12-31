@@ -13,7 +13,7 @@ const nada = [0, 0], corre = (s, n, b = nada) => { const E = []; for (let i = 0;
 const lista = (esc, x = [-200, 200]) => { const s = crea(['rodrigo', 'charles'], esc, 7); while (s.fase !== 'lucha') paso(s, nada, []); s.a.forEach((f, i) => Object.assign(f, { x: x[i] * 100, y: 0, g: 1, vx: 0, vy: 0, e: 'quieto', t: 0, inv: 0 })); s.sig = 1e6; s.vv = null; return s; };
 const suceso = (s, d = 1) => { s.sig = 1; corre(s, 1); s.vv ||= null; while (!s.vv) corre(s, 1); s.vv.d = d; while (s.vv.t < AVISA - 1) corre(s, 1); s.a.forEach(f => { f.inv = 0; }); };
 
-test('no salen en las listas mientras no estén pintadas', () => { for (const id in MUNDOS) { assert.ok(EN_OBRAS.includes(id)); assert.ok(!Object.keys(ESCENARIOS).includes(id)); assert.equal(ESCENARIOS[id].id, id); } });
+test('no salen en las listas mientras no estén pintadas', () => { for (const id in MUNDOS) { assert.equal(Object.keys(ESCENARIOS).includes(id), !EN_OBRAS.includes(id)); assert.equal(ESCENARIOS[id].id, id); } });
 test('tren: el túnel da a quien está en alto y perdona a quien sigue en el suelo', () => {
   const s = lista('tren', [-290, 250]); Object.assign(s.a[0], { y: 11600, g: 2 }); suceso(s); assert.equal(s.a[0].g, 2); const E = corre(s, TUNEL.dura); const c = E.filter(e => e.t === 'coscorron'); assert.deepEqual(c.map(e => e.p), [0]); assert.ok(E.some(e => e.t === 'tunel'));
 });
