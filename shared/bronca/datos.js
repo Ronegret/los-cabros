@@ -15,7 +15,7 @@ export const ESCENARIOS = {
 };
 // El mirador del cerro: dos cabinas de funicular, una a cada lado, tiradas por el mismo cable. Mientras una sube la otra baja, y abajo quedan fuera del borde: quien sale despedido puede caer encima y volver.
 // Aún sin pintar: no sale en las listas (Object.keys, Object.values), así que la sala no lo ofrece. Al pintarlo, pasarlo arriba con los demás y quitar EN_OBRAS
-const LISTOS = ['obra', 'templo', 'isla', 'santiago']; // ya con su fondo bueno: salen en la sala
+const LISTOS = ['obra', 'templo', 'isla', 'santiago', 'club']; // ya con su fondo bueno: salen en la sala
 export const EN_OBRAS = ['mirador', ...Object.keys(MUNDOS).filter(id => !LISTOS.includes(id))];
 for (const id in MUNDOS) Object.defineProperty(ESCENARIOS, id, { enumerable: LISTOS.includes(id), value: MUNDOS[id] });
 Object.defineProperty(ESCENARIOS, 'mirador', { enumerable: false, value: { id: 'mirador', name: 'El mirador del cerro', x: 420, tablas: [[-85, 85, 232]], funi: { x0: 590, y0: -60, x1: 188, y1: 178, w: 60, va: 300, para: 130 }, fuera: { x: 950, arriba: 660, abajo: -420 }, salen: [-300, 300, -120, 120, 0], nacen: [-200, 200, -80, 80, 0] } });
