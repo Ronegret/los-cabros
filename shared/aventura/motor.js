@@ -8,7 +8,7 @@ import { ETAPAS, etapa } from './etapas.js';
 import { ENEMIGOS, piensa, LEMAS } from './enemigos.js';
 import { ahora, REBOTA, arrastra, chorros, luces, trenes, vigas, laseres } from './decorado.js';
 import { aMano, mueveCosas, reparte, recoge, lanza, pon as poncosa, suelta as sueltaCosa } from './objetos.js';
-import { ajuste, AYUDA, PREDETERMINADO } from './dificultad.js';
+import { ajuste, AYUDA, PREDETERMINADO, vidaJefe } from './dificultad.js';
 import { encargo } from './retos.js';
 import { busca } from './secretos.js';
 import { azoteas, TIROS_CALLE, cruces } from './calle.js';
@@ -61,7 +61,7 @@ const fijo = (s, x, y) => etapa(s.et).pisos.some(q => !q.mv && x >= q.x0 * 100 &
 // El piso más alto entre y y lo más hondo: para sombras y para aterrizar
 export function debajo(s, x, y) { let h = null; for (const q of ahora(s)) if (x >= q.x0 * 100 && x <= q.x1 * 100 && q.y * 100 <= y + 50 && (h === null || q.y * 100 > h)) h = q.y * 100; return h; }
 function posa(s, f, y0) { if (f.vy > 0) return null; for (const q of ahora(s)) { const y = q.y * 100; if (y0 + (q.mv ? 300 : 0) >= y && f.y <= y && f.x >= q.x0 * 100 - 600 && f.x <= q.x1 * 100 + 600 && !(f.baj > 0 && q.k !== 'suelo')) return y; } return null; }
-const nace = (s, k, x, y, f = -1, z = 1, e = 'entra') => { const D = ENEMIGOS[k], n = Math.max(1, s.a.length), mx = D.quieto && !D.poste ? 1 : Math.round(D.vida * ajuste(s, 'vida') * (1 + (n - 1) * (D.jefe ? AYUDA.jugadorJefe : D.poste ? AYUDA.jugadorPoste : AYUDA.jugador))); const q = { id: s.id++, k, x: ent(x * 100), y: ent(y * 100), vx: 0, vy: 0, f, e: D.quieto ? 'quieto' : e, t: 0, gr: D.vuela || y > 1 ? 0 : 1, hp: mx, mx, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z, q: 0, o2: 0, n2: 0, ho: 0, vh: 0, bo: 0, bk: 0, vz: 0 }; if (etapa(s.et).hondo) q.ho = 6000; s.en.push(q); return q; };
+const nace = (s, k, x, y, f = -1, z = 1, e = 'entra') => { const D = ENEMIGOS[k], n = Math.max(1, s.a.length), mx = D.quieto && !D.poste ? 1 : Math.round(D.vida * ajuste(s, 'vida') * (D.jefe && HO ? vidaJefe(n) : 1 + (n - 1) * (D.jefe ? AYUDA.jugadorJefe : D.poste ? AYUDA.jugadorPoste : AYUDA.jugador))); const q = { id: s.id++, k, x: ent(x * 100), y: ent(y * 100), vx: 0, vy: 0, f, e: D.quieto ? 'quieto' : e, t: 0, gr: D.vuela || y > 1 ? 0 : 1, hp: mx, mx, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z, q: 0, o2: 0, n2: 0, ho: 0, vh: 0, bo: 0, bk: 0, vz: 0 }; if (etapa(s.et).hondo) q.ho = 6000; s.en.push(q); return q; };
 const tira = (s, e, k, x, y, vx, vy, w = 0) => { s.pr.push({ id: s.id++, p: 0, c: 0, m: 0, k, x: e.x + x, y: e.y + y, vx, vy, t: 0, on: 1, q: 0, hs: 0, w, ho: e.ho, vh: 0 }); const q = s.pr.at(-1), o = HO && s.a.find(p => p.pid === e.o); if (!o) return q; if (APUNTA[k]) q.vh = lim(ent((o.ho - e.ho) / APUNTA[k]), -200, 200); else if (k === 'calderilla') q.vh = azar(s, 3) * 70 - 70; else if (w) q.ho = s.pr.filter(p => p.k === k).length === 1 ? o.ho : azar(s, HO); return q; };
 // En la calle ancha, lo que se tira por alto va a donde estás; el número son los tics que tarda en llegar
 const APUNTA = { papel: 44, cubito: 46, alioli: 48, llave: 40, nota: 80 };
@@ -276,7 +276,7 @@ function da(s, f, e, h, x, y, d, tiro) {
   botin(s, e); if (dos) e.hp -= ent(q * 0.6) + 20; e.hp -= q; f.dt += q; f.cx++; f.cxt = 100; f.mc = Math.max(f.mc, f.cx); if (f.m !== 'super') f.ki = Math.min(MAX, f.ki + Math.max(60, ent(h.d * 3.4))); e.o = f.pid;
   const muerto = e.hp <= 0, firme = D.dura && !cansa && !muerto, P = (h.p < 9 ? 3 : h.p < 12 ? 4 : 6) + (muerto ? 1 : 0); if (!tiro) f.hs = firme ? Math.min(P, 4) : P; e.hs = firme ? 3 : P;
   ev({ t: 'da', p: f.pid, q: e.id, x, y, d: q, g: h.peso || 0, n: f.cx, f: d, c: contra, l: h.lanza ? 1 : 0, u: muerto ? 1 : 0, z: tapa ? 2 : firme ? 1 : 0 });
-  if (firme) { e.gu -= Math.max(1, ent(h.d * (h.g ? 1.15 : 1) * (cara && !tapa ? 2 : 1) / (D.jefe ? 1 + 0.7 * (s.a.length - 1) : 1))); /* a un jefe entre muchos no se le aturde sin parar: tiene que poder pelear */ if (e.gu <= 0) { e.gu = D.dura; pasa(e, 'mareo'); e.st = D.jefe ? 150 : 110; e.vx = 0; e.cx = 0; ev({ t: 'rota', q: e.id, x: e.x, y: e.y + D.al * 100 }); } return 1; }
+  if (firme) { e.gu -= Math.max(1, ent(h.d * (h.g ? 1.15 : 1) * (cara && !tapa ? 2 : 1) / (D.jefe ? 1 + (HO ? 1 : 0.7) * (s.a.length - 1) : 1))); /* a un jefe entre muchos no se le aturde sin parar: tiene que poder pelear */ if (e.gu <= 0) { e.gu = D.dura; pasa(e, 'mareo'); e.st = D.jefe ? 150 : 110; e.vx = 0; e.cx = 0; ev({ t: 'rota', q: e.id, x: e.x, y: e.y + D.al * 100 }); } return 1; }
   if (D.jefe) { if (muerto) { e.hp = 0; pasa(e, 'vuela'); e.gr = 0; e.vx = 380 * d; e.vy = 900; ev({ t: 'jefeko', q: e.id, x: e.x, y: e.y }); } else e.f = -d; return 1; }
   e.cx++; e.f = -d; const sale = h.vy || !e.gr || muerto || D.vuela;
   if (sale) { pasa(e, 'vuela'); let vy = h.vy ?? 3.2; if (h.vy < 0 && e.gr) vy = 5; if (muerto) vy = Math.max(vy, 6.5); if (vy > 0) vy = Math.max(3, vy / D.peso - Math.max(0, e.cx - 6) * 0.5); e.vy = c2(vy); e.vx = c2(h.em * (muerto ? 1.35 : 1) / Math.sqrt(D.peso)) * d; e.gr = 0; e.q = Math.abs(e.vx) > 420 ? 1 : 0; if (!tiro && !f.gr && h.vy > 0) { f.vy = Math.max(f.vy, e.vy - 60); f.vx = ent((e.x - f.x - f.f * 3000) / 14); } }
