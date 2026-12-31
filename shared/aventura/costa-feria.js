@@ -9,7 +9,7 @@ export const FICHAS = {
   pulpo: { nombre: 'Pulpo camarero', vida: 210, an: 24, al: 80, peso: 1.2, vel: 0.9, d: 0, avisa: 36, ataca: 40, recoge: 66, chapas: 3 },
   medusa: { nombre: 'Medusa con mala leche', vida: 95, an: 22, al: 46, peso: 0.8, vel: 1.25, vuela: 1, d: 75, avisa: 34, ataca: 84, recoge: 74, chapas: 2, chispa: 1, flojo: 1 },
   sandia: { nombre: 'Sandía rodante', vida: 540, an: 31, al: 78, peso: 1.7, vel: 1, d: 130, avisa: 46, ataca: 230, recoge: 60, dura: 190, chapas: 6, grande: 1 },
-  gordzilla: { nombre: 'GORDZILLA', sub: 'Vino a destruir la ciudad, se quedó por las tapas', vida: 4100, an: 34, al: 156, peso: 3, vel: 1.5, d: 130, dura: 480, jefe: 1, grande: 1, chapas: 0, pega: [['mordisco', 0, 14], ['pisoton', 40, 999]], ko: '¡LA CUENTA!' },
+  gordzilla: { nombre: 'GORDZILLA', sub: 'Vino a destruir la ciudad, se quedó por las tapas', vida: 4100, an: 34, al: 156, peso: 3, vel: 1.5, d: 130, dura: 480, jefe: 1, grande: 1, chapas: 0, pega: [['mordisco', 0, 14], ['pisoton', 56, 999]], ko: '¡LA CUENTA!' },
   // La feria
   peluche: { nombre: 'Peluche de tómbola', vida: 165, an: 22, al: 66, peso: 1.1, vel: 1.6, d: 75, avisa: 26, ataca: 40, recoge: 40, chapas: 2, flojo: 1, pega: [['ataca', 0, 10], ['ataca', 22, 34]] },
   churro: { nombre: 'Churro chulo', vida: 140, an: 15, al: 82, peso: 0.9, vel: 1.9, d: 0, avisa: 34, ataca: 18, recoge: 78, chapas: 3 },

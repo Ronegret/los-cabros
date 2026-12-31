@@ -17,7 +17,7 @@ export const FICHAS = {
   corbata: { nombre: 'Asesor financiero', vida: 430, an: 25, al: 104, peso: 1.6, vel: 1.25, d: 115, avisa: 34, ataca: 26, recoge: 72, dura: 200, guardia: 1, chapas: 6, grande: 1, caja: [-4, 62, 10, 90], pega: [['ataca', 2, 18]] },
   hucha: { nombre: 'Hucha cabreada', vida: 540, an: 34, al: 84, peso: 1.8, vel: 1, d: 135, avisa: 44, ataca: 120, recoge: 88, dura: 190, chapas: 16, grande: 1, caja: [-30, 32, -6, 66] },
   dron: { nombre: 'Dron de seguridad', vida: 90, an: 22, al: 34, peso: 0.8, vel: 2.4, vuela: 1, d: 80, avisa: 48, ataca: 16, recoge: 96, chapas: 3, flojo: 1 },
-  dolorosa: { nombre: 'LA DOLOROSA', sub: 'La cuenta de seis etapas, IVA incluido', vida: 5900, an: 34, al: 162, peso: 3, vel: 1.6, d: 130, dura: 620, jefe: 1, grande: 1, chapas: 0, caja: [-24, 84, 0, 118], pega: [['cajonazo', 34, 50], ['sello', 40, 999]], ko: '¡PAGADA!' },
+  dolorosa: { nombre: 'LA DOLOROSA', sub: 'La cuenta de seis etapas, IVA incluido', vida: 5900, an: 34, al: 162, peso: 3, vel: 1.6, d: 130, dura: 620, jefe: 1, grande: 1, chapas: 0, caja: [-24, 84, 0, 118], pega: [['cajonazo', 34, 50], ['sello', 56, 999]], ko: '¡PAGADA!' },
 };
 export const FRASES = {
   dolorosa: ['¿Quién invita?', '¡El pan se cobra aparte!', '¡No admitimos tarjeta!', '¡Cubierto, cinco euros!', '¡La casa no fía!'],

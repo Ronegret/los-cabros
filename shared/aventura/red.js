@@ -2,7 +2,7 @@
 import { crea, entra, paso, copia, empaca, desempaca, vivo, CABROS } from './motor.js';
 import { mente, piensaCabro } from './colega.js';
 
-const BOTONES = 1023, AUSENTE = 90, CADA = 2; // una foto de cada dos paquetes: 15 por segundo
+const BOTONES = 1023, AUSENTE = 90, ESPERA = 90, CADA = 2; // una foto de cada dos paquetes: 15 por segundo
 export class EtapaSim {
   constructor(id, o = {}) { this.id = id; this.players = new Map(); this.enemies = []; this.s = crea(id, o.semilla ?? 1 + Math.floor(Math.random() * 1e6), o.dif); this.done = false; this.sale = []; this.vez = 0; }
   get time() { return this.s.n / 60; }
@@ -40,7 +40,7 @@ export class SesionEtapa {
     for (const [, b] of this.pend) this.un(s, b); this.s = s;
   }
   tic(btn) {
-    if (!this.s) return 0; let v = 1; this.ritmo += this.margen < 0.6 ? 0.1 : this.margen > 4 ? -0.08 : 0; if (this.ritmo >= 1) { this.ritmo--; v = 2; } else if (this.ritmo <= -1) { this.ritmo++; v = 0; } if (this.pend.length > 40) { // sin respuesta: se insiste con los más recientes. Si se perdieron en un corte, sin esto la partida no volvería a moverse
+    if (!this.s) return 0; let v = 1; this.ritmo += this.margen < 0.6 ? 0.1 : this.margen > 4 ? -0.08 : 0; if (this.ritmo >= 1) { this.ritmo--; v = 2; } else if (this.ritmo <= -1) { this.ritmo++; v = 0; } if (this.pend.length > ESPERA) { // sin respuesta: se insiste con los más recientes. Si se perdieron en un corte, sin esto la partida no volvería a moverse
       if (++this.sin % 6 === 0) { const l = this.pend.slice(-3); this.manda([l[0][0], ...l.map(q => q[1])]); } return 0; }
     for (let i = 0; i < v; i++) { this.pend.push([++this.sec, btn]); const l = this.pend.slice(-3); this.manda([l[0][0], ...l.map(q => q[1])]); this.un(this.s, btn); } return v;
   }

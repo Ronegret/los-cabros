@@ -13,13 +13,14 @@ export const ESCONDIDOS = ETAPAS.filter(e => e.sec).map(e => ({ id: e.sec.c, eta
 export const hallado = (pr, id) => !!pr.etapas?.[`s_${id}`];
 const DEPRESTADO = INICIALES.filter(id => ESCONDIDOS.some(q => q.id === id));
 // Los que ya son vuestros, y con los que se puede jugar: si sois más que cabros tenéis, los que falten vienen de prestado aunque no los hayáis encontrado
-export const vuestros = pr => CHARACTERS.map((_, i) => i).filter(i => { const id = CHARACTERS[i].id; return INICIALES.includes(id) && !DEPRESTADO.includes(id) || hallado(pr, id) || ETAPAS.some(e => e.libera === id && pr.etapas?.[e.id]); });
+export const vuestros = pr => CHARACTERS.map((_, i) => i).filter(i => { const id = CHARACTERS[i].id; return INICIALES.includes(id) && !DEPRESTADO.includes(id) || hallado(pr, id) || [...ETAPAS, ...ANCHAS].some(e => e.libera === id && pr.etapas?.[e.id]); });
 export function jugables(pr, n = 5) { const L = vuestros(pr); for (const id of DEPRESTADO) if (L.length < n && !L.includes(num(id))) L.push(num(id)); return L.sort((a, b) => a - b); }
-// Apunta la etapa superada y devuelve lo que cambia: récord y cabros nuevos, primero el del jefe. sec: habéis encontrado al escondido
-export function apunta(pr, id, time, sec = false) { const antes = pr.etapas[id], had = vuestros(pr), E = ETAPAS.find(e => e.id === id); pr.etapas[id] = antes ? Math.min(antes, time) : time; if (sec && E?.sec) pr.etapas[`s_${E.sec.c}`] = 1; const j = num(E?.libera); return { record: !antes || time < antes, unlocked: vuestros(pr).filter(c => !had.includes(c)).sort((a, b) => (b === j) - (a === j)) }; }
-export const lee = (d, n) => Object.fromEntries([...ETAPAS.filter(e => d?.[e.id]).map(e => [e.id, n(d[e.id], 1e6)]), ...ESCONDIDOS.filter(q => d?.[`s_${q.id}`]).map(q => [`s_${q.id}`, 1])]);
+// Apunta la etapa superada y devuelve lo que cambia: récord y cabros nuevos, primero el del jefe. sec: habéis encontrado al escondido. oro: chapas doradas de esta vez; se guarda la mejor, como d_ y la etapa
+export function apunta(pr, id, time, sec = false, oro = 0) { const antes = pr.etapas[id], had = vuestros(pr), E = [...ETAPAS, ...ANCHAS].find(e => e.id === id); if (oro > doradas(pr, id)) pr.etapas[`d_${id}`] = oro; pr.etapas[id] = antes ? Math.min(antes, time) : time; if (sec && E?.sec) pr.etapas[`s_${E.sec.c}`] = 1; const j = num(E?.libera); return { record: !antes || time < antes, unlocked: vuestros(pr).filter(c => !had.includes(c)).sort((a, b) => (b === j) - (a === j)) }; }
+export const doradas = (pr, id) => pr.etapas?.[`d_${id}`] || 0;
+export const lee = (d, n) => Object.fromEntries([...[...ETAPAS, ...ANCHAS].filter(e => d?.[e.id]).map(e => [e.id, n(d[e.id], 1e6)]), ...ANCHAS.filter(e => d?.[`d_${e.id}`]).map(e => [`d_${e.id}`, n(d[`d_${e.id}`], 3)]), ...ESCONDIDOS.filter(q => d?.[`s_${q.id}`]).map(q => [`s_${q.id}`, 1])]);
 // Etapas a las que ya se puede jugar: la primera y la que sigue a cada una superada
 // Las etapas a lo ancho están siempre abiertas: no dependen del mapa
 export const abiertas = pr => [...ETAPAS.filter((e, i) => !i || pr.etapas?.[ETAPAS[i - 1].id]), ...ANCHAS].map(e => e.id);
-export const siguiente = id => { const i = ETAPAS.findIndex(e => e.id === id); return (i >= 0 && ETAPAS[i + 1]?.id) || null; };
+export const siguiente = id => { for (const L of [ETAPAS, ANCHAS]) { const i = L.findIndex(e => e.id === id); if (i >= 0) return L[i + 1]?.id || null; } return null; };
 export { num };

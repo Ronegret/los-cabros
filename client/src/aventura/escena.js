@@ -11,7 +11,7 @@ import { COMPAS, enCompas } from '../../../shared/lucha/propios.js';
 import { ENCARGOS } from '../../../shared/aventura/retos.js';
 import { COSAS } from '../../../shared/cosas.js';
 import { FRASES, TIROS_CALLE, caera } from '../../../shared/aventura/calle.js';
-import { Cabro, Suelto, capa, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon, talla } from './vistas.js';
+import { LEJOS, Cabro, Suelto, capa, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon, talla } from './vistas.js';
 import { Mundo, preload as cargaMundo } from './mundo.js';
 import { Marca } from './marca.js';
 import { MUNDOS } from './mundos.js';
@@ -51,7 +51,7 @@ export class EtapaScene extends Phaser.Scene {
   llega(m) { const S = this.ses; S.llega(m, this.pid); if (this.lista && S.s) this.situa(true); }
   // Cada muñeco a donde diga el motor. corrige: el servidor ha movido algo y se disimula deslizándolo
   situa(corrige) {
-    const s = this.ses.s; for (const p of s.a) { let v = this.v.get(p.pid); if (!v || v.id !== p.c) { v?.quita(); if (!dibujado(p.c) && !this.textures.exists(`p_${p.c}_idle`)) { this.pide(p.c); continue; } if (dibujado(p.c) && !this.textures.exists(`l_${p.c}_0`)) { this.pide(p.c); continue; } v = new (dibujado(p.c) ? Cabro : Suelto)(this, this.v.size, p.c); v.pid = p.pid; v.salta(p); this.v.set(p.pid, v); } else if (Math.hypot(p.x / 100 - v.b.x, (-p.y + (p.ho || 0)) / 100 - v.b.y) > 120) v.salta(p); else v.toma(p, corrige); }
+    const s = this.ses.s; for (const p of s.a) { let v = this.v.get(p.pid); if (!v || v.id !== p.c) { v?.quita(); if (!dibujado(p.c) && !this.textures.exists(`p_${p.c}_idle`)) { this.pide(p.c); continue; } if (dibujado(p.c) && !this.textures.exists(`l_${p.c}_0`)) { this.pide(p.c); continue; } v = new (dibujado(p.c) ? Cabro : Suelto)(this, this.v.size, p.c); v.pid = p.pid; v.salta(p); this.v.set(p.pid, v); } else if (Math.hypot(p.x / 100 - v.b.x, (-p.y + (p.ho || 0)) / 100 - v.b.y) > (corrige ? LEJOS : 120)) v.salta(p); else v.toma(p, corrige); }
     for (const [id, v] of this.v) if (!s.a.some(p => p.pid === id)) { v.quita(); this.v.delete(id); }
     for (const e of s.en) { const b = this.bs.get(e.id); if (!b) this.bs.set(e.id, new Bicho(this, e)); else b.toma(e, corrige); } for (const [id, b] of this.bs) if (!s.en.some(e => e.id === id)) { b.quita(); this.bs.delete(id); }
   }
@@ -63,7 +63,7 @@ export class EtapaScene extends Phaser.Scene {
     this.acc = Math.min(0.1, this.acc + ms / 1000);
     while (this.acc >= TIC) { this.acc -= TIC; if (this.ui.paused && this.net.local) continue; this.mando(S.s); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.tic(b)) { this.situa(); this.mira(S.s); } }
     const k = this.acc / TIC, s = S.s, G = this.G.clear(), HO = this.E.hondo; this.S.clear(); if (!s.a.length) return;
-    for (const p of s.a) { const v = this.v.get(p.pid); if (!v) continue; v.dibuja(s, p, k, dt); v.im.setDepth(HO ? capa(p.ho) + 0.03 + v.i * 0.001 : p.pid === this.pid ? 21 : 20 + v.i * 0.1); if (HO && p.pid === this.pid && s.a.length > 1 && p.e !== 'ko') this.S.lineStyle(3.2, PODERES[p.c].c[1], 0.9).strokeEllipse(v.x, lerp(v.h0, v.h1, k) - 1, 58, 17); if (p.c === 'migue' && p.pid === this.pid && p.e !== 'ko' && s.fase === 'juega') this.compas(s, p, v, HO ? lerp(v.h0, v.h1, k) - 1 : p.gr ? v.y + 2 : null, HO ? this.S : G); if (p.e === 'ko') this.levanta(G, v, p); if (s.a.length > 1 && p.pid === this.pid && p.e !== 'ko') { const y = v.y - (p.ob ? 166 : 118) + Math.sin(this.now * 4) * 2; G.fillStyle(0x1c0d10).fillTriangle(v.x - 8, y - 7, v.x + 8, y - 7, v.x, y + 6).fillStyle(PODERES[p.c].c[1]).fillTriangle(v.x - 5, y - 5, v.x + 5, y - 5, v.x, y + 2.6); } }
+    for (const p of s.a) { const v = this.v.get(p.pid); if (!v) continue; v.dibuja(s, p, k, dt); v.im.setDepth(HO ? capa(p.ho) + 0.03 + v.i * 0.001 : p.pid === this.pid ? 21 : 20 + v.i * 0.1); if (HO && p.pid === this.pid && s.a.length > 1 && p.e !== 'ko') this.S.lineStyle(3.2, PODERES[p.c].c[1], 0.9).strokeEllipse(v.x, v.hv - 1, 58, 17); if (p.c === 'migue' && p.pid === this.pid && p.e !== 'ko' && s.fase === 'juega') this.compas(s, p, v, HO ? v.hv - 1 : p.gr ? v.y + 2 : null, HO ? this.S : G); if (p.e === 'ko') this.levanta(G, v, p); if (s.a.length > 1 && p.pid === this.pid && p.e !== 'ko') { const y = v.y - (p.ob ? 166 : 118) + Math.sin(this.now * 4) * 2; G.fillStyle(0x1c0d10).fillTriangle(v.x - 8, y - 7, v.x + 8, y - 7, v.x, y + 6).fillStyle(PODERES[p.c].c[1]).fillTriangle(v.x - 5, y - 5, v.x + 5, y - 5, v.x, y + 2.6); } }
     for (const e of s.en) this.bs.get(e.id)?.dibuja(s, e, k, dt, G);
     this.dibujaTiros(s, k, dt, G); this.dibujaObjetos(s, k); this.dibujaCosas(s, k, dt); this.mundo.k = k; this.camara(s, dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marca.pinta(s, this.room().members); this.ui.manos.ver(); }
   }
