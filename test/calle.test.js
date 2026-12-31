@@ -114,3 +114,25 @@ test('Peter: la pasta deja un charco donde resbalan, la anestesia duerme y lleva
   const { s, f } = fila('peter', 'e', [60000], {}, 60), p = s.pr.find(q => q.k === 'pasta'), e = s.en[0]; assert.ok(p?.q); Object.assign(e, { x: p.x, ho: p.ho, y: p.y, gr: 1, e: 'anda', t: 0, hp: 900 }); for (let i = 0; i < 20; i++) paso(s, s.a.map(() => 0), L); assert.equal(L.filter(q => q.t === 'resbalon').length, 1); assert.ok(e.hp < 900 || s.en[0].hp < 900);
   const b = fila('peter', 'ea', [7000]); assert.ok(b.L.some(q => q.t === 'parado' && q.k === 3)); assert.ok(f.tn >= 1);
 });
+
+// ---------- El momento propio y las chapas doradas de cada etapa a lo ancho ----------
+const enMomento = (id, n = 3) => { const s = crea(id, 11, 'normal'); for (let i = 0; i < n; i++) entra(s, i + 1, ['rodrigo', 'charles', 'isa'][i]); s.zh = 1; s.a.forEach((p, i) => { p.x = (2700 - i * 30) * 100; p.ho = 3000 + i * 2200; }); return s; };
+test('cada etapa a lo ancho tiene su momento, distinto, y tres chapas doradas', () => {
+  assert.equal(new Set(ANCHAS.map(E => E.zonas.find(z => z.reto)?.reto.k)).size, ANCHAS.length);
+  for (const E of ANCHAS) { assert.deepEqual(E.oros.map(q => q.k), ['aire', 'barril', 'reto'], E.id); const b = E.oros[1]; assert.ok(E.enemigos.some(e => e.k === 'barril' && e.x === b.x && e.y === b.y), `${E.id}: la dorada está dentro de un barril que existe`); }
+});
+test('la máquina sola y en grupo cumple los seis momentos', () => {
+  for (const E of ANCHAS) for (const n of [1, 3]) { const s = enMomento(E.id, n), m = s.a.map((_, i) => mente(i + 3)); let ok = 0; for (let t = 0; t < 9000 && !ok; t++) { const L = []; paso(s, s.a.map((p, i) => piensaCabro(s, p.pid, m[i], !i)), L); ok = L.some(e => e.t === 'cumplido'); } assert.ok(ok, `${E.id} con ${n}`); }
+});
+test('las doradas: en lo alto con un salto doble, al romper el barril y sin caídas', () => {
+  for (const E of ANCHAS) {
+    const s = crea(E.id, 5, 'normal'); entra(s, 1, 'charles'); s.fase = 'juega'; s.zh = 7; const p = s.a[0], [aire, barril] = E.oros;
+    Object.assign(p, { x: aire.x * 100, ho: aire.y * 100, inv: 9999 }); for (let i = 0; i < 20; i++) paso(s, [0], []); assert.equal(s.oro & 1, 0, `${E.id}: desde el suelo no`);
+    for (let i = 0; i < 90; i++) { Object.assign(p, { x: aire.x * 100, ho: aire.y * 100, inv: 9999 }); s.en = []; s.pr = []; paso(s, [i < 14 || i > 17 && i < 30 ? 16 : 0], []); } assert.equal(s.oro & 1, 1, `${E.id}: saltando`);
+    Object.assign(p, { x: (barril.x - 200) * 100, ho: 9000, y: 0, inv: 9999 }); for (let i = 0; i < 5; i++) paso(s, [0], []); assert.equal(s.orv & 2, 0); s.en = s.en.filter(e => e.k !== 'barril'); paso(s, [0], []); assert.equal(s.orv & 2, 2, `${E.id}: el barril la suelta`);
+    Object.assign(p, { x: barril.x * 100, ho: barril.y * 100 }); paso(s, [0], []); assert.equal(s.oro & 2, 2); s.orv |= 4; p.ki = 0; Object.assign(p, { x: E.oros[2].x * 100, ho: E.oros[2].y * 100, y: 0 }); paso(s, [0], []); assert.equal(s.oro, 7); assert.ok(p.ki >= 9900, 'con las tres, el súper listo');
+  }
+});
+test('si cae alguien durante el momento, no sale la tercera dorada', () => {
+  const s = enMomento('paseo2', 2); for (let i = 0; i < 400 && s.zo < 0; i++) paso(s, [2, 2], []); for (let i = 0; i < 60; i++) paso(s, [0, 0], []); Object.assign(s.a[1], { hp: 0, e: 'ko', rev: 400 }); paso(s, [0, 0], []); assert.equal(s.mal, 1); s.rt = 4; paso(s, [0, 0], []); assert.equal(s.orv & 4, 0);
+});

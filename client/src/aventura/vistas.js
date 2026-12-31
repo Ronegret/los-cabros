@@ -24,10 +24,8 @@ export function sellos(g) {
 function mareo(b, ve, x, y, t, r = 20) { if (!ve && !b.bolas) return; b.bolas ??= [0, 1, 2].map(() => b.g.add.image(0, 0, 's_bola').setScale(0.24).setDepth(27)); b.bolas.forEach((o, i) => { const a = t * 5 + i * 2.09; o.setVisible(ve).setPosition(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.32); }); }
 
 // ---------- Cabro con todos sus dibujos ----------
-// Lo que avanza un ciclo de andar y en qué punto pisa cada dibujo, medido siguiendo el pie que apoya. En estos tres, la medida de la hoja sale la mitad de lo real y las piernas iban al doble
-const PASO = { jano: [104, 0, 5, 9, 19, 31, 42, 57, 62, 67, 70, 73, 93], polonio: [142, 0, 8, 16, 48, 58, 70, 79, 88, 112, 130], peter: [93, 0, 6, 10, 39, 44, 48, 51, 56, 60, 74, 87, 90] };
 export class Cabro extends Vista {
-  constructor(g, i, id) { super(g, i, id); this.face = 1; this.som.setDepth(16); const P = PASO[id], C = this.A.clips; if (P) this.A = { ...this.A, clips: { ...C, anda: { ...C.anda, z: P[0], ph: P.slice(1).map(v => v / P[0]) } } }; }
+  constructor(g, i, id) { super(g, i, id); this.face = 1; this.som.setDepth(16); }
   salta(f) { this.h0 = this.h1 = (f.ho || 0) / 100; super.salta(alto(f)); }
   toma(f, corrige) { this.h0 = this.h1; this.h1 = (f.ho || 0) / 100; super.toma(alto(f), corrige); }
   viene(s, f) { return s.en.some(e => (e.e === 'ataca' || e.e === 'avisa' || e.e === 'embiste') && Math.abs(e.x - f.x) < 11000 && Math.abs(e.y - f.y) < 9000) || s.pr.some(p => !p.p && !p.w && Math.abs(p.x - f.x) < 14000); }

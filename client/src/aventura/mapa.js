@@ -30,4 +30,7 @@ export function pandilla(pr) {
 export function centra(raiz, suave) { const M = raiz.querySelector('.mapa'), b = M?.querySelector('[aria-checked=true]'); if (b) M.scrollTo({ left: b.offsetLeft - M.clientWidth / 2, behavior: suave ? 'smooth' : 'auto' }); }
 // La página de prueba guarda lo suyo en el navegador, aparte de las partidas de verdad
 export const deprueba = () => ({ etapas: lee(store.get('etapas-prueba'), (v, m) => Math.max(0, Math.min(m, +v || 0))) });
+// Las chapas doradas de las etapas a lo ancho: el mejor intento, solo en este navegador
+export const doradasDe = () => { const L = store.get('doradas-prueba'); return L && typeof L === 'object' ? L : {}; };
+export function apuntaDoradas(id, n) { const L = doradasDe(); if (n > (+L[id] || 0)) store.set('doradas-prueba', { ...L, [id]: n }); }
 export function apuntaPrueba(id, t, sec) { const pr = deprueba(); apunta(pr, id, Math.round(t), sec); store.set('etapas-prueba', pr.etapas); }

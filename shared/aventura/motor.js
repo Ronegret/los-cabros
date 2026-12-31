@@ -12,6 +12,7 @@ import { ajuste, AYUDA, PREDETERMINADO } from './dificultad.js';
 import { encargo } from './retos.js';
 import { busca } from './secretos.js';
 import { azoteas, TIROS_CALLE, cruces } from './calle.js';
+import { doradas, premiada } from './momentos.js';
 
 const GRAV = 56, BUF = 9, MAX = 10000, FOTO = 26, VISTA = 56000, HOYO = -26000;
 const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -33,7 +34,7 @@ export const TIRO_E = { papel: { r: 13, d: 75, g: 17, flojo: 1 }, regalo: { r: 1
 // ho: en una calle con profundidad, lo cerca que está de la pantalla (0, pegado a las casas); vh, lo que se mueve en ese sentido. En las demás etapas valen siempre 0
 // hu y hd: tics que lleva pulsando arriba y abajo. Recién pulsados cambian el golpe; mantenidos, solo andan
 const jugador = (pid, c, x) => ({ pid, c, x, y: 0, vx: 0, vy: 0, f: 1, e: 'quieto', t: 0, m: '', gr: 1, hp: CABROS[c].vida, ki: 5000, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, co: 0, inv: 60, ar: 0, tn: CABROS[c].tragos || 1, du: 0, rap: 0, sin: 0, al: 0, alt: 0, cx: 0, cxt: 0, sx: x, sy: 0, rev: 0, baj: 0, tq: [], ob: 0, dt: 0, ba: 0, ko: 0, cp: 0, mc: 0, ho: 0, vh: 0, hu: 0, hd: 0, bz: 0, us: -9999, dd: 0, cm: 0, cq: 0, c1: 0, c2: 0, c3: 0, ct: 0, cg: 0, lar: 0, vv: 0, fu: 0 }); // cg: carga del golpe; lar: Polonio, siguiente agarre largo; vv: Jano, saques que vuelven; fu: Peter, lo que le queda de pegar más; cm: golpe de Migue a compás (2, ya avisado); cq: lo que le queda de tequila; c1 c2 c3: chupitos de Luis (fuerza, velocidad y salto); ct: lo que les queda
-export function crea(id, semilla = 7, df = PREDETERMINADO) { return { n: 0, et: id, df, fase: 'entra', ft: 0, pausa: 0, cine: 0, zo: -1, ol: 0, ze: 0, zh: 0, cp: -1, ch: 0, cg: [0, 0, 0, 0], ig: 0, ev: 0, ev2: 0, sem: semilla, id: 1, vac: 0, rj: 0, it: 0, prox: 150, rt: 0, rq: 0, se: 0, sp: 0, sr: 0, su: 0, a: [], en: [], pr: [], ob: [], cs: [] }; }
+export function crea(id, semilla = 7, df = PREDETERMINADO) { return { n: 0, et: id, df, fase: 'entra', ft: 0, pausa: 0, cine: 0, zo: -1, ol: 0, ze: 0, zh: 0, cp: -1, ch: 0, cg: [0, 0, 0, 0], ig: 0, ev: 0, ev2: 0, sem: semilla, id: 1, vac: 0, rj: 0, it: 0, prox: 150, rt: 0, rq: 0, se: 0, sp: 0, sr: 0, su: 0, oro: 0, orv: 0, mal: 0, a: [], en: [], pr: [], ob: [], cs: [] }; }
 export function entra(s, pid, c) { const E = etapa(s.et), v = s.a.find(p => p.hp > 0), x = v ? v.x : E.salida * 100 + s.a.length * 5200; s.a.push(jugador(pid, c, x)); const f = s.a.at(-1); if (E.hondo) { f.ho = v ? v.ho : 5000 + s.a.length * 1700 % 6800; if (!v) f.x = f.sx = E.salida * 100 + s.a.length * 3000; } return f; }
 export const copia = s => ({ ...s, cg: [...s.cg], a: s.a.map(p => ({ ...p, tq: [...p.tq] })), en: s.en.map(e => ({ ...e })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })), cs: s.cs.map(o => ({ ...o })) });
 
@@ -88,7 +89,7 @@ export function paso(s, bs, salida = []) {
   if (s.fase === 'juega') { aparece(s); oleadas(s); }
   for (const p of s.a) { if (p.hs > 0) { p.hs--; continue; } mueve(s, p); }
   for (const e of s.en) { if (e.hs > 0) { e.hs--; continue; } mueveE(s, e); }
-  if (s.fase === 'juega') aupa(s); separa(s); prensas(s); chorros(s, MC); if (s.fase === 'juega') { luces(s, MC); vigas(s, MC); laseres(s, MC); } trenes(s, MC); if (HO && s.fase === 'juega') { azoteas(s, etapa(s.et), M); cruces(s, etapa(s.et), M); } tiros(s); if (HO) correa(s); if (s.fase === 'juega') reparte(s, etapa(s.et), zona(s), MC); mueveCosas(s, MC); objetos(s);
+  if (s.fase === 'juega') aupa(s); separa(s); prensas(s); chorros(s, MC); if (s.fase === 'juega') { luces(s, MC); vigas(s, MC); laseres(s, MC); } trenes(s, MC); if (HO && s.fase === 'juega') { azoteas(s, etapa(s.et), M); cruces(s, etapa(s.et), M); } tiros(s); if (HO) correa(s); if (s.fase === 'juega') reparte(s, etapa(s.et), zona(s), MC); mueveCosas(s, MC); objetos(s); if (etapa(s.et).oros && s.fase === 'juega') doradas(s, etapa(s.et), MR);
   for (const p of s.a) if (p.e === 'golpe' && p.hs <= 0) pega(s, p);
   if (s.fase === 'juega') for (const e of s.en) if (e.hs <= 0) hiere(s, e); if (s.fase === 'juega') busca(s, MR);
   if (s.en.some(e => e.q === 9)) s.en = s.en.filter(e => e.q !== 9);
@@ -105,7 +106,7 @@ function oleadas(s) {
   const z = E.zonas[s.zo];
   // Quien se haya quedado atrás entra cayendo del cielo: nadie se pierde la pelea
   if (!HO) for (const p of s.a) if (vivo(p) && (p.x < z.x0 * 100 || p.x > z.x1 * 100) && s.ze < 0) { p.x = (z.x0 + 90) * 100; p.y = 26000; p.gr = 0; p.vx = p.vy = 0; pasa(p, 'salto'); p.inv = 40; }
-  if (z.reto) { if (!encargo(s, z, MR)) return; ev({ t: 'cumplido' }); for (const e of s.en) if (e.z && e.hp > 0) { e.hp = 0; if (ENEMIGOS[e.k].quieto) e.q = 9; else if (!ENEMIGOS[e.k].revienta) muere(s, e); else e.q = 9; } for (const p of s.a) if (vivo(p)) p.hp = Math.min(cab(p).vida, p.hp + 200); s.zh |= 1 << s.zo; s.zo = -1; s.rt = s.rq = 0; ev({ t: 'sigue' }); suelta1(s, 'burger', z.x1 * 100 - 6000, 12000, 0, 0, HO / 2); return; }
+  if (z.reto) { if (!encargo(s, z, MR)) return; ev({ t: 'cumplido' }); premiada(s, E, MR); for (const e of s.en) if (e.z && e.hp > 0) { e.hp = 0; if (ENEMIGOS[e.k].quieto) e.q = 9; else if (!ENEMIGOS[e.k].revienta) muere(s, e); else e.q = 9; } for (const p of s.a) if (vivo(p)) p.hp = Math.min(cab(p).vida, p.hp + 200); s.zh |= 1 << s.zo; s.zo = -1; s.rt = s.rq = 0; ev({ t: 'sigue' }); suelta1(s, 'burger', z.x1 * 100 - 6000, 12000, 0, 0, HO / 2); return; }
   if (--s.ze !== 0 && s.en.some(e => e.z)) return; if (s.ze > 0) return;
   if (s.ze < 0) { if (s.ol >= z.olas.length) { s.zh |= 1 << s.zo; s.zo = -1; if (z.jefe) gana(s); else { ev({ t: 'sigue' }); suelta1(s, 'burger', z.x1 * 100 - 6000, 12000, 0, 0, HO / 2); } return; } s.ze = 34; return; }
   const n = s.a.length, O = z.olas[s.ol++], L = [...O]; if (!z.jefe) for (let i = HO ? 1 : 2; i < n; i++) L.push(O[i % O.length]); /* a lo ancho caben más: un malo más por cada compañero */
@@ -247,7 +248,7 @@ function curso(s, f) {
   if (f.t >= fin) { if (g.echa) { pasa(f, 'tirado'); f.vx = 0; } else pasa(f, f.gr ? 'quieto' : 'salto'); }
 }
 
-const MR = { ev: e => ev(e), nace, tira, vivo, azar, recibe: (...a) => recibe(...a), sacude: (...a) => sacude(...a), cae: (...a) => poncosa(...a), refuerzo, poste: e => ENEMIGOS[e.k].quieto };
+const MR = { ev: e => ev(e), nace, tira, vivo, azar, recibe: (...a) => recibe(...a), sacude: (...a) => sacude(...a), cae: (...a) => poncosa(...a), suelta: (...a) => suelta1(...a), vida: p => cab(p).vida, refuerzo, poste: e => ENEMIGOS[e.k].quieto };
 const MC = { ev, debajo, cruza, punto, cuerpoE, da: (...a) => da(...a), cinta, suelta: (...a) => sueltaCosa(...a), pasa, vivo, recibe: (...a) => recibe(...a), vida: f => cab(f).vida, grande: e => ENEMIGOS[e.k].grande, quieto: e => ENEMIGOS[e.k].quieto, jefe: e => ENEMIGOS[e.k].jefe, sacude: (...a) => sacude(...a), cuerpo: f => cuerpo(f) };
 
 // ---------- Golpes del cabro ----------

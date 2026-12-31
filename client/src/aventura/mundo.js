@@ -1,4 +1,5 @@
 // El barrio: cielo, casas, acera, plataformas y mobiliario. Se monta a partir de la etapa (shared/aventura/etapas.js) con los dibujos de arte/aventura.py.
+import { MOMENTO, Doradas } from './momentos.js';
 import { assets } from '../assets.js';
 import { prensa, zona } from '../../../shared/aventura/motor.js';
 import { ahora, baldosa, chorro, laser, LASER, LUZ, REBOTA, tren } from '../../../shared/aventura/decorado.js';
@@ -11,7 +12,7 @@ const S = 1 / 3, ATRAS = -7; // 3 px de dibujo por unidad; la acera empieza un p
 const MARGEN = { andamio170: 6, andamio130: 6, toldo: 11, balcon: 6, tejado420: 16, tejado380: 16, caja1: 6.7, caja2: 6.7, cinta: 10, camion: 6.7, sombrilla: 6.7, pergola: 6.7, barca: 6.7, boya: 6.7, tramp: 6.7, carpa: 6.7, gondola: 6.7, pasarela: 6.7, lingotes: 6.7, altillo: 6.7 };
 const ANCHO = { barca: 150, boya: 90, gondola: 120, tren: 420, vagon: 300, peldano: 46, ascensor: 120 }; // lo que mide el dibujo de lo que se mueve
 const dibujo = q => q.k + (['andamio', 'tejado'].includes(q.k) ? q.x1 - q.x0 : q.k === 'caja' ? 1 + (Math.round(q.x0 / 10) & 1) : '');
-export function piezas(E) { const M = MUNDOS[E.mundo], P = E.pisos.filter(q => q.k !== 'suelo'); return [...new Set([...(M.pintada ? [...M.pintada.dibujos, ...(M.azotea ? [M.azotea.k] : []), ...(M.pintada.lejos ? [M.lejos] : []), ...(M.pintada.via ? [M.suelo] : [])] : [M.suelo, M.lejos]), M.borde, ...(M.frente ? [M.frente] : []), ...P.map(dibujo), ...P.flatMap(q => ({ balcon: ['baranda'], tejado: ['chimenea'] })[q.k] || []), ...(E.prensas.length ? ['guia'] : []), ...(E.vigas.length ? ['viga'] : []), ...(P.some(q => q.mv?.b) ? ['portal5'] : []), ...(P.some(q => q.k === 'peldano') ? ['mecanica'] : []), ...(E.zonas.some(z => z.reto?.k === 'peso') ? ['plantas'] : []), ...(E.cruces?.some(c => c.k === 'expreso') ? ['tren'] : []), ...E.cosas.map(c => c.k), ...(M.pintada ? [] : E.casas).map(c => `casa_${c.k}`)])]; }
+export function piezas(E) { const M = MUNDOS[E.mundo], P = E.pisos.filter(q => q.k !== 'suelo'); return [...new Set([...(M.pintada ? [...M.pintada.dibujos, ...(M.azotea ? [M.azotea.k] : []), ...(M.pintada.lejos ? [M.lejos] : []), ...(M.pintada.via ? [M.suelo] : [])] : [M.suelo, M.lejos]), M.borde, ...(M.frente ? [M.frente] : []), ...P.map(dibujo), ...P.flatMap(q => ({ balcon: ['baranda'], tejado: ['chimenea'] })[q.k] || []), ...(E.prensas.length ? ['guia'] : []), ...(E.vigas.length ? ['viga'] : []), ...(P.some(q => q.mv?.b) ? ['portal5'] : []), ...(P.some(q => q.k === 'peldano') ? ['mecanica'] : []), ...(E.zonas.some(z => z.reto?.k === 'peso') ? ['plantas'] : []), ...(E.zonas.some(z => z.reto?.k === 'carga') ? ['camion'] : []), ...(E.cruces?.some(c => c.k === 'expreso') ? ['tren'] : []), ...E.cosas.map(c => c.k), ...(M.pintada ? [] : E.casas).map(c => `casa_${c.k}`)])]; }
 export function preload(g, E) {
   const L = (k, f) => g.textures.exists(k) || g.load.image(k, assets.url(f)); L('av_cosas', 'aventura/cosas.webp'); const H = MUNDOS[E.mundo].hoja; for (const h of [H || []].flat()) L(`av_${h}`, `aventura/${h}.webp`); L(`av_cielo_${E.mundo}`, MUNDOS[E.mundo].cielo); if (MUNDOS[E.mundo].azotea?.cielo) L(`av_cielo2_${E.mundo}`, MUNDOS[E.mundo].azotea.cielo);
   for (const p of piezas(E)) L(`av_${p}`, `aventura/${p}.webp`); for (const p of ['idle', 'win']) L(`p_${E.libera}_${p}`, `characters/${E.libera}/${p}.webp`); precarga(g, E, L);
@@ -44,7 +45,7 @@ export class Mundo {
     // Los balcones: ventana encendida, el abuelo y la barandilla por delante
     this.abuelos = (E.abuelos || []).map((q, i) => { const R = M.pintada && this.reja(M.pintada, q.x), Y = R ? Math.round(R.y + R.displayHeight) - 11 : -146, n = q.k === 'agua' ? 'abuela' : 'abuelo'; if (!R) cosa(g, 'balcon0', q.x, Y, -19); return { q, n, m: i + 1, v: cosa(g, n + '1', q.x, Y - 2, -18), b: R || cosa(g, 'balcon1', q.x, Y, -17.5), by: Y - 2 }; });
     if (M.azotea && J) this.montaAzotea(M.azotea, J);
-    this.montaReto(); this.esc = E.sec && new Escondite(g, E);
+    this.montaReto(); this.oros = E.oros && new Doradas(g, E); this.esc = E.sec && new Escondite(g, E);
     this.luz = g.add.image(0, ATRAS + 44, 'e_luz').setTint(M.luz).setBlendMode('ADD').setAlpha(E.hondo ? 0.16 : 0.3).setDepth(-3); // luz cálida en la acera, bajo los que pelean
   }
   // Calle pintada entera (fachadas, acera y calzada en el mismo dibujo): la base de la pared cae en ATRAS
@@ -68,7 +69,7 @@ export class Mundo {
   baila(P, t) { P.L.forEach((o, i) => { const e = t < 0 ? 0 : baldosa(t, i), q = ((t % LUZ.turno) + LUZ.turno) % LUZ.turno, p = Math.floor(t / 5) % 2; o.s.setFillStyle(e === 2 ? 0xffffff : e === 1 && p ? 0xffffff : o.c, this.E.hondo ? (e ? 0.6 : 0.2) : e ? 1 : 0.34); o.l.setAlpha(e === 2 ? 0.62 * (1 - (q - LUZ.pega) / 22) : e === 1 ? 0.1 + 0.16 * p : 0).setScale(1, e === 2 ? 1 : 0.4); }); }
   // Lo que se ve de cada encargo: baldosas doradas, agua que sube o el camión que se llena
   montaReto() {
-    const g = this.g, z = this.E.zonas.find(q => q.reto), k = z?.reto.k; if (!k) return; const R = this.R = { z, k }, w = z.x1 - z.x0;
+    const g = this.g, z = this.E.zonas.find(q => q.reto), k = z?.reto.k; if (!k) return; const R = this.R = { z, k }, w = z.x1 - z.x0; if (MOMENTO[k]) return MOMENTO[k].monta(g, R, this.E.hondo);
     if (k === 'baile') { const a = w / BAILE.n; R.L = Array.from({ length: BAILE.n }, (_, i) => { const x = z.x0 + (i + 0.5) * a; return { s: g.add.rectangle(x, 5, a - 6, 17, 0x3a2f6a).setStrokeStyle(2.4, 0x1c0d10).setDepth(-2.4), l: g.add.rectangle(x, 4, a - 10, 120, 0xffcd46).setOrigin(0.5, 1).setBlendMode('ADD').setDepth(15.2), f: cosa(g, 'flecha', x, -130, 23, 1.6).setAngle(90) }; }); }
     if (k === 'marea') { R.n = Math.ceil((w + 240) / 110); R.a = g.add.rectangle(z.x0 - 120, 60, w + 240, 520, 0x2f9ccc, 0.95).setOrigin(0, 0).setDepth(23); R.o = Array.from({ length: R.n }, (_, i) => cosa(g, 'ola1', z.x0 - 65 + i * 110, 60, 23.1).setScale(110.4 / 128 / 5, 1 / 5).setAlpha(0.95)); R.t = g.add.rectangle(z.x0, -MAREA.alto, w, 3, 0x8fdcff).setOrigin(0, 0.5).setDepth(23.2); }
     if (k === 'empuja') { R.v = cosa(g, 'averiado', z.reto.a, 0, 14.2); R.f = cosa(g, 'flecha', z.reto.a, -70, 23, 2); R.m = g.add.rectangle(z.reto.b + 170, 0, 5, 150, 0x8dff7a).setOrigin(0.5, 1).setDepth(-3).setAlpha(0.7); }
@@ -76,7 +77,7 @@ export class Mundo {
     if (k === 'camion') { R.f = cosa(g, 'flecha', z.reto.x, -190, 23, 2.4).setAngle(90); R.c = []; }
   }
   pintaReto(s) {
-    const R = this.R; if (!R) return; const on = s.zo >= 0 && this.E.zonas[s.zo] === R.z && s.ze < 0, t = this.t;
+    const R = this.R; if (!R) return; const on = s.zo >= 0 && this.E.zonas[s.zo] === R.z && s.ze < 0, t = this.t; if (MOMENTO[R.k]) return MOMENTO[R.k].pinta(this.g, R, s, on, t, s.zh & (1 << this.E.zonas.indexOf(R.z)));
     if (R.k === 'baile') { const D = on ? doradas(s) : null, u = D ? D.q / BAILE.compas : 0; R.L.forEach((o, i) => { const si = D?.L.includes(i); o.s.setVisible(on).setFillStyle(si ? (u > 0.72 && Math.floor(t * 14) % 2 ? 0xffffff : 0xffcd46) : 0x3a2f6a); o.l.setVisible(!!si); if (si) o.l.setAlpha(0.16 + 0.34 * u).setScale(1, 0.35 + 0.65 * u); o.f.setVisible(!!si).setY(-128 + Math.sin(t * 8) * 5); }); }
     else if (R.k === 'marea') { const m = on ? marea(s) : { h: 0 }, y = 34 - m.h * (MAREA.alto + 34), ve = m.h > 0.01; R.a.setVisible(ve).setY(y + 27); R.o.forEach((o, i) => o.setVisible(ve).setPosition(R.z.x0 - 65 + i * 110 + Math.sin(t * 2) * 8, y + Math.sin(t * 5) * 3)); R.t.setVisible(!!m.avisa && Math.floor(t * 9) % 2 === 0); }
     else if (R.k === 'empuja') { if (on) R.x = R.z.reto.a + s.rq / 100; else if (s.zh & (1 << this.E.zonas.indexOf(R.z))) R.x = R.z.reto.b; const x = R.x ?? R.z.reto.a, d = x - (R.v0 ?? x); R.v0 = x; R.v.setPosition(x, Math.abs(d) > 0.05 ? Math.sin(t * 40) * 0.8 : 0); R.f.setVisible(on).setPosition(x - 34 + Math.sin(t * 7) * 6, -60); R.m.setVisible(on); }
@@ -102,7 +103,7 @@ export class Mundo {
     for (const c of this.casas) c.setVisible(!c.az === !this.alto && c.x < x + w / 2 + 20 && c.x + c.displayWidth > x - w / 2 - 20);
     for (const c of this.chapas) { const ve = !(s.cg[Math.floor(c.i / 30)] & (1 << (c.i % 30))); c.setVisible(ve); if (ve) { const f = Math.floor(this.t * 9 + c.i * 0.6) % 6, n = ['chapa1', 'chapa2', 'chapa3', 'chapa3', 'chapa2', 'chapa1'][f]; if (c.frame.name !== n) pon(c, n); c.y = c.by + Math.sin(this.t * 3 + c.i * 0.5) * 2; } }
     for (const o of this.items) { o.setVisible(!(s.ig & (1 << o.i))); o.y = o.by + Math.sin(this.t * 3 + o.i) * 3; }
-    this.esc?.paso(s, dt, x, w); this.pintaReto(s); this.maquinas(s, x, w); if (this.M.celda !== 'hielo' && !this.libre) { const a = Math.sin(this.t * 2) * 1.2; this.jaula.setAngle(a); this.preso.setAngle(a); }
+    this.esc?.paso(s, dt, x, w); this.pintaReto(s); this.oros?.paso(s, dt, this.t, x, w); this.maquinas(s, x, w); if (this.M.celda !== 'hielo' && !this.libre) { const a = Math.sin(this.t * 2) * 1.2; this.jaula.setAngle(a); this.preso.setAngle(a); }
   }
   maquinas(s, x, w) {
     if (this.moviles.length) { const A = ahora(s, s.rj - 1), Z = ahora(s, s.rj), k = s.pausa ? 1 : this.k ?? 1, v = (a, b) => a + (b - a) * k; this.B?.clear();
