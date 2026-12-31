@@ -34,7 +34,12 @@ export const azar = (s, n) => { s.az = (Math.imul(s.az, 1103515245) + 12345) & 0
 export const entra = (f, e) => { f.e = e; f.t = 0; f.m = null; };
 const dir = f => (f.b & BTN.R ? 1 : f.b & BTN.L ? -1 : 0);
 const T = s => tablasEn(s.esc, s.gn), alto = (s, g) => (g > 1 ? T(s)[g - 2][2] : 0);
-export const borde = (s, g) => (g > 1 ? [T(s)[g - 2][0], T(s)[g - 2][1]] : [-E(s).x * 100, E(s).x * 100]);
+export const borde = (s, g, x = 0) => { if (g > 1) return [T(s)[g - 2][0], T(s)[g - 2][1]]; const L = E(s).x * 100, F = (E(s).foso || 0) * 100; return !F ? [-L, L] : x < 0 ? [-L, -F] : [F, L]; };
+// foso: el suelo tiene un hueco en medio (medio ancho). filo: el borde del suelo que queda más cerca y hacia qué lado está el vacío
+const hay = (s, x) => Math.abs(x) <= E(s).x * 100 && Math.abs(x) >= (E(s).foso || 0) * 100;
+export const filo = (s, x) => { const L = E(s).x, F = E(s).foso || 0, l = Math.sign(x) || 1, d = F && Math.abs(x) < (F + L) * 50; return d ? [l * F * 100, -l] : [l * L * 100, l]; };
+// Donde caben todos en llano para el final: el suelo entero o, si hay foso, el lado de quien gana
+const llano = (s, x) => { const [a, b] = borde(s, 1, x); return [a + 3000, b - 3000]; }, entre = (v, [a, b]) => (v < a ? a : v > b ? b : v);
 export const cubierto = f => (f.e === 'cubre' && f.t > 1) || f.e === 'guarda';
 
 // En cada tic empieza uno distinto: si dos se pegan a la vez, no gana siempre el mismo
@@ -68,9 +73,9 @@ export function paso(s, B, ev = []) {
 }
 // Lo propio de cada escenario
 function sitio(s, ev) {
-  const { noria: N, barriles: B, funi: C, viga, losas } = E(s), G = viga || losas; if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c); if (MUNDOS[s.esc]) siempre(s, ev);
+  const { noria: N, barriles: B, funi: C, ciclo } = E(s), G = ciclo; if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c); if (MUNDOS[s.esc]) siempre(s, ev);
   if (N || C || G) { // la noria y el funicular se llevan a quien esté encima
-    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (G) s.gn = (s.gn + 1) % G.vuelta; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 });
+    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (G) s.gn = (s.gn + 1) % G; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 });
       // La cabina que acaba de llegar abajo carga algo, y lo sube: motivo para montarse o para esperarla
       if (s.fase === 'lucha' && !s.fi && s.gn % (C.va + C.para) === C.va && s.ob.filter(o => o.p < 0).length < 4) { const g = s.gn > C.va ? 3 : 4, z = T(s)[g - 2], o = pone(s, sortea(s, 'barril'), (z[0] + z[1]) / 2, z[2]); Object.assign(o, { q: 1, g, h: z[2] }); ev.push({ t: 'carga', k: o.k, x: o.x, y: o.y }); } }
     if (N && q === N.cada - N.dura - 70) ev.push({ t: 'aviso', k: 'noria' }); if (N) s.gn = (s.gn + (q >= N.cada - N.dura ? N.corre : N.va)) % 6400; const Z = T(s);
@@ -82,18 +87,18 @@ const mejor = (x, y) => x.deu - y.deu || y.vi - x.vi || x.pc - y.pc;
 // Antes de cobrar: el último en caer vuelve al suelo, mareado, y el que ha ganado tiene unos segundos para hacerle un CABROTITI
 function alremate(s, ev) {
   s.hecho = 1; const f = s.a[s.gana], L = s.a.filter(r => !gana(s, r) && !r.ido), r = L.filter(q => q.vi > 0).sort((x, y) => mejor(y, x))[0] || L.sort((x, y) => y.sal - x.sal)[0]; if (!r || !f.g || !vivo(f)) return;
-  s.fase = 'remate'; s.ft = 0; s.lenta = 0; s.pr = []; s.ob = []; s.reo = r.i; for (const q of s.a) { q.lo = 0; q.hs = 0; q.bA = q.bE = q.bK = q.bD = q.bJ = q.bB = 0; } if (f.e === 'golpe') entra(f, 'quieto'); if (f.g > 1) { f.x = lim(f.x, -E(s).x * 100 + 6000, E(s).x * 100 - 6000); f.y = 0; f.vy = 0; f.g = 1; entra(f, 'aterriza'); } // en el suelo: el rótulo no le tapa
-  entra(r, 'salto'); const d = f.x > 0 ? -1 : 1; Object.assign(r, { ...campos(), x: lim(f.x + d * 13000, -28000, 28000), y: 36000, vx: 0, vy: -900, g: 0, f: -d, sal: r.sal, st: 0, ba: 150, inv: 40, pc: Math.max(r.pc, 1400), ar: 0, rap: 0, fue: 0 }); f.f = d; for (const q of s.a) if (q !== f && q !== r && !q.ido && !vivo(q)) { entra(q, 'quieto'); Object.assign(q, { ...campos(), inv: 0, st: 0 }); } /* los que ya habían caído suben a mirar */ mirones(s, f, r); ev.push({ t: 'remate', p: f.i, q: r.i });
+  s.fase = 'remate'; s.ft = 0; s.lenta = 0; s.pr = []; s.ob = []; s.reo = r.i; for (const q of s.a) { q.lo = 0; q.hs = 0; q.bA = q.bE = q.bK = q.bD = q.bJ = q.bB = 0; } if (f.e === 'golpe') entra(f, 'quieto'); if (f.g > 1) { const [a, b] = borde(s, 1, f.x); f.x = lim(f.x, a + 6000, b - 6000); f.y = 0; f.vy = 0; f.g = 1; entra(f, 'aterriza'); } // en el suelo: el rótulo no le tapa
+  entra(r, 'salto'); const Z = llano(s, f.x), d = f.x > (Z[0] + Z[1]) / 2 ? -1 : 1; Object.assign(r, { ...campos(), x: entre(lim(f.x + d * 13000, E(s).foso ? -1e6 : -28000, E(s).foso ? 1e6 : 28000), Z), y: 36000, vx: 0, vy: -900, g: 0, f: -d, sal: r.sal, st: 0, ba: 150, inv: 40, pc: Math.max(r.pc, 1400), ar: 0, rap: 0, fue: 0 }); f.f = d; for (const q of s.a) if (q !== f && q !== r && !q.ido && !vivo(q)) { entra(q, 'quieto'); Object.assign(q, { ...campos(), inv: 0, st: 0 }); } /* los que ya habían caído suben a mirar */ mirones(s, f, r); ev.push({ t: 'remate', p: f.i, q: r.i });
 }
 // Los demás se quedan detrás del que gana: nadie tapa el remate
-function mirones(s, f, r) { let j = 0; for (const q of s.a) if (q !== f && q !== r && vivo(q)) { Object.assign(q, { x: lim(f.x - f.f * (7400 + 4600 * j++), -44000, 44000), y: 0, g: 1, vx: 0, vy: 0, hs: 0, f: f.f }); entra(q, 'quieto'); } }
+function mirones(s, f, r) { let j = 0; const Z = llano(s, f.x), hueco = (f.f > 0 ? f.x - Z[0] : Z[1] - f.x) - 7400, paso = Math.max(1200, Math.min(4600, ent(hueco / Math.max(1, s.a.length - 3)))); for (const q of s.a) if (q !== f && q !== r && vivo(q)) { Object.assign(q, { x: entre(lim(f.x - f.f * (7400 + paso * j++), E(s).foso ? -1e6 : -44000, E(s).foso ? 1e6 : 44000), Z), y: 0, g: 1, vx: 0, vy: 0, hs: 0, f: f.f }); entra(q, 'quieto'); } }
 // Quien ha perdido no se queda de brazos cruzados: golpe o patada, abuchea y tira algo; salto o dash, pide otra; especial o burla, baila con el que gana
 function jaleo(s, ev) {
   if (s.a.length < 3 || s.acto || !s.hecho || (s.fase !== 'remate' && s.fase !== 'ko')) return;
   for (const f of s.a) { if (f.ido || gana(s, f) || !vivo(f) || (s.fase === 'remate' && f.i === s.reo) || s.n - f.ja < 34) continue; const k = f.bA === BUF || f.bK === BUF ? 1 : f.bJ === BUF || f.bD === BUF ? 2 : f.bE === BUF || f.bB === BUF ? 3 : 0; if (k) { f.ja = s.n; f.jk = k; ev.push({ t: 'jalea', p: f.i, q: s.gana, k }); } }
 }
 function cabrotiti(s, f, ev) {
-  const r = s.a[s.reo]; s.gana = f.i; s.acto = { p: f.i, q: r.i, t: 0, n: 0, c: 1 }; f.f = r.x === f.x ? f.f : r.x > f.x ? 1 : -1; r.f = -f.f; const x = lim(r.x, -15000, 15000);
+  const r = s.a[s.reo]; s.gana = f.i; s.acto = { p: f.i, q: r.i, t: 0, n: 0, c: 1 }; f.f = r.x === f.x ? f.f : r.x > f.x ? 1 : -1; r.f = -f.f; const Z = llano(s, r.x), x = E(s).foso ? entre(r.x, [Z[0] + 9000, Z[1] - 9000]) : lim(r.x, -15000, 15000);
   Object.assign(r, { x, y: 0, g: 1, vx: 0, vy: 0, hs: 0, inv: 0 }); Object.assign(f, { x: x - f.f * 9000, y: 0, g: 1, vx: 0, vy: 0, hs: 0, sa: 0, da: 0, re: 0, li: 0, di: 0 }); mirones(s, f, r);
   entra(f, 'quieto'); entra(r, 'preso'); ev.push({ t: 'cabrotiti', p: f.i, q: r.i });
 }
@@ -110,7 +115,7 @@ export function golpe(s, f, m, ev) { f.e = 'golpe'; f.m = m; f.t = 0; f.gi = 0; 
 const cerca = (s, f, d, q) => s.a.find(r => r !== f && r.eq !== f.eq && vivo(r) && r.inv <= 0 && r.g === f.g && f.g && (r.x - f.x) * f.f > -800 && Math.abs(r.x - f.x) < d && q(r));
 // Ayuda para quien juega contra la máquina (f.ay: 1, encendida; 2, se enciende al perder la primera vida): fuera del tejado y cayendo, vuelve solo con lo que le quede: salto, especial hacia arriba y esquiva
 function socorro(s, f, b) {
-  const l = Math.abs(f.x) - E(s).x * 100; if (f.g || l < 500 || f.vy > 100 || !['salto', 'golpe'].includes(f.e) || b & BTN.D) return b; const casa = f.x > 0 ? BTN.L : BTN.R, k = casa | (b & (l > 3000 ? BTN.U : BTN.U | BTN.ATK | BTN.PATADA)); /* lejos del borde primero se vuelve y luego se pega: quien solo aporrea no volvía nunca */ if (f.e === 'golpe') return casa;
+  const [eb, wb] = filo(s, f.x), l = (f.x - eb) * wb; if (f.g || l < 500 || wb * f.x < 0 && f.y > -500 || f.vy > 100 || !['salto', 'golpe'].includes(f.e) || b & BTN.D) return b; const casa = wb > 0 ? BTN.L : BTN.R, k = casa | (b & (l > 3000 ? BTN.U : BTN.U | BTN.ATK | BTN.PATADA)); /* lejos del borde primero se vuelve y luego se pega: quien solo aporrea no volvía nunca */ if (f.e === 'golpe') return casa;
   if (f.y > (l > 9000 ? 9000 : 0) || f.pb & (BTN.JUMP | BTN.SPEC | BTN.DASH)) return k; if (!f.sa) return casa | BTN.JUMP; if (f.y < -5000 && !(f.re & 1)) return casa | BTN.U | BTN.SPEC; return l > 14000 && !f.da ? casa | BTN.DASH : k;
 }
 const PIE = new Set(['p1', 'p2', 'p3', 'abajo']), MANO = new Set(['g1', 'g2', 'g3', 'b1', 'agarre']);
@@ -167,7 +172,7 @@ function mueve(s, f, ev) {
     case 'quieto': case 'anda': case 'corre': case 'cubre': {
       if (s.fase === 'ko' && s.hecho && gana(s, f) && s.ft > 40) { entra(f, 'victoria'); f.vx = 0; if (f.i === s.gana) ev.push({ t: 'gana', p: f.i }); break; }
       if (!lucha) { f.vx = ent(f.vx * 0.7); if (f.e !== 'quieto') entra(f, 'quieto'); f.bA = f.bE = f.bK = f.bJ = f.bD = f.bB = 0; if (s.fase === 'remate' && f.i === s.reo) { entra(f, 'mareo'); f.st = 999; } break; }
-      if (f.b & BTN.D && f.g > 1 && !(f.b & (BTN.ATK | BTN.PATADA | BTN.SPEC)) && !f.bA && !f.bK && !f.bE && (f.bJ > 0 || f.e !== 'cubre' || f.t > 5)) { f.bJ = 0; f.ba = 12; f.g = 0; entra(f, 'salto'); f.sal = 0; f.vy = -260; break; }
+      if (f.b & BTN.D && f.g > 1 && f.g - 1 > (E(s).firmes || 0) && !(f.b & (BTN.ATK | BTN.PATADA | BTN.SPEC)) && !f.bA && !f.bK && !f.bE && (f.bJ > 0 || f.e !== 'cubre' || f.t > 5)) { f.bJ = 0; f.ba = 12; f.g = 0; entra(f, 'salto'); f.sal = 0; f.vy = -260; break; }
       if (elige(s, f, ev)) { if (f.m && !gol(f).tiro && f.m !== 'hombro' && f.m !== 'desliza') f.vx = ent(f.vx / 3); break; }
       if (f.bB > 0) { f.bB = 0; golpe(s, f, 'burla', ev); break; }
       if (f.bJ > 0) { salta(s, f, ev); break; }
@@ -183,7 +188,7 @@ function mueve(s, f, ev) {
       if (f.sal && f.t === 5) { if (!(f.b & BTN.JUMP)) f.vy = ent(f.vy * 0.62); f.sal = 0; } // pulsación corta, salto corto
       if (lucha && f.t > 1 && elige(s, f, ev)) break;
       if (lucha && f.bJ > 0 && f.t > 5) {
-        const L = E(s).x * 100, w = f.y < 0 && Math.abs(Math.abs(f.x) - L - C.ancho * 100) < 900 ? Math.sign(f.x) : 0;
+        const [eb, wb] = filo(s, f.x), w = f.y < 0 && Math.abs((f.x - eb) * wb - C.ancho * 100) < 900 ? wb : 0;
         if (w && f.li < 2) { f.li++; f.bJ = 0; entra(f, 'salto'); f.vy = c2(C.salto * 0.95); f.vx = c2(5) * w; f.f = w; f.sal = 0; ev.push({ t: 'salto', p: f.i, n: 2, x: f.x, y: f.y }); break; }
         if (!f.sa) { f.sa = 1; salta(s, f, ev, 0.94, 2); break; }
       }
@@ -193,14 +198,14 @@ function mueve(s, f, ev) {
       aire(f, C, d, vel); agarraBorde(s, f, d, ev); break;
     }
     case 'cuelga': { // colgado del tejado
-      f.vx = f.vy = 0; const w = Math.sign(f.x), dentro = d === -w; if (!lucha) break; if (f.t < 7) break;
+      f.vx = f.vy = 0; const w = -f.f, dentro = d === -w; if (!lucha) break; if (f.t < 7) break;
       if (f.b & BTN.D || d === w || f.t > 200) { entra(f, 'salto'); f.le = 26; f.sal = 0; f.x += 300 * w; }
       else if (f.bJ > 0) { f.le = 20; salta(s, f, ev, 1.02, 1); f.sal = 0; f.vx = -c2(3.4) * w; f.f = -w; f.inv = 8; }
       else if (f.bA > 0 || f.bK > 0 || dentro || f.b & BTN.U || f.bD > 0) { const p = f.bA > 0 || f.bK > 0 ? 1 : f.bD > 0 ? 2 : 0; f.bA = f.bK = f.bD = 0; entra(f, 'trepa'); f.st = p; f.inv = 20; }
       break;
     }
     case 'trepa': {
-      const w = Math.sign(f.x), L = E(s).x * 100; f.vx = f.vy = 0; f.y = Math.min(0, -COLGADO + ent(COLGADO * f.t / 11)); f.x = f.t < 9 ? f.x : w * (L - ent(f.t - 8) * 420); f.f = -w;
+      const w = -f.f, L = w * filo(s, f.x)[0]; f.vx = f.vy = 0; f.y = Math.min(0, -COLGADO + ent(COLGADO * f.t / 11)); f.x = f.t < 9 ? f.x : w * (L - ent(f.t - 8) * 420); f.f = -w;
       if (f.t >= 14) { const p = f.st; f.st = 0; f.y = 0; f.g = 1; f.sa = f.da = f.re = f.li = 0; if (p === 1) golpe(s, f, 'b1', ev); else if (p === 2) rueda(f, -w, ev); else entra(f, 'quieto'); } break;
     }
     case 'aterriza': f.vx = ent(f.vx * 0.55); if (f.t > f.st) entra(f, 'quieto'); break;
@@ -223,23 +228,23 @@ function aire(f, C, d, vel) { const top = c2(C.corre * 0.86) * vel / 100; if (d)
 function guia(f) { const d = dir(f), v = f.b & BTN.U ? 1 : f.b & BTN.D ? -1 : 0, k = ent((Math.abs(f.vx) + Math.abs(f.vy)) * 0.11); f.vx += d * k; f.vy += v * k; }
 
 function agarraBorde(s, f, d, ev) {
-  const L = E(s).x * 100, w = Math.sign(f.x), fu = Math.abs(f.x) - L; if (f.le > 0 || f.vy > 260 || fu < 0 || fu > 5200 || f.y > -3600 || f.y < -13500 || f.b & BTN.D || d === w) return;
-  if (s.a.some(r => r !== f && (r.e === 'cuelga' || r.e === 'trepa') && Math.sign(r.x) === w)) return;
-  entra(f, 'cuelga'); f.x = w * (L + 1500); f.y = -COLGADO; f.vx = f.vy = 0; f.f = -w; f.inv = f.di ? 0 : 34; f.di = 1; f.sa = f.da = f.re = f.li = 0; f.bA = f.bK = f.bJ = f.bD = 0; ev.push({ t: 'cuelga', p: f.i, x: f.x, y: 0 });
+  const [L, w] = filo(s, f.x), fu = (f.x - L) * w; if (f.le > 0 || f.vy > 260 || fu < 0 || fu > 5200 || f.y > -3600 || f.y < -13500 || f.b & BTN.D || d === w) return;
+  if (s.a.some(r => r !== f && (r.e === 'cuelga' || r.e === 'trepa') && filo(s, r.x)[0] === L)) return;
+  entra(f, 'cuelga'); f.x = L + w * 1500; f.y = -COLGADO; f.vx = f.vy = 0; f.f = -w; f.inv = f.di ? 0 : 34; f.di = 1; f.sa = f.da = f.re = f.li = 0; f.bA = f.bK = f.bJ = f.bD = 0; ev.push({ t: 'cuelga', p: f.i, x: f.x, y: 0 });
 }
 
 function fisica(s, f, ev) {
   if (['cuelga', 'trepa', 'preso'].includes(f.e)) return; const S = E(s), L = S.x * 100, w = cab(f).ancho * 100, g = f.e === 'golpe' && gol(f);
   if (f.g) { // en el suelo: quien pega o recibe un golpe flojo no se cae del borde; quien corre, sí (menos con la ayuda de fácil)
-    const [a, b] = borde(s, f.g); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || f.ay === 1 && f.g === 1 && !(f.b & BTN.D) && ['anda', 'corre'].includes(f.e) || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) { f.x = lim(f.x, a, b); if (f.ay === 1 && ['anda', 'corre'].includes(f.e)) { f.vx = 0; entra(f, 'quieto'); } } else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
+    const [a, b] = borde(s, f.g, f.x); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || f.ay === 1 && f.g === 1 && !(f.b & BTN.D) && ['anda', 'corre'].includes(f.e) || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) { f.x = lim(f.x, a, b); if (f.ay === 1 && ['anda', 'corre'].includes(f.e)) { f.vx = 0; entra(f, 'quieto'); } } else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
     if (f.vy > 0) f.g = 0; else if (f.g) { f.y = alto(s, f.g); return; } else return;
   } else f.x += f.vx;
   if (!(g && g.cae && f.t <= g.cae.en)) f.vy -= S.g ? ent((f.e === 'vuela' ? 46 : GRAV * S.g / 100) * (sinPeso(s) ? (f.e === 'vuela' ? 0.7 : 0.36) : 1)) : f.e === 'vuela' ? GRAV - 8 : GRAV; if (S.g && f.vy > SIN.tope && f.e !== 'vuela' && sinPeso(s)) f.vy = SIN.tope;
   const tope = f.e === 'vuela' || (g && g.cae) || f.b & BTN.D ? -1700 : CAIDA; if (f.vy < tope) f.vy = tope;
   const y0 = f.y; f.y += f.vy;
-  if (f.y < 0 && y0 < 0 && Math.abs(f.x) < L + w) { const l = Math.sign(f.x) || 1; if (f.e === 'vuela' && Math.abs(f.vx) > 700) { f.vx = -ent(f.vx * 0.5); ev.push({ t: 'muro', p: f.i, de: f.de, x: f.x, y: f.y + 4500 }); } else f.vx = 0; f.x = l * (L + w); } // la pared del edificio
+  if (f.y < 0 && y0 < 0 && Math.abs(f.x) < L + w && Math.abs(f.x) > (S.foso || 0) * 100 - (S.foso ? w : 1)) { const [eb, l] = filo(s, f.x); if (f.e === 'vuela' && Math.abs(f.vx) > 700) { f.vx = -ent(f.vx * 0.5); ev.push({ t: 'muro', p: f.i, de: f.de, x: f.x, y: f.y + 4500 }); } else f.vx = 0; f.x = eb + l * w; } // la pared del edificio
   if (f.vy > 0) return;
-  if (y0 >= 0 && f.y <= 0 && Math.abs(f.x) <= L) { posa(s, f, 1, ev); return; }
+  if (y0 >= 0 && f.y <= 0 && hay(s, f.x)) { posa(s, f, 1, ev); return; }
   if (f.ba <= 0 && f.e !== 'vuela' || f.e === 'vuela' && f.vy > -1500) T(s).forEach((q, i) => { if (!f.g && y0 >= tablasEn(s.esc, s.ga)[i][2] && f.y <= q[2] && f.x >= q[0] && f.x <= q[1]) posa(s, f, i + 2, ev); });
 }
 function posa(s, f, g, ev) {
@@ -358,7 +363,7 @@ function presta(s, f, ev) { const c = s.a.filter(r => amigo(r, f) && r.vi > 1).s
 export function retira(s, i) { const f = s.a[i]; f.ido = 1; if (f.vi <= 0) return; f.vi = 0; f.sal = s.n; if (s.acto && (s.acto.p === i || s.acto.q === i)) { for (const k of [s.acto.p, s.acto.q]) entra(s.a[k], s.a[k].g ? 'quieto' : 'salto'); s.acto = null; } s.pr = s.pr.filter(p => p.p !== i); suelta(s, f); entra(f, 'fuera'); }
 
 // ---------- Cosas que vuelan ----------
-export const sobre = (s, o, x, y0, y1) => { if (y0 >= 0 && y1 <= 0 && Math.abs(x) <= E(s).x * 100) { o.g = 1; return 0; } const V = tablasEn(s.esc, s.ga), L = T(s); for (let i = 0; i < L.length; i++) { const q = L[i]; if (y0 >= V[i][2] && y1 <= q[2] && x >= q[0] && x <= q[1]) { o.g = i + 2; return q[2]; } } return null; };
+export const sobre = (s, o, x, y0, y1) => { if (y0 >= 0 && y1 <= 0 && hay(s, x)) { o.g = 1; return 0; } const V = tablasEn(s.esc, s.ga), L = T(s); for (let i = 0; i < L.length; i++) { const q = L[i]; if (y0 >= V[i][2] && y1 <= q[2] && x >= q[0] && x <= q[1]) { o.g = i + 2; return q[2]; } } return null; };
 // Lo que hace daño sin ser de nadie
 const NADIE = () => ({ ...campos(), i: -1, c: 'rodrigo', x: 0, y: 0, f: 1, ca: 0, fue: 0, ki: 0, max: 0, dtot: 0, kos: 0, co: 0, g: 1, b: 0, e: '' }), quien = (s, o) => s.a[o.d] || NADIE();
 // Juguetes de Toño y ondas: botan, ruedan por el suelo o se quedan de trampa
@@ -393,7 +398,7 @@ function cosas(s, ev) {
     if (!o.q) {
       const y0 = o.y; if (o.pa) o.vy = -230; else if (o.ve) o.vy = -o.ve; else o.vy = Math.max(o.vy - c2(T.gr || 0.4), -1500); o.x += o.vx; o.y += o.vy; const h = o.vy <= 0 ? sobre(s, o, o.x, y0, o.y) : null;
       if (h !== null) { o.y = h; o.pa = 0; if (o.on && T.usa === 'revienta') { revienta(s, o, ev); continue; } if (o.on && T.usa === 'sorpresa') { abre(s, o, ev); continue; } if (o.vy < -500) ev.push({ t: 'clava', p: Math.max(0, o.d), x: o.x, y: h }); o.vy = 0; o.q = 1; o.h = h; o.ve = 0; if (o.on && T.usa === 'rueda') { o.vx = Math.sign(o.vx || 1) * (o.ro || 560); } else { o.vx = 0; o.t = 0; } if (T.usa === 'queda' && o.on) { o.on = 0; if (o.n >= T.aguanta) { o.fin = 1; ev.push({ t: 'rompe', k: o.k, x: o.x, y: o.y }); continue; } } }
-    } else if (o.on && T.usa === 'rueda') { o.x += o.vx; const [a, b] = borde(s, o.g || 1); if (o.x < a || o.x > b) o.q = 0; }
+    } else if (o.on && T.usa === 'rueda') { o.x += o.vx; const [a, b] = borde(s, o.g || 1, o.x); if (o.x < a || o.x > b) o.q = 0; }
     if (Math.abs(o.x) > F.x * 100 || o.y < F.abajo * 100 || (o.q && o.t > (o.on && T.usa === 'rueda' ? 260 : s.fi ? 240 : 900))) { o.fin = 1; continue; }
     if (s.fase !== 'lucha') continue;
     if (o.bo && o.on && devuelve(s, o, R, ev)) continue;
@@ -422,5 +427,5 @@ export function pegando(f, A) { const g = f.e === 'golpe' && f.hs <= 0 && gol(f)
 function revienta(s, o, ev) { const T = COSAS[o.k]; o.fin = 1; ev.push({ t: 'rompe', k: o.k, x: o.x, y: o.y }); for (const r of s.a) if (r.i !== o.d && vivo(r) && r.e !== 'baja' && Math.abs(r.x - o.x) < T.r2 * 100 && Math.abs(r.y + 4000 - o.y) < T.r2 * 100) golpea(s, quien(s, o), r, T, r.x, r.y + 5000, ev, r.x === o.x ? Math.sign(o.vx) || 1 : r.x > o.x ? 1 : -1); }
 function abre(s, o, ev) { o.fin = 1; ev.push({ t: 'rompe', k: o.k, x: o.x, y: o.y }); const n = pone(s, sortea(s, 'sorpresa'), lim(o.x, -44000, 44000), o.y + 3000); n.vy = 900; }
 // Dos cabros en el mismo sitio se apartan poco a poco
-function separa(s) { for (const p of s.a) for (const q of s.a) if (p.i < q.i && p.g && p.g === q.g && QUIETO.has(p.e) | QUIETO.has(q.e) && !['tirado', 'rueda', 'levanta', 'preso'].includes(p.e) && !['tirado', 'rueda', 'levanta', 'preso'].includes(q.e)) { const dx = q.x - p.x; if (Math.abs(dx) < 3600) { const d = dx < 0 || (dx === 0 && p.f < 0) ? -1 : 1, [a, b] = borde(s, p.g); p.x = lim(p.x - 110 * d, a, b); q.x = lim(q.x + 110 * d, a, b); } } }
+function separa(s) { for (const p of s.a) for (const q of s.a) if (p.i < q.i && p.g && p.g === q.g && QUIETO.has(p.e) | QUIETO.has(q.e) && !['tirado', 'rueda', 'levanta', 'preso'].includes(p.e) && !['tirado', 'rueda', 'levanta', 'preso'].includes(q.e)) { const dx = q.x - p.x; if (Math.abs(dx) < 3600) { const d = dx < 0 || (dx === 0 && p.f < 0) ? -1 : 1, [a, b] = borde(s, p.g, p.x); p.x = lim(p.x - 110 * d, a, b); q.x = lim(q.x + 110 * d, a, b); } } }
 export const puesto = (s, f) => [gana(s, f) ? 1 : 0, f.vi, f.sal, -f.pc];

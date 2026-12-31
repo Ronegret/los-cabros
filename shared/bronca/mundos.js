@@ -1,7 +1,7 @@
 // Arenas del mundo y de otros mundos: solo medidas. Cada una cambia cómo se juega, no solo el fondo. Lo que pasa en ellas: sucesos-mundos.js. Dibujo provisional: client/src/bronca/mundos.js
 // g: gravedad en tanto por ciento. hielo: el suelo resbala. mece: el suelo se inclina. rompe: cuánto aguanta cada bloque pisado y cuánto tarda en volver; bloques: [colocación A, colocación B]
 const salen = [-300, 300, -120, 120, 0], nacen = [-200, 200, -80, 80, 0];
-const sitio = (id, name, lados, dura) => ({ id, name, x: 420, laminas: 1, tablas: [[-85, 85, 232], ...lados], fuera: { x: 930, arriba: 640, abajo: -400 }, salen, nacen, dura });
+const grande = (id, name, x, tablas, moviles, dura, { x: lejos = 1080, ...mas } = {}) => ({ id, name, x, laminas: 1, grande: 1, tablas, moviles, ciclo: 1200, fuera: { x: lejos, arriba: 960, abajo: -420 }, salen: [-400, 400, -200, 280, -60].map(v => Math.trunc(v * Math.min(1, x / 540))), nacen: [-300, 300, -180, 180, -60].map(v => Math.trunc(v * Math.min(1, x / 540))), dura, ...mas });
 export const MUNDOS = {
   // Tokio de noche: el tejado de un tren a toda velocidad. Llega un túnel: abajo no da, en el aire o en alto sí
   tren: { id: 'tren', name: 'El tren bala', x: 500, tablas: [[-380, -200, 116], [200, 380, 116], [-80, 80, 210]], fuera: { x: 960, arriba: 640, abajo: -400 }, salen, nacen, dura: 190 },
@@ -13,17 +13,25 @@ export const MUNDOS = {
   galeon: { id: 'galeon', name: 'El galeón maldito', x: 480, tablas: [[-400, -250, 124], [250, 400, 124], [-115, 115, 214]], mece: { vuelta: 520, tira: 130 }, fuera: { x: 960, arriba: 640, abajo: -400 }, salen, nacen, dura: 200 },
   // Patagonia: hielo que resbala y una ventisca que se lleva a quien no se agarre
   glaciar: { id: 'glaciar', name: 'El glaciar del sur', x: 500, tablas: [[-330, -170, 110], [90, 270, 165]], hielo: 1, fuera: { x: 980, arriba: 640, abajo: -400 }, salen, nacen, dura: 220 },
-  // Las seis de aquí abajo usan las láminas de diseño (laminas): suelo de 420 a cada lado y el tejado del centro. Lo demás lo pone client/src/bronca/lugares.js
-  // Playa y club: cuando sube el bajo, el suelo bota y lanza hacia arriba a quien lo pise
-  club: sitio('club', 'Club La Ola', [[-340, -210, 122], [210, 340, 122]], 262),
-  // Terrazas de Santiago: una piñata cruza de lado a lado. Cinco golpes y suelta de todo
-  santiago: sitio('santiago', 'Patio Buena Vista', [[-400, -270, 150], [270, 400, 150]], 430),
-  // Rocas del volcán, que además dejan fuego en el suelo un rato
-  isla: sitio('isla', 'La isla del volcán', [[-390, -250, 132], [250, 390, 132]], 390),
-  // Cortocircuito: dos tercios del suelo dan calambre y uno no
-  neon: sitio('neon', 'Callejón de neón', [[-370, -240, 112], [240, 370, 176]], 250),
-  // Una viga colgada va y viene; a ratos, la grúa enciende el imán
-  obra: { ...sitio('obra', 'La obra en las alturas', [], 190), viga: { vuelta: 720, r: 260, w: 78, y: 120 } },
-  // Dos losas que suben y bajan; a ratos el suelo se vuelve arena movediza
-  templo: { ...sitio('templo', 'El templo de arena', [], 260), losas: { vuelta: 560, x: 285, w: 68, y: 120, r: 62 } },
+  // Las seis de aquí abajo son grandes y cada una tiene su propia silueta; el fondo es de diseño (laminas) y la estructura la dibuja client/src/bronca/plantas.js con estas mismas medidas.
+  // moviles: lo que se desplaza, con parada en cada extremo; todos caben enteros en ciclo. De y0 a y1 sube y baja; de x0 a x1 va de lado.
+  // va: tics de viaje, para: tics de parada, fase: con cuánto adelanto empieza. firmes: las primeras tablas son suelo, no se bajan con abajo. foso: el suelo tiene un hueco en medio
+  // El valle: dos gradas en escalera, una frente a otra, y la cabina del centro que sube. Cuando sube el bajo, la pista lanza hacia arriba a quien la pise
+  club: grande('club', 'Club La Ola', 540, [[-540, -300, 115], [300, 540, 115], [-540, -420, 230], [420, 540, 230]],
+    [{ x: 0, y0: 22, y1: 330, w: 92, va: 200, para: 100, fase: 0 }, { y: 345, x0: -350, x1: -190, w: 62, va: 200, para: 100, fase: 0 }, { y: 345, x0: 350, x1: 190, w: 62, va: 200, para: 100, fase: 0 }], 262),
+  // La torre: una base estrecha y un piso encima de otro, con dos balcones que suben por fuera. Una piñata cruza de lado a lado: cinco golpes y suelta de todo
+  santiago: grande('santiago', 'Patio Buena Vista', 330, [[-215, 215, 120], [-160, 160, 240], [-215, 215, 360], [-90, 90, 480]],
+    [{ x: 405, y0: -70, y1: 360, w: 58, va: 240, para: 60, fase: 0 }, { x: -405, y0: -70, y1: 360, w: 58, va: 240, para: 60, fase: 300 }], 430, { x: 960 }),
+  // Tres islas separadas por agua, con troncos que suben y bajan entre ellas. Rocas del volcán, que además dejan fuego un rato
+  isla: grande('isla', 'La isla del volcán', 240, [[-640, -390, 0], [390, 640, 0], [-590, -450, 130], [450, 590, 130], [-105, 105, 150]],
+    [{ x: 315, y0: -60, y1: 130, w: 46, va: 200, para: 100, fase: 0 }, { x: -315, y0: -60, y1: 130, w: 46, va: 200, para: 100, fase: 300 }, { y: 290, x0: -330, x1: 330, w: 78, va: 520, para: 80, fase: 0 }], 390, { x: 1130, firmes: 2, salen: [-180, 180, -500, 500, 0], nacen: [-180, 180, -500, 500, 0] }),
+  // Dos torres con el callejón en medio: un letrero hace de puente, otro sube por el hueco. Cortocircuito: se electrifica una torre y luego la otra
+  neon: grande('neon', 'Callejón de neón', 550, [[-550, -340, 130], [340, 550, 130], [-460, -230, 260], [230, 460, 260]],
+    [{ y: 130, x0: -160, x1: 160, w: 76, va: 220, para: 80, fase: 0 }, { x: 0, y0: 250, y1: 430, w: 80, va: 200, para: 100, fase: 0 }], 250, { foso: 120, salen: [-400, 400, -230, 230, 480], nacen: [-300, 300, -200, 200, -430] }),
+  // Un edificio en obras con cuatro alturas, tres montacargas y dos vigas que se desplazan. A ratos, un imán enorme
+  obra: grande('obra', 'La obra en las alturas', 500, [[-480, -120, 150], [240, 460, 150], [-500, -280, 300], [120, 480, 300], [-295, -75, 450]],
+    [{ x: 45, y0: 14, y1: 450, w: 68, va: 220, para: 80, fase: 0 }, { x: 580, y0: -80, y1: 300, w: 68, va: 220, para: 80, fase: 0 }, { x: -580, y0: -80, y1: 300, w: 68, va: 220, para: 80, fase: 300 }, { y: 450, x0: 210, x1: 450, w: 120, va: 240, para: 60, fase: 150 }, { y: 600, x0: -230, x1: 200, w: 75, va: 500, para: 100, fase: 0 }], 190),
+  // La montaña: una pirámide por la que se sube escalón a escalón, y dos losas que suben por los lados. A ratos el suelo se vuelve arena movediza
+  templo: grande('templo', 'El templo de arena', 560, [[-430, 430, 105], [-315, 315, 210], [-200, 200, 315], [-85, 85, 420]],
+    [{ x: 500, y0: 16, y1: 315, w: 50, va: 220, para: 80, fase: 0 }, { x: -500, y0: 16, y1: 315, w: 50, va: 220, para: 80, fase: 300 }], 260),
 };

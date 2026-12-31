@@ -90,7 +90,7 @@ export class BroncaScene extends LuchaScene {
   // La fiesta cambia de escenario entre prueba y prueba
   muda(esc) { if (esc === this.esc) return; this.bar.fin(); this.son.fin(); this.esc = esc; this.bar = new Escenario(this, esc); this.son = new SonidoArena(esc); this.X.ui.blanco(260, 0x240f08, 1); this.v.forEach((v, i) => v.salta(this.ses.s.a[i])); this.cam = { x: 0, y: -150, z: 0 }; }
   // Alto del suelo (hacia arriba) bajo un cabro, o null si no hay
-  suelo(s, f) { const E = ESCENARIOS[s.esc], x = f.x / 100, y = f.y / 100; let h = Math.abs(x) <= E.x && y > -4 ? 0 : null; if (h !== null || y > 0) for (const q of tablasEn(s.esc, s.gn)) if (f.x >= q[0] && f.x <= q[1] && f.y >= q[2] - 400 && (h === null || q[2] / 100 > h)) h = q[2] / 100; return h; }
+  suelo(s, f) { const E = ESCENARIOS[s.esc], x = f.x / 100, y = f.y / 100; let h = Math.abs(x) <= E.x && Math.abs(x) >= (E.foso || 0) && y > -4 ? 0 : null; if (h !== null || y > 0) for (const q of tablasEn(s.esc, s.gn)) if (f.x >= q[0] && f.x <= q[1] && f.y >= q[2] - 400 && (h === null || q[2] / 100 > h)) h = q[2] / 100; return h; }
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta(); this.acc = Math.min(0.1, this.acc + ms / 1000);
     while (this.acc >= TIC) {
