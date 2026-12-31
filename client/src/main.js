@@ -60,10 +60,14 @@ function pelea(n, l) {
 }
 // Mientras el grupo elige a qué jugar, el móvil ya va bajando los dibujos de quienes están en la sala
 const vienen = new Map();
-function adelanta(r) { if (input.control !== 'tactil') return; for (const m of r.members) { const id = CHARACTERS[m.ch].id; if (ANIM[id] && !vienen.has(id)) vienen.set(id, [...Array(ANIM[id].hojas)].map((_, h) => { const i = new Image(); i.src = assets.url(`lucha/${ANIM[id].de || id}-${h}.webp`); return i; })); } }
+const trae = f => { const i = new Image(); i.src = assets.url(f); return i; };
+function adelanta(r) {
+  if (r.step !== 'modo') { if (!vienen.has('carteles')) { vienen.set('carteles', 1); setTimeout(() => vienen.set('carteles', ['noche', 'cartel-bronca', 'cartel-lucha', 'cartel-etapas'].map(k => trae(`sala/${k}.webp`))), 1200); } return; }
+  if (input.control === 'tactil') setTimeout(() => { for (const m of r.members) { const id = CHARACTERS[m.ch].id; if (ANIM[id] && !vienen.has(id)) vienen.set(id, [...Array(ANIM[id].hojas)].map((_, h) => trae(`lucha/${ANIM[id].de || id}-${h}.webp`))); } }, 1500); // un respiro para que la pantalla de modos salga entera antes
+}
 function wire(n) {
   net = window.__red = n;
-  n.on('room', r => { const was = room?.state, jefe = room?.host; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); if (r.step === 'modo') adelanta(r); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
+  n.on('room', r => { const was = room?.state, jefe = room?.host; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); adelanta(r); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
   n.on('level', l => {
     if (l.pid) pid = l.pid; // al entrar con la partida empezada llega antes que la respuesta de la sala
     result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); cuadro?.quita(); cuadro = MODES[l.mode].torneo ? new Cuadro(ui) : null; if (!cuadro) ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();

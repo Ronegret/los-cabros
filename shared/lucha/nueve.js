@@ -153,7 +153,7 @@ export function nueve(G, cuerpo) {
     },
     // Baile y movilidad: atrae, hace bailar y bebe andando. Un golpe fuerte le tira la cerveza
     sammy: {
-      vida: 1010, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.6, peso: 0.94, ancho: 22, alto: 92, torpe: 'derrama',
+      vida: 1040, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.6, peso: 0.94, ancho: 22, alto: 92, torpe: 'derrama',
       trago: { nombre: 'Cerveza en marcha', ki: 25, rojo: 1, rap: 300 },
       golpes: {
         ...cuerpo({ d: 104 }), ...manos({ d: 104 }, {
