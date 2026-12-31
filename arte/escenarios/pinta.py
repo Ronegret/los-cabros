@@ -67,7 +67,7 @@ LAM=[] # (nombre, altura) de atrás adelante
 def saca(k,I,y=0,q=84):guarda(I,D+k+'.webp',q)
 if n in CERCA:
     k,y0=CERCA[n];P=plano('cerca');V=volumen(P,r,LZ,SO,20,.6,.08);A=P[...,3];f=np.clip(gf(A,1.2)-gf(np.roll(A,(6,5),(0,1)),2.2),0,1)*A;V[...,:3]=np.clip(V[...,:3]+hexa(LZ)*f[...,None]*.4,0,1);V=resplandor(V,.66,T['bri'])
-    saca(k,V[y0:1400]);LAM=[(q,y) for q,y in(('cielo',0),('monte',700),('lejos' if n=='santiago' else 'fondo',780)) if os.path.exists(D+q+'.webp')]+[(k,y0)]
+    saca(k,V[y0:1345]);LAM=[(q,y) for q,y in(('cielo',0),('monte',700),('lejos' if n=='santiago' else 'fondo',780)) if os.path.exists(D+q+'.webp')]+[(k,y0)]
 elif 'cielo' in T:
     c=T['cielo'];hy=HOR//2;C=cielo(r,hy+12,c['G'],c['luz'],c['som'],hy+14,c.get('sol'),c['den']);y,x=np.mgrid[0:hy+12,0:W].astype(float)
     if T.get('estrellas'):
@@ -78,7 +78,7 @@ elif 'cielo' in T:
         hx,hh=T['humo'];t=np.clip((hh-y)/330,0,1.2);cx=hx+t**1.5*210;an=14+t*105;b=fbm(r,1024,8,6,.6);nn=b[(y*1.5).astype(int)%1024,(x*1.2).astype(int)%1024];b2=b[(y*1.5+7).astype(int)%1024,(x*1.2+9).astype(int)%1024]
         a=paso(1-np.abs(x-cx)/an+nn*.8,.0,.7)*(y<hh)*paso(y,-60,60)*(1-t*.45);l=np.clip(.45+(nn-b2)*2.2-(x-cx)/an*.22,0,1)[...,None];H=mez(hexa('#3e3a58'),hexa('#d8b8a8'),l)+hexa('#ff7a2c')*(np.exp(-(hh-y)/46)*.55)[...,None];C=C*(1-a[...,None]*.9)+H*a[...,None]*.9
     saca('cielo',grano(C,r,.010));LAM.append(('cielo',0))
-    Q=lejano(plano('lejos'),*T['bruma']);Q=resplandor(Q,.66,T['bri']);y0=max(0,int(np.argmax(Q[...,3].max(1)>.02))*2-6);y1=(HOR+(4 if 'mar' in T else 282));saca('lejos',np.dstack([grano(Q[...,:3],r,.008),Q[...,3]])[y0//2:y1//2]);LAM.append(('lejos',y0))
+    Q=lejano(plano('lejos'),*T['bruma']);Q=resplandor(Q,.66,T['bri']);y0=max(0,int(np.argmax(Q[...,3].max(1)>.02))*2-6);y1=(HOR+(4 if 'mar' in T else 227));saca('lejos',np.dstack([grano(Q[...,:3],r,.008),Q[...,3]])[y0//2:y1//2]);LAM.append(('lejos',y0))
     P=plano('cerca');A=P[...,3].copy()
     if 'arena' in T:
         k=np.abs(P[...,:3]-hexa(T['arena'])).max(-1)<.03;y,x=np.mgrid[0:P.shape[0],0:P.shape[1]];z=np.maximum(y-1150,8);b=fbm(r,1024,8,8,.66);w=mc(b,[(90000/z)%1024,((x-1640)*60/z)%1024],order=1,mode='grid-wrap');w2=mc(b,[(y*3.1)%1024,(x*2.3)%1024],order=1,mode='grid-wrap')
@@ -89,11 +89,19 @@ elif 'cielo' in T:
     if 'mar' in T:
         M=mar(150,W,*T['mar']);M=cv2.resize(M.astype('f4'),(3280,300),interpolation=cv2.INTER_CUBIC);B=np.zeros_like(V);B[HOR:HOR+282,:,:3]=np.clip(M[:282],0,1);B[HOR:HOR+282,:,3]=1;w=cv2.GaussianBlur((np.abs(np.arange(1845)-HOR)<1).astype('f4')[:,None],(1,5),0)*.35;B[...,:3]=B[...,:3]*(1-w[...,None])+hexa(TINTA)*w[...,None]
         s=cv2.GaussianBlur(np.roll(A,(4,16),(0,1)).astype('f4'),(0,0),7)[...,None]*.25;B[...,:3]=B[...,:3]*(1-s)+hexa(SO)*s*.6;a=V[...,3:];O=a+B[...,3:]*(1-a);V=np.dstack([(V[...,:3]*a+B[...,:3]*B[...,3:]*(1-a))/np.maximum(O,1e-4),O])
-    V=resplandor(V,.68,T['bri']);y0=max(0,int(np.argmax(V[...,3].max(1)>.02))-4);saca('fondo',np.dstack([grano(V[...,:3],r,.007),V[...,3]])[y0:1400]);LAM.append(('fondo',y0))
+    V=resplandor(V,.68,T['bri']);y0=max(0,int(np.argmax(V[...,3].max(1)>.02))-4);saca('fondo',np.dstack([grano(V[...,:3],r,.007),V[...,3]])[y0:1345]);LAM.append(('fondo',y0))
 else:
-    V=resplandor(volumen(plano('fondo'),r,LZ,SO,20,.62,.08),.6,T['bri']);saca('fondo',np.dstack([grano(V[...,:3],r,.008),V[...,3]])[640:1400]);LAM.append(('fondo',640))
+    V=resplandor(volumen(plano('fondo'),r,LZ,SO,20,.62,.08),.6,T['bri']);saca('fondo',np.dstack([grano(V[...,:3],r,.008),V[...,3]])[0:1345]);LAM.append(("fondo",0))
+# lo de atrás se corta donde ya lo tapa lo de delante: menos que pintar en cada fotograma
+S=np.zeros(1845);alto={}
+for q,y in LAM[::-1]:
+    i=Image.open(D+q+'.webp').convert('RGBA');e=3280//i.width;a=np.asarray(i)[...,3];t=np.where((S[np.minimum(y+np.arange(i.height)*e,1844)]<1))[0];hh=min(i.height,int(t.max())+6) if len(t) else i.height
+    if hh<i.height-8:i.crop((0,0,i.width,hh)).save(D+q+'.webp',quality=86,method=6)
+    m=(a.min(1)>=252)
+    for v in np.where(m)[0]:S[y+v*e:y+v*e+e]=1
+    print(q,i.height,'->',hh)
 for k in('publico-1','publico-2'):saca(k,contraluz(volumen(plano(k),r,LZ,SO,16,.55,.04),LZ,.6,abajo=.28,sombra=SO),q=82)
-for k in('jamon-a','jamon-b','jamon-c'):saca(k,resplandor(volumen(plano(k),r,LZ,SO,16,.7,.05),.7,T['bri']*.5))
+for k in('jamon-a','jamon-b','jamon-c'):saca(k,resplandor(volumen(plano(k),r,LZ,SO,16,.7,.05,sil=62),.7,T['bri']*.5))
 try: # las piezas sueltas que se mueven (ciudad.js)
     I=np.asarray(Image.open(io.BytesIO(subprocess.check_output(['git','show',f'03d2332:client/assets/lucha/{n}/ciudad.webp'],cwd=AQ,stderr=subprocess.DEVNULL))).convert('RGBA')).astype(float)/255;saca('ciudad',resplandor(volumen(I,r,LZ,SO,12,.5,.04),.72,T['bri']*.4))
 except subprocess.CalledProcessError:pass

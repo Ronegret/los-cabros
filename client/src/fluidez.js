@@ -2,7 +2,7 @@
 // Si bajar no acelera nada (navegador ahorrando batería, pantalla a 30 Hz), vuelve a la nitidez completa y no insiste.
 const PASOS = [1.6, 1.3, 1], LENTO = 21.5; // ms por fotograma: por debajo de unos 46 por segundo
 export class Fluidez {
-  constructor(real) { this.alCambiar = null; this.pantalla(real); }
+  constructor(real) { this.alCambiar = this.alAligerar = null; this.leve = false; this.pantalla(real); }
   // Densidad de la pantalla. Cambia con el zoom del navegador o al mover la ventana a otro monitor, y entonces se empieza de cero
   pantalla(real) {
     const tope = Math.min(2, real); if (this.tope === tope) return; this.tope = tope;
@@ -16,9 +16,11 @@ export class Fluidez {
     if (ms > 400 || !(ms > 0)) return; // cargas y cambios de pestaña no cuentan
     if (this.espera > 0) { this.espera -= ms; return; }
     this.t += ms; this.n++; if (this.t < 1000) return;
-    const media = this.media = this.t / this.n; this.t = this.n = 0; if (this.fija) return;
+    const media = this.media = this.t / this.n; this.t = this.n = 0;
     if (media <= LENTO) { this.malos = 0; return; }
     if (++this.malos < (this.i ? 1 : 3)) return;
+    if (!this.leve && this.alAligerar?.()) { this.leve = true; this.espera = 500; this.malos = 0; return; } // antes que perder nitidez, menos capas de fondo
+    if (this.fija) return;
     if (!this.i) this.ini = media;
     if (this.i < this.pasos.length - 1) this.pon(this.i + 1);
     else { this.fija = true; if (media > this.ini * 0.9) this.pon(0); }

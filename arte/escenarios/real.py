@@ -90,11 +90,21 @@ def pincel(x,r=3): # pincelada (Kuwahara), la misma que usa la arena: arte/escen
     V=np.stack([v for _,v in L]);w=1/(1e-5+np.maximum(V,0))**2;w/=w.sum(0);return sum(m*q[...,None] for (m,_),q in zip(L,w))
 def lineas(P,tinta='#1c0d12'): # dónde están las líneas de tinta de un dibujo: del color de la tinta y finas
     o=((np.abs(P[...,:3]-hexa(tinta)).max(-1)<.055)&(P[...,3]>.5)).astype('u1');g=cv2.morphologyEx(o,cv2.MORPH_OPEN,np.ones((11,11),'u1'));return (o&(1-cv2.dilate(g,np.ones((3,3),'u1'))))>0
-def volumen(P,r,luz='#fff0d0',som='#2a1838',R=20,k=.55,gra=.07,tinta='#1c0d12',l=(-.55,-.68,.48)):
+def planos(A,L): # lo que es un tablero (paneles, azulejos, paredes, carteles): trozos entre líneas que llenan su rectángulo
+    n,I,E,_=cv2.connectedComponentsWithStats(((A>.5)&~L).astype('u1'),connectivity=4);O=np.zeros(A.shape,'f4')
+    for i in range(1,n):
+        x,y,w,h,a=E[i]
+        if w*h<1400 or min(w,h)<30:continue
+        m=(I[y:y+h,x:x+w]==i).astype('u1');k=max(cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)[0],key=cv2.contourArea);_,(p,q),_=cv2.minAreaRect(k)
+        if min(p,q)>34 and cv2.contourArea(k)>.86*p*q:O[y:y+h,x:x+w][m>0]=1
+    return O
+def volumen(P,r,luz='#fff0d0',som='#2a1838',R=20,k=.55,gra=.07,tinta='#1c0d12',sil=0,l=(-.55,-.68,.48)):
     # de color plano a bulto: cada trozo entre líneas de tinta se redondea y se ilumina desde arriba a la izquierda. La tinta se queda como estaba
     P=P.astype('f4');C,A=P[...,:3],P[...,3];L=lineas(P,tinta);D=cv2.distanceTransform(((A>.5)&~L).astype('u1'),cv2.DIST_L2,5);h=np.zeros_like(D)
     for q,w in((R,.6),(R*2.6,.4)):u=np.clip(D/q,0,1);h+=w*q*np.sqrt(np.clip(1-(1-u)**2,0,1))
-    h=cv2.GaussianBlur(h,(0,0),2.6);gy,gx=np.gradient(h);m=np.sqrt(gx*gx*1.4+gy*gy*1.4+1);s=(-gx*1.18*l[0]-gy*1.18*l[1]+l[2])/m-l[2]
+    F=planos(A,L);b=5*np.sqrt(np.clip(1-(1-np.clip(D/5,0,1))**2,0,1))*.8;h=cv2.GaussianBlur(h,(0,0),2.6);h=h*(1-F*.7)+cv2.GaussianBlur(b,(0,0),.9)*F # en lo plano, solo un canto fino de luz
+    if sil:B=cv2.distanceTransform((A>.5).astype('u1'),cv2.DIST_L2,5);u=np.clip(B/sil,0,1);h=h*.4+cv2.GaussianBlur(sil*np.sqrt(np.clip(1-(1-u)**2,0,1)),(0,0),3)*.9 # la redondez es la del objeto entero, no la de cada gajo
+    gy,gx=np.gradient(h);m=np.sqrt(gx*gx*1.4+gy*gy*1.4+1);s=(-gx*1.18*l[0]-gy*1.18*l[1]+l[2])/m-l[2]
     n=fbm(r,512,7,6,.62);y,x=np.mgrid[0:P.shape[0],0:P.shape[1]];t=n[y%512,(x+y//512*97)%512];t2=n[(y//3)%512,(x//4)%512]
     G=cv2.resize(cv2.dilate(cv2.resize(D,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),np.ones((23,23),'u1')),(D.shape[1],D.shape[0]));s=s*(1-.8*paso(cv2.GaussianBlur(G,(0,0),12),34,80))+t2*.16;a=np.clip(s,0,1)[...,None]*k;b=np.clip(-s,0,1)[...,None]*k*1.25;q=C*(1+(t*gra)[...,None]);q=q*(1-b)+hexa(som)*b*.5;q=q+(1-q)*(hexa(luz)*(.35*C+.65*C.max(-1,keepdims=True)))*a*1.15
     m=lambda I:I.max(-1)+.04;z=cv2.GaussianBlur(np.clip(m(q)/m(C),.35,1.9).astype('f4'),(0,0),1.3)[...,None];f=pincel(C,2);f=np.where(np.abs(f-C).max(-1,keepdims=True)>.05,C,f);q=np.clip(f*z,0,1)*.7+np.clip(q,0,1)*.3 # la luz va por encima, suave; el dibujo se queda nítido

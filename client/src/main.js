@@ -27,7 +27,7 @@ const resize = () => {
   const a = dpr(), g = game.scene.getScene('juego'), l = game.scene.getScene('lucha'); fluidez.pantalla(window.devicePixelRatio || 1); if (g?.zoomNow) g.zoomNow *= dpr() / a; if (l?.cam) l.cam.z *= dpr() / a;
   game.scale.setZoom(1 / dpr()); game.scale.resize(Math.round(innerWidth * dpr()), Math.round(innerHeight * dpr())); Object.assign(game.canvas.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
 };
-fluidez.alCambiar = k => { resize(); const g = game.scene.getScene('juego'); if (g?.zoomNow) g.zoomNow *= k; }; game.events.on('poststep', (_, ms) => { if ((game.scene.isActive('juego') || game.scene.isActive('lucha')) && !document.hidden) fluidez.mide(ms); }); window.__fluidez = fluidez;
+fluidez.alAligerar = () => game.scene.isActive('lucha') && !!game.scene.getScene('lucha').bar?.aligera(); fluidez.alCambiar = k => { resize(); const g = game.scene.getScene('juego'); if (g?.zoomNow) g.zoomNow *= k; }; game.events.on('poststep', (_, ms) => { if ((game.scene.isActive('juego') || game.scene.isActive('lucha')) && !document.hidden) fluidez.mide(ms); }); window.__fluidez = fluidez;
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passive: true });
 game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false); game.scene.add('lucha', LuchaScene, false);

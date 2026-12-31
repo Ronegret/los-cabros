@@ -273,7 +273,7 @@ export class LuchaScene extends Phaser.Scene {
     if (F) { F.t += dt; F.k = lerp(F.k, F.t < (F.dura || 1.1) ? 1 : 0, 1 - Math.exp(-dt * (F.t < (F.dura || 1.1) ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + (F.z ?? 0.25) * F.k; x = lerp(x, F.v.x, F.k * (F.z ? 0.95 : 0.3)); y = lerp(y, F.v.y - (F.z ? 74 : 55), F.k * (F.z ? 0.9 : 0.4)); }
     this.golpeZ *= Math.exp(-dt * 10); z *= 1 + this.golpeZ; this.libre = this.X.f && !calma ? lerp(this.libre || 0, 1, 1 - Math.exp(-dt * 8)) : lerp(this.libre || 0, 0, 1 - Math.exp(-dt * 22)); const M = ANCHO - 6 + 150 * this.libre; z = Math.max(z, W / (2 * M)); const vw = W / z, vh = H / z; // con el fondo del súper no se ve el decorado: la cámara puede centrar a los dos aunque estén contra la pared
     x = vw < M * 2 ? lim(x, vw / 2 - M, M - vw / 2) : 0; if (!alto) y = Math.min(y, 110 - vh / 2); this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla;
-    this.bar.primer.setVisible(!alto && !this.X.f); this.bar.paso(dt, x); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender(); if (this.X.f) this.X.paso(0, 0); /* el fondo del súper, con la cámara de ahora y no la del fotograma anterior */
+    this.bar.paso(dt, x); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender(); if (this.X.f) this.X.paso(0, 0); /* el fondo del súper, con la cámara de ahora y no la del fotograma anterior */
   }
 
   // ---------- Marcador ----------
