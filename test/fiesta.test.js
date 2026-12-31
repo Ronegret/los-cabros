@@ -60,3 +60,12 @@ test('el simpa: cruzar quita 10; si el camarero mira, paga quien se mueve y no a
   const s = nueva(4); s.fi.sg = 1e6; quieto(s.a[0], 38500); corre(s, 12, [BTN.R]); assert.equal(s.a[0].deu, DEBEN - 10); assert.equal(s.a[0].la, 1);
   s.fi.m = 1; s.fi.sg = 1; quieto(s.a[1], 0); quieto(s.a[2], 4500); s.a[1].f = 1; corre(s, 60, [0, 0, 0]); assert.deepEqual(s.a.map(f => f.deu), [DEBEN - 10, DEBEN, DEBEN]); corre(s, 12, [0, BTN.ATK, 0]); assert.deepEqual(s.a.map(f => f.deu), [DEBEN - 10, DEBEN + 15, DEBEN]); assert.ok(s.a[2].pc > 0 || s.a[2].e !== 'quieto');
 });
+test('¡Agua va!: moja a quien se queda en lo rojo y no al de al lado, y siempre hay sitio seco', () => {
+  const s = nueva(5); Object.assign(s.fi, { z: 0b000001, m: 1, q: 1, b: 1, ul: 1 }); quieto(s.a[0], -40000); quieto(s.a[1], -30000); quieto(s.a[2], 30000); corre(s, 15); assert.deepEqual(s.a.map(f => f.deu), [DEBEN + 10, DEBEN, DEBEN]);
+  for (let j = 1; j < 6; j++) { const t = crea(ids.slice(0, 3), 'azotea', j, null, [5, 0, 1]); while (t.fase !== 'lucha') paso(t, []); let n = 0; for (let k = 0; k < 2000; k++) { const ev = []; paso(t, [], ev); for (const e of ev) if (e.t === 'agua') { n++; assert.ok(e.n > 0 && e.n < 63); } } assert.ok(n > 12); }
+});
+test('la tragaperras: cada golpe suelta una cosa, no dos, y al reventar llueven jarras y cambia de sitio', () => {
+  const s = nueva(6); while (s.fi.q > 0 || s.fi.m <= 0) paso(s, []); const x = s.fi.z, n = s.fi.m; quieto(s.a[1], x > 0 ? -38000 : 38000); quieto(s.a[2], x > 0 ? -30000 : 30000); quieto(s.a[0], x * 100 - 5000); s.a[0].f = 1;
+  let ev = corre(s, 1, [BTN.ATK]); corre(s, 30, [0], ev); assert.equal(ev.filter(e => e.t === 'premio').length, 1); assert.equal(s.fi.m, n - 1);
+  s.fi.m = 1; quieto(s.a[0], x * 100 - 5000); s.a[0].f = 1; ev = corre(s, 1, [BTN.ATK]); corre(s, 30, [0], ev); assert.equal(ev.filter(e => e.t === 'gordo').length, 1); assert.notEqual(s.fi.z, x);
+});

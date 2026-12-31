@@ -15,8 +15,6 @@ const BAILE = {
   isa: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['zarpazoalto', 1], ['agachado', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
 }, PASO = 60 / 138;
 
-// Lo que avanza el cabro en una vuelta entera de sus dibujos (dos pasos), en puntos de mundo: 100 es su altura. Cada cabro trae el suyo con sus dibujos (z); esto es por si falta
-const ZANCADA = { anda: 98, corre: 150 };
 
 export class VistaBronca extends Vista {
   constructor(g, i, c, ropa = 0) {
@@ -25,7 +23,7 @@ export class VistaBronca extends Vista {
     this.pre = g.add.image(0, 0, this.im.texture.key, 'reposo0').setVisible(false); if (ropa) this.pre.setPipeline('ropa').setTint(ropa); this.mez = 0; this.vuelta = 0;
     this.K = this.A.clips.aire3.f[0]; this.manos = -this.K[7] * 100 / this.A.alto; // alto de las manos al colgarse
   }
-  foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; if (this.fot && this.pre) { this.pre.setTexture(this.im.texture.key, this.im.frame.name).setOrigin(this.im.originX, this.im.originY); this.mez = 1; } this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
+  foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; if (this.fot && this.pre && !(this.liso && C.f.length > 7 && this.fot.startsWith(c))) { this.pre.setTexture(this.im.texture.key, this.im.frame.name).setOrigin(this.im.originX, this.im.originY); this.mez = 1; } this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
   ve(on) { this.mez = 0; this.pre.setVisible(false); this.im.setVisible(on); this.som.setVisible(on); this.borde?.forEach(b => b.setVisible(on)); this.tag?.setVisible(on); }
 
   // suelo: alto del suelo que tiene debajo, o null si debajo hay vacío
@@ -50,7 +48,7 @@ export class VistaBronca extends Vista {
     // El dibujo anterior se deshace debajo del nuevo: el paso de uno a otro no da saltos
     if (this.mez > 0) { this.mez -= dt / 0.085; const p = this.pre; if (this.mez <= 0) p.setVisible(false); else { p.setVisible(true).setPosition(this.im.x, this.im.y).setScale(this.im.scaleX, this.im.scaleY).setRotation(ang).setDepth(this.im.depth - 0.004).setAlpha(al * this.mez * 0.85); if (modo) p.setTintFill(c); else if (this.ropa) p.setTint(this.ropa); else p.clearTint(); } }
     if (suelo === null || f.e === 'cuelga' || f.e === 'trepa') this.som.setAlpha(0); else { const h = Math.min(1, Math.max(0, -this.y - suelo) / 260); this.som.setPosition(this.x, 1 - suelo).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6); }
-    if (this.tag) this.tag.setPosition(this.x, this.y - 112 - (f.lo ? 34 : 0));
+    if (this.tag) this.tag.setPosition(this.x, this.y - 112 - (f.lo ? this.carga || 0 : 0));
   }
   estado(s, f, r, d) {
     const D = this.A.clips;
@@ -60,7 +58,7 @@ export class VistaBronca extends Vista {
     const v = f.vx * f.f, sp = Math.abs(f.vx); this.frena = 0;
     if ((f.e === 'anda' || f.e === 'corre') && v < -110 || f.e === 'quieto' && sp > 130 && s.fase === 'lucha') { this.frena = Math.min(1, sp / 520); this.cambia = v < 0 ? 1 : 0; this.pon(D.frenazo ? 'frenazo' : 'atras', 0); this.ex = 'quieto'; return; }
     switch (f.e) {
-      case 'anda': case 'corre': if (f.e === 'corre' || sp > 400) { this.paso += d / (D.dash.z || ZANCADA.corre); this.pon('dash', this.paso); } else { this.paso += d / (D.anda.z || ZANCADA.anda); this.pon('anda', this.paso); } this.ex = 'quieto'; break;
+      case 'anda': case 'corre': if (f.e === 'corre' || sp > 400) { this.paso += d / (D.dash.z || 118); this.pon('dash', this.paso); } else { this.paso += d / (D.anda.z || 74); this.pon('anda', this.paso); } this.ex = 'quieto'; break;
       case 'cubre': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubre', 1); break;
       case 'guarda': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubregolpe', f.hs > 0 ? 0 : 0.4 + 0.6 * f.t / Math.max(1, f.st)); break;
       case 'golpe': { const g = LUCHADOR[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : f.m === 'tira' && D.tira ? 'tira' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r, f.g > 0 && !g.echa); break; }
