@@ -78,3 +78,11 @@ test('las notas y el taconazo de Migue atraviesan a la fila, y a compás pega m�
   const quita = (cm) => { const [s, e] = con('barra'), f = s.a[0]; f.c = 'migue'; f.x = e.x - 4500; f.f = 1; f.gr = 1; f.ho = e.ho; f.e = 'golpe'; f.m = 'g3'; f.t = 0; f.cm = cm; e.e = 'mareo'; e.st = 200; e.hp = 900; const L = []; for (let i = 0; i < 25; i++) paso(s, s.a.map(() => 0), L); return [900 - e.hp, L.filter(q => q.t === 'acompas').length]; };
   const [a, x] = quita(0), [b, y] = quita(1); assert.ok(a > 0 && b > a * 1.25, `${a} ${b}`); assert.equal(x, 0); assert.equal(y, 1);
 });
+
+test('Luis: la contra devuelve el golpe a los de los dos lados y el chupito invita a los compañeros', () => {
+  const [s, e] = con('barra'), f = s.a[0], o = { ...e, id: e.id + 50 }; s.en.push(o); f.c = 'luis'; f.gr = 1; f.y = 0; f.ho = e.ho; f.f = 1; f.x = e.x - 4000; o.x = f.x - 4000; f.inv = 0; f.e = 'golpe'; f.m = 'ea'; f.t = 4; const hp = f.hp, L = [];
+  s.pr.push({ id: 9999, p: 0, c: '', m: 0, k: 'multa', x: f.x + 300, y: 5000, vx: -300, vy: 0, t: 1, on: 1, q: 0, hs: 0, w: 0, ho: f.ho, vh: 0 }); for (const q of [e, o]) { q.e = 'mareo'; q.t = 0; q.st = 200; q.hp = 900; }
+  for (let i = 0; i < 30; i++) paso(s, s.a.map(() => 0), L); assert.ok(L.some(q => q.t === 'contra')); assert.equal(f.hp, hp); for (const q of [e, o]) assert.ok(q.hp < 850, `${q.hp}`);
+  const t = lista(3), g = t.a[0]; g.c = 'luis'; g.e = 'golpe'; g.m = 'e'; g.t = 0; t.a[2].x = g.x + 90000; const M = []; for (let i = 0; i < 20; i++) paso(t, [0, 0, 0], M); assert.deepEqual(M.filter(q => q.t === 'brindis').map(q => q.p), [1, 2]); for (const p of t.a.slice(0, 2)) assert.equal(p.c1 + p.c2 + p.c3, 1);
+  for (let i = 0; i < 560; i++) { for (const p of t.a) p.inv = 9; paso(t, [0, 0, 0], M); } assert.equal(g.c1 + g.c2 + g.c3, 0);
+});

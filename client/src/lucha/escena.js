@@ -228,7 +228,7 @@ export class LuchaScene extends Phaser.Scene {
       i.setPosition(x, y).setRotation(ang).setScale(esc * sx, esc / sx).setDepth(d).setVisible(vis);
       const alto = Math.max(0, -y - h / 2); o.som.setVisible(p.e !== 2).setPosition(x, 1).setScale(p.e === 0 && !o.toco ? 1.5 - Math.min(1, alto / 360) * 0.9 : 1 - Math.min(0.6, alto / 300)).setAlpha(p.e === 0 && !o.toco ? 0.75 : 0.4); if (p.e === 1) o.toco = 1;
       // flecha sobre el objeto cuando mi muñeco puede recogerlo
-      const yo = s.a[this.ses.lado], mio = p.e === 1 && yo && !yo.ob && s.fase === 'lucha' && !s.acto && !this.escena && Math.abs(yo.x - p.x) < 4200; if (mio) coger = 1; if (mio) this.letrero(`${tecla('golpe')}: COGER`, '#ffe23a').setVisible(true).setAlpha(1).setScale(0.8).setPosition(x, 20 + Math.sin(this.now * 8) * 2);
+      const yo = s.a[this.ses.lado], mio = p.e === 1 && yo && !yo.ob && s.fase === 'lucha' && !s.acto && (!this.cine || this.cine.ya) && !this.escena && Math.abs(yo.x - p.x) < 4200; if (mio) coger = 1; if (mio) this.letrero(`${tecla('golpe')}: COGER`, '#ffe23a').setVisible(true).setAlpha(1).setScale(0.8).setPosition(x, 20 + Math.sin(this.now * 8) * 2);
     }
     for (const [id, o] of this.cosas) if (!hay.has(id)) { o.i.destroy(); o.som.destroy(); this.cosas.delete(id); }
     if (!coger) this.letras.get(`${tecla('golpe')}: COGER#ffe23a`)?.setVisible(false);

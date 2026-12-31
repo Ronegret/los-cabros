@@ -132,7 +132,9 @@ export class EtapaScene extends Phaser.Scene {
       case 'toldo': sfx('bounce'); this.mundo.bota(x, y); X.onda(x, y, 60, 240, 0.3, ORO); v.sq = -0.2; break;
       case 'zanja': this.hoyo(x); this.rotulo(lim(x, this.cam.x - 200, this.cam.x + 200), -40, this.E.hoyo, '#ff8a6a'); sfx('down'); if (yo) { this.ui.hurt(); this.sacude(8); } break;
       case 'zanjaE': this.rotulo(x, -30, this.E.hoyo, '#8dff7a'); this.hoyo(x); sfx('down', 1.4); break;
-      case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', carreno: '¡CON EMBUDO!', tono: '¡QUÉ CALMA!', migue: '¡SIEMPRE A COMPÁS!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
+      case 'trago': X.destello(v.x, v.y - 80, 120, col); if (v.id !== 'luis') this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', carreno: '¡CON EMBUDO!', tono: '¡QUÉ CALMA!', migue: '¡SIEMPRE A COMPÁS!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
+      case 'contra': X.golpe(x, y, 1, 2, col); X.destello(x, y, 170, col); this.rotulo(v.x, v.y - 122, '¡QUÉ MODALES!', hex(col[1])); sfx('parry'); this.golpeZ = 0.05; if (yo) vibra(60, 0.5); break;
+      case 'brindis': { const L = [['¡MÁS FUERZA!', '#ff8a6a'], ['¡MÁS RÁPIDO!', '#8fdcff'], ['¡MÁS SALTO!', '#8dff7a']][e.k - 1]; X.destello(v.x, v.y - 70, 130, [[0xff5a3a, 0xffb0a0, 0xffffff], [0x3aa8ff, 0x8fdcff, 0xffffff], [0x3ad860, 0x8dff7a, 0xffffff]][e.k - 1]); if (yo) this.rotulo(v.x, v.y - 116, L[0], L[1]); if (yo || !e.n) sfx('drink', 1.15); break; }
       case 'acompas': X.onda(v.x, v.y - 2, 60, 220, 0.3, ORO); if (yo) { sfx('check', 1.3, 0.4); if (this.now - (this.ultimoC || -9) > 1.1) { this.ultimoC = this.now; this.rotulo(v.x, v.y - 116, '¡A COMPÁS!', '#ffcd46'); } } break;
       case 'tira': sfx('throw'); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
       case 'clava': X.humo(x, y - 4, 26, 0xe8d8cc); sfx('slam', 1.4, 0.45); break;
