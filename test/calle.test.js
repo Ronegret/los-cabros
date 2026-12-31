@@ -25,7 +25,7 @@ test('todo el recorrido es de números enteros y viaja entero por la red', () =>
 test('la máquina la termina con uno, tres y cinco, y nadie se separa más de lo que cabe en pantalla', () => {
   for (const n of [1, 3, 5]) { const s = lista(n), m = s.a.map((_, i) => mente(i + 4)), V = new Set(); let lejos = 0, i = 0; for (; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map(p => piensaCabro(s, p.pid, m[p.pid - 1], p.pid === 1)), L); L.forEach(e => V.add(e.t)); const xs = s.a.filter(p => p.e !== 'ko').map(p => p.x); if (xs.length && s.fase === 'juega') lejos = Math.max(lejos, Math.max(...xs) - Math.min(...xs)); } assert.equal(s.fase, 'fin', `con ${n}`); assert.ok(lejos < 82000, `con ${n}: ${lejos / 100} px`); for (const t of ['claxon', 'abuelo', 'jefeko']) assert.ok(V.has(t), t); }
 });
-test('es una etapa suelta: no abre ninguna otra', () => { assert.equal(siguiente('calle'), null); assert.equal(siguiente('barrio'), 'poligono'); assert.equal(siguiente('torre'), null); });
+test('cada calle ancha lleva a la siguiente, aparte de las seis de siempre', () => { assert.equal(siguiente('calle'), 'poligono2'); assert.equal(siguiente('torre2'), null); assert.equal(siguiente('barrio'), 'poligono'); assert.equal(siguiente('torre'), null); });
 
 test('las otras cinco etapas anchas: enteros, se terminan con uno y con cinco y nadie se queda atrás', () => {
   assert.equal(ANCHAS.length, 6);
@@ -77,4 +77,62 @@ test('las notas y el taconazo de Migue atraviesan a la fila, y a compás pega m�
     assert.equal(n, m === 'e' ? 3 : 1, m); for (const q of [e, o]) assert.ok(q.hp < 900 && q.hp > 600, `${m}: ${q.hp}`); assert.ok(!s.pr.some(p => p.p === f.pid)); }
   const quita = (cm) => { const [s, e] = con('barra'), f = s.a[0]; f.c = 'migue'; f.x = e.x - 4500; f.f = 1; f.gr = 1; f.ho = e.ho; f.e = 'golpe'; f.m = 'g3'; f.t = 0; f.cm = cm; e.e = 'mareo'; e.st = 200; e.hp = 900; const L = []; for (let i = 0; i < 25; i++) paso(s, s.a.map(() => 0), L); return [900 - e.hp, L.filter(q => q.t === 'acompas').length]; };
   const [a, x] = quita(0), [b, y] = quita(1); assert.ok(a > 0 && b > a * 1.25, `${a} ${b}`); assert.equal(x, 0); assert.equal(y, 1);
+});
+
+test('Luis: la contra devuelve el golpe a los de los dos lados y el chupito invita a los compañeros', () => {
+  const [s, e] = con('barra'), f = s.a[0], o = { ...e, id: e.id + 50 }; s.en.push(o); f.c = 'luis'; f.gr = 1; f.y = 0; f.ho = e.ho; f.f = 1; f.x = e.x - 4000; o.x = f.x - 4000; f.inv = 0; f.e = 'golpe'; f.m = 'ea'; f.t = 4; const hp = f.hp, L = [];
+  s.pr.push({ id: 9999, p: 0, c: '', m: 0, k: 'multa', x: f.x + 300, y: 5000, vx: -300, vy: 0, t: 1, on: 1, q: 0, hs: 0, w: 0, ho: f.ho, vh: 0 }); for (const q of [e, o]) { q.e = 'mareo'; q.t = 0; q.st = 200; q.hp = 900; }
+  for (let i = 0; i < 30; i++) paso(s, s.a.map(() => 0), L); assert.ok(L.some(q => q.t === 'contra')); assert.equal(f.hp, hp); for (const q of [e, o]) assert.ok(q.hp < 850, `${q.hp}`);
+  const t = lista(3), g = t.a[0]; g.c = 'luis'; g.e = 'golpe'; g.m = 'e'; g.t = 0; t.a[2].x = g.x + 90000; const M = []; for (let i = 0; i < 20; i++) paso(t, [0, 0, 0], M); assert.deepEqual(M.filter(q => q.t === 'brindis').map(q => q.p), [1, 2]); for (const p of t.a.slice(0, 2)) assert.equal(p.c1 + p.c2 + p.c3, 1);
+  for (let i = 0; i < 560; i++) { for (const p of t.a) p.inv = 9; paso(t, [0, 0, 0], M); } assert.equal(g.c1 + g.c2 + g.c3, 0);
+});
+
+// Un cabro delante de una fila de malos quietos; devuelve la lista de sucesos y los malos
+const fila = (c, m, sep = [9000, 15000], pre = {}, n = 220, b = 0) => { const [s, e] = con('barra'), f = s.a[0]; s.en = sep.map((d, i) => ({ ...e, id: 700 + i, x: e.x + d, e: 'mareo', t: 0, st: 400, hp: 900, mx: 900, ho: f.ho = e.ho })); Object.assign(f, { c, x: e.x, f: 1, y: 0, gr: 1, e: 'golpe', m, t: 0, cg: 0, inv: 400 }, pre); if (!f.gr) f.y = 6000; const L = []; let pr = 0;
+  for (let i = 0; i < n; i++) { paso(s, s.a.map(() => (i < 60 ? b : 0)), L); pr = Math.max(pr, s.pr.filter(p => p.p === f.pid).length); for (const q of [...s.en, ...s.pr, f]) for (const k of ['x', 'y', 'vx', 'vy', 'ho', 'vh', 'hp']) if (q[k] !== undefined) assert.ok(Number.isInteger(q[k]), `${c} ${m} ${k} ${q[k]}`); }
+  assert.deepEqual(empaca(desempaca(JSON.parse(JSON.stringify(empaca(s))))), JSON.parse(JSON.stringify(empaca(s)))); return { s, f, L, pr, hp: sep.map((_, i) => s.en.find(q => q.id === 700 + i)?.hp ?? 0), x0: e.x }; };
+const dio = (L, id) => L.filter(q => q.t === 'da' && q.q === id).length;
+test('El Vegano: la lechuga va y vuelve por la fila, la berenjena cargada llega más lejos y el batido cura a los de al lado', () => {
+  const a = fila('vegano', 'e'); assert.deepEqual([dio(a.L, 700), dio(a.L, 701)], [2, 2]); assert.equal(a.L.filter(q => q.t === 'recoge').length, 1); assert.equal(a.s.pr.length, 0);
+  const b = fila('vegano', 'ea', [12500]), c = fila('vegano', 'ea', [12500], {}, 220, BTN.SPEC); assert.equal(dio(b.L, 700), 0); assert.ok(dio(c.L, 700) > 0, 'cargada no llega');
+  const t = lista(3); t.a[0].c = 'vegano'; t.a[2].x = t.a[0].x + 90000; for (const p of t.a) p.hp = 300; Object.assign(t.a[0], { e: 'golpe', m: 'trago', t: 0 }); const L = []; for (let i = 0; i < 30; i++) paso(t, [0, 0, 0], L); assert.deepEqual(L.filter(q => q.t === 'sana').map(q => q.p), [1, 2]); assert.ok(t.a[0].hp > t.a[1].hp && t.a[1].hp > 300); assert.equal(t.a[2].hp, 300);
+});
+test('Sammy: el azúcar hace bailar a la fila y la vuelta y media junta a los de los dos lados', () => {
+  const a = fila('sammy', 'e'); assert.equal(a.L.filter(q => q.t === 'parado').length, 2); const b = fila('sammy', 'ea', [11000, -11000], {}, 40); for (const h of b.hp) assert.ok(h < 900, `${b.hp}`);
+});
+test('Jano: la pelota salta de uno a otro, el saque cargado pega más y con la clara vuelve', () => {
+  const a = fila('jano', 'e', [9000, 20000]); assert.ok(dio(a.L, 700) && dio(a.L, 701), 'no salta'); assert.ok(dio(a.L, 700) + dio(a.L, 701) <= 4); assert.equal(a.s.pr.length, 0);
+  const b = fila('jano', 'ea'), c = fila('jano', 'ea', undefined, {}, 220, BTN.SPEC); assert.ok(b.hp.every(h => h < 900)); assert.ok(c.hp[0] < b.hp[0], `${c.hp} ${b.hp}`);
+  const d = fila('jano', 'eaV'); assert.ok(dio(d.L, 700) + dio(d.L, 701) >= 3); assert.ok(d.L.some(q => q.t === 'recoge')); assert.ok(fila('jano', 'eA', [5000], { gr: 0 }).hp[0] < 900);
+});
+test('Polonio: tres ventanas en abanico que dejan colgado y la salsa lanza hacia atrás', () => {
+  assert.equal(fila('polonio', 'e', [60000]).pr, 3); const a = fila('polonio', 'e'); assert.ok(a.L.some(q => q.t === 'parado' && q.k === 4)); const b = fila('polonio', 'ea', [4000], {}, 12); assert.ok(b.hp[0] < 900); assert.ok(b.s.en[0].x < b.f.x && b.s.en[0].vx < 0, 'no lo lanza atrás');
+  const c = fila('polonio', 'eaL', [12000], { lar: 1 }, 40); assert.ok(c.hp[0] < 900); assert.equal(c.f.lar, 0);
+});
+test('Peter: la pasta deja un charco donde resbalan, la anestesia duerme y lleva dos copas', () => {
+  const a = fila('peter', 'e', [60000]), L = []; assert.ok(a.L.some(q => q.t === 'charco')); assert.equal(a.pr, 1);
+  const { s, f } = fila('peter', 'e', [60000], {}, 60), p = s.pr.find(q => q.k === 'pasta'), e = s.en[0]; assert.ok(p?.q); Object.assign(e, { x: p.x, ho: p.ho, y: p.y, gr: 1, e: 'anda', t: 0, hp: 900 }); for (let i = 0; i < 20; i++) paso(s, s.a.map(() => 0), L); assert.equal(L.filter(q => q.t === 'resbalon').length, 1); assert.ok(e.hp < 900 || s.en[0].hp < 900);
+  const b = fila('peter', 'ea', [7000]); assert.ok(b.L.some(q => q.t === 'parado' && q.k === 3)); assert.ok(f.tn >= 1);
+});
+
+// ---------- El momento propio y las chapas doradas de cada etapa a lo ancho ----------
+const enMomento = (id, n = 3) => { const s = crea(id, 11, 'normal'); for (let i = 0; i < n; i++) entra(s, i + 1, ['rodrigo', 'charles', 'isa'][i]); s.zh = 1; s.a.forEach((p, i) => { p.x = (2700 - i * 30) * 100; p.ho = 3000 + i * 2200; }); return s; };
+test('cada etapa a lo ancho tiene su momento, distinto, y tres chapas doradas', () => {
+  assert.equal(new Set(ANCHAS.map(E => E.zonas.find(z => z.reto)?.reto.k)).size, ANCHAS.length);
+  for (const E of ANCHAS) { assert.deepEqual(E.oros.map(q => q.k), ['aire', 'barril', 'reto'], E.id); const b = E.oros[1]; assert.ok(E.enemigos.some(e => e.k === 'barril' && e.x === b.x && e.y === b.y), `${E.id}: la dorada está dentro de un barril que existe`); }
+});
+test('la máquina sola y en grupo cumple los seis momentos', () => {
+  for (const E of ANCHAS) for (const n of [1, 3]) { const s = enMomento(E.id, n), m = s.a.map((_, i) => mente(i + 3)); let ok = 0; for (let t = 0; t < 9000 && !ok; t++) { const L = []; paso(s, s.a.map((p, i) => piensaCabro(s, p.pid, m[i], !i)), L); ok = L.some(e => e.t === 'cumplido'); } assert.ok(ok, `${E.id} con ${n}`); }
+});
+test('las doradas: en lo alto con un salto doble, al romper el barril y sin caídas', () => {
+  for (const E of ANCHAS) {
+    const s = crea(E.id, 5, 'normal'); entra(s, 1, 'charles'); s.fase = 'juega'; s.zh = 7; const p = s.a[0], [aire, barril] = E.oros;
+    Object.assign(p, { x: aire.x * 100, ho: aire.y * 100, inv: 9999 }); for (let i = 0; i < 20; i++) paso(s, [0], []); assert.equal(s.oro & 1, 0, `${E.id}: desde el suelo no`);
+    for (let i = 0; i < 90; i++) { Object.assign(p, { x: aire.x * 100, ho: aire.y * 100, inv: 9999 }); s.en = []; s.pr = []; paso(s, [i < 14 || i > 17 && i < 30 ? 16 : 0], []); } assert.equal(s.oro & 1, 1, `${E.id}: saltando`);
+    Object.assign(p, { x: (barril.x - 200) * 100, ho: 9000, y: 0, inv: 9999 }); for (let i = 0; i < 5; i++) paso(s, [0], []); assert.equal(s.orv & 2, 0); s.en = s.en.filter(e => e.k !== 'barril'); paso(s, [0], []); assert.equal(s.orv & 2, 2, `${E.id}: el barril la suelta`);
+    Object.assign(p, { x: barril.x * 100, ho: barril.y * 100 }); paso(s, [0], []); assert.equal(s.oro & 2, 2); s.orv |= 4; p.ki = 0; Object.assign(p, { x: E.oros[2].x * 100, ho: E.oros[2].y * 100, y: 0 }); paso(s, [0], []); assert.equal(s.oro, 7); assert.ok(p.ki >= 9900, 'con las tres, el súper listo');
+  }
+});
+test('si cae alguien durante el momento, no sale la tercera dorada', () => {
+  const s = enMomento('paseo2', 2); for (let i = 0; i < 400 && s.zo < 0; i++) paso(s, [2, 2], []); for (let i = 0; i < 60; i++) paso(s, [0, 0], []); Object.assign(s.a[1], { hp: 0, e: 'ko', rev: 400 }); paso(s, [0, 0], []); assert.equal(s.mal, 1); s.rt = 4; paso(s, [0, 0], []); assert.equal(s.orv & 4, 0);
 });

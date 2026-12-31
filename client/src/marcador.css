@@ -167,8 +167,8 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 .prueba[hidden]{display:none}.prueba small{display:block;font-size:16px;font-weight:700}.prueba b{display:block;font-weight:400;font-size:clamp(30px,6.4vh,54px);line-height:1.15;color:#C8321C}.prueba p{margin:4px 0 0;font-size:clamp(16px,2.6vh,21px);line-height:1.35;font-weight:600;text-wrap:balance}
 .prueba.recuento{animation-delay:.75s}.prueba.recuento b{font-size:clamp(24px,4.6vh,38px)}.prueba ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;min-width:min(70vw,300px)}.prueba li{display:flex;justify-content:space-between;gap:28px;font-size:clamp(18px,3.2vh,26px);font-weight:700;padding:1px 10px;border-radius:6px}.prueba li i{font-style:normal}.prueba li.tuya{background:#FFD98A}.prueba li.peor i{color:#C8321C}
 @keyframes cae-prueba{from{transform:translate(-50%,-40px);opacity:0}}
-@media(max-height:460px){.prueba{top:62px;padding:6px 20px 9px}.prueba ol{gap:0}}
-@media(max-aspect-ratio:9/10){.prueba{top:max(27vh,270px);width:88vw}}
+@media(max-height:460px){.prueba{top:70px;padding:4px 20px 8px}.prueba ol{gap:0}}
+@media(max-aspect-ratio:9/10){.prueba{top:max(27vh,200px);width:92vw;padding:8px 14px 12px}.prueba b{font-size:min(9vw,5.4vh)}}
 @media(prefers-reduced-motion:reduce){.prueba{animation:none}}
 @media(max-aspect-ratio:9/10){[data-modo=bronca] .big{top:max(32vh,215px);font-size:clamp(44px,15vw,90px)}}
 /* Móvil tumbado: las barras de súper dejan sitio al botón de pausa */
@@ -183,6 +183,9 @@ body:has(.capa .p-menu) .prueba{visibility:hidden}
 .capa{z-index:20}
 /* Empate: sin nadie a quien enseñar, el rótulo va centrado */
 .final .gan:not(:has(img)){justify-content:center;gap:calc(var(--u)*2)}.final .gan:not(:has(img)) h1{margin-bottom:0}
+/* De pie y con teclado: los avisos van abajo, en una línea, lejos del número de golpes */
+.mk.duelo .mio b{white-space:nowrap}
+@media(max-aspect-ratio:9/10){.mk.duelo .mio,.mk.duelo.par .mio{position:fixed;top:auto;bottom:calc(14px + var(--sa-b,0px));left:12px;max-width:none}}
 /* Torneo: el cuadro entre peleas */
 .cuadro{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(6px,1.8vh,16px);overflow:auto;padding:calc(10px + var(--sa-t)) calc(14px + var(--sa-r)) calc(10px + var(--sa-b)) calc(14px + var(--sa-l));background:radial-gradient(circle at 50% 35%,#5a1a22,#1a0c12 75%);color:var(--papel);text-align:center;animation:cuadro-entra .22s both;pointer-events:auto}.cuadro.sale{animation:cuadro-entra .24s reverse both}@keyframes cuadro-entra{from{opacity:0}}
 .cuadro h2{margin:0;font-size:clamp(26px,7vh,62px);line-height:1.05;color:var(--ambar)}.cuadro .fr{margin:0;font-size:clamp(16px,3.2vh,24px);font-weight:700}.cuadro .ct{margin:0;font-size:clamp(18px,4vh,34px)}.cuadro .ct b{color:var(--ambar)}
@@ -235,3 +238,33 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 .eligearena.p2 .dos b{white-space:nowrap}
 @media(min-aspect-ratio:9/10){.eligearena.p2 .dos img{height:min(40vh,19vw,420px)}.eligearena.p2 .dos b{font-size:clamp(16px,2.35vw,40px)}}
 @media(max-aspect-ratio:9/10){.eligearena.p2 .dos img{height:min(19.5vh,40vw)}}
+/* De siete en adelante, en filas: dos con la pantalla tumbada y de tres en tres de pie */
+.eligearena.p2 .dos:has(button:nth-child(7)){flex-wrap:wrap;gap:clamp(8px,1.6vh,16px) clamp(10px,1.6vw,24px);max-width:1000px;margin-inline:auto}.eligearena.p2 .dos:has(button:nth-child(7)) span{display:none}.eligearena.p2 .dos:has(button:nth-child(7)) button{padding-bottom:4px}
+@media(min-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(7)) button{flex:0 0 clamp(96px,17vw,176px)}.eligearena.p2 .dos:has(button:nth-child(9)) button{flex-basis:clamp(84px,13.4vw,146px)}.eligearena.p2 .dos:has(button:nth-child(7)) img{height:21vh}.eligearena.p2 .dos:has(button:nth-child(7)) b{margin-top:2px;font-size:clamp(16px,min(2.1vw,4vh),30px)}}
+@media(max-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(7)) img{height:min(14.5vh,30vw)}.eligearena.p2 .dos:has(button:nth-child(7)) b{margin-top:2px;font-size:clamp(17px,5.2vw,24px)}}
+@media(min-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(7)):not(:has(button:nth-child(9))){max-width:calc(4*clamp(96px,17vw,176px) + 3*clamp(10px,1.6vw,24px) + 2px)}}
+/* Ventana estrecha con teclado: las teclas van bajo las dos filas de cuentas */
+@media(max-aspect-ratio:9/10){body[data-modo=bronca] .hud .chuleta,[data-modo=bronca] .hud .chuleta{top:max(25%,200px)}}
+[data-modo=bronca] .chuleta.tapa,.facil .pista.tapa{visibility:hidden}
+/* En vertical el aviso del trago va debajo de todas las barras: encima tapaba el nombre */
+@media(max-aspect-ratio:9/10){.mk.duelo .duelista .trg{position:fixed;top:calc(134px + var(--sa-t,0px))}.mk.duelo.par .duelista .trg{top:calc(164px + var(--sa-t,0px))}.mk.duelo .duelista.i .trg{left:12px}.mk.duelo .duelista.d .trg{right:12px}}
+/* Con los doce y el móvil de pie: cuatro filas y los ajustes, sin bajar */
+@media(max-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(10)){gap:10px 8px}.eligearena.p2 .dos:has(button:nth-child(10)) img{height:min(10vh,30vw)}.eligearena.p2 .dos:has(button:nth-child(10)) b{font-size:clamp(16px,4.6vw,22px)}}
+
+/* CABROTITI: franjas de cine, y el marcador, las teclas y los botones se apartan hasta que acaba */
+.hud::before,.hud::after{content:'';position:absolute;left:0;right:0;height:7.5vh;background:#0b0508;transform:scaleY(0);transform-origin:50% 0;transition:transform .22s cubic-bezier(.2,.8,.3,1);z-index:1}
+.hud::before{top:0}.hud::after{bottom:0;transform-origin:50% 100%}
+.cabrotiti .hud::before,.cabrotiti .hud::after{transform:none}
+.hud .mk,.hud .chuleta,.tactil{transition:opacity .18s}
+.cabrotiti .hud .feed,.cabrotiti .hud .mk,.cabrotiti .hud .chuleta,.cabrotiti .tactil{opacity:0!important;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.hud::before,.hud::after{transition:none}}
+
+/* Primera partida guiada de la arena: el paso, bajo el reloj; una fila de puntos dice cuánto queda */
+.escuela.guiada{top:calc(max(66px,min(1vw,1.78vh)*13) + var(--sa-t))}.escuela.guiada .va{background:var(--ambar)}
+@media(max-height:460px){.escuela.guiada{top:calc(min(1vw,1.78vh)*12 + var(--sa-t))}}
+@media(max-aspect-ratio:9/10){.escuela.guiada{top:calc(148px + var(--sa-t))}body:has(.guiada) .gira{visibility:hidden}}
+@media(min-height:461px) and (min-aspect-ratio:9/10){.escuela.guiada p{font-size:clamp(17px,2.6vh,22px)}}
+/* Final con el móvil tumbado: los cuatro botones en una sola fila */
+@media(max-height:460px) and (min-aspect-ratio:1/1){.final .bajo{flex-wrap:nowrap;gap:8px}.final .btn{flex:0 1 auto;min-width:0;min-height:44px;padding:6px clamp(8px,2vw,20px);font-size:clamp(14px,2.7vw,20px);white-space:nowrap}}
+@media(max-height:340px) and (min-aspect-ratio:1/1){.final .gan{--u:min(.9vw,1.6vh)}}
+@media(max-height:700px) and (max-aspect-ratio:9/10){.final .btn{min-height:44px;padding:6px 16px;font-size:18px}.final .bajo{gap:10px}.final.n5{--u:min(2.4vw,.97vh)}}

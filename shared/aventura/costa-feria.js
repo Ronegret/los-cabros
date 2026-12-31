@@ -1,4 +1,5 @@
 // Enemigos y jefes de la tercera y la cuarta etapa: el paseo marítimo y la feria. Mismas medidas y mismos estados que en enemigos.js.
+import { aliento } from './dificultad.js';
 import { calambre, LUZ } from './decorado.js';
 
 export const FICHAS = {
@@ -8,7 +9,7 @@ export const FICHAS = {
   pulpo: { nombre: 'Pulpo camarero', vida: 210, an: 24, al: 80, peso: 1.2, vel: 0.9, d: 0, avisa: 36, ataca: 40, recoge: 66, chapas: 3 },
   medusa: { nombre: 'Medusa con mala leche', vida: 95, an: 22, al: 46, peso: 0.8, vel: 1.25, vuela: 1, d: 75, avisa: 34, ataca: 84, recoge: 74, chapas: 2, chispa: 1, flojo: 1 },
   sandia: { nombre: 'Sandía rodante', vida: 540, an: 31, al: 78, peso: 1.7, vel: 1, d: 130, avisa: 46, ataca: 230, recoge: 60, dura: 190, chapas: 6, grande: 1 },
-  gordzilla: { nombre: 'GORDZILLA', sub: 'Vino a destruir la ciudad, se quedó por las tapas', vida: 4100, an: 34, al: 156, peso: 3, vel: 1.5, d: 130, dura: 480, jefe: 1, grande: 1, chapas: 0, pega: [['mordisco', 0, 14], ['pisoton', 40, 999]], ko: '¡LA CUENTA!' },
+  gordzilla: { nombre: 'GORDZILLA', sub: 'Vino a destruir la ciudad, se quedó por las tapas', vida: 4100, an: 34, al: 156, peso: 3, vel: 1.5, d: 130, dura: 480, jefe: 1, grande: 1, chapas: 0, pega: [['mordisco', 0, 14], ['pisoton', 56, 999]], ko: '¡LA CUENTA!' },
   // La feria
   peluche: { nombre: 'Peluche de tómbola', vida: 165, an: 22, al: 66, peso: 1.1, vel: 1.6, d: 75, avisa: 26, ataca: 40, recoge: 40, chapas: 2, flojo: 1, pega: [['ataca', 0, 10], ['ataca', 22, 34]] },
   churro: { nombre: 'Churro chulo', vida: 140, an: 15, al: 82, peso: 0.9, vel: 1.9, d: 0, avisa: 34, ataca: 18, recoge: 78, chapas: 3 },
@@ -36,13 +37,14 @@ export const grita = (e, M) => M.ev({ t: 'grita', e: e.id, k: e.k });
 export const cerco = (e, Z) => { if (Z) e.x = lim(e.x, Z.x0 * 100 + 4000, Z.x1 * 100 - 4000); };
 
 // ---------- Jefes: lo que comparten ----------
+export const prisa = s => Math.min(22, 7 * (s.a.length - 1)); // entre muchos se lo piensa menos
 export function jefe(s, e, p, D, M, N, refuerzo, elige) {
   const dx = p.x - e.x, ad = Math.abs(dx), d = sg(dx) || 1, rabia = e.hp < e.mx / 2, va = k => { M.pasa(e, k); e.n = 0; e.vx = 0; M.ev({ t: 'jefe', e: e.id, k }); };
   if (e.e === 'anda' && (!e.u && e.hp < e.mx * 0.66 || e.u === 1 && e.hp < e.mx * 0.33)) { e.u++; va(refuerzo); return true; }
   switch (e.e) {
     case 'entra': e.vx = 0; e.f = -1; e.inv = 2; if (e.t > 130) M.pasa(e, 'anda'); return true;
-    case 'anda': e.f = d; e.vx = ad > 14000 ? c2(D.vel) * d : ad < 6500 ? -c2(D.vel * 0.7) * d : 0; if (e.t > (rabia ? 32 : 58) - Math.min(22, 7 * (s.a.length - 1))) { const L = elige(ad, rabia); let k = L[M.azar(s, L.length)]; if (k === e.ul) k = L[(L.indexOf(k) + 1) % L.length]; e.ul = k; va(k); } return true;
-    case 'cansado': e.vx = 0; if (e.t >= e.st * N.respiro) { M.pasa(e, 'anda'); e.st = 0; e.gu = D.dura; } return true;
+    case 'anda': e.f = d; e.vx = ad > 14000 ? c2(D.vel) * d : ad < 6500 ? -c2(D.vel * 0.7) * d : 0; if (e.t > (rabia ? 32 : 58) - prisa(s)) { const L = elige(ad, rabia); let k = L[M.azar(s, L.length)]; if (k === e.ul) k = L[(L.indexOf(k) + 1) % L.length]; e.ul = k; va(k); } return true;
+    case 'cansado': e.vx = 0; if (e.t >= e.st * aliento(s)) { M.pasa(e, 'anda'); e.st = 0; e.gu = D.dura; } return true;
     default: return false;
   }
 }
@@ -130,7 +132,7 @@ export const NUEVOS = {
         const boca = e.x + e.f * 5200; for (const q of s.a) { const a = (q.x - e.x) * e.f; if (!M.vivo(q) || a < 0 || a > 42000 || !M.junto(q, e, 5000) || SUELO.includes(q.e) || q.e === 'rueda') continue; q.x -= e.f * Math.min(q.gr ? 255 : 300, Math.max(0, (q.x - boca) * e.f)); q.ho += lim(e.ho - q.ho, -60, 60); if (q.inv <= 0 && Math.abs(q.x - boca) < 2600 && q.y - e.y < 9000) { M.pasa(e, 'mordisco'); e.vx = 0; return; } } break;
       }
       case 'mordisco': e.vx = ent(e.vx * 0.8); if (e.t > 30) cansa(e, M, 50); break;
-      case 'pisoton': if (e.t < 40) { e.vx = 0; e.f = d; } else if (e.t === 40) { e.gr = 0; e.vy = 1280; e.vx = lim(ent(dx / 44), -680, 680); } else if (e.gr) { e.vx = 0; for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 4200, 1400, q * (rabia ? 600 : 490), 0); M.ev({ t: 'planta', x: e.x, y: e.y, g: 2 }); if (rabia && e.n < 1) { M.pasa(e, 'pisoton'); e.n = 1; e.t = 14; } else cansa(e, M, 90); } cerco(e, Z); break;
+      case 'pisoton': if (e.t < 40) { e.vx = 0; e.f = d; } else if (e.t === 40) { e.gr = 0; e.vy = 1280; e.vx = lim(ent(dx / 44), -680, 680); } else if (e.gr) { e.vx = 0; for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 4200, 1400, q * (rabia ? 600 : 490), 0); M.ev({ t: 'planta', x: e.x, y: e.y, g: 2 }); if (rabia && e.n < 1) { M.pasa(e, 'pisoton'); e.n = 1; e.t = 10; } else cansa(e, M, 90); } cerco(e, Z); break;
       case 'ronda': llama(s, e, M, e.u === 1 ? ['gamba', 'cangrejo'] : ['pulpo', 'gamba', 'gamba']); break;
       default: M.pasa(e, 'anda');
     }

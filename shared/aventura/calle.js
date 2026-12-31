@@ -1,5 +1,6 @@
 // La calle con profundidad, «yo contra el barrio»: se anda también hacia el fondo y hacia la pantalla. Aquí están sus malos, lo que cae de los balcones y cómo juega la máquina.
 // ho, en centésimas de px: 0 es la pared de las casas y HONDO el borde de abajo. Los golpes solo entran si se está más o menos en la misma línea.
+import { ayudaAncha } from './momentos.js';
 import { BTN } from '../config.js';
 import { baldosa, LUZ } from './decorado.js';
 
@@ -157,6 +158,13 @@ export function piensaCalle(s, f, m, solo, M) {
   const mal = apuro(s, f, m, M, b, huye, va, pulsa); if (mal !== null) return mal;
   const mancha = s.pr.find(p => (p.k === 'vomito' || p.k === 'charcolejia' || p.k === 'charco') && Math.abs(p.x - f.x) < 4600 && Math.abs(p.ho - f.ho) < 2200);
   const L = s.en.filter(e => e.hp > 0 && !BICHOS[e.k].quieto && Math.abs(e.x - f.x) < (e.z ? 90000 : 34000)).map(e => ({ e, n: Math.abs(e.x - f.x) + Math.abs(e.ho - f.ho) * 1.4 + (e.k === 'ladron' && e.e === 'huye' ? -9000 : 0) + otros.filter(q => Math.abs(q.x - e.x) < 7000).length * 3500 })).sort((p, q) => p.n - q.n), e = L[0]?.e;
+  // El momento de la etapa: quien tiene sitio en él va, y los demás lo cubren
+  const A = Z?.reto && s.ze < 0 && !(caido && !e) ? ayudaAncha(s, Z, f) : null; if (A && (A.ya || !e || L[0].n > 9000)) {
+    const dx = A.x - f.x, dh = A.ho - f.ho; if (A.empuja && Math.abs(dh) < 1500 && Math.abs(dx) < 3500) { va(0, dh); return b | BTN.R; }
+    if (A.pega && Math.abs(dx) < 5400 && Math.abs(dh) < 1500) { if (sg(dx) !== f.f) b |= dx > 0 ? BTN.R : BTN.L; else pulsa(BTN.ATK); return b; }
+    if (A.coge && Math.abs(dx) < 2600 && Math.abs(dh) < 1700) { pulsa(BTN.ATK); return b; }
+    if (Math.abs(dx) > 1600 || Math.abs(dh) > 900) { va(dx, dh); return b; } if (A.baila && (!e || L[0].n > 9000)) { if (s.n % 40 < 3) b |= BTN.BURLA; return b; } if (!e || L[0].n > 7000) return b;
+  }
   if (caido && (!e || L[0].n > 9000)) { va(caido.x - f.x, caido.ho - f.ho, 2000, 1500); return b; }
   if (e) {
     const dx = e.x - f.x, ad = Math.abs(dx), dh = e.ho - f.ho;

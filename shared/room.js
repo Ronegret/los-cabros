@@ -1,3 +1,4 @@
+import { cuantas } from './aventura/momentos.js';
 import { BTN, TICK, SNAP_EVERY, MAX_PLAYERS, CHARACTERS, WEAPONS, STARTERS, UNLOCKS } from './config.js';
 import { LEVELS, levelIndex } from './levels.js';
 import { newStats } from './sim.js';
@@ -17,7 +18,7 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').
 export const REPARTO = ['todos', 'azar', 'maquina', 'fiesta']; // arena: todos contra todos, equipos al azar o personas contra la máquina
 export class Room {
   constructor(code, send, store) {
-    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', reparto: 'todos', botLevel: 2, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false });
+    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', reparto: 'todos', botLevel: 1, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false });
     this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {}, etapas: {} };
   }
   // De los libres, primero los que ya se juegan en todos los modos y luego los de la aventura
@@ -113,7 +114,7 @@ export class Room {
   sync() {
     this.broadcast('room', {
       code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: MODES[this.mode].turnos ? CHARACTERS.map((_, i) => i) : this.chars(), libre: !!this.libre, doble: this.doble, reparto: this.reparto, eqs: this.eqs, botLevel: this.botLevel, dif: this.dif, wins: this.wins, step: this.step, votes: this.votes, wait: Math.ceil(this.wait / TICK * 1000), cargan: [...this.cargan], turno: this.fila().map(m => m.pid),
-      members: this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, ready: !!m.bot || m.pid === this.host || !!m.ready, mira: m.mira ?? null })),
+      members: this.members.map(m => ({ pid: m.pid, name: m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name, ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, ready: !!m.bot || m.pid === this.host || !!m.ready, mira: m.mira ?? null })),
     });
   }
 
@@ -274,7 +275,7 @@ export class Room {
   // Primero quien gana y al final quien paga: el último clasificado y, en empate, a quien más le han dado
   finishVersus() {
     const r = this.sim.result(), row = m => r.rows.find(q => q.pid === m.pid) || newStats();
-    const rows = this.members.map(m => ({ ...newStats(), ...row(m), pid: m.pid, name: m.name, ch: m.ch, bot: !!m.bot })).sort((a, b) => (b.pid === r.winner) - (a.pid === r.winner) || (a.pos ?? 9) - (b.pos ?? 9) || (b.wins ?? 0) - (a.wins ?? 0) || (b.rounds ?? 0) - (a.rounds ?? 0) || a.paga - b.paga);
+    const rows = this.members.map(m => ({ ...newStats(), ...row(m), pid: m.pid, name: m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name, ch: m.ch, bot: !!m.bot })).sort((a, b) => (b.pid === r.winner) - (a.pid === r.winner) || (a.pos ?? 9) - (b.pos ?? 9) || (b.wins ?? 0) - (a.wins ?? 0) || (b.rounds ?? 0) - (a.rounds ?? 0) || a.paga - b.paga);
     if (r.winner) this.wins[r.winner] = (this.wins[r.winner] || 0) + 1;
     let sigue; if (MODES[this.mode].turnos && this.juega !== 'torneo') { const dos = this.sim.orden, pierden = dos.filter(p => p !== r.winner); this.turno = [...(r.winner && dos.includes(r.winner) ? [r.winner] : []), ...this.turno.filter(p => !dos.includes(p)), ...pierden]; if (this.size > 2) sigue = this.pareja().map(m => (m.bot ? CHARACTERS[m.ch].name : m.name)); } // quien gana se queda
     this.state = 'result'; this.result = { mode: this.juega, level: this.levelId, time: Math.round(this.sim.time), winner: r.winner, paga: rows.length > 1 ? (rows.filter(q => q.pos).at(-1) || rows.at(-1)).pid : null, rows, awards: awards(rows, true), next: null, sigue };
@@ -283,16 +284,16 @@ export class Room {
 
   // Fin de una etapa de la aventura nueva
   finishEtapa() {
-    const L = this.sim.filas(), time = Math.round(this.sim.time), rows = this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, bot: !!m.bot, ...newStats(), ...L.find(q => q.pid === m.pid) }));
+    const L = this.sim.filas(), time = Math.round(this.sim.time), rows = this.members.map(m => ({ pid: m.pid, name: m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name, ch: m.ch, bot: !!m.bot, ...newStats(), ...L.find(q => q.pid === m.pid) }));
     for (const r of rows) if (!r.bot) for (const k in this.progress.totals) this.progress.totals[k] += Math.round(r[k] || 0);
-    const g = apunta(this.progress, this.levelId, time, this.sim.s?.se === 2); this.dirty = true; this.state = 'result'; this.result = { mode: this.mode, ...g, level: this.levelId, time, rows, awards: awards(rows), next: siguiente(this.levelId) };
+    const g = apunta(this.progress, this.levelId, time, this.sim.s?.se === 2, this.sim.s?.oro ? cuantas(this.sim.s) : 0); this.dirty = true; this.state = 'result'; this.result = { mode: this.mode, ...g, level: this.levelId, time, rows, awards: awards(rows), next: siguiente(this.levelId) };
     this.sync(); this.broadcast('result', this.result);
   }
   finish() {
     if (MODES[this.mode].versus) { this.finishVersus(); return; } if (MODES[this.mode].etapas) { this.finishEtapa(); return; }
     const had = this.chars();
     const i = levelIndex(this.levelId), sim = this.sim, time = Math.round(sim.time);
-    const rows = this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, ...(sim.players.get(m.pid)?.stats || newStats()) }));
+    const rows = this.members.map(m => ({ pid: m.pid, name: m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name, ch: m.ch, ...(sim.players.get(m.pid)?.stats || newStats()) }));
     for (const r of rows) for (const k in this.progress.totals) this.progress.totals[k] += Math.round(r[k] || 0);
     const pr = this.progress, best = pr.clears[this.levelId];
     pr.weapons = [...sim.weapons]; pr.clears[this.levelId] = best ? Math.min(best, time) : time;

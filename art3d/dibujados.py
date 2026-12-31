@@ -10,7 +10,7 @@ Un clip se cambia solo si están todos sus dibujos; los demás siguen con los de
 import json, glob, os, sys, cv2, numpy as np
 from PIL import Image, ImageDraw
 import animaciones as A, lucha
-from llevando import cose
+from llevando import carga, cose, mas
 
 # De cada clip, qué posturas del 3D se dibujan. En los golpes van por tramos: preparar | dar | recoger
 CLAVES = {
@@ -114,6 +114,34 @@ def limpia(im):
     """Los intermedios dejan a veces restos medio transparentes junto a los pies: fuera lo que es más ancho que el borde suave de la línea"""
     a = np.array(im); A3 = a[..., 3]; m = ((A3 > 0) & (A3 < 190)).astype('u1'); k = np.ones((4, 4), 'u1'); a[(cv2.dilate(cv2.erode(m, k), np.ones((9, 9), 'u1')) & m) > 0] = 0; return Image.fromarray(a)
 
+def altura(a, suelo):
+    """Lo que levanta la figura desde el suelo, en píxeles"""
+    return suelo - int(np.nonzero((a[..., 3] > 128).sum(1) > 6)[0][0])
+
+def cabeceo(H, tope):
+    """Cuánto hay que estirar cada dibujo a lo alto para que la cabeza no bote más de `tope` píxeles en todo el ciclo. Nunca más de un 5 %"""
+    m = float(np.median(H)); q = min(1, tope / max(1, max(H) - min(H))); return [min(1.05, max(.95, (m + (h - m) * q) / h)) for h in H]
+
+def estira(im, q, suelo):
+    """A lo alto y sin mover los pies del suelo"""
+    if abs(q - 1) < .004: return im
+    a = np.array(im).astype('f4'); a[..., :3] *= a[..., 3:] / 255; o = cv2.warpAffine(a, np.float32([[1, 0, 0], [0, q, suelo * (1 - q)]]), (a.shape[1], a.shape[0]), flags=cv2.INTER_LINEAR)
+    o[..., :3] = o[..., :3] * 255 / np.maximum(o[..., 3:], 1); return Image.fromarray(o.clip(0, 255).astype('u1'))
+
+def reparte(P, z, cuanto=.4):
+    """Entre dibujo y dibujo hay huecos muy desiguales: con uno largo se ve al cabro deslizarse quieto, y uno de cero no sale nunca. Se acercan al reparto igual"""
+    n = len(P); h = [(P[(k + 1) % n] - P[k]) % z for k in range(n)]; h = [x * (1 - cuanto) + z / n * cuanto for x in h]; t = z / sum(h); return [P[0] + sum(h[:k]) * t for k in range(n)]
+
+def frena(dib, sale, clips, meta, ref):
+    """Frenar en seco al dejar de correr, para quien no tiene dibujo propio: la zancada con el talón delante, echada hacia atrás hasta que apoya también el otro pie"""
+    f = f'{dib}/corre/corre_00.png'
+    if glob.glob(f'{dib}/**/dash_frenazo.png', recursive=True) or not os.path.exists(f): return
+    im = Image.open(f).convert('RGBA'); a = np.array(im)[..., 3] > 128; ys, xs = np.nonzero(a); y = ys.max(); x = int(xs[ys > y - 20].min()); g = 8
+    for g in range(8, 21, 2):
+        o = im.rotate(g, Image.BICUBIC, center=(x, int(y))); m = np.array(o)[..., 3] > 128
+        if np.nonzero(m[:, :x - 60])[0].max() >= y - 4: break
+    b = np.nonzero(m)[0].max(); encaja(o, 0, 1258 - b).save(f'{sale}/frenazo_00.png'); meta['frenazo_00'] = ref; clips['frenazo'] = dict(n=1, p=None, d=.12, l=0); print('frenazo', g, 'grados')
+
 def pasos(dib, sale, clips, meta, ref):
     """Andar con cruce de piernas (paso/, ver pasos.py): sustituye a anda y añade retro (hacia atrás). Cada dibujo sale cuando toca según dónde está
     el pie que apoya (ph, de 0 a 1), no a intervalos iguales: así el pie no patina. z: lo que avanza un ciclo, 100 = la altura de un cabro"""
@@ -127,10 +155,13 @@ def pasos(dib, sale, clips, meta, ref):
             S.append((F(k), P[k])); g = f'{d}/{cl}_{k:02d}m{(k + 1) % n:02d}.png'
             if os.path.exists(g): S.append((g, (P[k] + (P[k + 1] if k < n - 1 else z)) / 2))
         for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
-        for j, (f, _) in enumerate(S): (limpia if 'm' in os.path.basename(f)[-7:-4] else lambda i: i)(encaja(Image.open(f))).save(f'{sale}/{c}_{j:02d}.png'); meta[f'{c}_{j:02d}'] = ref
+        Q = cabeceo([altura(np.array(Image.open(f).convert('RGBA')), 1258) for f, _ in S], 38) if c == 'anda' else [1] * len(S); E = lambda im, q: estira(im, q, 1258 * N / 1440); print(c, 'bote', round(min(Q), 3), round(max(Q), 3))
+        for j, (f, _) in enumerate(S): E((limpia if 'm' in os.path.basename(f)[-7:-4] else lambda i: i)(encaja(Image.open(f))), Q[j]).save(f'{sale}/{c}_{j:02d}.png'); meta[f'{c}_{j:02d}'] = ref
+        S = list(zip([f for f, _ in S], reparte([p for _, p in S], z)))
         fijo = json.load(open(f'{d}/medidas.json')).get(c) if os.path.exists(f'{d}/medidas.json') else None  # paso de lado, sin cruzar los pies: no hay pie que medir
-        if fijo: z = fijo['z'] * 7; S = [(f, z * i / len(S)) for i, (f, _) in enumerate(S)]
-        clips[c] = dict(n=len(S), p=None, d=.55, l=1, z=round(z / 7), ph=[round(p / z, 3) for _, p in S]); print(c, len(S), 'dibujos; avanza', clips[c]['z'], clips[c]['ph'])
+        if fijo and 'p' in fijo: z = fijo['z'] * 7; S = list(zip([f for f, _ in S], reparte([p * 7 for p in fijo['p']], z)))  # medido a mano siguiendo el pie que apoya, que aquí llega más atrás de lo que ve pisa()
+        elif fijo: z = fijo['z'] * 7; S = [(f, z * i / len(S)) for i, (f, _) in enumerate(S)]
+        clips[c] = dict(n=len(S), p=None, d=.55, l=1, z=round(z / 7), ph=[round(p / z % 1, 3) for _, p in S]); print(c, len(S), 'dibujos; avanza', clips[c]['z'], clips[c]['ph'])
 
 def carrera(dib, sale, clips, meta, ref, vuelo=1.7):
     """Correr con las dos piernas (corre/): 0 y 4 cae el pie de delante, 1 y 5 el peso encima, 2 y 6 empuja el de detrás, 3 y 7 en el aire. Sustituye a dash, con ph y z como pasos().
@@ -139,13 +170,15 @@ def carrera(dib, sale, clips, meta, ref, vuelo=1.7):
     if not all(map(os.path.exists, F)): return
     L = pisa(F[1], 'd', 0)[1]; P = []; o = 0
     for h in (0, 4):
-        x = [pisa(F[h], 'd', L)[0], pisa(F[h + 1], 'd', L)[0], pisa(F[h + 2], 'i', L)[0]]; a = x[0] - x[2]; b = min(max(x[0] - x[1], a * .25), a * .6); P += [o, o + b, o + a, o + a * (1 + vuelo) / 2]; o += a * vuelo
+        x = [pisa(F[h], 'd', L)[0], pisa(F[h + 1], 'd', L)[0], pisa(F[h + 2], 'i', L)[0]]; a = x[0] - x[2]; b = min(max(x[0] - x[1], a * .36), a * .6); P += [o, o + b, o + a, o + a * (1 + vuelo) / 2]; o += a * vuelo
     for f in glob.glob(f'{sale}/dash_??.png'): os.remove(f)
     I = [np.array(encaja(Image.open(f))) for f in F]; alto = lambda a: int(np.nonzero((a[..., 3] > 128).any(1))[0][0])
     for k in (3, 7):  # en el aire la cabeza no baja de golpe: a la altura de los dibujos de al lado
         q = alto(I[k]) - (alto(I[k - 1]) + alto(I[(k + 1) % 8])) // 2
         if q > 8: I[k] = np.roll(I[k], -q, 0); print('carrera', k, 'sube', q)
+    s = round(1258 * N / 1440); Q = cabeceo([altura(a, s) for a in I], 42 * N / 1440); print('carrera bote', round(min(Q), 3), round(max(Q), 3)); I = [np.array(estira(Image.fromarray(a), q, s)) for a, q in zip(I, Q)]
     for j, a in enumerate(I): Image.fromarray(a).save(f'{sale}/dash_{j:02d}.png'); meta[f'dash_{j:02d}'] = ref
+    if o < 840: o, P = 1190, [p / o * 1190 for p in P]  # con las piernas cortas no se encuentra bien el pie: la zancada, a ojo
     clips['dash'] = dict(n=8, p=None, d=.36, l=1, z=min(190, round(o / 7)), ph=[round(p / o, 3) for p in P]); print('carrera avanza', clips['dash']['z'], clips['dash']['ph'])
 
 if __name__ == '__main__':
@@ -180,4 +213,4 @@ if __name__ == '__main__':
         for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
         for j, (im, m) in enumerate(L): im.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = m
         clips[c] = dict(n=len(L), p=tuple(map(len, T)) if len(T) > 1 else None, **(dict(d=d, l=l) if d else {})); print(c, 'con extra:', len(L))
-    entre(dib, sale, clips, nuevo); pasos(dib, sale, clips, nuevo, nuevo['reposo_00']); carrera(dib, sale, clips, nuevo, nuevo['reposo_00']); cose(sale, id_, clips, nuevo); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
+    mas(dib, sale, clips, nuevo, nuevo['reposo_00'], encaja); entre(dib, sale, clips, nuevo); pasos(dib, sale, clips, nuevo, nuevo['reposo_00']); carrera(dib, sale, clips, nuevo, nuevo['reposo_00']); frena(dib, sale, clips, nuevo, nuevo['reposo_00']); carga(dib, sale, id_, clips, nuevo, encaja) or cose(sale, id_, clips, nuevo); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))

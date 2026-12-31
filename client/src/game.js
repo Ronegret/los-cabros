@@ -414,22 +414,7 @@ export class GameScene extends Phaser.Scene {
   }
 }
 
-// Fondo vivo del menú: la pandilla al completo esperando en la calle
+// Lo que hay detrás de los menús: nada. Los menús lo tapan entero, así que no se carga ni se pinta
 export class MenuScene extends Phaser.Scene {
   constructor() { super('menu'); }
-  preload() { preloadBg(this, 'menu'); preload(this, CHARACTERS.map(c => c.id), null, ['idle', 'win']); }
-  create() {
-    buildArt(this); this.backdrop = addBackdrop(this, 0, 'menu'); this.t = 0; this.pick = 0;
-    this.add.tileSprite(-3000, 672, 8000, 900, 'suelo0').setOrigin(0).setTileScale(0.5); this.add.tileSprite(-3000, 671, 8000, 26, 'borde0').setOrigin(0).setTileScale(0.5);
-    if (!has('backgrounds/menu.jpg')) { this.add.image(560, 674, 'm_bar').setOrigin(0.5, 1).setScale(0.62); this.add.image(600, 610, 'x_luz').setBlendMode(1).setTint(0xffb347).setScale(3).setAlpha(0.5); this.add.image(40, 675, 'm_sombrilla').setOrigin(0.5, 1).setScale(1 / S * 1.15); }
-    this.rigs = CHARACTERS.map((c, i) => { const back = i % 2, x = 40 + i * 46; const r = makeRig(this, c.id, back ? 0.9 : 1.02); r.x0 = x; r.box.setPosition(x, back ? 673 : 690).setDepth(back ? 5 : 7); this.add.image(x, back ? 674 : 691, 'x_sombra').setScale(0.75, 1).setDepth(4); return r; });
-    this.spot = this.add.image(0, 0, 'x_flecha').setScale(0.6).setTint(0xffc62e).setDepth(9).setVisible(false);
-    this.ready?.(); this.events.emit('listo');
-  }
-  update(_, ms) {
-    const dt = Math.min(0.05, ms / 1000), c = this.cameras.main; this.t += dt; const wide = this.scale.width > this.scale.height * 1.15, z = wide ? Math.min(this.scale.width * 0.5 / 560, this.scale.height / 480) : this.scale.width / 560; c.setZoom(z);
-    const cx = 287; c.centerOn(wide ? cx - this.scale.width * 0.235 / z : cx, 672 - (c.height / z) * (wide ? 0.32 : 0.41)); c.preRender(); this.backdrop();
-    this.rigs.forEach((r, i) => { const hop = (this.t * 0.55 + i * 0.37) % 3, sel = i === this.pick && this.chosen; r.pose({ vx: 0, vy: 0, ground: true, face: i > 7 ? -1 : 1, weapon: i % 3 === 0 || sel ? 1 : 0, dt, t: this.t + i, ...(hop < 0.5 || sel ? { arm2: -2.5 + Math.sin(this.t * 11) * 0.3 } : {}) }); });
-    this.spot.setVisible(!!this.chosen); if (this.chosen) this.spot.setPosition(this.rigs[this.pick].x0, 560 + Math.sin(this.t * 5) * 4);
-  }
 }

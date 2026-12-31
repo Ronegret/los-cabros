@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crea, paso, huella, pone } from '../shared/bronca/motor.js';
-import { DEBEN, REGLAS, PRUEBAS, orden } from '../shared/bronca/fiesta.js';
+import { DEBEN, REGLAS, PRUEBAS, mesas, orden } from '../shared/bronca/fiesta.js';
+import { tablasEn } from '../shared/bronca/datos.js';
 import { BroncaSim, Sesion } from '../shared/bronca/red.js';
 import { mente, piensa } from '../shared/bronca/cpu.js';
 import { BTN } from '../shared/config.js';
@@ -43,18 +44,22 @@ test('si alguien se va con la cuenta encima la fiesta sigue y termina', () => {
   for (; t < 60 * 260 && !S.done; t++) { if (!fuera && S.s?.fi?.de === 0) { S.removePlayer(1); fuera = true; } if (S.s) S.s.a.forEach((f, i) => { if (!f.ido) S.input(i + 1, [S.s.n + 1, piensa(S.s, i, m[i], 2)]); }); S.step(); }
   assert.ok(fuera && S.done); assert.notEqual(S.result().winner, 1); assert.ok(!orden(S.s).some(f => f.i === 0));
 });
-test('quien deja el juego parado unos segundos vuelve al momento, y mientras tanto su cabro se queda quieto', () => {
+test('quien deja el juego parado unos segundos vuelve al momento, y mientras tanto su cabro no sigue corriendo solo: se para y luego lo lleva la máquina', () => {
   const S = new BroncaSim('azotea', { semilla: 3 }); ids.slice(0, 3).forEach((c, i) => S.addPlayer(i + 1, 0, c)); const red = []; let t = 0; const viaje = f => red.push([t + 5, f]);
-  const C = [0, 1, 2].map(i => { const c = new Sesion({ manda: d => viaje(() => S.input(i + 1, d)), suceso: () => {}, retraso: 1 }); c.pid = i + 1; return c; }); let peor = 0;
+  const C = [0, 1, 2].map(i => { const c = new Sesion({ manda: d => viaje(() => S.input(i + 1, d)), suceso: () => {}, retraso: 1 }); c.pid = i + 1; return c; }); let peor = 0, solo = 0;
   for (; t < 1200; t++) { while (red.length && red[0][0] <= t) red.shift()[1](); S.step(); if (t % 2 === 0) { const p = S.paquete(); C.forEach(c => viaje(() => c.llega(structuredClone(p), c.pid))); }
-    const parado = t >= 300 && t < 700; if (t === 690) assert.equal(S.s.a[0].b, 0); for (const c of C) if (c.s && !(parado && c === C[0])) c.tic(c === C[0] && t < 700 ? BTN.R : 0); if (t > 760) peor = Math.max(peor, S.s.n - C[0].s.n); }
-  assert.ok(peor < 10, `va ${peor} tics por detrás`); assert.equal(C[0].fallos || 0, 0);
+    const parado = t >= 300 && t < 700; if (t === 365) assert.equal(S.s.a[0].b, 0); if (parado && t > 420) solo |= S.s.a[0].b; for (const c of C) if (c.s && !(parado && c === C[0])) c.tic(c === C[0] && t < 700 ? BTN.R : 0); if (t > 760) peor = Math.max(peor, S.s.n - C[0].s.n); }
+  assert.ok(solo & (BTN.L | BTN.R)); assert.ok(peor < 10, `va ${peor} tics por detrás`); assert.equal(C[0].fallos || 0, 0);
 });
 const nueva = k => { const s = crea(ids.slice(0, 3), 'azotea', 5, null, [k, 0, 1]); while (s.fase !== 'lucha') paso(s, []); return s; };
 test('salen tres pruebas distintas, y con otra semilla cambian', () => { const L = new Set(); for (let j = 1; j < 40; j++) { const { l } = crea(ids, 'azotea', j, null, 1).fi, q = [l & 7, l >> 3 & 7, l >> 6 & 7]; assert.equal(new Set(q).size, 3); q.forEach(v => L.add(v)); } assert.deepEqual([...L].sort(), PRUEBAS.map((_, i) => i)); });
 test('mesa reservada: solo baja la cuenta de quien está solo encima', () => {
   const s = nueva(3); corre(s, 2); const t = [[-330, -150, 112], [150, 330, 112], [-95, 95, 216]][s.fi.z], pon = (f, d) => Object.assign(f, { x: (t[0] + t[1]) * 50 + d, y: t[2] * 100, g: s.fi.z + 2, vx: 0, inv: 0 }); s.fi.q = 1e6; quieto(s.a[1], 40000); quieto(s.a[2], -40000);
   pon(s.a[0], -3000); corre(s, 130); assert.ok(s.a[0].deu <= DEBEN - 12); const ya = s.a[0].deu; pon(s.a[1], 5000); corre(s, 130); assert.deepEqual([s.a[0].deu, s.a[1].deu], [ya, DEBEN]);
+});
+test('con cinco: la cuenta salpica a quien está cerca y hay dos mesas a la vez', () => {
+  const s = fiesta(5); s.a.forEach((f, i) => quieto(f, [0, 7000, -9000, 30000, -30000][i])); Object.assign(s.fi, { de: 0, q: 1, cd: 9 }); corre(s, 2); assert.deepEqual(s.a.slice(1).map(f => f.deu), [DEBEN + 10, DEBEN + 10, DEBEN, DEBEN]);
+  const m = crea(ids, 'azotea', 5, null, [3, 0, 1]); while (m.fase !== 'lucha') paso(m, []); corre(m, 2); const L = mesas(m); assert.equal(new Set(L).size, 2); L.forEach((k, i) => { const t = tablasEn(m.esc, 0)[k]; Object.assign(m.a[i], { x: (t[0] + t[1]) / 2, y: t[2], g: k + 2, vx: 0, inv: 0 }); }); m.a.slice(2).forEach((f, i) => quieto(f, i * 3000)); m.fi.q = 1e6; corre(m, 95); assert.ok(m.a[0].deu < DEBEN - 6 && m.a[1].deu < DEBEN - 6);
 });
 test('el simpa: cruzar quita 10; si el camarero mira, paga quien se mueve y no a quien le pegan', () => {
   const s = nueva(4); s.fi.sg = 1e6; quieto(s.a[0], 38500); corre(s, 12, [BTN.R]); assert.equal(s.a[0].deu, DEBEN - 10); assert.equal(s.a[0].la, 1);

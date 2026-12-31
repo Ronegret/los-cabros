@@ -4,11 +4,12 @@ import { BTN } from '../config.js';
 import { LUCHADOR, ESCENARIOS, VIDAS, TIEMPO, FUERZA, EURO, COSAS, tablasEn, tiroDe } from './datos.js';
 import { campos, mando, empieza, cambia, veloz, brinco, cadaTic, cursa, echa, traga, ajusta, alcanza, toca, antes, despues, vive, suelo } from './propios.js';
 import { monta, juega, corta, atropella, toma, cobra, pasa, REGLAS } from './fiesta.js';
+import { sucede } from './sucesos.js';
 import { ACTOS, CABROTITI } from '../super.js';
 
 const GRAV = 56, BUF = 10, KI = 10000, GUARDIA = 100, FOTO = 42, FOTITO = 16, CAIDA = -1500, COLGADO = 9400;
 const RABIA = { da: 135, pesa: 120 }; // tantos por cien de lo que pega y pesa quien pelea en inferioridad: con esto, 2 contra 3 sale parejo (56 de 120 entre máquinas)
-export const REMATE = 330; // tics para hacer el CABROTITI
+export const REMATE = 330, remateDe = s => (s.a.length > 2 && !s.eqs ? 240 : REMATE); // tics para hacer el CABROTITI: con más gente mirando, menos
 const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a ? a : v > b ? b : v);
 const QUIETO = new Set(['quieto', 'anda', 'corre', 'cubre']), MUERTO = new Set(['ko', 'fuera']), DIRS = BTN.L | BTN.R;
 export const vivo = f => !MUERTO.has(f.e);
@@ -16,15 +17,15 @@ export const vivo = f => !MUERTO.has(f.e);
 export const amigo = (a, b) => a !== b && a.eq === b.eq, gana = (s, f) => s.gana >= 0 && f.eq === s.a[s.gana].eq;
 export const enActo = (s, f) => !!s.acto && (s.acto.p === f.i || s.acto.q === f.i);
 
-export const nuevo = (i, c, x, eq = i) => ({ i, c, eq, ido: 0, rab: 0, x: x * 100, y: 0, vx: 0, vy: 0, f: x > 0 ? -1 : 1, e: 'quieto', t: 0, m: null, g: 1, pc: 0, vi: VIDAS, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, re: 0, le: 0, li: 0, ba: 0, gi: 0, co: 0, ca: 0, cx: 0, inv: 0, ar: 0, rap: 0, fue: 0, sin: 0, di: 0, de: -1, dt: 0, by: -1, bt: 0, dtot: 0, pag: 0, kos: 0, cai: 0, beb: 0, max: 0, sal: 0, su: 0, de2: -1, lo: 0, deu: 0, cob: -99, la: 0, ...campos(), tn: LUCHADOR[c].tragos || 1 });
+export const nuevo = (i, c, x, eq = i) => ({ i, c, eq, ido: 0, rab: 0, x: x * 100, y: 0, vx: 0, vy: 0, f: x > 0 ? -1 : 1, e: 'quieto', t: 0, m: null, g: 1, pc: 0, vi: VIDAS, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, re: 0, le: 0, li: 0, ba: 0, gi: 0, co: 0, ca: 0, cx: 0, inv: 0, ar: 0, rap: 0, fue: 0, sin: 0, di: 0, de: -1, dt: 0, by: -1, bt: 0, dtot: 0, pag: 0, kos: 0, cai: 0, beb: 0, max: 0, sal: 0, su: 0, de2: -1, lo: 0, deu: 0, cob: -99, la: 0, ay: 0, ja: -99, jk: 0, ...campos(), tn: LUCHADOR[c].tragos || 1 });
 // eq: equipo de cada uno (0 o 1), o nada si es todos contra todos. El equipo con menos gente sale con una vida más, media barra y con rabia (RABIA)
 // fiesta: las tres pruebas de fiesta.js en vez de la pelea
 export function crea(ids, esc = 'azotea', sem = 1, eq = null, fiesta = 0) {
   if (fiesta) return monta({ ...crea(ids, 'azotea', sem), fi: 1 }, fiesta); if (eq && new Set(eq).size < 2) eq = null; const S = ESCENARIOS[esc].salen, n = [0, 0], tam = e => eq.filter(q => q === e).length, a = ids.map((c, i) => { if (!eq) return nuevo(i, c, S[i % S.length]); const e = eq[i]; return Object.assign(nuevo(i, c, (e ? 1 : -1) * (S[1] - 105 * n[e]++), e), tam(e) < tam(1 - e) ? { vi: VIDAS + 1, rab: 1, ki: KI / 2 } : {}); });
-  return { n: 0, eqs: eq ? 1 : 0, reo: -1, hecho: 0, esc, az: (sem | 0) || 1, fase: 'intro', ft: 0, reloj: TIEMPO, gana: -1, pausa: 0, lenta: 0, acto: null, a, pr: [], ob: [], sig: 540, pid: 1, mt: 0, gn: 0, ga: 0, bl: 1, fi: null };
+  return { n: 0, eqs: eq ? 1 : 0, reo: -1, hecho: 0, esc, az: (sem | 0) || 1, fase: 'intro', ft: 0, reloj: TIEMPO, gana: -1, pausa: 0, lenta: 0, acto: null, a, pr: [], ob: [], sig: 540, pid: 1, mt: 0, gn: 0, ga: 0, bl: 1, vv: null, fi: null };
 }
-export const copia = s => ({ ...s, acto: s.acto && { ...s.acto }, fi: s.fi && { ...s.fi }, a: s.a.map(f => ({ ...f })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })) });
-export function huella(s) { let h = 7; const m = v => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; m(s.reloj); m(s.az); m(s.pausa); m(s.gn); m(s.gana); m(s.reo); if (s.fi) { for (const k in s.fi) m(s.fi[k]); for (const f of s.a) m(f.deu); } for (const f of s.a) for (const k of ['x', 'y', 'vx', 'vy', 'pc', 'vi', 'ki', 't', 'hs', 'st', 'gu', 'inv', 'cg', 'rv', 'par']) m(f[k]); for (const p of s.pr) { m(p.x); m(p.y); } for (const o of s.ob) m(o.y); return h; }
+export const copia = s => ({ ...s, vv: s.vv && { ...s.vv }, acto: s.acto && { ...s.acto }, fi: s.fi && { ...s.fi }, a: s.a.map(f => ({ ...f })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })) });
+export function huella(s) { let h = 7; const m = v => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; m(s.reloj); m(s.az); m(s.pausa); m(s.gn); m(s.gana); m(s.reo); if (s.vv) for (const k in s.vv) m(s.vv[k]); if (s.fi) { for (const k in s.fi) m(s.fi[k]); for (const f of s.a) m(f.deu); } for (const f of s.a) for (const k of ['x', 'y', 'vx', 'vy', 'pc', 'vi', 'ki', 't', 'hs', 'st', 'gu', 'inv', 'cg', 'rv', 'par']) m(f[k]); for (const p of s.pr) { m(p.x); m(p.y); } for (const o of s.ob) m(o.y); return h; }
 
 const E = s => ESCENARIOS[s.esc], cab = f => LUCHADOR[f.c], gol = f => cab(f).golpes[f.m];
 export const azar = (s, n) => { s.az = (Math.imul(s.az, 1103515245) + 12345) & 0x7fffffff; return (s.az >> 8) % n; };
@@ -37,8 +38,9 @@ export const cubierto = f => (f.e === 'cubre' && f.t > 1) || f.e === 'guarda';
 // En cada tic empieza uno distinto: si dos se pegan a la vez, no gana siempre el mismo
 const ronda = s => { const n = s.n % s.a.length; return n ? [...s.a.slice(n), ...s.a.slice(0, n)] : s.a; };
 export function paso(s, B, ev = []) {
-  s.n++; const solo = s.fi && ['intro', 'lucha', 'corte'].includes(s.fase) ? ~(BTN.SPEC | BTN.BURLA) : -1; s.a.forEach((f, i) => lee(f, mando(f, (B[i] || 0) & solo))); // en la fiesta basta con moverse, saltar y pegar
+  s.n++; const solo = s.fi && ['intro', 'lucha', 'corte'].includes(s.fase) ? ~(BTN.SPEC | BTN.BURLA) : -1; s.a.forEach((f, i) => { const b = (B[i] || 0) & solo; lee(f, f.ay === 1 && s.fase === 'lucha' ? socorro(s, f, mando(f, b)) : mando(f, b)); }); // en la fiesta basta con moverse, saltar y pegar
   if (s.fase === 'fin') { s.ft++; return ev; }
+  jaleo(s, ev);
   if (s.acto) { const c = s.acto.c; acto(s, ev); if (c || s.a.length < 3) return ev; } // de tres en adelante el súper es cosa de dos: el resto sigue peleando
   if (s.pausa > 0) { s.pausa--; return ev; }
   if (s.lenta > 0) { s.lenta--; if (s.lenta % 3) return ev; }
@@ -55,16 +57,16 @@ export function paso(s, B, ev = []) {
     const q = s.a.filter(f => f.vi > 0), Q = [...new Set(q.map(f => f.eq))].map(e => { const L = q.filter(f => f.eq === e).sort(mejor); return { i: L[0].i, vi: L.reduce((n, f) => n + f.vi, 0), pc: L.reduce((n, f) => n + f.pc, 0) }; }); if (Q.length < 2) acaba(s, Q.length ? Q[0].i : -1, ev);
     else if (--s.reloj <= 0) { s.reloj = 0; ev.push({ t: 'tiempo' }); const [a, b] = Q.sort(mejor); acaba(s, a.vi === b.vi && a.pc === b.pc ? -1 : a.i, ev); }
   } else if (s.fase === 'remate') {
-    const r = s.a[s.reo]; if (r.e === 'vuela' || !vivo(r)) { s.fase = 'ko'; s.ft = 30; } else if (s.ft > REMATE) { s.fase = 'ko'; s.ft = 30; suelta(s, r); Object.assign(r, { e: 'vuela', t: 0, m: null, st: 30, y: r.y + 1, g: 0, vy: 900, vx: -900 * r.f, by: -1 }); ev.push({ t: 'tarde', p: s.gana }); }
-  } else if (s.fase === 'ko' && !s.hecho && s.gana >= 0 && s.ft >= 100 && (s.a[s.gana].g || s.ft > 220)) alremate(s, ev);
+    const r = s.a[s.reo]; if (r.e === 'vuela' || !vivo(r)) { s.fase = 'ko'; s.ft = 30; } else if (s.ft > remateDe(s)) { s.fase = 'ko'; s.ft = 30; suelta(s, r); Object.assign(r, { e: 'vuela', t: 0, m: null, st: 30, y: r.y + 1, g: 0, vy: 900, vx: (s.a.length > 2 ? -380 : -900) * r.f, by: -1 }); ev.push({ t: 'tarde', p: s.gana }); }
+  } else if (s.fase === 'ko' && !s.hecho && s.gana >= 0 && s.ft >= (s.a.length > 2 ? 70 : 100) && (s.a[s.gana].g || s.ft > 220)) alremate(s, ev);
   else if (s.fase === 'ko' && s.ft === 50 && s.gana >= 0 && !s.a[s.gana].g) { // si ha ganado cayéndose, vuelve al tejado a bailar
     const f = s.a[s.gana]; entra(f, 'salto'); Object.assign(f, { x: lim(f.x, -30000, 30000), y: Math.max(f.y, 26000), vx: 0, vy: -500, sal: 0, hs: 0 });
-  } else if (s.fase === 'ko' && s.ft > 340) { s.fase = 'fin'; s.ft = 0; ev.push({ t: 'fin', p: s.gana }); }
+  } else if (s.fase === 'ko' && s.ft > (s.a.length > 2 ? 300 : 340)) { s.fase = 'fin'; s.ft = 0; ev.push({ t: 'fin', p: s.gana }); }
   return ev;
 }
 // Lo propio de cada escenario
 function sitio(s, ev) {
-  const { noria: N, barriles: B } = E(s); if (!N && !B || s.fase === 'intro') return; const c = s.mt++;
+  const { noria: N, barriles: B } = E(s); if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c);
   if (N) { // la noria gira y se lleva a quien esté encima
     const q = c % N.cada, A = T(s); if (q === N.cada - N.dura - 70) ev.push({ t: 'aviso', k: 'noria' }); s.ga = s.gn; s.gn = (s.gn + (q >= N.cada - N.dura ? N.corre : N.va)) % 6400; const Z = T(s);
     const lleva = o => { const a = A[o.g - 2], z = Z[o.g - 2]; o.x += z[0] - a[0]; o.y += z[2] - a[2]; }; for (const f of s.a) if (f.g > 1 && vivo(f)) lleva(f); for (const o of [...s.ob, ...s.pr]) if (o.q && o.g > 1) lleva(o);
@@ -76,10 +78,15 @@ const mejor = (x, y) => x.deu - y.deu || y.vi - x.vi || x.pc - y.pc;
 function alremate(s, ev) {
   s.hecho = 1; const f = s.a[s.gana], L = s.a.filter(r => !gana(s, r) && !r.ido), r = L.filter(q => q.vi > 0).sort((x, y) => mejor(y, x))[0] || L.sort((x, y) => y.sal - x.sal)[0]; if (!r || !f.g || !vivo(f)) return;
   s.fase = 'remate'; s.ft = 0; s.lenta = 0; s.pr = []; s.ob = []; s.reo = r.i; for (const q of s.a) { q.lo = 0; q.hs = 0; q.bA = q.bE = q.bK = q.bD = q.bJ = q.bB = 0; } if (f.e === 'golpe') entra(f, 'quieto'); if (f.g > 1) { f.y = 0; f.vy = 0; f.g = 1; entra(f, 'aterriza'); } // en el suelo: el rótulo no le tapa
-  entra(r, 'salto'); const d = f.x > 0 ? -1 : 1; Object.assign(r, { ...campos(), x: lim(f.x + d * 13000, -28000, 28000), y: 36000, vx: 0, vy: -900, g: 0, f: -d, sal: r.sal, st: 0, ba: 150, inv: 40, pc: Math.max(r.pc, 1400), ar: 0, rap: 0, fue: 0 }); f.f = d; mirones(s, f, r); ev.push({ t: 'remate', p: f.i, q: r.i });
+  entra(r, 'salto'); const d = f.x > 0 ? -1 : 1; Object.assign(r, { ...campos(), x: lim(f.x + d * 13000, -28000, 28000), y: 36000, vx: 0, vy: -900, g: 0, f: -d, sal: r.sal, st: 0, ba: 150, inv: 40, pc: Math.max(r.pc, 1400), ar: 0, rap: 0, fue: 0 }); f.f = d; for (const q of s.a) if (q !== f && q !== r && !q.ido && !vivo(q)) { entra(q, 'quieto'); Object.assign(q, { ...campos(), inv: 0, st: 0 }); } /* los que ya habían caído suben a mirar */ mirones(s, f, r); ev.push({ t: 'remate', p: f.i, q: r.i });
 }
 // Los demás se quedan detrás del que gana: nadie tapa el remate
-function mirones(s, f, r) { let j = 0; for (const q of s.a) if (q !== f && q !== r && vivo(q)) { Object.assign(q, { x: lim(f.x - f.f * (7500 + 4500 * j++), -40000, 40000), y: 0, g: 1, vx: 0, vy: 0, hs: 0, f: f.f }); entra(q, 'quieto'); } }
+function mirones(s, f, r) { let j = 0; for (const q of s.a) if (q !== f && q !== r && vivo(q)) { Object.assign(q, { x: lim(f.x - f.f * (7400 + 4600 * j++), -44000, 44000), y: 0, g: 1, vx: 0, vy: 0, hs: 0, f: f.f }); entra(q, 'quieto'); } }
+// Quien ha perdido no se queda de brazos cruzados: golpe o patada, abuchea y tira algo; salto o dash, pide otra; especial o burla, baila con el que gana
+function jaleo(s, ev) {
+  if (s.a.length < 3 || s.acto || !s.hecho || (s.fase !== 'remate' && s.fase !== 'ko')) return;
+  for (const f of s.a) { if (f.ido || gana(s, f) || !vivo(f) || (s.fase === 'remate' && f.i === s.reo) || s.n - f.ja < 34) continue; const k = f.bA === BUF || f.bK === BUF ? 1 : f.bJ === BUF || f.bD === BUF ? 2 : f.bE === BUF || f.bB === BUF ? 3 : 0; if (k) { f.ja = s.n; f.jk = k; ev.push({ t: 'jalea', p: f.i, q: s.gana, k }); } }
+}
 function cabrotiti(s, f, ev) {
   const r = s.a[s.reo]; s.gana = f.i; s.acto = { p: f.i, q: r.i, t: 0, n: 0, c: 1 }; f.f = r.x === f.x ? f.f : r.x > f.x ? 1 : -1; r.f = -f.f; const x = lim(r.x, -15000, 15000);
   Object.assign(r, { x, y: 0, g: 1, vx: 0, vy: 0, hs: 0, inv: 0 }); Object.assign(f, { x: x - f.f * 9000, y: 0, g: 1, vx: 0, vy: 0, hs: 0, sa: 0, da: 0, re: 0, li: 0, di: 0 }); mirones(s, f, r);
@@ -96,6 +103,11 @@ function lee(f, b) {
 // ---------- Decisiones ----------
 export function golpe(s, f, m, ev) { f.e = 'golpe'; f.m = m; f.t = 0; f.gi = 0; f.co = 0; f.ca = 0; f.ar = gol(f).arm ? 1 : 0; empieza(s, f); ev.push({ t: 'golpe', p: f.i, k: m }); return true; }
 const cerca = (s, f, d, q) => s.a.find(r => r !== f && r.eq !== f.eq && vivo(r) && r.inv <= 0 && r.g === f.g && f.g && (r.x - f.x) * f.f > -800 && Math.abs(r.x - f.x) < d && q(r));
+// Ayuda para quien juega contra la máquina (f.ay: 1, encendida; 2, se enciende al perder la primera vida): fuera del tejado y cayendo, vuelve solo con lo que le quede: salto, especial hacia arriba y esquiva
+function socorro(s, f, b) {
+  const l = Math.abs(f.x) - E(s).x * 100; if (f.g || l < 500 || f.vy > 100 || !['salto', 'golpe'].includes(f.e) || b & BTN.D) return b; const casa = f.x > 0 ? BTN.L : BTN.R, k = casa | (b & (l > 3000 ? BTN.U : BTN.U | BTN.ATK | BTN.PATADA)); /* lejos del borde primero se vuelve y luego se pega: quien solo aporrea no volvía nunca */ if (f.e === 'golpe') return casa;
+  if (f.y > (l > 9000 ? 9000 : 0) || f.pb & (BTN.JUMP | BTN.SPEC | BTN.DASH)) return k; if (!f.sa) return casa | BTN.JUMP; if (f.y < -5000 && !(f.re & 1)) return casa | BTN.U | BTN.SPEC; return l > 14000 && !f.da ? casa | BTN.DASH : k;
+}
 const PIE = new Set(['p1', 'p2', 'p3', 'abajo']), MANO = new Set(['g1', 'g2', 'g3', 'b1', 'agarre']);
 const sello = f => (f.b & BTN.D ? 'mano2' : dir(f) ? 'pies' : 'cab');
 // or: orden del golpe que se cancela (0 si está libre). En el aire los especiales de lado y arriba salen una vez por salto
@@ -213,8 +225,8 @@ function agarraBorde(s, f, d, ev) {
 
 function fisica(s, f, ev) {
   if (['cuelga', 'trepa', 'preso'].includes(f.e)) return; const S = E(s), L = S.x * 100, w = cab(f).ancho * 100, g = f.e === 'golpe' && gol(f);
-  if (f.g) { // en el suelo: quien pega o recibe un golpe flojo no se cae del borde; quien corre, sí
-    const [a, b] = borde(s, f.g); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) f.x = lim(f.x, a, b); else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
+  if (f.g) { // en el suelo: quien pega o recibe un golpe flojo no se cae del borde; quien corre, sí (menos con la ayuda de fácil)
+    const [a, b] = borde(s, f.g); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || f.ay === 1 && f.g === 1 && !(f.b & BTN.D) && ['anda', 'corre'].includes(f.e) || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) { f.x = lim(f.x, a, b); if (f.ay === 1 && ['anda', 'corre'].includes(f.e)) { f.vx = 0; entra(f, 'quieto'); } } else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
     if (f.vy > 0) f.g = 0; else if (f.g) { f.y = alto(s, f.g); return; } else return;
   } else f.x += f.vx;
   if (!(g && g.cae && f.t <= g.cae.en)) f.vy -= f.e === 'vuela' ? GRAV - 8 : GRAV;
@@ -303,7 +315,7 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
   const contra = r.e === 'golpe' && !r.co ? 1 : 0; r.cx++; f.max = Math.max(f.max, r.cx); const q = suma(s, f, r, Math.max(1, ent(d0 * (contra ? 115 : 100) * Math.max(45, 104 - r.cx * 8) / 10000)));
   const K = s.a.length > 2 ? 0.45 : 0.75; f.ki = Math.min(KI, f.ki + ent(Math.max(60, d0 * 8) * K)); r.ki = Math.min(KI, r.ki + ent(d0 * 5 * K)); r.m = null; r.t = 0; r.ar = 0; r.su = 0; r.f = -d;
   const [a, b] = FUERZA[Math.min(3, h.peso || 0)], v = (a + r.pc / 10 * b) * (carga + 200) / 300 * (contra ? 1.06 : 1) * (h.empu || 100) / (r.rab ? RABIA.pesa : 100) / cab(r).peso, U = h.agarre && f.b & BTN.U ? [0.12, 1] : h.u, [ux, uy] = U, vuela = !(h.ef?.para && r.g) && (v > 7.2 || h.vy || h.vyg || !r.g); // px por tic
-  const P = h.p + (v > 17 ? 5 : v > 12 ? 2 : 0); r.hs = P; if (!tiro) f.hs = P; r.st = Math.max(10, Math.round((9 + v * 1.75) * Math.max(0.5, 1.04 - r.cx * 0.05)));
+  const P = h.p + (v > 17 ? 5 : v > 12 ? 2 : 0); r.hs = P; if (!tiro) f.hs = P; r.st = Math.max(10, Math.round((9 + v * 1.55) * Math.max(0.5, 1.04 - r.cx * 0.05)));
   if (vuela) { r.e = 'vuela'; r.vx = Math.round(ux * v * 100) * d; r.vy = Math.round(uy * v * 100); if (r.g && r.vy < 300) r.vy = Math.max(300, ent(-r.vy * 0.75)); if (h.l && r.cx < 4) r.vy = Math.max(r.vy, 1050); r.g = 0; r.y += 1; if (!tiro && !f.g && r.vy > 0 && !gol(f)?.cae) f.vy = Math.max(f.vy, 180); }
   else { r.e = 'dano'; r.vx = ent(c2(Math.min(h.em, 4.6)) * d); }
   despues(s, f, r, h, d, ev); suelta(s, r); if (r.cx >= 9) { r.inv = 40; } // nadie pega para siempre
@@ -313,13 +325,15 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
 export function suma(s, f, r, d) { const q = Math.max(1, Math.round(d * EURO)); r.pc = Math.min(9990, r.pc + q); r.pag += q; f.dtot += q; r.de = f.i; r.by = f.i; r.bt = s.n; return q; }
 
 // ---------- Súper ----------
+// Con tres o más, el súper va un tercio más rápido: quien lo recibe vuelve antes a la pelea. La pantalla usa el mismo número
+export const ACTO_VIVO = 4 / 3;
 function acto(s, ev) {
-  const A = s.acto, f = s.a[A.p], r = s.a[A.q], T = ACTOS[f.c]; A.t++;
+  const A = s.acto, f = s.a[A.p], r = s.a[A.q], T = ACTOS[f.c]; A.t += !A.c && s.a.length > 2 && s.n % 3 === 0 ? 2 : 1;
   if (A.c) { if (A.t < CABROTITI[f.c] * 0.06) return; s.acto = null; entra(r, 'tirado'); entra(f, 'quieto'); s.fase = 'ko'; s.ft = 60; ev.push({ t: 'fincabro', p: f.i, q: r.i }); return; }
   while (A.n < T.length && A.t >= Math.round(T[A.n] * 0.06)) {
     const u = A.n === T.length - 1; suma(s, f, r, u ? 140 : ent(140 / (T.length - 1))); r.cx++; f.max = Math.max(f.max, r.cx); A.n++; if (!u) continue;
     s.acto = null; entra(f, 'aterriza'); f.st = 20; f.f = r.x === f.x ? f.f : r.x > f.x ? 1 : -1;
-    const lanza = (q, d, a, b) => { const v = (a + q.pc / 10 * b) / cab(q).peso; q.e = 'vuela'; q.t = 0; q.m = null; q.su = 0; q.g = 0; q.y += 1; q.vx = Math.round(v * 74) * d; q.vy = Math.round(v * 67); q.st = Math.round(10 + v * 1.7); q.hs = 8; q.f = -d; q.de = q.by = f.i; q.bt = s.n; };
+    const lanza = (q, d, a, b) => { const v = (a + q.pc / 10 * b) / cab(q).peso; q.e = 'vuela'; q.t = 0; q.m = null; q.su = 0; q.g = 0; q.y += 1; q.vx = Math.round(v * 74) * d; q.vy = Math.round(v * 67); q.st = Math.round(10 + v * 1.5); q.hs = 8; q.f = -d; q.de = q.by = f.i; q.bt = s.n; };
     for (const q of s.a) if (q !== f && q !== r && q.eq !== f.eq && vivo(q) && q.inv <= 0 && !['baja', 'tirado'].includes(q.e) && Math.abs(q.x - r.x) < 13000 && Math.abs(q.y - r.y) < 13000) { suma(s, f, q, 70); lanza(q, q.x >= r.x ? 1 : -1, ...FUERZA[2]); ev.push({ t: 'da', p: f.i, q: q.i, x: q.x, y: q.y + 5000, d: 80, g: 2, n: 1, f: q.x >= r.x ? 1 : -1, c: 0 }); }
     lanza(r, f.f, 11, 0.112); ev.push({ t: 'finacto', p: f.i, q: r.i }); return;
   }
@@ -328,7 +342,7 @@ function acto(s, ev) {
 // ---------- Fuera de la pantalla ----------
 function sale(s, f, ev) {
   const F = E(s).fuera; if (Math.abs(f.x) < F.x * 100 && f.y > F.abajo * 100 && !(f.y > F.arriba * 100 && f.e === 'vuela')) return; if (s.fase !== 'lucha') { if (f.i === s.reo) { if (vivo(f)) { ev.push({ t: 'adios', p: f.i, x: f.x, y: f.y }); entra(f, 'fuera'); f.vx = f.vy = 0; } return; } if (s.fase === 'remate') { entra(f, 'salto'); Object.assign(f, { x: 0, y: 30000, vx: 0, vy: 0, sal: 0 }); return; } if (f.y <= F.abajo * 100) { f.y = F.abajo * 100; f.vy = 0; } return; }
-  const by = f.by >= 0 && s.n - f.bt < 420 && f.by !== f.i ? f.by : -1; f.cai++; if (s.fi) cobra(s, f, 10, 'calle', ev); else f.vi--; if (by >= 0) { s.a[by].kos++; s.a[by].ki = Math.min(KI, s.a[by].ki + 1500); }
+  const by = f.by >= 0 && s.n - f.bt < 420 && f.by !== f.i ? f.by : -1; f.cai++; if (s.fi) cobra(s, f, 10, 'calle', ev); else { f.vi--; if (f.ay === 2) f.ay = 1; } if (by >= 0) { s.a[by].kos++; s.a[by].ki = Math.min(KI, s.a[by].ki + 1500); }
   ev.push({ t: 'ko', p: f.i, by, x: f.x, y: f.y, l: f.vi }); s.pr = s.pr.filter(p => p.p !== f.i); if (f.lo) { s.ob = s.ob.filter(o => o.id !== f.lo); f.lo = 0; } if (f.vi === 0) f.sal = s.n;
   const { x, y } = f; entra(f, f.vi > 0 ? 'ko' : 'fuera'); Object.assign(f, { x: lim(x, -F.x * 100, F.x * 100), y: lim(y, F.abajo * 100, F.arriba * 100), vx: 0, vy: 0, g: 0, hs: 0, st: 0, sin: 0, rap: 0, fue: 0, by: -1, ...campos() });
 }

@@ -122,7 +122,7 @@ function hoja(ui, r, me, host, local, toca) {
       if (r.mode === 'lucha') h += grupo4('Cómo se juega', [fila('data-doble="no"', '1 contra 1', !r.doble), fila('data-doble="si"', 'Por parejas', r.doble === true), fila('data-doble="torneo"', 'Torneo', r.doble === 'torneo')]);
       if (M.etapas) h += grupo4('Dificultad', Object.entries(NIVELES).map(([k, q]) => fila(`data-dureza="${k}"`, q.nombre, r.dif === k)));
       if (M.versus && hay) h += niveles(M.niveles || 3);
-      h += '<hr>'; if (r.mode === 'lucha' && local) h += fila('data-a="aprender"', 'Aprender a pelear'); if (M.etapas && r.dirty) h += fila('data-a="guardar"', 'Guardar partida'); if (local) h += fila('data-a="rivales"', 'Quién juega');
+      h += '<hr>'; if ((r.mode === 'lucha' || r.mode === 'bronca') && local) h += fila('data-a="aprender"', 'Aprender a pelear'); if (M.etapas && r.dirty) h += fila('data-a="guardar"', 'Guardar partida'); if (local) h += fila('data-a="rivales"', 'Quién juega');
     } else { if (!local) h += fila('data-a="compartir"', `Invitar a la sala ${r.code}`) + fila('data-a="say"', 'Decir una frase'); if (r.step === 'modo') h += fila('data-a="cabro"', 'Cambiar de cabro'); }
     h += son; if (r.step === 'grupo' || !local) h += fila('data-a="salir"', 'Salir de la sala');
   } else if (ui.hoja === 'libre') { t = 'Sitio libre'; h = fila('data-a="compartir"', 'Invitar a un amigo') + fila('data-a="bot"', 'Añadir máquina'); }

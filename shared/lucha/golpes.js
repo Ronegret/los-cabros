@@ -32,7 +32,7 @@ import { nueve } from './nueve.js';
 export const VIDA = 1000;
 export const CABROS = {
   rodrigo: {
-    vida: 1000, anda: 3.5, atras: 2.8, corre: 8.4, salto: 11.6, avance: 4.1, peso: 1, ancho: 23, alto: 92,
+    vida: 970, anda: 3.5, atras: 2.8, corre: 8.4, salto: 11.6, avance: 4.1, peso: 1, ancho: 23, alto: 92,
     trago: { nombre: 'Cerveza', ki: 35, rojo: 1, duro: 1 },
     golpes: {
       ...cuerpo({}),

@@ -9,7 +9,7 @@ else: lucha.instala(id_)
 if Q and not Q.get('solo'):  # clips dibujados (dibujados.py): traen sus propios fotogramas y tramos
     for c, q in Q.items(): A.CLIPS[c] = (q['n'], *(A.CLIPS[c][1:] if c in A.CLIPS else (q['d'], q['l'], None))); A.FASES.pop(c, None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
 meta = {}; [meta.update(json.load(open(f))) for f in glob.glob(f'{src}/meta*.json')]
-FILO = 5 if id_ in ('tono', 'charles', 'migue') else 0  # los que van de negro llevan un filo de luz por fuera de la línea: sin él se pierden en los escenarios oscuros
+FILO = 5 if id_ in ('tono', 'charles', 'migue', 'sammy') else 0  # los que van de negro llevan un filo de luz por fuera de la línea: sin él se pierden en los escenarios oscuros
 from brasa import punta; brasas = {}
 def filo(a):
     import cv2; r = FILO; b = np.pad(a, ((r, r), (r, r), (0, 0))); A3 = b[..., 3]; k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r - 1, 2 * r - 1))
@@ -45,6 +45,7 @@ for c, vuelo in (('anda', 1), ('dash', 1.25)):
     if c in clips: clips[c]['z'] = zancada(c, vuelo)
 for c, q in Q.get('clips', Q).items():  # andar medido dibujo a dibujo (pasos, en dibujados.py)
     if isinstance(q, dict) and 'ph' in q: clips[c].update(z=q['z'], ph=q['ph'])
+    if isinstance(q, dict) and 'cen' in q: clips[c].update({k: q[k] for k in ('cen', 'ad') if k in q})  # cargando: dónde va lo grande, y si el ciclo ya anda hacia delante
 d = f'{raiz}/client/assets/lucha'; os.makedirs(d, exist_ok=True); import cv2; [os.remove(f) for f in glob.glob(f'{d}/{id_}*.webp')]
 for n, out in enumerate(hojas):
     Image.fromarray(out).save(f'{d}/{id_}-hd-{n}.webp', quality=86, method=5); pre = out.astype('f4'); pre[..., :3] *= pre[..., 3:] / 255
