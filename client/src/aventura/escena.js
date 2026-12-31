@@ -37,7 +37,7 @@ export class EtapaScene extends Phaser.Scene {
   create() {
     cierra();
     for (const id in ANIM) if (this.textures.exists(`r_${id}`)) this.textures.get(`r_${id}`).lucha = 1;
-    sellos(this); this.mundo = new Mundo(this, this.E); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.pista = null; this.marca?.quita(); this.marca = new Marca(this.ui, this.pid, this.levelId);
+    sellos(this); this.mundo = new Mundo(this, this.E); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.X.ui.subeCombo = true; /* de pie, sobre el consejo y el aviso de girar */ this.pista = null; this.marca?.quita(); this.marca = new Marca(this.ui, this.pid, this.levelId);
     Object.assign(this, { v: new Map(), bs: new Map(), tiros: new Map(), obs: new Map(), cosas: new Map(), cam: { x: 200, y: -90, z: 0, a: null, b: null }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, hudT: 1, foco: null, lema: 0, zonaI: -1 });
     this.G = this.add.graphics().setDepth(27); this.S = this.add.graphics().setDepth(16.3); /* lo que se pinta en el suelo, bajo los pies */ input.pelea = true; input.weapon = 1; play([this.levelId, this.E.de, this.E.musica].filter(Boolean)); this.calienta(); this.cameras.main.setVisible(false).setBackgroundColor(MUNDOS[this.E.mundo].fondo);
     this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; this.marca?.quita(); this.marca = null; }); window.__etapa = this; this.cuenta = cuenta; this.lista = true;
