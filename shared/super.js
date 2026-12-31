@@ -8,7 +8,8 @@ export const ACTOS = {
   sammy: [330, 490, 650, 810, 970, 1130, 1290, 1450, 1720, 2250],
 };
 // CABROTITI: lo que dura en ms la escena del remate de cada cabro (client/src/lucha/cabrotiti.js)
-export const CABROTITI = Object.fromEntries(Object.keys(ACTOS).map(k => [k, 5200]));
+// Medido en el juego (window.__remMs) más unos 650 ms para ver cómo queda: si sobra, el final se hace largo; si falta, la escena se corta
+export const CABROTITI = { rodrigo: 5000, charles: 5100, tono: 4950, migue: 4250, vegano: 4750, carreno: 4850, luis: 4600, isa: 4800, sammy: 5350, jano: 5500, polonio: 4450, peter: 6250 };
 export const SUPER = {
   foto: 86, // tics de carga y retrato
   margen: 5, // tics que quedan para cubrirse al volver el tiempo

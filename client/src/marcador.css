@@ -248,3 +248,11 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 @media(max-aspect-ratio:9/10){.mk.duelo .duelista .trg{position:fixed;top:calc(134px + var(--sa-t,0px))}.mk.duelo.par .duelista .trg{top:calc(164px + var(--sa-t,0px))}.mk.duelo .duelista.i .trg{left:12px}.mk.duelo .duelista.d .trg{right:12px}}
 /* Con los doce y el móvil de pie: cuatro filas y los ajustes, sin bajar */
 @media(max-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(10)){gap:10px 8px}.eligearena.p2 .dos:has(button:nth-child(10)) img{height:min(10vh,30vw)}.eligearena.p2 .dos:has(button:nth-child(10)) b{font-size:clamp(16px,4.6vw,22px)}}
+
+/* CABROTITI: franjas de cine, y el marcador, las teclas y los botones se apartan hasta que acaba */
+.hud::before,.hud::after{content:'';position:absolute;left:0;right:0;height:7.5vh;background:#0b0508;transform:scaleY(0);transform-origin:50% 0;transition:transform .22s cubic-bezier(.2,.8,.3,1);z-index:1}
+.hud::before{top:0}.hud::after{bottom:0;transform-origin:50% 100%}
+.cabrotiti .hud::before,.cabrotiti .hud::after{transform:none}
+.hud .mk,.hud .chuleta,.tactil{transition:opacity .18s}
+.cabrotiti .hud .mk,.cabrotiti .hud .chuleta,.cabrotiti .tactil{opacity:0!important;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.hud::before,.hud::after{transition:none}}
