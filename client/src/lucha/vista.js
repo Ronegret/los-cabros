@@ -10,6 +10,7 @@ const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // El dibujo del ciclo más cercano a la fase q: no van a intervalos iguales, sino según dónde pisa el pie
 const cerca = (P, q) => { let m = 0, d = 9; for (let i = 0; i < P.length; i++) { const e = Math.abs(P[i] - q), r = Math.min(e, 1 - e); if (r < d) { d = r; m = i; } } return m; };
 const SUELTO = { anda: 1, golpe: 1, dano: 1, vuela: 1, tirado: 1, levanta: 1, mareo: 1, preso: 1, agarra: 1 }; // con algo en la mano, lo demás se hace con los brazos en alto
+const QUIETOS = new Set(['baile', 'derrama']); // clips que dan vueltas, pero en las escenas se piden por postura y ahí se quedan
 export class Vista {
   constructor(g, i, id) {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
@@ -47,7 +48,7 @@ export class Vista {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
     if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x + this.fijo; this.y = Math.min(0, lerp(this.a.y, this.b.y, k) + this.off.y); this.face = f.f; }
     this.sq *= Math.exp(-dt * 13); this.giro = 1; this.bote = 0; if (this.tb && f.e !== 'victoria') { this.tb = 0; this.ang = 0; } const o = this.orden;
-    if (o) { o.t += dt; const C = this.A.clips[o.c]; if (!C.l && o.t > o.d + 0.12) this.orden = null; else this.pon(o.c, C.l ? o.t / C.d : o.t / o.d); }
+    if (o) { o.t += dt; const C = this.A.clips[o.c]; if (!C.l && o.t > o.d + 0.12) this.orden = null; else this.pon(o.c, C.l && !(o.d > 900 && QUIETOS.has(o.c)) ? o.t / C.d : o.t / o.d); }
     if (!this.orden) { if (f.e === 'victoria' && f.vic >= meta(s)) baila(this, this.tb = (this.tb || 0) + dt); else this.estado(s, f, r, Math.abs(this.x - x0)); }
     // Temblor del que recibe mientras dura el parón
     const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) && !this.suelto ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0, K = this.k;
