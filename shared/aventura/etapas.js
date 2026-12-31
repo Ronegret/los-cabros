@@ -177,7 +177,7 @@ export const ETAPAS = [
 export const ANCHAS = [
   new Obra('calle', 'La penúltima, a lo ancho', 'Todo el barrio contra vosotros. Don Promesas tiene a Toño.', 6560).ancha()
     .calle([-1600, 8400])
-    .tira(['taburete', 560, 96], ['barril', 1500, 20], ['botella', 1780, 70], ['platano', 2230, 100], ['vino', 2480, 40], ['taburete', 3000, 24], ['jamon', 3520, 60], ['barril', 3900, 110], ['botella', 4180, 30], ['sorpresa', 4340, 80], ['vino', 4900, 20], ['taburete', 5480, 100], ['bocata', 5400, 50])
+    .tira(['taburete', 560, 96], ['barril', 1500, 20], ['botella', 1780, 70], ['platano', 2230, 100], ['vino', 2480, 40], ['cohete', 3000, 24], ['jamon', 3520, 60], ['barril', 3900, 110], ['vaso', 4180, 30], ['sorpresa', 4340, 80], ['vino', 4900, 20], ['taburete', 5480, 100], ['bocata', 5400, 50])
     // La calle de los bares: subir, bajar y pegar en la misma línea
     .cartel(300, 'ancha').ch(420, 30, 4).ch(560, 104, 4).e('borracho', [760, 66]).e('barril', [900, 10], [930, 16]).i('burger', 960, 14).cartel(820, 'linea').cartel(1830, 'doradas')
     .zona(1040, 1780, [['borracho', 1], ['barra', 0]], [['barra', 1], ['barra', 0], ['borracho', 0.55]])
@@ -194,7 +194,7 @@ export const ANCHAS = [
   // El polígono: carretillas sueltas entre las naves
   new Obra('poligono2', 'El polígono, a lo ancho', 'Turno de noche y carretillas sin conductor. Frigotrón tiene a El Carreño en la cámara.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['barril', 540, 100], ['taburete', 1000, 20], ['botella', 1560, 80], ['barril', 2150, 30], ['vino', 2620, 110], ['sorpresa', 3260, 70], ['barril', 3700, 20], ['taburete', 4080, 100], ['botella', 4700, 40], ['jamon', 4980, 90], ['barril', 5520, 24], ['vino', 5600, 104])
+    .tira(['barril', 540, 100], ['taburete', 1000, 20], ['botella', 1560, 80], ['barril', 2150, 30], ['vino', 2620, 110], ['sorpresa', 3260, 70], ['barril', 3700, 20], ['cohete', 4080, 100], ['vaso', 4700, 40], ['jamon', 4980, 90], ['barril', 5520, 24], ['vino', 5600, 104])
     .ch(400, 30, 5).ch(560, 100, 4).e('rata', [780, 40], [860, 96]).e('barril', [940, 12]).i('burger', 960, 70).cartel(620, 'toro').cartel(1080, 'doradas').cruza('toro', 900, 420, 300)
     .zona(1080, 1820, [['rata', 1], ['rata', 0], ['barra', 1]], [['bombona', 1], ['bombona', 0], ['rata', 1]])
     .cartel(1880, 'bombona').ch(1960, 60, 8, 40).e('bombona', [2180, 80]).e('barra', [2260, 30], [2320, 100]).cruza('toro', 2240, 360, 60).i('cerveza', 2380, 110).punto(2480).e('barril', [2540, 10], [2580, 14])
@@ -208,7 +208,7 @@ export const ANCHAS = [
   // El paseo marítimo: medio en la acera, medio en la orilla, y las olas barren la parte de abajo
   new Obra('paseo2', 'El paseo, a lo ancho', 'Sube la marea y bajan los guiris. Gordzilla se ha comido la carta y tiene a Jano.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['taburete', 520, 90], ['botella', 940, 20], ['platano', 1500, 70], ['barril', 2040, 100], ['vino', 2560, 30], ['sorpresa', 3180, 60], ['taburete', 3660, 104], ['barril', 4120, 20], ['botella', 4640, 80], ['jamon', 5040, 40], ['barril', 5500, 20], ['botella', 5560, 60], ['taburete', 5620, 100])
+    .tira(['taburete', 520, 90], ['botella', 940, 20], ['platano', 1500, 70], ['barril', 2040, 100], ['vino', 2560, 30], ['sorpresa', 3180, 60], ['cohete', 3660, 104], ['barril', 4120, 20], ['vaso', 4640, 80], ['jamon', 5040, 40], ['barril', 5500, 20], ['botella', 5560, 60], ['taburete', 5620, 100])
     .ch(420, 40, 5).ch(560, 112, 5).e('gamba', [760, 60], [840, 100]).e('barril', [920, 12]).i('burger', 980, 20).cartel(560, 'ola').cartel(1080, 'doradas').cruza('ola', 860, 380, 200)
     .zona(1080, 1820, [['gamba', 1], ['gamba', 0], ['borracho', 1]], [['cangrejo', 1], ['gamba', 0], ['gamba', 1]]).cruza('ola', 1450, 460, 100)
     .cartel(1880, 'cangrejo').ch(1960, 60, 8, 40).e('cangrejo', [2160, 60]).e('medusa', [2300, 90]).abuelo('agua', 2323, 320, 40).i('cerveza', 2380, 20).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -222,7 +222,7 @@ export const ANCHAS = [
   // La feria: coches de choque que se han salido de la pista
   new Obra('feria2', 'La feria, a lo ancho', 'Los coches de choque andan sueltos. DJ Batidora tiene a Sammy en el escenario.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['taburete', 520, 30], ['botella', 960, 100], ['barril', 1540, 20], ['platano', 2080, 60], ['vino', 2600, 104], ['sorpresa', 3200, 40], ['barril', 3680, 90], ['bocata', 4140, 20], ['taburete', 4700, 100], ['botella', 5020, 40], ['barril', 5520, 20], ['vino', 5600, 100])
+    .tira(['taburete', 520, 30], ['botella', 960, 100], ['barril', 1540, 20], ['platano', 2080, 60], ['vino', 2600, 104], ['sorpresa', 3200, 40], ['barril', 3680, 90], ['bocata', 4140, 20], ['cohete', 4700, 100], ['vaso', 5020, 40], ['barril', 5520, 20], ['vino', 5600, 100])
     .ch(420, 40, 5).ch(560, 104, 4).e('peluche', [780, 50], [860, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'auto').cartel(1080, 'doradas').cruza('auto', 880, 340, 200)
     .zona(1080, 1820, [['peluche', 1], ['peluche', 0], ['churro', 1]], [['petardos', 1], ['peluche', 0], ['churro', 0], ['peluche', 1]])
     .cartel(1880, 'altavoz').ch(1960, 60, 8, 40).e('altavoz', [2200, 66]).cruza('auto', 2260, 260, 60).e('churro', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -236,7 +236,7 @@ export const ANCHAS = [
   // El metro: el andén arriba y la vía abajo, con el tren pasando por en medio de la pelea
   new Obra('metro2', 'El metro, a lo ancho', 'Andén arriba y vía abajo. El Revisor le ha puesto a Luis una multa que no se acaba.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['botella', 540, 30], ['barril', 980, 20], ['taburete', 1540, 60], ['vino', 2060, 30], ['platano', 2620, 60], ['sorpresa', 3240, 20], ['barril', 3640, 60], ['botella', 4140, 20], ['taburete', 4660, 60], ['jamon', 5020, 30], ['barril', 5520, 20], ['botella', 5600, 66])
+    .tira(['botella', 540, 30], ['barril', 980, 20], ['taburete', 1540, 60], ['vino', 2060, 30], ['platano', 2620, 60], ['sorpresa', 3240, 20], ['barril', 3640, 60], ['vaso', 4140, 20], ['cohete', 4660, 60], ['jamon', 5020, 30], ['barril', 5520, 20], ['botella', 5600, 66])
     .ch(420, 40, 5).ch(560, 110, 6).e('maleta', [800, 40], [880, 70]).e('barril', [940, 12]).i('burger', 980, 20).cartel(560, 'convoy').cartel(1080, 'doradas').cruza('expreso', 900, 420, 260)
     .zona(1080, 1820, [['maleta', 1], ['maleta', 0], ['cogotero', 1]], [['senora', 1], ['maleta', 0], ['maleta', 1]]).cruza('expreso', 1450, 540, 100)
     .cartel(1880, 'musico').ch(1960, 60, 8, 40).e('musico', [2320, 40]).e('senora', [2200, 70]).e('barra', [2240, 24]).cruza('expreso', 2240, 400, 60).i('cerveza', 2400, 16).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -250,7 +250,7 @@ export const ANCHAS = [
   // La torre: mármol, moqueta y monedas de dos metros rodando por el pasillo
   new Obra('torre2', 'La torre, a lo ancho', 'Toda la planta noble para vosotros. La Dolorosa le está cobrando a Isa hasta el aire.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['taburete', 520, 90], ['botella', 960, 20], ['vino', 1540, 70], ['barril', 2060, 100], ['taburete', 2600, 30], ['sorpresa', 3200, 60], ['jamon', 3680, 100], ['botella', 4120, 20], ['barril', 4680, 80], ['vino', 5040, 40], ['barril', 5500, 20], ['taburete', 5560, 60], ['botella', 5620, 100])
+    .tira(['taburete', 520, 90], ['botella', 960, 20], ['vino', 1540, 70], ['barril', 2060, 100], ['cohete', 2600, 30], ['sorpresa', 3200, 60], ['jamon', 3680, 100], ['vaso', 4120, 20], ['barril', 4680, 80], ['vino', 5040, 40], ['barril', 5500, 20], ['taburete', 5560, 60], ['botella', 5620, 100])
     .ch(420, 40, 5).ch(560, 104, 4).e('moneda', [780, 50], [860, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'monedaza').cartel(1080, 'doradas').cruza('monedaza', 880, 380, 200)
     .zona(1080, 1820, [['moneda', 1], ['moneda', 0], ['datafono', 1]], [['heredero', 1], ['moneda', 0], ['moneda', 1]])
     .cartel(1880, 'corbata').ch(1960, 60, 8, 40).e('datafono', [2240, 60]).cruza('monedaza', 2260, 320, 60).e('dron', [2360, 40]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -267,7 +267,7 @@ const LUGARES = [
   // El mercado: puestos de fruta, carros cuesta abajo y un puesto que defender
   new Obra('mercado2', 'El mercado, a lo ancho', 'Han venido a llevarse la caja y la fruta. De aquí no sale ni un tomate.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['platano', 520, 90], ['botella', 940, 20], ['platano', 1540, 60], ['barril', 2080, 100], ['jamon', 2580, 30], ['sorpresa', 3180, 60], ['platano', 3660, 104], ['vino', 4120, 20], ['jamon', 4680, 80], ['barril', 5040, 30], ['platano', 5480, 100], ['botella', 5620, 40])
+    .tira(['platano', 520, 90], ['botella', 940, 20], ['platano', 1540, 60], ['barril', 2080, 100], ['jamon', 2580, 30], ['sorpresa', 3180, 60], ['platano', 3660, 104], ['cohete', 4120, 20], ['jamon', 4680, 80], ['barril', 5040, 30], ['platano', 5480, 100], ['vaso', 5620, 40])
     .ch(420, 40, 5).ch(560, 104, 4).e('ladron', [780, 60]).e('borracho', [880, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'carro').cartel(1080, 'doradas').cruza('carro', 880, 400, 200)
     .zona(1080, 1820, [['ladron', 1], ['barra', 0], ['cogotero', 1]], [['maton', 1], ['senora', 0], ['ladron', 1]])
     .ch(1960, 60, 8, 40).cruza('carro', 2260, 320, 60).e('senora', [2240, 60]).e('petardos', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -280,7 +280,7 @@ const LUGARES = [
   // La discoteca: torres de sonido sobre ruedas y altavoces que desenchufar
   new Obra('disco2', 'La discoteca, a lo ancho', 'Lista cerrada, copas a veinte y los pijos en el reservado. Hoy se apaga la música.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['botella', 520, 90], ['taburete', 960, 20], ['botella', 1540, 70], ['vino', 2060, 100], ['taburete', 2600, 30], ['sorpresa', 3200, 60], ['botella', 3680, 100], ['barril', 4120, 20], ['taburete', 4680, 80], ['botella', 5040, 40], ['barril', 5500, 20], ['botella', 5620, 100])
+    .tira(['botella', 520, 90], ['taburete', 960, 20], ['vaso', 1540, 70], ['vino', 2060, 100], ['cohete', 2600, 30], ['sorpresa', 3200, 60], ['botella', 3680, 100], ['barril', 4120, 20], ['taburete', 4680, 80], ['botella', 5040, 40], ['barril', 5500, 20], ['botella', 5620, 100])
     .ch(420, 40, 5).ch(560, 104, 4).e('borracho', [780, 50], [880, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'bafle').cartel(1080, 'doradas').cruza('bafle', 880, 360, 200)
     .zona(1080, 1820, [['portero', 1], ['borracho', 0], ['pituca', 1]], [['heredero', 1], ['borracho', 0], ['portero', 1]])
     .ch(1960, 60, 8, 40).cruza('bafle', 2260, 300, 60).e('altavoz', [2240, 60]).e('borracho', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -293,7 +293,7 @@ const LUGARES = [
   // La nieve: el suelo resbala y bajan bolas por la pista. hielo: al andar cuesta arrancar y pararse
   new Obra('nieve2', 'La nieve, a lo ancho', 'Pista negra, suelo helado y gente que no paga el forfait. Agarraos.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['taburete', 520, 90], ['barril', 960, 20], ['botella', 1540, 70], ['barril', 2060, 100], ['vino', 2600, 30], ['sorpresa', 3200, 60], ['barril', 3680, 100], ['jamon', 4120, 20], ['taburete', 4680, 80], ['vino', 5040, 40], ['barril', 5500, 20], ['taburete', 5620, 100])
+    .tira(['taburete', 520, 90], ['barril', 960, 20], ['vaso', 1540, 70], ['barril', 2060, 100], ['vino', 2600, 30], ['sorpresa', 3200, 60], ['barril', 3680, 100], ['jamon', 4120, 20], ['cohete', 4680, 80], ['vino', 5040, 40], ['barril', 5500, 20], ['taburete', 5620, 100])
     .ch(420, 40, 5).ch(560, 104, 4).e('esquiador', [820, 60]).e('borracho', [900, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(300, 'hielo').cartel(620, 'bolanieve').cartel(1080, 'doradas').cruza('bolanieve', 880, 400, 200)
     .zona(1080, 1820, [['esquiador', 1], ['borracho', 0]], [['heredero', 1], ['esquiador', 0], ['borracho', 1]])
     .ch(1960, 60, 8, 40).cruza('bolanieve', 2260, 320, 60).e('rico', [2360, 40]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -306,7 +306,7 @@ const LUGARES = [
   // El estadio: un balón gigante suelto y cinco goles que meter entre la barra brava
   new Obra('estadio2', 'El estadio, a lo ancho', 'La barra ha saltado al campo. Aquí se gana a goles y a golpes.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['botella', 520, 90], ['taburete', 960, 20], ['barril', 1540, 70], ['botella', 2060, 100], ['platano', 2600, 30], ['sorpresa', 3640, 60], ['barril', 4120, 20], ['botella', 4680, 80], ['taburete', 5040, 40], ['bocata', 5500, 20], ['barril', 5620, 100])
+    .tira(['botella', 520, 90], ['taburete', 960, 20], ['barril', 1540, 70], ['vaso', 2060, 100], ['platano', 2600, 30], ['sorpresa', 3640, 60], ['barril', 4120, 20], ['botella', 4680, 80], ['cohete', 5040, 40], ['bocata', 5500, 20], ['barril', 5620, 100])
     .ch(420, 40, 5).ch(560, 104, 4).e('barra', [800, 60], [880, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'balonazo').cartel(1080, 'doradas').cruza('balonazo', 880, 380, 200)
     .zona(1080, 1820, [['barra', 1], ['barra', 0], ['petardos', 1]], [['bombo', 1], ['barra', 0]])
     .ch(1960, 60, 8, 40).cruza('balonazo', 2260, 290, 60).e('barra', [2240, 60]).e('ladron', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -319,7 +319,7 @@ const LUGARES = [
   // El puerto: contenedores colgados de la grúa y cajas con mecha que hay que tirar al agua
   new Obra('puerto2', 'El puerto, a lo ancho', 'Contrabando de petardos en el muelle. El Capitán vigila desde el yate.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['barril', 520, 90], ['botella', 960, 20], ['vino', 1540, 70], ['barril', 2060, 100], ['vino', 2600, 30], ['sorpresa', 3640, 60], ['jamon', 4120, 20], ['barril', 4680, 80], ['vino', 5040, 40], ['botella', 5500, 20], ['barril', 5620, 100])
+    .tira(['barril', 520, 90], ['botella', 960, 20], ['vino', 1540, 70], ['barril', 2060, 100], ['cohete', 2600, 30], ['sorpresa', 3640, 60], ['jamon', 4120, 20], ['barril', 4680, 80], ['vino', 5040, 40], ['vaso', 5500, 20], ['barril', 5620, 100])
     .ch(420, 40, 5).ch(560, 104, 4).e('ladron', [800, 60]).e('maton', [900, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'contenedor').cartel(1080, 'doradas').cruza('contenedor', 880, 420, 200)
     .zona(1080, 1820, [['cadena', 1], ['ladron', 0], ['borracho', 1]], [['guardaespaldas', 1], ['ladron', 0], ['cadena', 1]])
     .ch(1960, 60, 8, 40).cruza('contenedor', 2260, 330, 60).e('petardos', [2240, 60]).e('borracho', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
@@ -332,7 +332,7 @@ const LUGARES = [
   // El cerro: el funicular baja sin freno por la calle y otro que hay que subir a golpe de manivela
   new Obra('cerro2', 'El cerro, a lo ancho', 'Casas de colores, cuestas y vecinos que riegan las macetas por la ventana, con maceta.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['platano', 520, 90], ['vino', 960, 20], ['taburete', 1540, 70], ['botella', 2060, 100], ['barril', 2600, 30], ['sorpresa', 3640, 60], ['vino', 4120, 20], ['platano', 4680, 80], ['jamon', 5040, 40], ['taburete', 5500, 20], ['botella', 5620, 100])
+    .tira(['platano', 520, 90], ['vino', 960, 20], ['taburete', 1540, 70], ['botella', 2060, 100], ['barril', 2600, 30], ['sorpresa', 3640, 60], ['vino', 4120, 20], ['platano', 4680, 80], ['jamon', 5040, 40], ['cohete', 5500, 20], ['vaso', 5620, 100])
     .ch(420, 40, 5).ch(560, 104, 4).e('cogotero', [800, 60]).e('senora', [900, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'cabina').cartel(1080, 'doradas').cruza('cabina', 880, 400, 200)
     .zona(1080, 1820, [['cogotero', 1], ['senora', 0], ['ladron', 1]], [['cadena', 1], ['cogotero', 0], ['senora', 1]])
     .ch(1960, 60, 8, 40).cruza('cabina', 2260, 310, 60).e('ladron', [2240, 60]).e('cogotero', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])

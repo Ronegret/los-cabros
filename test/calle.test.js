@@ -153,3 +153,9 @@ test('en la nieve cuesta arrancar y pararse; en el barrio, no', () => {
   const frena = id => { const s = crea(id, 5); entra(s, 1, 'rodrigo'); s.fase = 'juega'; s.zh = 31; s.en = []; const f = s.a[0], mira = b => { s.en = []; s.pr = []; paso(s, [b], []); return f.vx; }; mira(BTN.R); const a = f.vx; for (let i = 0; i < 60; i++) mira(BTN.R); mira(0); return [a, f.vx]; };
   assert.equal(frena('calle')[1], 0); const [a, b] = frena('nieve2'); assert.equal(a, 20); assert.ok(b > 100, `${b}`);
 });
+test('el cohete alcanza a los que están juntos y el vaso deja un charco en el que resbalan', () => {
+  const tira = (k, xs) => { const [s, e] = con('barra'), f = s.a[0]; s.cs = []; s.prox = 1e6; f.x = e.x - 20000; f.ho = 6000; s.en = xs.map((x, i) => ({ ...e, id: 700 + i, x: e.x + x, y: 0, ho: 6000, hp: 900, mx: 900, e: 'mareo', t: 0, inv: 0 })); s.id = 800; s.cs.push({ id: s.id++, k, x: e.x - 9000, y: 6000, vx: 900, vy: 0, e: 3, t: 0, p: f.pid, u: 0, w: 0, ho: 6000 }); return [s, anda(s, 0, 40)]; };
+  let [s, L] = tira('cohete', [0, 5000]); assert.ok(s.en.every(e => e.hp < 900)); assert.equal(L.filter(e => e.t === 'rompecosa').length, 1); assert.equal(s.cs.length, 0);
+  [s, L] = tira('vaso', [0, 30000]); assert.ok(s.en[0].hp < 900); assert.equal(s.en[1].hp, 900); const c = s.cs.find(q => q.k === 'charco'); assert.ok(c && c.e === 4 && c.y === 0);
+  const e = s.en[1]; Object.assign(e, { x: c.x, ho: c.ho, e: 'anda', t: 0, vx: 200, gr: 1 }); s.en = [e]; const M = anda(s, 0, 3); assert.ok(M.some(q => q.t === 'resbala' && q.k === 'charco')); assert.ok(!s.cs.some(q => q.k === 'charco'));
+});
