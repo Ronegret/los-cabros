@@ -18,7 +18,7 @@ export function sortea(pids, azar) {
 }
 
 export class TorneoSim {
-  constructor(_, o = {}) { Object.assign(this, { o, players: new Map(), partidos: null, i: 0, sim: null, espera: 0, ticks: 0, done: false, nivel: 2, events: [], fuera: new Set(), cuentas: new Map(), nuevo: true, oculto: false }); this.sem = (o.semilla ?? Math.floor(Math.random() * 1e9)) | 1; }
+  constructor(lugar, o = {}) { Object.assign(this, { lugar, o, players: new Map(), partidos: null, i: 0, sim: null, espera: 0, ticks: 0, done: false, nivel: 2, events: [], fuera: new Set(), cuentas: new Map(), nuevo: true, oculto: false }); this.sem = (o.semilla ?? Math.floor(Math.random() * 1e9)) | 1; }
   get time() { return this.ticks / 60; }
   azar() { this.sem = (Math.imul(this.sem, 1664525) + 1013904223) | 0; return ((this.sem >>> 8) & 0xffff) / 65536; }
   addPlayer(pid, ch, id, bot) { const L = Object.keys(LISTOS), p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: LISTOS[id] ? id : L[this.players.size % L.length] }; this.players.set(pid, p); this.cuentas.set(pid, VACIO()); this.nuevo = true; if (this.partidos) this.mira = true; return p; }
@@ -30,7 +30,7 @@ export class TorneoSim {
     this.sim = null; this.oculto = false;
     for (; this.i < this.partidos.length; this.i++) {
       const m = this.partidos[this.i]; m.a = this.quien(m.a); m.b = this.quien(m.b); const va = [m.a, m.b].filter(p => p && !this.fuera.has(p)); if (va.length < 2) { m.g = va[0] ?? null; m.hecho = m.sin = true; continue; }
-      const ultima = this.i === this.partidos.length - 1, S = this.sim = new LuchaSim(null, { semilla: Math.floor(this.azar() * 1e6) + this.i, corta: !ultima }); S.nivel = this.nivel;
+      const ultima = this.i === this.partidos.length - 1, S = this.sim = new LuchaSim(this.lugar, { semilla: Math.floor(this.azar() * 1e6) + this.i, corta: !ultima }); S.nivel = this.nivel;
       for (const p of va) { const q = this.players.get(p); S.addPlayer(p, q.ch, q.c, q.bot); }
       this.oculto = !ultima && va.every(p => this.players.get(p).bot); this.espera = this.oculto ? RAPIDO : ESPERA_CUADRO; this.nuevo = true; return;
     }
