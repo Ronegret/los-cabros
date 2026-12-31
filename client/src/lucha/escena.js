@@ -51,7 +51,7 @@ export class LuchaScene extends Phaser.Scene {
     this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play([`duelo_${this.levelId}`, 'duelo_bar', 'duelo']); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
     // Si cambia el tamaño o la nitidez del lienzo, se reencuadra antes de pintar: sin salto
     const encuadra = () => { if (this.dead || !this.v.length || !this.ses?.s) return; this.cam.z = 0; this.camara(this.ses.s, 0); }; this.scale.on('resize', encuadra);
-    this.events.once('shutdown', () => { this.scale.off('resize', encuadra); this.son.fin(); this.escuela?.fin(); this.escuela = null; document.body.classList.remove('cabrotiti'); this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
+    this.events.once('shutdown', () => { this.anims.resumeAll(); this.anims.globalTimeScale = 1; /* las animaciones son de todo el juego: salir en pausa las dejaba paradas en los otros modos */ this.scale.off('resize', encuadra); this.son.fin(); this.escuela?.fin(); this.escuela = null; document.body.classList.remove('cabrotiti'); this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
   }
   // La primera vez que se dibuja algo, la tarjeta gráfica se para: mejor durante la presentación que en mitad del primer súper
   calienta() {
