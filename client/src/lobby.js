@@ -165,7 +165,7 @@ const EQUIPO = ['#ff8a1f', '#2f8fff'];
 const TIPO = { duelo: 'duelo', lucha: 'duelo', parejas: 'duelo', etapas: 'etapa', aventura: 'etapa' };
 export function presenta(ui, r, mode, lugar, ms, id) {
   const tipo = TIPO[mode] || 'arena', duel = tipo === 'duelo', T = r.turno?.length ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : r.members, L = duel ? T.slice(0, 2) : r.eqs && mode === 'bronca' ? [...r.members].sort((a, b) => r.eqs[a.pid] - r.eqs[b.pid]) : r.members, E = !duel && mode === 'bronca' && r.eqs, cola = duel ? T.slice(2) : [], d = document.createElement('div');
-  const lado = (m, i) => { const c = CHARACTERS[m.ch], f = `lucha/cara/${c.id}.webp`, grande = duel && ['rodrigo', 'charles'].includes(c.id) && has(f);
+  const lado = (m, i) => { const c = CHARACTERS[m.ch], f = `lucha/cara/${c.id}.webp`, grande = duel && LISTOS[c.id] && has(f);
     return `<div class="lado" style="--k:${E ? EQUIPO[E[m.pid]] : col(m)};--i:${i}"><i class="vel"></i><img class="${grande ? 'busto' : 'cuerpo'}" src="${grande ? assets.url(f) : cuerpo(c.id)}" alt=""><div class="placa"><b class="an">${nom(m)}</b><small>${PELEA[c.id].nombres.especial}</small></div></div>`; };
   const t = titulo(duel ? 'vs' : tipo === 'arena' ? 'a-pelear' : 'aventura');
   d.className = `presenta v-${tipo} de${L.length}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');

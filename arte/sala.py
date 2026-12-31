@@ -20,7 +20,7 @@ for i, c in enumerate(IDS):
     s, _ = nd.label(~fuera); s = s == np.argmax(np.bincount(s.ravel())[1:]) + 1
     m = Image.fromarray((nd.binary_erosion(s, iterations=2) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.9)); im = im.convert('RGBA'); im.putalpha(m); guarda(im, c)
 D = sys.argv[2]
-for c, P in {'rodrigo': {'': 'reposo_00', '-golpe': 'directo_02'}, 'charles': {'': 'reposo_00', '-golpe': 'directo_02', '-gana': 'burla_04'}}.items():
+for c, P in {'rodrigo': {'': 'reposo_00', '-golpe': 'directo_02'}, 'charles': {'': 'reposo_00', '-golpe': 'directo_02', '-gana': 'burla_04'}, 'carreno': {'': 'reposo_00', '-golpe': 'directo_02'}}.items():
     for p, f in P.items(): guarda(Image.open(f'{D}/{c}/{f}.png').convert('RGBA'), c + p)
 # Fondos de los tres carteles, con los escenarios del juego
 A = os.path.join(SALE, '..'); abre = lambda f: Image.open(f'{A}/{f}.webp').convert('RGBA')

@@ -3,6 +3,7 @@ import { CHARACTERS, KI_MAX, FX } from '../../shared/config.js';
 import { CABROS } from '../../shared/cabros/index.js';
 import { COLEGA } from '../../shared/duel.js';
 import { MODES, esLucha } from '../../shared/modes.js';
+import { LISTOS } from '../../shared/lucha/golpes.js';
 import { pose, titulo, has, assets, face } from './assets.js';
 import { COLOR, esc } from './comun.js';
 import { input, tecla } from './input.js';
@@ -76,7 +77,7 @@ function datos(R) {
   return { sub: `${lugar}. ${n1(R.rows.length, 'cabro', 'cabros')}. ${n1(min, 'minuto', 'minutos')}.`, filas, gana, paga, eq: gana && gana.eq !== undefined ? gana.eq : null, sello: paga && (MODES[R.mode].torneo && paga.bot ? 'LA MÁQUINA' : nom(paga).toUpperCase()), total: R.rows.reduce((a, r) => a + Math.round(r.paga || 0), 0) };
 }
 // Quien gana, en cómic: retrato con la jarra si lo tiene y, si no, de cuerpo entero
-const heroe = c => { const f = [`lucha/cara/${c}-gana.webp`, `sala/${c}-gana.webp`, `sala/${c}.webp`].slice(['rodrigo', 'charles'].includes(c) ? 0 : 1).find(has); return `<img class="pj${f?.startsWith('lucha') ? ' busto' : ''}" src="${f ? assets.url(f) : pose(c, 'win')}" alt="">`; };
+const heroe = c => { const f = [`lucha/cara/${c}-gana.webp`, `sala/${c}-gana.webp`, `sala/${c}.webp`].slice(LISTOS[c] ? 0 : 1).find(has); return `<img class="pj${f?.startsWith('lucha') ? ' busto' : ''}" src="${f ? assets.url(f) : pose(c, 'win')}" alt="">`; };
 const GOTAS = '<svg class="gotas" viewBox="0 0 60 60" aria-hidden="true"><g fill="#8fdcff" stroke="#240F08" stroke-width="3"><path d="M12 6c5 8 7 11 7 15a7 7 0 0 1-14 0c0-4 2-7 7-15z"/><path d="M48 14c4 7 6 9 6 13a6 6 0 0 1-12 0c0-4 2-6 6-13z"/></g></svg>';
 // Marco común de los tres modos: a la izquierda los protagonistas y a la derecha el tique
 export function marco({ color, clase = '', izq, donde, filas, total, sello, pagador, botones }) {
