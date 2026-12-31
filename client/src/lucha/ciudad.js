@@ -13,6 +13,7 @@ const SITIO = {
   playanoche: { tono: 0xe0d8f0, mesa: 0xe0d8f0, barra: [['hielera', 620], ['copa', 1050], ['copa', 1110], ['hielera', 1340], ['terremoto', 1830], ['copa', 1890], ['hielera', 2260], ['copa', 2640]], fijo: [], humo: [], barco: [1130, 1000], cable: [[2260, 905], [2420, 860], [2700, 778], [2990, 850], [3280, 872]], focos: [[1150, 0xff5fa8, 1], [1510, 0xffd45c, 0], [1770, 0xa77bff, 0], [2130, 0x5fd8ff, -1]] },
   terraza: { tono: 0xe4d8e4, mesa: 0xd8ccd8, barra: [['empanadas', 600], ['terremoto', 1000], ['terremoto', 1070], ['huesillo', 1330], ['completo', 1500], ['terremoto', 1850], ['empanadas', 2130], ['chuico', 2420]], fijo: [], humo: [1500], cable: [[700, 969], [1180, 1040], [1480, 1110]], volantin: [[1230, 800, 1120], [1840, 760, 1700], [2560, 830, 2700]] },
   neones: { tono: 0xe0d8f0, mesa: 0xd8d0e8, barra: [['ramen', 560], ['sake', 1000], ['sushi', 1240], ['ramen', 1500], ['sushi', 1960], ['sake', 2130], ['ramen', 2380], ['sushi', 2700]], fijo: [], humo: [560, 1500, 2380], saluda: [1096, 1790, 2560] },
+  isla: { tono: 0xe4dce0, mesa: 0xd4ccd0, barra: [['coco', 580], ['frutas', 1000], ['copa', 1240], ['coco', 1420], ['frutas', 1870], ['copa', 2010], ['coco', 2210], ['frutas', 2640]], fijo: [], humo: [], barco: [1640, 1790, 'velero', 1152], volcan: [1400, 912], aves: [[1240, TAPA, 1], [2330, TAPA, 1]] },
   rio: { tono: 0xe8e4e8, mesa: 0xd4d0d8, barra: [['coco', 580], ['copa', 1010], ['coco', 1240], ['frutas', 1420], ['coco', 1850], ['copa', 1930], ['frutas', 2200], ['coco', 2620]], fijo: [], humo: [], cable: [[1130, 1008], [1430, 1034], [1730, 1002], [1910, 926], [2110, 808]], volantin: [[1300, 830, 1180]], aves: [[1086, 896, 0], [2180, 896, 0], [1640, TAPA, 1]] },
 };
 // `de`: el lugar que presta la hoja de piezas
@@ -30,20 +31,23 @@ export class Ciudad {
     this.humos = calma ? [] : L.humo.map((x, i) => { const o = im('vapor', x, TAPA - 56, -9.96, 1, 0.9); o.f = i * 0.5; return o; });
     if (L.tele) this.tele = f('tele0', ...L.tele, -18.5);
     if (L.reloj) this.agujas = ['hora', 'minuto'].map(n => { const o = f(n, ...L.reloj, -18.4); return o.setOrigin(0.5, (o.height / 2 + 6) / o.height); });
-    if (L.barco) this.barco = im('barco', L.barco[0], 1136, -18.5, 1, 0.8);
+    if (L.barco) this.barco = im(L.barco[2] || 'barco', L.barco[0], L.barco[3] || 1136, -18.5, 1, 0.8);
     this.rotulos = (L.rotulos || []).map(([n, x]) => { const o = f(n + 0, x, 922, -16.9); o.n = n; return o; });
     this.volantines = (L.volantin || []).map(([x, y, xh], i) => { const hilo = g.add.rectangle(0, 0, 1, 0.7, 0x2a1418, 0.55).setOrigin(0, 0.5).setDepth(-18.45), o = im('volantin', x, y, -18.4, 0.5, 0.8); o.hilo = hilo; o.f = i * 2.1; o.xh = X(xh); return o; });
     this.aves = (L.aves || []).map(([x, y, b], i) => { const o = im('gaviota0', x, y + 4, b ? -9.94 : -18.3, 1, 0.9); o.b = b; o.f = i; o.setFlipX(i % 2 === 1); return o; });
     if (L.cable) this.cabina = im('cabina', ...L.cable[0], -18.4, 0, 0.9);
+    if (L.volcan) { this.lumbre = im('lumbre', L.volcan[0], L.volcan[1] - 20, -18.6, 0.5, 1.3).setBlendMode('ADD'); this.rocas = Array.from({ length: 6 }, () => im('roca', ...L.volcan, -18.5, 0.5, 1).setVisible(false)); this.erupta = 4; }
     this.focos = (L.focos || []).map(([x, col, l], i) => { const o = im('haz', x, 916, -18.3, 0, 1).setTint(col).setBlendMode('ADD').setAlpha(0.3).setRotation(l * -0.3); o.l = l; o.f = i * 1.7; return o; });
     this.gatos = (L.saluda || []).map((x, i) => { const o = im('gato0', x, TAPA, -9.95, 1).setTint(L.mesa); o.f = i * 0.7; return o; });
     this.globos = (L.globos || []).flatMap(x => [[-30, 14, 1], [30, 8, 2], [0, 0, 0]].map(([dx, dy, n]) => { const o = im('globo' + n, x + dx, TAPA + dy, -9.97, 1); o.f = x + n * 2; return o; })); if (calma) for (const o of this.volantines) o.hilo.setVisible(false);
   }
   sacude(k, x) {
-    if (!this.hay) return; this.v = Math.max(this.v, k * 95); if (k < 0.45) return; if (k >= 0.8) this.gol = 1.8; if (this.focos.length) this.luces = k; if (calma) return;
+    if (!this.hay) return; this.v = Math.max(this.v, k * 95); if (k < 0.45) return; if (k >= 0.8) { this.gol = 1.8; this.escupe(6); } if (this.focos.length) this.luces = k; if (calma) return;
     for (const o of this.aves) if (!o.va && Math.abs(o.x - x) < 420) { o.va = 1e-6; o.vx = (o.x > x ? 1 : -1) * az(120, 190); o.vy = -az(70, 120); o.setFlipX(o.vx < 0); }
     if (k >= 0.8) this.globos.forEach((o, i) => { if (!o.va && i % 3 === (this.suelta || 0)) { o.va = 1e-6; o.vx = az(-14, 14); o.vy = -az(46, 66); } }); if (k >= 0.8) this.suelta = ((this.suelta || 0) + 1) % 3;
   }
+  // El volcán suelta piedras: dos de vez en cuando y seis con un golpe fuerte
+  escupe(n) { if (!this.rocas) return; this.arde = Math.max(this.arde || 0, n / 6); if (calma) return; for (const o of this.rocas) if (n > 0 && !o.visible) { n--; o.va = 0; o.dx = 0; o.dy = 0; o.vx = az(-52, 52); o.vy = -az(95, 165); o.setVisible(true).setAlpha(1).setScale(K * az(0.7, 1.3)); } }
   // Al ganar, en la playa y en la feria: nueve cohetes, tres a la vez como mucho, detrás del público y dentro de lo que ve la cámara, que al ganar se acerca
   fuegos() { if (!this.hay || calma || !conFuegos(this.id)) return; this.cola = Array.from({ length: 9 }, (_, i) => ({ t: 0.15 + i * 0.3, c: FUEGOS[i % 3], x: [-0.3, 0.32, 0.02][i % 3] + az(-0.08, 0.08), y: az(0.2, 0.32), s: az(0.34, 0.6) })); }
   paso(dt, x) {
@@ -56,6 +60,8 @@ export class Ciudad {
     if (this.barco) { const [a, b] = this.L.barco, u = t * 0.1; this.barco.setPosition(X((a + b) / 2 - Math.cos(u) * (b - a) / 2) + px, this.barco.y0 + (calma ? 0 : Math.sin(t * 1.3) * 0.7)).setFlipX(Math.sin(u) < 0); }
     // La cabina va y viene por su cable; los focos barren y dan un fogonazo con los golpes fuertes; los gatos de la suerte saludan
     if (this.cabina) { const C = this.L.cable, u = calma ? C.length / 2 - 0.5 : (0.5 - Math.cos(t * 0.09 + 1.2) / 2) * (C.length - 1), i = Math.min(C.length - 2, Math.floor(u)), v = u - i; this.cabina.setPosition(X(C[i][0] + (C[i + 1][0] - C[i][0]) * v) + px, Y(C[i][1] + (C[i + 1][1] - C[i][1]) * v)).setRotation(calma ? 0 : Math.sin(t * 1.4) * 0.05); }
+    if (this.rocas) { const [vx, vy] = this.L.volcan; this.arde = Math.max(0, (this.arde || 0) - dt * 1.2); if (t > this.erupta) { this.erupta = t + 7; this.escupe(2); } this.lumbre.setPosition(X(vx) + px, this.lumbre.y0).setAlpha(0.42 + this.arde * 0.55 + (calma ? 0 : Math.sin(t * 2.1) * 0.12));
+      for (const o of this.rocas) if (o.visible) { o.va += dt; o.vy += 190 * dt; o.dx += o.vx * dt; o.dy += o.vy * dt; o.setPosition(X(vx) + px + o.dx, Y(vy) + o.dy).setRotation(o.va * 5).setAlpha(Math.min(1, (1.7 - o.va) * 3)); if (o.va > 1.7) o.setVisible(false); } }
     if (this.luces) this.luces = Math.max(0, this.luces - dt * 1.8);
     for (const o of this.focos) { o.x = o.x0 + px; o.setAlpha(0.3 + (calma ? 0 : (this.luces || 0) * 0.45)); if (!calma) o.setRotation(o.l * -0.3 + Math.sin(t * 0.8 + o.f) * 0.32); }
     for (const o of this.gatos) { const n = calma ? 0 : Math.floor(t * 1.8 + o.f) % 2; if (n !== o.n) o.setFrame('gato' + (o.n = n)); }

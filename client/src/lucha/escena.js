@@ -45,7 +45,7 @@ export class LuchaScene extends Phaser.Scene {
   }
   create() {
     for (const id of this.van) this.textures.get(`r_${id}`).lucha = 1;
-    this.quieto = this.tweens.paused = this.time.paused = false; this.anims.resumeAll(); this.bar = new Bar(this, this.levelId); this.son = new Sonido();
+    this.quieto = this.tweens.paused = this.time.paused = false; this.anims.resumeAll(); this.bar = new Bar(this, this.levelId); this.son = new Sonido(this.bar.e);
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], par: null, tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: new Map(), nube: null, noche: null, tose: false });
     this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play(temas(this.levelId)); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están

@@ -1,7 +1,7 @@
 # Miniaturas de los escenarios: menú del duelo (mini.webp, 360x203) y sala (out/sala/lugar-<id>.webp, 800x620). python3 mini.py [playanoche ...]
 import sys,os;from PIL import Image
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../client/assets/lucha/');S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'out/sala/');os.makedirs(S,exist_ok=True)
-for n in sys.argv[1:] or ['bar','playa','feria','club','santiago','playanoche','terraza','neones','rio']:
+for n in sys.argv[1:] or ['bar','playa','feria','club','santiago','playanoche','terraza','neones','rio','isla']:
     P=lambda k:Image.open(f'{R}{n}/{k}.webp').convert('RGBA');F=P('fondo')
     for i,x in enumerate((60,460,860,1160,1560,1960,2360,2660,3060)):
         if x=={'playa':1560,'bar':1960,'club':1560,'playanoche':1560,'neones':1560}.get(n):continue

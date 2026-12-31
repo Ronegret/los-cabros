@@ -9,7 +9,7 @@ const MIME = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp3: 'au
 const data = async f => `data:${MIME[path.extname(f).slice(1)]};base64,${(await readFile(f)).toString('base64')}`;
 const inline = s => s.replace(/<\/script/gi, '<\\/script');
 
-const suelto = /^lucha\/.*\.webp$/; // hojas, caras y escenarios: en archivos aparte, que así la página abre antes
+const suelto = /^lucha\/.*\.webp$|^sfx\/amb-/; // hojas, caras, escenarios y su sonido de fondo: en archivos aparte, que así la página abre antes
 const files = {}, D = process.argv[2] === 'duelo', SALE = D ? 'dist-duelo' : 'dist'; // «duelo»: solo la pelea nueva, para probarla antes de publicarla
 const vale = k => !D || /^(lucha|sfx)\/|^poderes\/fx\/|^poderes\/obj\/(rodrigo|charles|tono|carreno|isa|migue|luis|vegano|sammy|jano|polonio|peter|cosa|cabro|jarra)_|^titulos\/(a-pelear|gana-(rodrigo|charles|tono|carreno|isa|migue|luis|vegano|sammy|jano|polonio|peter)|ko|vs)|^marcador\/|^img\/(cara|ficha)-(rodrigo|charles|tono|carreno|isa|migue|luis|vegano|sammy|jano|polonio|peter)|^characters\/(rodrigo|charles|tono|carreno|isa|migue|luis|vegano|sammy|jano|polonio|peter)\/(special|idle)\.webp|^music\/(duelo_\w+|select|victory|menu|boss|cabrotiti)\.mp3|loops/.test(k);
 for (const f of (await readdir(at('client/img'))).filter(f => f.endsWith('.webp') && vale(`img/${f}`))) files[`img/${f}`] = await data(at('client/img', f));
