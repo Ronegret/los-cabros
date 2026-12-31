@@ -7,7 +7,7 @@ export const NIVELES = {
 };
 export const PREDETERMINADO = 'normal';
 // Retoque propio de cada etapa, encima del nivel elegido
-export const POR_ETAPA = { barrio: { vida: 1, dano: 1 }, poligono: { vida: 1.05, dano: 1.15 }, paseo: { vida: 1.05, dano: 1.1 }, feria: { vida: 1, dano: 0.95 }, metro: { vida: 0.95, dano: 0.85 }, torre: { vida: 1.05, dano: 1 }, calle: { vida: 1.15, dano: 1.35 }, poligono2: { vida: 1.1, dano: 1.2 }, paseo2: { vida: 1.05, dano: 1.1 }, feria2: { vida: 1.05, dano: 1.05 }, metro2: { vida: 1.05, dano: 1.1 }, torre2: { vida: 0.87, dano: 0.86 } };
+export const POR_ETAPA = { barrio: { vida: 1, dano: 1 }, poligono: { vida: 1.05, dano: 1.15 }, paseo: { vida: 1.05, dano: 1.1 }, feria: { vida: 1, dano: 0.95 }, metro: { vida: 0.95, dano: 0.85 }, torre: { vida: 1.05, dano: 1 }, calle: { vida: 1.15, dano: 1.35 }, poligono2: { vida: 1.1, dano: 1.2 }, paseo2: { vida: 1.05, dano: 1.1 }, feria2: { vida: 1.05, dano: 1.05 }, metro2: { vida: 1.05, dano: 1.1 }, torre2: { vida: 0.87, dano: 0.86 }, mercado2: { vida: 1, dano: 1 }, disco2: { vida: 0.95, dano: 0.95 }, nieve2: { vida: 0.95, dano: 0.95 } };
 export const AYUDA = { jugador: 0.4, jugadorJefe: 0.7, jugadorPoste: 0.9 }; // vida que gana un enemigo por cada cabro de más
 // Lo que duelen los golpes según cuántos sois: solo no hay quien te levante; en grupo os repartís los malos y además os levantáis
 export const GRUPO = [0, 0.8, 1.05, 1.25, 1.5, 1.7];

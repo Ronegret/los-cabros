@@ -1,5 +1,6 @@
 // Los momentos propios de las etapas a lo ancho (uno en cada una) y sus tres chapas doradas.
 // Son encargos como los de retos.js, pero en ellos cuenta también a qué altura de la calle estás (ho, en centésimas: 0 la pared, 13200 el borde de abajo).
+import { FRANJAS, COCHE, TIROS_CALLE } from './calle.js';
 const ent = Math.trunc, vale = p => p.hp > 0 && p.e !== 'ko';
 export const MOMENTOS = {
   megas: { titulo: '¡CALLA LOS MEGÁFONOS!', txt: 'Megáfonos', corto: 'Romper los megáfonos', pide: z => z.reto.xs.length * 2 },
@@ -7,9 +8,12 @@ export const MOMENTOS = {
   orilla: { titulo: '¡QUE SUBE LA MAREA!', txt: 'Olas aguantadas', corto: 'Aguantar la marea', pide: () => 4 },
   tablero: { titulo: '¡CONCURSO DE BAILE!', txt: 'Pasos', corto: 'Ganar el concurso de baile', pide: (z, n) => 10 + n * 5 },
   remolca: { titulo: '¡EMPUJAD EL VAGÓN!', txt: 'Empujón', corto: 'Empujar el vagón averiado', pide: () => 10 },
+  puesto: { titulo: '¡DEFIENDE EL PUESTO!', txt: 'Segundos', corto: 'Defender el puesto de fruta', pide: () => 25 },
+  altavoces: { titulo: '¡APAGA LA MÚSICA!', txt: 'Altavoces', corto: 'Desenchufar los altavoces', pide: () => 6 },
+  avalancha: { titulo: '¡AVALANCHA!', txt: 'Bolas esquivadas', corto: 'Aguantar la avalancha', pide: () => 5 },
   placas: { titulo: '¡ABRID LA CAJA FUERTE!', txt: 'Cerrojos', corto: 'Abrir la caja fuerte', pide: () => 5 },
 };
-export const CALMA_ANCHA = { remolca: 170, tablero: 130, placas: 130 };
+export const CALMA_ANCHA = { remolca: 170, tablero: 130, placas: 130, puesto: 110, altavoces: 150, avalancha: 190 };
 
 // La marea: avisa, sube, se queda y baja
 export const MAREA = { ciclo: 330, avisa: 90, sube: 190, tope: 210, baja: 290, alto: 46, seco: 4200 }; // seco: a lo ancho, hasta dónde no llega el agua
@@ -32,7 +36,39 @@ export const PLACAS = { aguanta: 80, x: 4200, ho: 2100 };
 const SITIOS = [[[0.5, 6600], [0.18, 2600], [0.82, 10600]], [[0.78, 3000], [0.25, 10800], [0.5, 5200]], [[0.22, 9800], [0.5, 2600], [0.8, 8200]], [[0.62, 10800], [0.36, 4200], [0.86, 3600]]];
 export const placas = (s, z) => { const n = Math.max(1, Math.min(3, s.a.filter(vale).length)); return SITIOS[s.rt % SITIOS.length].slice(0, n).map(([u, ho]) => { const x = (z.x0 + (z.x1 - z.x0) * u) * 100; return { x, ho, on: s.a.some(p => vale(p) && p.gr && p.y < 400 && Math.abs(p.x - x) < PLACAS.x && Math.abs(p.ho - ho) < PLACAS.ho) }; }); };
 
+// El puesto de fruta, pegado a la pared: el tiempo corre mientras no haya nadie metiendo mano
+export const PUESTO = { x: 7500, ho: 5200, muerde: 90, tope: 10 };
+export const metemano = (s, z) => s.en.filter(e => e.z && e.hp > 0 && e.y < 3000 && !quieto(e) && !['mareo', 'dano'].includes(e.e) && Math.abs(e.x - z.reto.x * 100) < PUESTO.x && e.ho < PUESTO.ho);
+// Los altavoces: suena uno cada vez. Hay que quedarse a su lado tirando del cable; entre varios, antes
+export const CABLE = { x: 4200, ho: 2300, tira: 150 }, BAFLES = [[0.2, 2600], [0.82, 9800], [0.5, 3000], [0.16, 10600], [0.84, 2600], [0.5, 9600]];
+export const altavoz = (s, z) => { const [u, ho] = BAFLES[s.rt % BAFLES.length], x = ent((z.x0 + (z.x1 - z.x0) * u) * 100); return { x, ho, tiran: s.a.filter(p => vale(p) && p.gr && !['dano', 'tirado', 'vuela'].includes(p.e) && Math.abs(p.x - x) < CABLE.x && Math.abs(p.ho - ho) < CABLE.ho) }; };
+export const AVALANCHA = { cada: 230, antes: 50 };
+
 export const RETO_ANCHO = {
+  puesto: { // la mitad de los malos va a por la fruta y no a por vosotros. Con diez piezas perdidas se escapa la chapa dorada
+    empieza() {},
+    paso(s, z, M) {
+      const X = z.reto.x * 100, L = metemano(s, z);
+      for (const e of s.en) if (e.z && e.id % 2 && e.hp > 0 && e.e === 'anda' && e.y < 3000 && !quieto(e) && Math.abs(e.x - X) < 60000) { e.x += Math.max(-110, Math.min(110, X - e.x)); e.ho = Math.max(0, Math.min(13200, e.ho + Math.max(-60, Math.min(60, 2600 - e.ho)))); }
+      if (!L.length) { if (s.rj % 60 === 0) s.rt++; return; }
+      if (++s.rq % PUESTO.muerde === 0) { const n = s.rq / PUESTO.muerde; M.ev({ t: 'fruta', x: L[0].x, y: 3000, ho: L[0].ho, n }); if (n >= PUESTO.tope) s.mal = 1; }
+    },
+  },
+  altavoces: {
+    empieza() {},
+    paso(s, z, M) {
+      const A = altavoz(s, z), n = A.tiran.length; if (s.rj % 160 === 0) { for (const q of [-1, 1]) M.tira(s, { x: A.x, y: 0, ho: A.ho, o: 0 }, 'onda', q * 2600, 1400, q * 400, 0); M.ev({ t: 'megafono', x: A.x, y: 3000, ho: A.ho }); }
+      s.rq = n ? s.rq + 1 + Math.min(2, n) : Math.max(0, s.rq - 1); if (s.rq >= CABLE.tira) { s.rq = 0; s.rt++; M.ev({ t: 'apaga', k: s.rt, x: A.x, y: 3000, ho: A.ho }); }
+    },
+  },
+  avalancha: { // bajan dos bolas a la vez y queda una franja libre
+    empieza(s) { s.rq = s.rj; },
+    paso(s, z, M) {
+      const t = (s.rj - s.rq) % AVALANCHA.cada; if (t === AVALANCHA.cada - 1) { s.rt++; return; } if (t !== AVALANCHA.antes) return;
+      const T = TIROS_CALLE.bolanieve, lado = s.rt % 2 ? -1 : 1, li = M.azar(s, 3), X = (z.x0 + z.x1) * 50; let y = 0;
+      FRANJAS.forEach((h, i) => { if (i === li) return; const q = M.tira(s, { x: X, y: 0, ho: 0, o: 0 }, 'bolanieve', 0, 0, -T.vel * lado, 0, COCHE.avisa); q.x = X + lado * COCHE.lejos; q.y = 3000; q.ho = h; q.vh = 0; if (!y++) M.ev({ t: 'claxon', k: 'bolanieve', x: q.x, y: 0, ho: h, f: lado }); });
+    },
+  },
   megas: { // dos tandas: la segunda, con cada uno en la línea de enfrente
     empieza(s, z, M) { z.reto.xs.forEach(([x, ho], i) => { M.nace(s, 'megafono', x + s.rq * 45, 0, i % 2 ? 1 : -1, 1).ho = s.rq ? 13200 - ho : ho; }); },
     paso(s, z, M) { const L = s.en.filter(e => e.k === 'megafono' && e.hp > 0); L.forEach(e => { e.t = (s.rj + e.id * 70) % 210; if (e.t === 0) { for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 2600, 1400, q * 400, 0); M.ev({ t: 'megafono', x: e.x, y: e.y + 3000, ho: e.ho }); } }); s.rt = z.reto.xs.length * (s.rq + 1) - L.length; if (!L.length && !s.rq) { s.rq = 1; this.empieza(s, z, M); M.ev({ t: 'masmegas' }); } },
@@ -89,6 +125,8 @@ export function ayudaAncha(s, z, f) {
     case 'tablero': { const { L } = encendidas(s), q = casilla(z, L[i % L.length]); return { x: q.x, ho: q.ho, ya: 1, baila: 1 }; }
     case 'remolca': { const R = remolque(s, z); if (solo ? R.frena.length : [...V].sort((a, b) => Math.abs(a.x - R.x) - Math.abs(b.x - R.x)).indexOf(f) >= Math.ceil(V.length / 2)) return null; if (f.x > R.x - 1000) return { x: R.x - 4000, ho: 5600, ya: !solo }; return { x: R.x - 1500, ho: REMOLQUE.ho, empuja: 1, ya: !solo }; }
     case 'placas': { const L = placas(s, z), en = (p, q) => Math.abs(p.x - q.x) < PLACAS.x && Math.abs(p.ho - q.ho) < PLACAS.ho, q = L.find(q => en(f, q)) || L.filter(q => !q.on && !V.some(p => p !== f && ['anda', 'corre'].includes(p.e) && !L.some(o => en(p, o)) && dist(p, q) < dist(f, q))).sort((a, b) => dist(a, f) - dist(b, f))[0]; return q ? { x: q.x, ho: q.ho, ya: 1, planta: 1 } : null; }
+    case 'puesto': { const e = metemano(s, z).sort((a, b) => dist(a, f) - dist(b, f))[0]; return e ? { x: e.x, ho: e.ho, pega: 1, ya: i % 2 === 0 } : { x: z.reto.x * 100 + (i % 2 ? 5000 : -5000), ho: 4200 }; }
+    case 'altavoces': { const A = altavoz(s, z); return V.length > 2 && i > 1 ? null : { x: A.x, ho: A.ho, ya: i === 0, planta: 1 }; }
     default: return null;
   }
 }

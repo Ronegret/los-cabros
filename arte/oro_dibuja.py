@@ -8,7 +8,7 @@ def P(p):return (np.array(p,float)*K*16).round().astype(np.int32)
 def poli(I,p,c):cv2.fillPoly(I,[P(p)],(*c,255),cv2.LINE_AA,4)
 def lin(I,p,c,g,cerrada=False):cv2.polylines(I,[P(p)],cerrada,(*c,255),max(1,int(g*K)),cv2.LINE_AA,4)
 def elip(cx,cy,a,b,n=90,i=0,f=6.2832):return [(cx+a*np.cos(t),cy+b*np.sin(t)) for t in np.linspace(i,f,n)]
-def cierra(I,tinta=3.2,halo=2.2):
+def cierra(I,tinta=3.2,halo=0):  # sin filo claro: Rodrigo no quiere márgenes alrededor de los objetos
     m=(I[...,3]>127).astype('uint8');e=lambda g:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(g*2*K)+1,)*2)
     a=cv2.GaussianBlur(cv2.dilate(m,e(tinta))*255,(5,5),0)/255.;b=cv2.GaussianBlur(cv2.dilate(m,e(tinta+halo))*255,(5,5),0)/255.
     F=I.astype(float);al=F[...,3]/255;C=np.zeros_like(F)
