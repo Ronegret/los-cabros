@@ -1,6 +1,6 @@
 // Rivales de la máquina en la arena: miran el estado y pulsan los mismos botones que una persona. Nivel 1 a 3.
 import { BTN } from '../config.js';
-import { ESCENARIOS, LUCHADOR, COSAS } from './datos.js';
+import { ESCENARIOS, LUCHADOR, COSAS, tablasEn } from './datos.js';
 import { pensar } from './fiesta.js';
 import { esquiva } from './sucesos.js';
 import { enCompas } from './propios.js';
@@ -87,6 +87,8 @@ export function piensa(s, i, m, nivel = 2) {
     if (d < 75 && Math.abs(dy) < 85 && !(m.ult & (BTN.ATK | BTN.PATADA | BTN.SPEC)) && azar(m) < L.combo * 0.26 * E.salta) return toca(dy < -35 ? BTN.D | (azar(m) > E.pie ? BTN.ATK : BTN.PATADA) : dy > 30 ? BTN.U | BTN.ATK : azar(m) < E.pie ? BTN.PATADA : BTN.ATK, 3);
     if (dy > 70 && !f.sa && f.vy < 300 && azar(m) < 0.2) return toca(hacia | BTN.JUMP); return sal(d > 25 ? hacia : 0);
   }
+  // En una cabina que cuelga fuera del suelo: si baja o ya está abajo, salta a casa cuando llega de sobra; si no, espera a que suba. Con el rival encima, pelea
+  if (f.g > 1 && Math.abs(f.x) > X - 1500 && QUIETO.includes(f.e) && !(d < 110 && Math.abs(dy) < 40)) { const v = tablasEn(s.esc, s.gn)[f.g - 2][2] - tablasEn(s.esc, s.ga)[f.g - 2][2]; if (v < 0 && f.y > -5000 && Math.abs(f.x) < X + 9000) return toca(casa | BTN.JUMP, 8); return sal(0); }
   // Lo que pasa en el escenario: casi todos lo ven venir
   if (s.vv && QUIETO.includes(f.e)) { if (m.suc !== s.vv.o) { m.suc = s.vv.o; m.listo = azar(m) < L.cubre + 0.4; m.tarda = 6 + Math.floor(azar(m) * 24); } const h = m.listo && s.vv.t > m.tarda && esquiva(s, f); if (h) { const l = h[0] > 0 ? BTN.R : h[0] < 0 ? BTN.L : 0; return h[1] && azar(m) < 0.5 ? toca(l | BTN.JUMP, 9) : sal(l); } }
   // Barriles que ruedan: los salta o los devuelve
