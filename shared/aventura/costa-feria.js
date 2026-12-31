@@ -104,7 +104,7 @@ export const NUEVOS = {
   altavoz(s, e, p, D, M, N, aviso) {
     if (anda(s, e, p, D, M, N, 4800, 9000)) return; e.vx = 0;
     if (e.e === 'avisa') { if (e.t >= aviso) { M.pasa(e, 'ataca'); e.n = 0; } }
-    else if (e.e === 'ataca') { if (e.t % 26 === 1 && e.n < 3) { e.n++; M.ev({ t: 'bum', e: e.id, x: e.x, y: e.y + 3600, k: e.n }); for (const q of s.a) if (M.vivo(q) && q.inv <= 0 && q.e !== 'tirado' && Math.abs(q.x - e.x) < D.radio && q.y - e.y < 3800 && q.y - e.y > -2000) M.recibe(s, q, { d: D.d, sale: e.n === 3 }, sg(q.x - e.x) || 1, q.x, q.y + 4500); } if (e.t >= D.ataca) M.pasa(e, 'recoge'); }
+    else if (e.e === 'ataca') { if (e.t % 26 === 1 && e.n < 3) { e.n++; M.ev({ t: 'bum', e: e.id, x: e.x, y: e.y + 3600, k: e.n }); for (const q of s.a) if (M.vivo(q) && q.inv <= 0 && q.e !== 'tirado' && Math.abs(q.x - e.x) < D.radio && q.y - e.y < 3800 && q.y - e.y > -2000 && M.junto(q, e, 5200)) M.recibe(s, q, { d: D.d, sale: e.n === 3 }, sg(q.x - e.x) || 1, q.x, q.y + 4500); } if (e.t >= D.ataca) M.pasa(e, 'recoge'); }
     else M.pasa(e, 'anda');
   },
   // Tres mazazos avanzando, cada uno con su onda; luego no puede ni con el mazo
@@ -124,10 +124,10 @@ export const NUEVOS = {
     switch (e.e) {
       case 'alioli': { e.vx = 0; const n = rabia ? 5 : 3; if (e.t > 34 && (e.t - 35) % 18 === 0 && e.n < n) { e.f = d; const t = 48, x = e.f * 5600, y = 11400; M.tira(s, e, 'alioli', x, y, lim(ent((dx - x) / t) + (e.n - (n >> 1)) * 70, -900, 900), ent((p.y + 2000 - e.y - y) / t + 17 * t / 2)); e.n++; } if (e.t > 52 + n * 18) cansa(e, M, 60); break; }
       case 'coletazo': // la cola barre a los dos lados, a ras de suelo
-        e.vx = 0; if (e.t < 34) e.f = d; if (e.t === 44 || rabia && e.t === 78) { M.ev({ t: 'coletazo', e: e.id, x: e.x, y: e.y, f: e.f, k: e.t }); for (const q of s.a) if (M.vivo(q) && q.inv <= 0 && q.e !== 'tirado' && Math.abs(q.x - e.x) < 17500 && q.y - e.y < 3400) M.recibe(s, q, { d: 115, sale: 1, recio: 1 }, sg(q.x - e.x) || 1, q.x, q.y + 2000); } if (e.t > (rabia ? 104 : 70)) cansa(e, M, 74); break;
+        e.vx = 0; if (e.t < 34) e.f = d; if (e.t === 44 || rabia && e.t === 78) { M.ev({ t: 'coletazo', e: e.id, x: e.x, y: e.y, f: e.f, k: e.t }); for (const q of s.a) if (M.vivo(q) && q.inv <= 0 && q.e !== 'tirado' && Math.abs(q.x - e.x) < 17500 && q.y - e.y < 3400 && M.junto(q, e, 5200)) M.recibe(s, q, { d: 115, sale: 1, recio: 1 }, sg(q.x - e.x) || 1, q.x, q.y + 2000); } if (e.t > (rabia ? 104 : 70)) cansa(e, M, 74); break;
       case 'aspira': {
         e.vx = 0; if (e.t < 36) { e.f = d; break; } if (e.t > (rabia ? 170 : 146)) { cansa(e, M, 90); break; }
-        const boca = e.x + e.f * 5200; for (const q of s.a) { const a = (q.x - e.x) * e.f; if (!M.vivo(q) || a < 0 || a > 42000 || SUELO.includes(q.e) || q.e === 'rueda') continue; q.x -= e.f * Math.min(q.gr ? 255 : 300, Math.max(0, (q.x - boca) * e.f)); if (q.inv <= 0 && Math.abs(q.x - boca) < 2600 && q.y - e.y < 9000) { M.pasa(e, 'mordisco'); e.vx = 0; return; } } break;
+        const boca = e.x + e.f * 5200; for (const q of s.a) { const a = (q.x - e.x) * e.f; if (!M.vivo(q) || a < 0 || a > 42000 || !M.junto(q, e, 5000) || SUELO.includes(q.e) || q.e === 'rueda') continue; q.x -= e.f * Math.min(q.gr ? 255 : 300, Math.max(0, (q.x - boca) * e.f)); q.ho += lim(e.ho - q.ho, -60, 60); if (q.inv <= 0 && Math.abs(q.x - boca) < 2600 && q.y - e.y < 9000) { M.pasa(e, 'mordisco'); e.vx = 0; return; } } break;
       }
       case 'mordisco': e.vx = ent(e.vx * 0.8); if (e.t > 30) cansa(e, M, 50); break;
       case 'pisoton': if (e.t < 40) { e.vx = 0; e.f = d; } else if (e.t === 40) { e.gr = 0; e.vy = 1280; e.vx = lim(ent(dx / 44), -680, 680); } else if (e.gr) { e.vx = 0; for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 4200, 1400, q * (rabia ? 600 : 490), 0); M.ev({ t: 'planta', x: e.x, y: e.y, g: 2 }); if (rabia && e.n < 1) { M.pasa(e, 'pisoton'); e.n = 1; e.t = 14; } else cansa(e, M, 90); } cerco(e, Z); break;
@@ -141,7 +141,7 @@ export const NUEVOS = {
     const Z = M.zona(s), dx = p.x - e.x, d = sg(dx) || 1, rabia = e.hp < e.mx / 2;
     switch (e.e) {
       case 'discos': { e.vx = 0; const n = rabia ? 4 : 3; if (e.t < 34) e.f = d; if (e.t >= 36 && (e.t - 36) % 34 === 0 && e.n < n) { M.tira(s, e, 'disco', e.f * 5000, (e.n + e.u) % 2 ? 2200 : 8400, (rabia ? 860 : 760) * e.f, 0); s.pr.at(-1).m = e.f; e.n++; M.ev({ t: 'scratch', e: e.id, x: e.x, y: e.y + 9000, k: e.n }); } if (e.t > 80 + n * 34) cansa(e, M, 72); break; }
-      case 'graves': { e.vx = 0; e.f = d; const n = rabia ? 4 : 3; if (e.t >= 44 && (e.t - 44) % 46 === 0 && e.n < n) { e.n++; for (const q of [-1, 1]) M.tira(s, e, 'onda', (q > 0 ? Z.x0 * 100 + 1500 : Z.x1 * 100 - 1500) - e.x, 1400 - e.y, q * (rabia ? 560 : 470), 0); M.ev({ t: 'bum', e: e.id, x: e.x, y: e.y + 6000, k: e.n }); } if (e.t > 60 + n * 46) cansa(e, M, 76); break; }
+      case 'graves': { e.vx = 0; e.f = d; const n = rabia ? 4 : 3; if (e.t >= 44 && (e.t - 44) % 46 === 0 && e.n < n) { e.n++; for (const q of [-1, 1]) M.tira(s, e, 'onda', (q > 0 ? Z.x0 * 100 + 1500 : Z.x1 * 100 - 1500) - e.x, 1400 - e.y, q * (rabia ? 560 : 470), 0).ho = M.hondo() ? lim(p.ho + q * 1500, 0, M.hondo()) : 0; M.ev({ t: 'bum', e: e.id, x: e.x, y: e.y + 6000, k: e.n }); } if (e.t > 60 + n * 46) cansa(e, M, 76); break; }
       case 'pista': { e.vx = 0; e.f = d; if (e.t < 40) break; const t = e.t - 40, w = (Z.x1 - Z.x0) / 7; calambre(s, t, Z.x0, 7, w, 0, M, 95); if (t >= LUZ.turno * (rabia ? 4 : 3)) cansa(e, M, 70); break; }
       case 'licua': if (e.t < 44) { e.f = d; e.vx = -40 * e.f; } else {
         e.vx = (rabia ? 880 : 740) * e.f; const tope = e.f > 0 ? e.x > (Z.x1 - 50) * 100 : e.x < (Z.x0 + 50) * 100; if (tope) { M.ev({ t: 'planta', x: e.x, y: e.y, g: 2 }); e.f = -e.f; e.vx = 0; if (++e.n >= (rabia ? 4 : 2)) { cansa(e, M, 130); break; } } cerco(e, Z);

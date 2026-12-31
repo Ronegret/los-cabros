@@ -9,13 +9,14 @@ import { ANIM } from '../lucha/anim.js';
 import { TIROS } from '../lucha/nueve/index.js';
 import { ENCARGOS } from '../../../shared/aventura/retos.js';
 import { COSAS } from '../../../shared/cosas.js';
-import { FRASES, caera } from '../../../shared/aventura/calle.js';
+import { FRASES, TIROS_CALLE, caera } from '../../../shared/aventura/calle.js';
 import { Cabro, Suelto, capa, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon } from './vistas.js';
 import { Mundo, preload as cargaMundo } from './mundo.js';
 import { Marca } from './marca.js';
 import { MUNDOS } from './mundos.js';
 import { apuntaPrueba, deprueba } from './mapa.js';
 import { cierra, cuenta } from './vinetas.js';
+const CRUZA = { toro: 2, ola: 2, auto: 6, monedaza: 1, coche: 6 }, dibujaCruce = (p, n) => (p.k === 'monedaza' ? 'monedaza' : CRUZA[p.k] === 6 ? `${p.k}${p.m}${n}` : `${p.k}${n}`), AVISA = { coche: '¡COCHE!', toro: '¡CARRETILLA!', ola: '¡OLA!', auto: '¡COCHE DE CHOQUE!', convoy: '¡EL EXPRESO!', expreso: '¡QUE VIENE EL TREN!', monedaza: '¡MONEDÓN!' };
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`, AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], ORO = [0xe07a0c, 0xffcd46, 0xfff6c8];
@@ -134,9 +135,9 @@ export class EtapaScene extends Phaser.Scene {
       case 'traga': this.ui.big('¡SE ATRAGANTA!', 1000); X.golpe(x, y - 90, 1, 2, ORO); sfx('crash'); sfx('parry', 0.8); this.sacude(8); break;
       case 'chorro': if (cerca) { X.humo(x - 16, y - 6, 26, 0xd8f6ff); X.humo(x + 16, y - 6, 26, 0xd8f6ff); sfx('water', 1.1, lim(0.6 - Math.abs(x - this.cam.x) / 900, 0.1, 0.5)); } break;
       case 'pista': if (Math.abs(x - this.cam.x) < 520) sfx('beam', 1.9, 0.3); break;
-      case 'silba': if (e.i === 'coche') sfx('rocket', 0.55, 0.9); else if (cerca) sfx('rocket', e.i === 'agua' || e.i === 'lejia' ? 1.9 : 1.5, 0.35); break;
+      case 'silba': if (e.i === 'ola') sfx('water', 0.6, 0.9); else if (TIROS_CALLE[e.i]?.coche) sfx('rocket', e.i === 'expreso' || e.i === 'convoy' ? 0.45 : 0.55, 0.9); else if (cerca) sfx('rocket', e.i === 'agua' || e.i === 'lejia' ? 1.9 : 1.5, 0.35); break;
       // La calle ancha
-      case 'claxon': this.rotulo(lim(x + e.f * 300, this.cam.x - 230, this.cam.x + 230), y - 60, '¡COCHE!', '#ff5a4a'); for (const m of [0, 190]) this.time.delayedCall(m, () => sfx('block', 0.45, 0.7)); break;
+      case 'claxon': this.rotulo(lim(x + e.f * 300, this.cam.x - 230, this.cam.x + 230), y - 60, AVISA[e.k], '#ff5a4a'); for (const m of [0, 190]) this.time.delayedCall(m, () => sfx(e.k === 'expreso' || e.k === 'convoy' ? 'bell' : e.k === 'ola' ? 'water' : 'block', e.k === 'coche' || e.k === 'toro' || e.k === 'auto' ? 0.45 : 1.2, 0.7)); break;
       case 'atropello': X.estrella(x, y, 90, ORO); X.humo(x, y, 40, 0xe8d8cc); if (e.e && this.now - (this.ultimoA || -9) > 1.2) { this.ultimoA = this.now; this.rotulo(x, y - 60, '¡ATROPELLADO!', '#8dff7a'); } sfx('crash', 1, 0.7); this.sacude(8); break;
       case 'abuelo': { const a = this.mundo.abuelos[e.k]; if (a && Math.abs(x - this.cam.x) < 420) { if (e.n < 2) this.bocadillo({ x: a.q.x, y: a.by + 86 }, FRASES.abuelos[(e.n + e.k * 2) % FRASES.abuelos.length]); sfx('down', 1.7, 0.4); } break; }
       case 'roba': X.estrella(x, y, 70, ORO); if (e.k) this.rotulo(x, y - 40, e.k === 'chapas' ? '¡TUS CHAPAS!' : '¡QUE SE LO LLEVA!', '#ff8a6a'); sfx('dash', 1.3); sfx('down', 1.4, 0.5); break;
@@ -217,10 +218,10 @@ export class EtapaScene extends Phaser.Scene {
 
   // ---------- Proyectiles y objetos ----------
   dibujaTiros(s, k, dt, G) {
-    const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const mio = TIRO[p.k] || (p.p && p.m !== 'dev' && TIROS[p.k]), HO = this.E.hondo, S = (p.ho || 0) / 100, x = p.x / 100, y = -p.y / 100 + S, cae = p.k === 'cartel' || p.k === 'monedon', w = cae && p.w > 0; if (!o) { o = { i: mio ? this.X.obj(mio[0], x, y, mio[1]) : cosa(this, p.k === 'coche' ? `coche${p.m}0` : p.k, x, y, 21), k: p.k, d: Math.sign(p.vx) || 1, n: s.n }; this.tiros.set(p.id, o); }
+    const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const mio = TIRO[p.k] || (p.p && p.m !== 'dev' && TIROS[p.k]), HO = this.E.hondo, S = (p.ho || 0) / 100, x = p.x / 100, y = -p.y / 100 + S, cae = p.k === 'cartel' || p.k === 'monedon', w = cae && p.w > 0; if (!o) { o = { i: mio ? this.X.obj(mio[0], x, y, mio[1]) : p.k === 'expreso' || p.k === 'convoy' ? this.add.image(x, y, 'av_tren').setOrigin(0.5, 311 / 316).setScale(1 / 3) : cosa(this, CRUZA[p.k] ? dibujaCruce(p, 0) : p.k, x, y, 21), k: p.k, d: Math.sign(p.vx) || 1, n: s.n }; this.tiros.set(p.id, o); }
       const q = p.q || p.hs || w ? 0 : k - 1; o.i.setPosition(x + p.vx / 100 * q, p.q ? y - 14 : y + ((p.vh || 0) - p.vy) / 100 * q).setVisible(!w); if (HO) { o.i.setDepth(capa(p.ho) + 0.04); this.enSuelo(p, o, x, S, q); }
       if (p.k === 'charco') { o.n0 ??= this.now; const a = Math.min(1, (this.now - o.n0) / 0.12); o.i.setPosition(x, y + 3).setScale(a * 1.15 / 5, a / 5).setDepth(16.2); }
-      else if (HO && ['coche', 'vomito', 'charcolejia', 'agua', 'lejia', 'jarra'].includes(p.k)) this.deCalle(p, o, S, dt);
+      else if (TIROS_CALLE[p.k]?.coche) this.deCalle(p, o, S, dt); else if (HO && ['vomito', 'charcolejia', 'agua', 'lejia', 'jarra'].includes(p.k)) this.deCalle(p, o, S, dt);
       else if (p.k === 'plato' || p.k === 'nota' || p.k === 'multa' || p.k === 'tarjeta') o.i.setRotation(Math.sin(this.now * 20) * 0.22); else if (p.k === 'lazo' || p.k === 'disco' || p.k === 'alioli') o.i.rotation += dt * (p.k === 'alioli' ? 7 : 16) * (Math.sign(p.vx) || 1);
       else if (p.k === 'onda') { o.i.setScale(o.d / 5 * (1 + Math.sin(this.now * 30) * 0.06), 1 / 5 * (1 + Math.sin(this.now * 24) * 0.14)).setY(y + 13); if (s.n % 4 === 0 && o.e !== s.n) { o.e = s.n; this.X.humo(x - o.d * 12, y + 10, 15, 0xe8d8cc); } }
       else if (cae) { const t = lim(1 - y / -340, 0.25, 1); const Q = HO ? this.S : G; Q.fillStyle(0xb3223a, 0.25 + 0.35 * t).fillEllipse(x, S - 1, 62 * t, 14 * t); Q.lineStyle(2.4, 0xffcd46, 0.9).strokeEllipse(x, S - 1, 62, 14); }
@@ -231,12 +232,16 @@ export class EtapaScene extends Phaser.Scene {
   // Lo que se marca en el suelo de la calle ancha: por qué línea viene el coche, dónde cae el cubo y la sombra de lo que vuela
   enSuelo(p, o, x, S, q) {
     const G = this.S, f = Math.floor(this.now * 9) % 2;
-    if (p.k === 'coche') { if (p.w > 0) { const w = this.cameras.main.width / this.cam.z, X = this.cam.x - w / 2, d = Math.sign(p.vx); G.fillStyle(0xff2a2a, f ? 0.4 : 0.22).fillRect(X, S - 21, w, 40); G.fillStyle(0xffcd46, 0.8).fillRect(X, S - 22, w, 2.4).fillRect(X, S + 18, w, 2.4); for (let i = 0; i < w / 90 + 1; i++) { const a = X + ((i * 90 + d * this.now * 260) % (w + 90) + w + 90) % (w + 90) - 45; G.fillTriangle(a - d * 12, S - 12, a - d * 12, S + 9, a + d * 14, S - 1.5); } } else G.fillStyle(0x120a10, 0.45).fillEllipse(x, S, 196, 22); return; }
+    const K = TIROS_CALLE[p.k]; if (K?.coche) { if (p.w > 0) { const h = K.wh / 100 - 3; const w = this.cameras.main.width / this.cam.z, X = this.cam.x - w / 2, d = Math.sign(p.vx); G.fillStyle(0xff2a2a, f ? 0.4 : 0.22).fillRect(X, S - h, w, h * 2); G.fillStyle(0xffcd46, 0.8).fillRect(X, S - h - 1, w, 2.4).fillRect(X, S + h - 1, w, 2.4); for (let i = 0; i < w / 90 + 1; i++) { const a = X + ((i * 90 + d * this.now * 260) % (w + 90) + w + 90) % (w + 90) - 45; G.fillTriangle(a - d * 12, S - 12, a - d * 12, S + 9, a + d * 14, S - 1.5); } } else G.fillStyle(0x120a10, 0.45).fillEllipse(x, S, K.an * 2.2, 22); return; }
     if (p.k === 'agua' || p.k === 'lejia') { const c = caera(p), X = c.x / 100, Y = c.ho / 100, u = p.w > 0 ? 0.2 : 0.2 + 0.8 * c.u, k = p.k === 'agua' ? 0x5ac0f4 : 0xe8ff9a; G.fillStyle(k, 0.24).fillEllipse(X, Y, 84, 46); G.fillStyle(k, 0.5).fillEllipse(X, Y, 84 * u, 46 * u); G.lineStyle(5, 0x1c0d10, 0.8).strokeEllipse(X, Y, 86, 48).lineStyle(2.6, f ? 0xffffff : k).strokeEllipse(X, Y, 86, 48); return; }
     if (['vomito', 'charcolejia', 'cartel', 'monedon', 'onda'].includes(p.k)) return; const h = Math.max(0, p.y / 100); G.fillStyle(0x120a10, 0.4 - Math.min(0.25, h / 900)).fillEllipse(x + p.vx / 100 * q, S, 30, 9);
   }
   deCalle(p, o, S, dt) {
     const i = o.i;
+    if (p.k !== 'coche' && TIROS_CALLE[p.k]?.coche) { // lo que cruza en cada sitio
+      const d = Math.sign(p.vx), n = this.ses.s.n, tren = p.k === 'expreso' || p.k === 'convoy'; i.setVisible(!(p.w > 0)); if (p.k === 'monedaza') i.setY(S - 42).setRotation(i.x / 42); else { if (!tren) { const q = dibujaCruce(p, Math.floor(this.now * (p.k === 'ola' ? 6 : 18)) % 2); if (i.frame.name !== q) pon(i, q); } i.setY(S + (tren ? 3 : 2) + Math.sin(this.now * 60) * (p.k === 'ola' ? 0 : 0.8)).setScale(d / (tren ? 3 : p.k === 'ola' ? 4.6 : 5), tren ? 1 / 3 : p.k === 'ola' ? 1 / 4.6 : 1 / 5); }
+      if (!p.w && !calma && n % 5 === 0 && o.e !== n) { o.e = n; this.X.humo(i.x - d * TIROS_CALLE[p.k].an, S - 6, p.k === 'ola' ? 30 : 20, p.k === 'ola' ? 0xd8f6ff : 0xb8b4c4); } return;
+    }
     if (p.k === 'coche') { const n = `coche${p.m}${Math.floor(this.now * 22) % 2}`; if (i.frame.name !== n) pon(i, n); i.setVisible(!(p.w > 0)).setY(S + 2 + Math.sin(this.now * 60) * 0.8).setScale(Math.sign(p.vx) / 5, 1 / 5); if (!p.w && !calma && this.ses.s.n % 4 === 0 && o.e !== this.ses.s.n) { o.e = this.ses.s.n; this.X.humo(i.x - Math.sign(p.vx) * 92, S - 8, 24, 0xb8b4c4); } }
     else if (p.k === 'vomito' || p.k === 'charcolejia') { const a = Math.min(1, p.t / 9), z = lim((250 - p.t) / 30, 0.2, 1); i.setY(S).setScale(a * 1.2 / 5, a * 1.2 / 5).setAlpha(z).setDepth(16.2); }
     else if (p.k === 'jarra') i.rotation += dt * 11 * (Math.sign(p.vx) || 1);

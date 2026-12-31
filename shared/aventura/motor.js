@@ -10,7 +10,7 @@ import { aMano, mueveCosas, reparte, recoge, lanza, pon as poncosa, suelta as su
 import { ajuste, AYUDA, PREDETERMINADO } from './dificultad.js';
 import { encargo } from './retos.js';
 import { busca } from './secretos.js';
-import { azoteas, TIROS_CALLE } from './calle.js';
+import { azoteas, TIROS_CALLE, cruces } from './calle.js';
 
 const GRAV = 56, BUF = 9, MAX = 10000, FOTO = 26, VISTA = 56000, HOYO = -26000;
 const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -60,7 +60,9 @@ const fijo = (s, x, y) => etapa(s.et).pisos.some(q => !q.mv && x >= q.x0 * 100 &
 export function debajo(s, x, y) { let h = null; for (const q of ahora(s)) if (x >= q.x0 * 100 && x <= q.x1 * 100 && q.y * 100 <= y + 50 && (h === null || q.y * 100 > h)) h = q.y * 100; return h; }
 function posa(s, f, y0) { if (f.vy > 0) return null; for (const q of ahora(s)) { const y = q.y * 100; if (y0 + (q.mv ? 300 : 0) >= y && f.y <= y && f.x >= q.x0 * 100 - 600 && f.x <= q.x1 * 100 + 600 && !(f.baj > 0 && q.k !== 'suelo')) return y; } return null; }
 const nace = (s, k, x, y, f = -1, z = 1, e = 'entra') => { const D = ENEMIGOS[k], n = Math.max(1, s.a.length), mx = D.quieto && !D.poste ? 1 : Math.round(D.vida * ajuste(s, 'vida') * (1 + (n - 1) * (D.jefe ? AYUDA.jugadorJefe : D.poste ? AYUDA.jugadorPoste : AYUDA.jugador))); const q = { id: s.id++, k, x: ent(x * 100), y: ent(y * 100), vx: 0, vy: 0, f, e: D.quieto ? 'quieto' : e, t: 0, gr: D.vuela || y > 1 ? 0 : 1, hp: mx, mx, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z, q: 0, o2: 0, n2: 0, ho: 0, vh: 0, bo: 0, bk: 0 }; if (etapa(s.et).hondo) q.ho = 6000; s.en.push(q); return q; };
-const tira = (s, e, k, x, y, vx, vy, w = 0) => { s.pr.push({ id: s.id++, p: 0, c: 0, m: 0, k, x: e.x + x, y: e.y + y, vx, vy, t: 0, on: 1, q: 0, hs: 0, w, ho: e.ho, vh: 0 }); const q = s.pr.at(-1), o = HO && s.a.find(p => p.pid === e.o); if (!o) return q; if (k === 'papel') q.vh = ent((o.ho - e.ho) / 44); else if (w) q.ho = s.pr.filter(p => p.k === k).length === 1 ? o.ho : azar(s, HO); return q; };
+const tira = (s, e, k, x, y, vx, vy, w = 0) => { s.pr.push({ id: s.id++, p: 0, c: 0, m: 0, k, x: e.x + x, y: e.y + y, vx, vy, t: 0, on: 1, q: 0, hs: 0, w, ho: e.ho, vh: 0 }); const q = s.pr.at(-1), o = HO && s.a.find(p => p.pid === e.o); if (!o) return q; if (APUNTA[k]) q.vh = lim(ent((o.ho - e.ho) / APUNTA[k]), -200, 200); else if (k === 'calderilla') q.vh = azar(s, 3) * 70 - 70; else if (w) q.ho = s.pr.filter(p => p.k === k).length === 1 ? o.ho : azar(s, HO); return q; };
+// En la calle ancha, lo que se tira por alto va a donde estás; el número son los tics que tarda en llegar
+const APUNTA = { papel: 44, cubito: 46, alioli: 48, llave: 40, nota: 80 };
 const M = { azar, pasa, cerca, zona, suelo, nace, tira, ev, boom: (...a) => boom(...a), helada: (...a) => helada(...a), recibe: (...a) => recibe(...a), vivo, cuerpo: f => cuerpo(f), junto, hondo: () => HO, sacude: (...a) => sacude(...a) };
 // Cintas que arrastran a quien las pisa
 const cinta = (s, x, y) => etapa(s.et).pisos.find(q => q.v && x >= q.x0 * 100 && x <= q.x1 * 100 && Math.abs(q.y * 100 - y) < 300)?.v || 0;
@@ -85,7 +87,7 @@ export function paso(s, bs, salida = []) {
   if (s.fase === 'juega') { aparece(s); oleadas(s); }
   for (const p of s.a) { if (p.hs > 0) { p.hs--; continue; } mueve(s, p); }
   for (const e of s.en) { if (e.hs > 0) { e.hs--; continue; } mueveE(s, e); }
-  if (s.fase === 'juega') aupa(s); separa(s); prensas(s); chorros(s, MC); if (s.fase === 'juega') { luces(s, MC); vigas(s, MC); laseres(s, MC); } trenes(s, MC); if (HO && s.fase === 'juega') azoteas(s, etapa(s.et), M); tiros(s); if (HO) correa(s); if (s.fase === 'juega') reparte(s, etapa(s.et), zona(s), MC); mueveCosas(s, MC); objetos(s);
+  if (s.fase === 'juega') aupa(s); separa(s); prensas(s); chorros(s, MC); if (s.fase === 'juega') { luces(s, MC); vigas(s, MC); laseres(s, MC); } trenes(s, MC); if (HO && s.fase === 'juega') { azoteas(s, etapa(s.et), M); cruces(s, etapa(s.et), M); } tiros(s); if (HO) correa(s); if (s.fase === 'juega') reparte(s, etapa(s.et), zona(s), MC); mueveCosas(s, MC); objetos(s);
   for (const p of s.a) if (p.e === 'golpe' && p.hs <= 0) pega(s, p);
   if (s.fase === 'juega') for (const e of s.en) if (e.hs <= 0) hiere(s, e); if (s.fase === 'juega') busca(s, MR);
   if (s.en.some(e => e.q === 9)) s.en = s.en.filter(e => e.q !== 9);
@@ -286,7 +288,7 @@ function prensas(s) {
     if (s.fase === 'juega') for (const p of s.a) if (vivo(p) && p.inv <= 0 && p.e !== 'tirado' && dentro(p)) recibe(s, p, { d: 170, sale: 1, fijo: 1 }, p.x < X ? -1 : 1, p.x, p.y + 6000);
     for (const e of s.en) if (e.hp > 0 && e.e !== 'muere' && dentro(e)) sacude(s, e, 300, e.x < X ? -1 : 1, 0); }
 }
-function helada(s, e, alc) { ev({ t: 'helada', e: e.id, x: e.x, y: e.y + 9000, f: e.f }); for (const p of s.a) { const d = (p.x - e.x) * e.f; if (!vivo(p) || p.inv > 0 || p.e === 'tirado' || d < 1500 || d > alc || p.y > e.y + 7600) continue; if (recibe(s, p, { d: 60 }, e.f, p.x, p.y + 4500) === 1 && p.hp > 0) { p.al = 5; p.alt = 170; } } }
+function helada(s, e, alc) { ev({ t: 'helada', e: e.id, x: e.x, y: e.y + 9000, f: e.f }); for (const p of s.a) { const d = (p.x - e.x) * e.f; if (!vivo(p) || p.inv > 0 || p.e === 'tirado' || d < 1500 || d > alc || p.y > e.y + 7600 || !junto(p, e, 4200)) continue; if (recibe(s, p, { d: 60 }, e.f, p.x, p.y + 4500) === 1 && p.hp > 0) { p.al = 5; p.alt = 170; } } }
 function muere(s, e) {
   if (ENEMIGOS[e.k].revienta) { boom(s, e, 1); return; } e.e = 'muere'; e.t = 0; e.vx = 0; ev({ t: 'muere', e: e.id, k: e.k, x: e.x, y: e.y }); premio(s, e); const p = s.a.find(q => q.pid === e.o); if (p) p.ba++;
 }
@@ -316,7 +318,10 @@ function mueveE(s, e) {
   if (!D.jefe && !s.a.some(p => Math.abs(p.x - e.x) < 110000)) e.q = 9; // se quedó muy lejos
 }
 // Los enemigos de las otras etapas, en una calle con profundidad: se ponen en la línea de su presa mientras andan o preparan el golpe
-function sigue(s, e, D) { const p = s.a.find(q => q.pid === e.o), a = p && (['anda', 'recoge', 'papeles', 'entra'].includes(e.e) || ['avisa', 'embiste'].includes(e.e) && e.t < 24), v = c2((D.vel || 1) * 0.6), d = a ? p.ho + (e.e === 'anda' && !D.jefe ? (e.id % 3 - 1) * 900 : 0) - e.ho : 0; e.vh = Math.abs(d) < 200 ? 0 : lim(d, -v, v); }
+// Los de las etapas de antes, en una calle ancha: buscan tu línea al andar; en el aire, bajo la arena o rodando te siguen un poco
+const SIGUE = { salton: 170, pisoton: 170, sello: 170, bajo: 210, licua: 110, coletazo: 0 };
+function sigue(s, e, D) { const p = s.a.find(q => q.pid === e.o), W = !p ? 0 : e.k === 'dron' ? (['avisa'].includes(e.e) && e.t < 26 || e.e === 'recoge' || e.e === 'anda' ? 200 : 0) : e.k === 'medusa' && ['avisa', 'ataca'].includes(e.e) ? 70 : e.k === 'sandia' && e.e === 'ataca' ? 85 : e.e === 'ataca' && !e.gr ? (D.vuela ? 190 : 150) : e.e === 'licua' && e.t < 44 ? 0 : !e.gr || e.e === 'bajo' || e.e === 'licua' ? SIGUE[e.e] || 0 : 0; if (W) { const d = p.ho - e.ho; e.vh = Math.abs(d) < 200 ? 0 : lim(d, -W, W); return; }
+  const a = p && (['anda', 'recoge', 'papeles', 'entra'].includes(e.e) || ['avisa', 'embiste'].includes(e.e) && e.t < 24), v = c2((D.vel || 1) * 0.6), d = a ? p.ho + (e.e === 'anda' && !D.jefe ? (e.id % 3 - 1) * 900 : 0) - e.ho : 0; e.vh = Math.abs(d) < 200 ? 0 : lim(d, -v, v); }
 // Un enemigo lanzado con fuerza se lleva por delante a los demás
 function bolos(s, e) { if (Math.abs(e.vx) < 380) return; const A = cuerpoE(e); for (const r of s.en) { if (r === e || r.hp <= 0 || r.inv > 0 || ['vuela', 'tirado', 'muere'].includes(r.e) || !junto(r, e, 2600) || !cruza(A, cuerpoE(r))) continue; const D = ENEMIGOS[r.k], d = Math.sign(e.vx) || 1; if (D.quieto) { r.hp = 0; r.q = 9; premio(s, r); ev({ t: 'rompe', e: r.id, k: r.k, x: r.x, y: r.y }); continue; } r.hp -= D.dura ? 40 : 55; r.inv = 14; r.o = e.o; ev({ t: 'bolos', e: e.id, q: r.id, x: r.x, y: r.y + 3000 }); if (D.dura && r.hp > 0) { e.vx = -ent(e.vx * 0.4); continue; } if (D.jefe) { r.hp = Math.max(1, r.hp); continue; } pasa(r, 'vuela'); r.gr = 0; r.vx = ent(e.vx * 0.7); r.vy = 560; r.f = -d; e.vx = ent(e.vx * 0.75); } }
 
