@@ -17,7 +17,7 @@ def ola(j):
     o+=p(f'M-84 -2 Q-40 -8 -4 -{26+q} Q20 -{40+q} 40 -{38+q}',w=4,c='#8fdcff')+p(f'M-50 0 Q-10 -6 14 -{17+q}',w=3.2,c='#8fdcff')
     o+=''.join(e(x,y-q*.6,a,a*.86,'#fffaf0',1.8) for x,y,a in((22,-56,8),(38,-60,9),(54,-57,8.4),(68,-49,8),(80,-38,7.4),(87,-26,6)))+p(f'M20 -{54+q} Q54 -{60+q} 82 -{30+q}',w=6,c='#fffaf0')
     return o+''.join(e(x,2+(i+j)%2*2,8,5,'#fffaf0',1.7) for i,x in enumerate(range(-100,108,15)))+e(100,-34-q,3,3.4,'#bfeaff',1.4)+e(94,-52-q,2.4,2.8,'#bfeaff',1.3)
-for j in(0,1):Z[f'ola{j}']=((-118,-78,232,92),ola(j))
+for j in(0,1):Z[f'olon{j}']=((-118,-78,232,92),ola(j))
 def auto(c,c2,cl,j):
     o=p('M-40 -46 V-96',w=4.6)+p('M-40 -46 V-96',w=2.2,c='#b8bccc')+p('M-46 -96 H-34',w=3.4)+(p('M-46 -100 l-6 -6 M-40 -101 v-8 M-34 -100 l6 -6',w=2.6,c='#8fe8ff') if j else p('M-50 -103 l4 4 M-30 -103 l-4 4',w=2.6,c='#ffe08a'))
     # quien conduce: un peluche desatado

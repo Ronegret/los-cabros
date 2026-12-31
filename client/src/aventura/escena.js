@@ -16,7 +16,7 @@ import { Marca } from './marca.js';
 import { MUNDOS } from './mundos.js';
 import { apuntaPrueba, deprueba } from './mapa.js';
 import { cierra, cuenta } from './vinetas.js';
-const CRUZA = { toro: 2, ola: 2, auto: 6, monedaza: 1, coche: 6 }, dibujaCruce = (p, n) => (p.k === 'monedaza' ? 'monedaza' : CRUZA[p.k] === 6 ? `${p.k}${p.m}${n}` : `${p.k}${n}`), AVISA = { coche: '¡COCHE!', toro: '¡CARRETILLA!', ola: '¡OLA!', auto: '¡COCHE DE CHOQUE!', convoy: '¡EL EXPRESO!', expreso: '¡QUE VIENE EL TREN!', monedaza: '¡MONEDÓN!' };
+const CRUZA = { toro: 2, ola: 2, auto: 6, monedaza: 1, coche: 6 }, dibujaCruce = (p, n) => (p.k === 'monedaza' ? 'monedaza' : CRUZA[p.k] === 6 ? `${p.k}${p.m}${n}` : `${p.k === 'ola' ? 'olon' : p.k}${n}`), AVISA = { coche: '¡COCHE!', toro: '¡CARRETILLA!', ola: '¡OLA!', auto: '¡COCHE DE CHOQUE!', convoy: '¡EL EXPRESO!', expreso: '¡QUE VIENE EL TREN!', monedaza: '¡MONEDÓN!' };
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`, AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], ORO = [0xe07a0c, 0xffcd46, 0xfff6c8];
@@ -150,7 +150,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'clin': if (cerca) { X.onda(x, y - 4, 30, 200, 0.4, ORO); sfx('chapa', 1.3 - e.n * 0.15, 0.4); } break;
       case 'recibo': if (cerca) { X.destello(x, y, 70, ORO); sfx('throw', 1.5, 0.5); sfx('swing', 1.8, 0.4); } break;
       case 'rayo': if (cerca) { X.destello(x, y, 110, ORO); sfx('beam', 1.7, 0.45); this.sacude(3); } break;
-      case 'afila': this.rotulo(lim(x + (b?.im.scaleX < 0 ? -90 : 90), this.cam.x - 200, this.cam.x + 200), -150, e.n ? '¡AGÁCHATE!' : '¡SALTA!', '#8fdcff'); sfx('down', e.n ? 1.9 : 1.4, 0.4); break;
+      case 'afila': this.rotulo(lim(x + (b?.im.scaleX < 0 ? -90 : 90), this.cam.x - 200, this.cam.x + 200), -150, this.E.hondo ? '¡CAMBIA DE LÍNEA!' : e.n ? '¡AGÁCHATE!' : '¡SALTA!', '#8fdcff'); sfx('down', e.n ? 1.9 : 1.4, 0.4); break;
       case 'lengua': sfx('swing', 0.55, 0.8); sfx('throw', 0.8, 0.6); this.sacude(5); break;
       case 'sella': X.grieta(x, y, 200, ORO); X.humo(x - 30, y - 4, 44, 0xe8d8cc); X.humo(x + 30, y - 4, 44, 0xe8d8cc); this.rotulo(x, y - 40, '¡IMPAGADO!', '#ff5a4a'); sfx('slam', 0.75); this.sacude(10); break;
       case 'escote': this.ui.big('¡A ESCOTE!', 1100); this.rotulo(lim(x, this.cam.x - 200, this.cam.x + 200), -120, s.a.length > 1 ? 'TODOS AL CÍRCULO' : 'AL CÍRCULO', '#ffcd46'); sfx('bell', 0.9); break;
