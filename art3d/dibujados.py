@@ -10,7 +10,7 @@ Un clip se cambia solo si están todos sus dibujos; los demás siguen con los de
 import json, glob, os, sys, cv2, numpy as np
 from PIL import Image, ImageDraw
 import animaciones as A, lucha
-from llevando import carga, cose
+from llevando import carga, cose, mas
 
 # De cada clip, qué posturas del 3D se dibujan. En los golpes van por tramos: preparar | dar | recoger
 CLAVES = {
@@ -213,4 +213,4 @@ if __name__ == '__main__':
         for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
         for j, (im, m) in enumerate(L): im.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = m
         clips[c] = dict(n=len(L), p=tuple(map(len, T)) if len(T) > 1 else None, **(dict(d=d, l=l) if d else {})); print(c, 'con extra:', len(L))
-    entre(dib, sale, clips, nuevo); pasos(dib, sale, clips, nuevo, nuevo['reposo_00']); carrera(dib, sale, clips, nuevo, nuevo['reposo_00']); frena(dib, sale, clips, nuevo, nuevo['reposo_00']); carga(dib, sale, id_, clips, nuevo, encaja) or cose(sale, id_, clips, nuevo); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
+    mas(dib, sale, clips, nuevo, nuevo['reposo_00'], encaja); entre(dib, sale, clips, nuevo); pasos(dib, sale, clips, nuevo, nuevo['reposo_00']); carrera(dib, sale, clips, nuevo, nuevo['reposo_00']); frena(dib, sale, clips, nuevo, nuevo['reposo_00']); carga(dib, sale, id_, clips, nuevo, encaja) or cose(sale, id_, clips, nuevo); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
