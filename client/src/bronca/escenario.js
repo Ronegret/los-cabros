@@ -1,25 +1,29 @@
 // Los escenarios de la arena: cielo quieto, fondo que se mueve poco y el suelo con sus tablas. Dibujos: arte/azotea.py y arte/escenarios.py
-import { assets } from '../assets.js';
+import { assets, has } from '../assets.js';
 import { ESCENARIOS, tablasEn } from '../../../shared/bronca/datos.js';
+// Fondos pintados (opcionales, en client/assets/lucha/<escenario>/): si está pintado.webp sustituye a cielo y fondo; medio.webp (algo entre la lejanía y la pelea)
+// y delante.webp (siluetas del primer plano) tienen fondo transparente. Todos miden 2400x1350 y se mueven a su ritmo: 0,08, 0,35 y 1,25 veces la cámara
 // lejos: alto y escala mínima del fondo, su tinte y el color que lo cierra por debajo. luz: [x, radio] de las luces cálidas sobre la pelea
 const PINTA = {
-  azotea: { capas: ['cielo', 'ciudad', 'azotea'], tinte: 0x8c84ad, y: 130, luz: [[-240, 300], [0, 380], [240, 300]] },
+  azotea: { capas: ['cielo', 'ciudad', 'azotea'], tinte: 0x8c84ad, y: 130, bajo: 0x2d243c, luz: [[-240, 300], [0, 380], [240, 300]] },
   noria: { capas: ['cielo', 'fondo', 'casa', 'rueda', 'cabina'], tinte: 0x9a90b8, y: 60, bajo: 0x1c1528, luz: [[-230, 300], [0, 360], [230, 300]] },
   bodega: { capas: ['cielo', 'fondo', 'casa'], tinte: 0xa598b0, y: 40, bajo: 0x1d1520, luz: [[-300, 280], [0, 360], [300, 280]] },
 };
-const VUELTA = Math.PI * 2 / 6400;
-export const preload = (g, esc) => { for (const c of PINTA[esc].capas) if (!g.textures.exists(`${esc}_${c}`)) g.load.image(`${esc}_${c}`, assets.url(`lucha/${esc}/${c}.webp`)); };
+const EXTRAS = ['pintado', 'medio', 'delante'], hay = (e, c) => has(`lucha/${e}/${c}.webp`), VUELTA = Math.PI * 2 / 6400;
+export const preload = (g, esc) => { for (const c of [...PINTA[esc].capas.slice(hay(esc, 'pintado') ? 2 : 0), ...EXTRAS.filter(c => hay(esc, c))]) if (!g.textures.exists(`${esc}_${c}`)) g.load.image(`${esc}_${c}`, assets.url(`lucha/${esc}/${c}.webp`)); };
+const lim = (v, m) => (v < -m ? -m : v > m ? m : v);
 export class Escenario {
   constructor(g, esc) {
     const P = PINTA[esc], [a, b, c] = P.capas; Object.assign(this, { g, P, esc, t: 0, avisa: 0, lado: 0, animo: 0 });
-    this.cielo = g.add.image(0, 0, `${esc}_${a}`).setDepth(-30); this.lejos = g.add.image(0, 0, `${esc}_${b}`).setDepth(-25).setTint(P.tinte); if (P.bajo) this.bajo = g.add.rectangle(0, 0, 10, 10, P.bajo).setOrigin(0.5, 0).setDepth(-25); this.casa = g.add.image(0, -330, `${esc}_${c}`).setOrigin(0.5, 0).setScale(0.5).setDepth(-10);
+    const pone = (n, d) => hay(esc, n) ? g.add.image(0, 0, `${esc}_${n}`).setDepth(d) : null; this.pintado = pone('pintado', -30); this.medio = pone('medio', -20); this.delante = pone('delante', 30);
+    if (!this.pintado) { this.cielo = g.add.image(0, 0, `${esc}_${a}`).setDepth(-30); this.lejos = g.add.image(0, 0, `${esc}_${b}`).setDepth(-25).setTint(P.tinte); } if (P.bajo && !this.pintado) this.bajo = g.add.rectangle(0, 0, 10, 10, P.bajo).setOrigin(0.5, 0).setDepth(-25); this.casa = g.add.image(0, -330, `${esc}_${c}`).setOrigin(0.5, 0).setScale(0.5).setDepth(-10);
     // Luz cálida sobre el suelo: separa la pelea del fondo
     this.luz = P.luz.map(([q, r]) => g.add.image(q, -120, 'e_luz').setTint(0xffa850).setBlendMode(1).setAlpha(0.3).setScale(r / 128, r / 190).setDepth(-11));
     const N = this.N = ESCENARIOS[esc].noria; if (N) { this.rueda = g.add.image(0, -N.y, 'noria_rueda').setScale(0.5).setDepth(-10.5); this.cabinas = Array.from({ length: N.n }, () => g.add.image(0, 0, 'noria_cabina').setOrigin(0.5, 24 / 170).setScale(0.5).setDepth(-9)); this.brillo = g.add.image(0, -N.y, 'e_luz').setTint(0xffc060).setBlendMode(1).setScale(3.4).setAlpha(0).setDepth(-11); }
     const B = this.B = ESCENARIOS[esc].barriles; if (B) this.foco = g.add.image(0, -B.y - 60, 'e_luz').setTint(0xff4030).setBlendMode(1).setScale(1.3).setAlpha(0).setDepth(-9);
   }
   sacude() {}
-  fin() { for (const o of [this.cielo, this.lejos, this.bajo, this.casa, this.rueda, this.brillo, this.foco, ...this.luz, ...(this.cabinas || [])]) o?.destroy(); }
+  fin() { for (const o of [this.pintado, this.medio, this.delante, this.cielo, this.lejos, this.bajo, this.casa, this.rueda, this.brillo, this.foco, ...this.luz, ...(this.cabinas || [])]) o?.destroy(); }
   aviso(k, lado) { this.avisa = k === 'noria' ? 6 : 1.6; this.lado = lado; }
   // Lo que se mueve en la pelea: k es lo que falta para el siguiente paso, igual que en los cabros
   mueve(s, k) {
@@ -28,8 +32,10 @@ export class Escenario {
   }
   // x, y: centro de la cámara; vw, vh: lo que se ve. Cielo y fondo cubren siempre la vista, por ancha que sea
   paso(dt, x, y, vw, vh) {
-    this.t += dt; const k = Math.max(vw / 1920, vh / 1080) * 1.08; this.cielo.setPosition(x - x * 0.03, y - (y + 120) * 0.03).setScale(k);
-    const q = Math.max(0.78, vw * 1.12 / 2400), ly = y * 0.6 + this.P.y + (q - 0.78) * 300; this.lejos.setPosition(x * 0.72, ly).setScale(q); this.bajo?.setPosition(x, ly + 450 * q - 2).setSize(vw * 1.3, Math.max(10, vh));
+    this.t += dt; const k = Math.max(vw / 1920, vh / 1080) * 1.08; this.cielo?.setPosition(x - x * 0.03, y - (y + 120) * 0.03).setScale(k);
+    // Lo pintado cubre siempre la vista: se corre como mucho lo que sobra por cada lado
+    const capa = (i, r, m) => { if (!i) return; const e = Math.max(vw / i.width, vh / i.height) * m, sx = (i.width * e - vw) / 2, sy = (i.height * e - vh) / 2; i.setScale(e).setPosition(x - lim(x * r, sx), y - lim((y + 120) * r, sy)); }; capa(this.pintado, 0.08, 1.16); capa(this.medio, 0.35, 1.5); capa(this.delante, 1.25, 2.1);
+    const q = Math.max(0.78, vw * 1.12 / 2400), ly = y * 0.6 + this.P.y + (q - 0.78) * 300; this.lejos?.setPosition(x * 0.72, ly).setScale(q); this.bajo?.setPosition(x, ly + 450 * q - 2).setSize(vw * 1.3, Math.max(10, vh));
     this.avisa = Math.max(0, this.avisa - dt); const on = this.avisa > 0 ? 0.35 + 0.35 * Math.sin(this.t * 14) : 0; this.brillo?.setAlpha(on * 0.7); this.foco?.setAlpha(on * 1.3).setX(this.lado * (this.B?.x || 0));
   }
 }
