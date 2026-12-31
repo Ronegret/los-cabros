@@ -37,7 +37,7 @@ const vuelan = g => (g.tiro ? g.tiro.varios || [g.tiro] : []), pon = g => { for 
 // Proyectil de un golpe; quien saca uno al azar guarda cuál en p.v
 export const tiroDe = p => { const T = LUCHADOR[p.c].golpes[p.m].tiro; return T.varios ? T.varios[p.v] : T; };
 // Con cuatro peleando, unos rinden más y otros menos que en el duelo: daño y peso retocados, medidos en 240 peleas de la máquina
-const RETOQUE = { charles: { d: 1.04 }, rodrigo: { d: 1.04 }, carreno: { d: 1.1, peso: 1.02 }, isa: { d: 0.95 }, polonio: { d: 0.78, peso: 1.02 }, tono: { d: 1.24, peso: 1.05 }, migue: { d: 1.16, peso: 1.04 }, vegano: { d: 1.08, peso: 0.98 }, luis: { d: 1.04, peso: 0.97 }, jano: { d: 1.1, peso: 0.99 }, peter: { d: 1.04 }, sammy: { d: 1.08, peso: 0.98 } };
+const RETOQUE = { charles: { d: 1.05 }, rodrigo: { d: 1.06 }, carreno: { d: 1.1, peso: 1.02 }, isa: { d: 0.93 }, polonio: { d: 0.78, peso: 1.02 }, tono: { d: 1.24, peso: 1.04 }, migue: { d: 1.2, peso: 1.05 }, vegano: { d: 1.08, peso: 0.98 }, luis: { d: 1.11, peso: 1 }, jano: { d: 1.1, peso: 0.99 }, peter: { d: 1.04 }, sammy: { d: 1.08, peso: 0.98 } };
 function golpes(c) {
   const G = {}; for (const [k, g] of Object.entries(CABROS[c].golpes)) G[k] = { ...g, k, gs: g.gs.map(h => ({ ...h })), tiro: g.tiro && { ...g.tiro, ...(g.tiro.varios && { varios: g.tiro.varios.map(t => ({ ...t })) }) } };
   // Más ágil que el duelo: con tanta gente, los parones del golpe y la recogida se acortan
