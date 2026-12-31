@@ -8,7 +8,7 @@ import { mueve } from './movimiento.js';
 const lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k;
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // El dibujo del ciclo más cercano a la fase q: no van a intervalos iguales, sino según dónde pisa el pie
-const cerca = (P, q) => { let m = 0, d = 9; for (let i = 0; i < P.length; i++) { const e = Math.abs(P[i] - q), r = Math.min(e, 1 - e); if (r < d) { d = r; m = i; } } return m; };
+const cerca = (P, q) => { let m = 0, d = 9; for (let i = 0; i < P.length; i++) { const e = Math.abs(P[i] % 1 - q), r = Math.min(e, 1 - e); if (r < d) { d = r; m = i; } } return m; };
 const SUELTO = { anda: 1, golpe: 1, dano: 1, vuela: 1, tirado: 1, levanta: 1, mareo: 1, preso: 1, agarra: 1 }; // con algo en la mano, lo demás se hace con los brazos en alto
 const SIGUE = { golpe: 1, aterriza: 1, rueda: 1 };
 const QUIETOS = new Set(['baile', 'derrama', 'victoria']); // clips que dan vueltas, pero en las escenas se piden por postura y ahí se quedan

@@ -18,6 +18,8 @@ export function entrada(ui, act) {
     <div class="ee-ops">${fila('dif', 'Dificultad', Object.entries(NIVELES).map(([k, n]) => [k, n.nombre]))}${fila('con', 'Compañeros que lleva la máquina', [[0, 'Solo'], [1, 'Con 1'], [2, 'Con 2'], [4, 'Con 4']])}</div>
     <div class="ee-dos"><p class="cx">Toca a tu cabro para empezar</p>${Object.keys(FRASE).map(id => `<button data-c="${id}" aria-label="Jugar con ${CHARACTERS.find(c => c.id === id).name}" style="--c:${FRASE[id][1]}"><img src="${assets.url(`lucha/cara/${id}.webp`)}" alt=""><b class="cx">${CHARACTERS.find(c => c.id === id).name}</b><span>${FRASE[id][0]}</span></button>`).join('')}</div></main>`;
   const S = ui.scr; centra(S);
+  // Lo que llevan todas las calles se va trayendo mientras se elige: así se entra antes
+  if (!E.trae) E.trae = setTimeout(() => { E.trae = ['cosas', 'cosas7'].map(k => Object.assign(new Image(), { src: assets.url(`aventura/${k}.webp`) })); }, 700);
   S.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; E[k] = b.dataset.v; S.querySelectorAll(`[data-k=${k}]`).forEach(q => { q.classList.toggle('pri', q === b && k !== 'etapa'); q.setAttribute('aria-checked', q === b); }); if (k === 'etapa') { S.querySelector('.ee-ficha').innerHTML = ficha(E.etapa, pr); centra(S, true); } }));
   let ya = 0; S.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async () => { if (ya) return; ya = 1; if (E.etapa === 'barrio' && !pr.etapas.barrio) await cuenta('prologo'); const n = id => CHARACTERS.findIndex(c => c.id === id), yo = b.dataset.c; const L = ['charles', 'rodrigo', 'carreno', 'isa', 'migue'].filter(id => id !== yo).slice(0, +E.con).map(n); act(n(yo), L[0] ?? -1, E.etapa, E.dif, L.slice(1)); }));
 }

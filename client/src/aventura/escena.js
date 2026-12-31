@@ -33,6 +33,7 @@ export class EtapaScene extends Phaser.Scene {
   preload() {
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
     const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil' && this.scale.height > 1000, L = (k, f) => this.textures.exists(k) || this.load.image(k, assets.url(f)), quien = this.quien = this.room().members.map(m => CHARACTERS[m.ch].id);
+    for (const k of this.textures.getTextureKeys()) if (/^l_/.test(k) && !quien.some(id => k.startsWith(`l_${id}_`))) this.textures.remove(k); // las hojas de partidas anteriores se sueltan: en un móvil la memoria cuenta
     for (const id of quien) if (dibujado(id)) { for (let h = 0; h < ANIM[id].hojas; h++) L(`l_${id}_${h}`, `lucha/${id}${hd ? '-hd' : ''}-${h}.webp`); if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); L(`r_${id}`, `lucha/cara/${id}.webp`); } else for (const p of POSES) L(`p_${id}_${p}`, `characters/${id}/${p}.webp`);
     for (const z of this.E.zonas) if (z.jefe) for (const p of JEFE) L(`jefe_${z.jefe}_${p}`, `bosses/${z.jefe}/${p}.webp`); cargaMundo(this, this.E); cargaPoderes(this, [...new Set([...quien, 'rodrigo', 'charles'])], true); if (this.E.hondo && this.E.zonas.some(z => z.jefe === 'batidora') && !quien.some(q => q === 'migue' || q === 'sammy')) L('o_migue_notas', 'poderes/obj/migue_notas.webp'); // las notas del corro
   }
