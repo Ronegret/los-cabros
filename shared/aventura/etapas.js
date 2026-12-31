@@ -52,7 +52,7 @@ export const ETAPAS = [
     .cartel(3500, 'aupa').ch(3460, 368, 4)
     // Azoteas: por arriba hay premio; por abajo, patinetes
     .ch(3625, 90, 5, 34, 40).piso('toldo', 3800, 150, 74).piso('balcon', 3980, 150, 150).piso('tejado', 4150, 420, 226).ch(4190, 262, 10).secreto('campanas', 'migue', 4215, 226, [4320, 4410, 4500]).cartel(3780, 'campanas').i('chupito', 4180, 226).e('croqueta', [4300, 226], [4420, 226]).e('paloma', [4360, 330])
-    .e('patinete', 4350, 4600).e('barril', 4060, 4110).piso('andamio', 4715, 130, 128).ch(4720, 166, 4).piso('tejado', 4890, 380, 206).i('burger', 5220, 206).e('paloma', [5080, 320]).ch(4930, 242, 8)
+    .e('patinete', 4350, 4600).e('barril', 4060, 4110).piso('andamio', 4555, 130, 128).ch(4560, 166, 4).piso('tejado', 4890, 380, 206).i('burger', 5220, 206).e('paloma', [5080, 320]).ch(4930, 242, 8)
     .e('croqueta', 5000, 5120).e('patinete', 5260).i('agua', 5180).punto(5400).i('cerveza', 5450)
     .zona(5500, 6200, [['patinete', 1], ['patinete', 0], ['paloma', 0.5]], [['jamon', 1], ['jamon', 0]], [['croqueta', 1], ['croqueta', 0], ['croqueta', 0.4], ['paloma', 0.7], ['patinete', 1]]).reto('megafonos', { xs: [[5600, 0], [5845, 92], [6100, 0]] }).cartel(5430, 'megafonos').piso('andamio', 5760, 170, 92)
     // Plaza del mitin
@@ -103,7 +103,7 @@ export const ETAPAS = [
     // La terraza de Gordzilla
     .punto(6720).i('semilla', 6780).i('burger', 6840).cartel(6760, 'gordzilla').jefe('gordzilla', 6960, 7690)
     .casa(['hotel', 20], ['heladeria', 540], ['casetas', 1000], ['chiringuito', 1890], ['socorro', 2400], ['lonja', 3090], ['casetas', 4440], ['heladeria', 5180], ['hotel', 5640], ['chiringuito', 6180], ['terraza', 7325])
-    .cosa('palmera', 260, 1480, 2350, 3640, 4960, 5560, 6640).cosa('tablas', 480, 1960, 5900).cosa('hamaca', 1330, 3250, 6060).cosa('ducha', 960, 3480, 5100),
+    .cosa('palmera', 260, 1480, 2350, 3640, 4930, 5560, 6640).cosa('tablas', 480, 1960, 5900).cosa('hamaca', 1330, 3250, 6060).cosa('ducha', 960, 3480, 5185),
   new Obra('feria', 'Hasta que cierren', 'DJ Batidora no deja parar a Sammy: tres días bailando. Hay que cortar la música.', 8000)
     .es({ mundo: 'feria', musica: 'arena', libera: 'sammy', fin: '¡Feria cerrada!', limpia: '¡PISTA LIBRE!', hoyo: '¡AL FOSO!' })
     .tira(['taburete', 440], ['platano', 1060], ['barril', 1300], ['botella', 1560], ['sorpresa', 2190, 226], ['barril', 2420], ['vino', 3420], ['taburete', 3700], ['jamon', 4240], ['barril', 4760], ['botella', 5700], ['barril', 6040], ['bocata', 6380], ['taburete', 6980])
@@ -145,7 +145,7 @@ export const ETAPAS = [
     // Cocheras
     .punto(7160).i('semilla', 7210).i('burger', 7260).cartel(7180, 'revisor').jefe('revisor', 7330, 8080).tren(7330, 8080, { per: 900, fase: 500, dir: -1 })
     .casa(['boca', 20], ['tornos', 560], ['maquinas', 1080], ['quiosco', 1560], ['plano', 2060], ['anden', 2640], ['parado', 3140], ['quiosco', 3780], ['tunel', 4180], ['tunel', 4700], ['maquinas', 5300], ['anden', 5760], ['tornos', 6260], ['parado', 6720], ['cocheras', 7700])
-    .cosa('relojp', 300, 1500, 2680, 4020, 5500, 7150).cosa('banco', 460, 1330, 3540, 5380, 6060).cosa('vending', 700, 2060, 3940, 6500).cosa('conos', 1690, 4110, 6560),
+    .cosa('relojp', 300, 1500, 2680, 4020, 5500, 7150).cosa('banco', 460, 1330, 3540, 5380, 6060).cosa('vending', 700, 2060, 3940, 6500).cosa('conos', 1640, 4060, 6560),
   new Obra('torre', 'La cuenta, por favor', 'Isa se quedó a pagar la ronda de todos. Está en la última planta del banco, y La Dolorosa no perdona ni el pan.', 8130)
     .es({ mundo: 'torre', musica: 'select', libera: 'isa', fin: '¡Cuenta saldada!', limpia: '¡PLANTA LIBRE!', hoyo: '¡AL PATIO!' })
     .tira(['botella', 480], ['taburete', 840], ['barril', 1240], ['vino', 1520], ['sorpresa', 2330, 150], ['barril', 2900], ['jamon', 3180], ['taburete', 4380], ['barril', 5330], ['botella', 5760], ['platano', 6160], ['barril', 6460], ['bocata', 6900], ['taburete', 7130])
