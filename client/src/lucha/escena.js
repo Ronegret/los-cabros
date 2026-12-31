@@ -155,7 +155,7 @@ export class LuchaScene extends Phaser.Scene {
   }
   // Los rótulos se crean una sola vez y se reutilizan: hacer un texto nuevo en cada golpe cuesta varios milisegundos
   letrero(s, c) { const k = s + c, t = this.letras.get(k) || this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: 23, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 2.5 }).setOrigin(0.5).setDepth(36).setVisible(false); this.letras.set(k, t); return t; }
-  rotulo(x, y, s, c) { const t = this.letrero(s, c); this.tweens.killTweensOf(t); t.setPosition(x, y).setAlpha(1).setScale(1.5).setVisible(true); this.tweens.add({ targets: t, scale: 1, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 520, duration: 260, onComplete: () => t.setVisible(false) }); }
+  rotulo(x, y, s, c) { const t = this.letrero(s, c); this.tweens.killTweensOf(t); t.setPosition(this.X.dentro(x, t.width * 1.5), y).setAlpha(1).setScale(1.5).setVisible(true); this.tweens.add({ targets: t, scale: 1, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 520, duration: 260, onComplete: () => t.setVisible(false) }); }
   sacude(k) { if (!calma) this.tiembla = Math.max(this.tiembla, k); }
 
   // ---------- Súper ----------
@@ -217,8 +217,8 @@ export class LuchaScene extends Phaser.Scene {
       else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (Math.sin(this.now * 4 + p.id) + 1) * 1.6; vis = p.t < RITMO.espera - 120 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; }
       else if (p.e === 4) { y = -h / 2 + 1; d = 21; vis = p.t < T.vida - 120 || p.t % 12 < 7; }
       else if (p.e === 2) { // en la mano: delante del pecho; al coger peso para tirarlo, por encima de la cabeza
-        const f = s.a[p.p], v = this.v[p.p], arriba = v.A.clips.lleva ? (o.alza = lerp(o.alza || 0, f.e === 'quieto' || f.m === 'tira' ? 1 : 0, 1 - Math.exp(-dt * 24))) : 0, alza = Math.max(arriba, f.e === 'golpe' && (f.m === 'tira' || f.m === 'tiraA') ? Math.min(1, f.t / 6) : 0), g = MANOS[p.k]; x = v.x + v.face * lerp(g ? 27 : 30, 2, alza); y = v.y - lerp(g ? 50 : 56, 112, alza) + Math.sin(this.now * 7) * (f.e === 'quieto' ? 1 : 2.4); ang = v.face * lerp(g ? 0 : 0.35, -0.5, alza); d = 19.9;
-      } else { const rueda = T.que === 'rueda' && p.y <= T.r * 100 + 50; o.g = (o.g || 0) + (rueda ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; ang = o.g; d = p.t < 6 ? 19.95 : 21; if (!calma && s.n - (o.eco || 0) > 2) { o.eco = s.n; const g = this.add.image(i.x, i.y, i.texture.key).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(0xfff0c0).setAlpha(0.4).setDepth(18.9); this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() }); } if (rueda && s.n % 8 === 0) this.X.humo(x - Math.sign(p.vx) * 18, -4, 14, 0xe8d8cc); }
+        const f = s.a[p.p], v = this.v[p.p], arriba = v.A.clips.lleva ? (o.alza = lerp(o.alza || 0, f.e === 'quieto' || f.m === 'tira' ? 1 : 0, 1 - Math.exp(-dt * 24))) : 0, alza = Math.max(arriba, f.e === 'golpe' && (f.m === 'tira' || f.m === 'tiraA') ? Math.min(1, f.t / 6) : 0), g = MANOS[p.k]; x = v.x + v.face * lerp(g ? 27 : 30, g ? 2 : 35, alza); y = v.y - lerp(g ? 50 : 56, (g ? 96 : 91) + h / 2, alza) + Math.sin(this.now * 7) * (f.e === 'quieto' ? 1 : 2.4); ang = v.face * lerp(g ? 0 : 0.35, -0.08, alza); d = v.im.depth + 0.3; // siempre entero y por delante del que lo lleva: lo grande sobre la cabeza, lo pequeño en la palma
+      } else { const rueda = T.que === 'rueda' && p.y <= T.r * 100 + 50; o.g = (o.g || 0) + (rueda ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; ang = o.g; d = 21; if (!calma && s.n - (o.eco || 0) > 2) { o.eco = s.n; const g = this.add.image(i.x, i.y, i.texture.key).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(0xfff0c0).setAlpha(0.4).setDepth(18.9); this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() }); } if (rueda && s.n % 8 === 0) this.X.humo(x - Math.sign(p.vx) * 18, -4, 14, 0xe8d8cc); }
       i.setPosition(x, y).setRotation(ang).setScale(esc * sx, esc / sx).setDepth(d).setVisible(vis);
       const alto = Math.max(0, -y - h / 2); o.som.setVisible(p.e !== 2).setPosition(x, 1).setScale(p.e === 0 && !o.toco ? 1.5 - Math.min(1, alto / 360) * 0.9 : 1 - Math.min(0.6, alto / 300)).setAlpha(p.e === 0 && !o.toco ? 0.75 : 0.4); if (p.e === 1) o.toco = 1;
       // flecha sobre el objeto cuando mi muñeco puede recogerlo
@@ -242,7 +242,7 @@ export class LuchaScene extends Phaser.Scene {
     const C = this.cine, F = this.fin; if (C?.k > 0 && !calma) { z *= 1 + 0.3 * C.k; x = lerp(x, C.v.x + C.v.face * 30, C.k * 0.8); y = lerp(y, C.v.y - 62, C.k * 0.7); }
     if (F) { F.t += dt; F.k = lerp(F.k, F.t < (F.dura || 1.1) ? 1 : 0, 1 - Math.exp(-dt * (F.t < (F.dura || 1.1) ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + (F.z || 0.25) * F.k; x = lerp(x, F.v.x, F.k * (F.z ? 0.95 : 0.3)); y = lerp(y, F.v.y - (F.z ? 74 : 55), F.k * (F.z ? 0.9 : 0.4)); }
     this.golpeZ *= Math.exp(-dt * 10); z *= 1 + this.golpeZ; const vw = W / z, vh = H / z; const M = ANCHO - 6; x = vw < M * 2 ? lim(x, vw / 2 - M, M - vw / 2) : 0; if (!alto) y = Math.min(y, 110 - vh / 2); this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla;
-    this.bar.paso(dt, x); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
+    this.bar.primer.setVisible(!alto); this.bar.paso(dt, x); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
   }
 
   // ---------- Marcador ----------
