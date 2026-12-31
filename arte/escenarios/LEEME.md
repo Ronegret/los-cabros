@@ -7,3 +7,9 @@
 5. Míralo en 1280x720, 844x390 y 390x844. Como mucho tres cosas moviéndose.
 
 Sonido propio: una función por escenario en `arte/ambientes.py` (ocho segundos que encajan consigo mismos) y `python3 arte/ambientes.py <id>`. Lo pone solo `sonido.js`.
+
+## Fondo pintado y con capas (de momento, solo terraza)
+
+1. `python3 hornea.py terraza x` saca las láminas y después `python3 terraza_real.py` repinta encima cielo, cordillera, ciudad, barra y público, con las piezas de `real.py` (cielo, sierra, edificios, contraluz, madera). Lo lejano va a media resolución.
+2. Se copian a `client/assets/lucha/terraza/` y se pasa `scripts/suelo-alto.py` y `mini.py`.
+3. En `bar.js`, `capas: { nombre: [altura, cuánto sigue a la cámara, orden] }` y `fy` (altura del fondo). Cuanto más lejos, más sigue a la cámara. Las mismas alturas van en `mini.py`. Una lámina pintada en Pinokio entra igual: opaca la del cielo, transparentes las demás.
