@@ -2,13 +2,14 @@
 import { BTN } from '../config.js';
 import { ahora, baldosa, laser, tren, LASER, LUZ } from './decorado.js';
 import { ayuda } from './retos.js';
+import { ayudaSecreto } from './secretos.js';
 import { ESCOTE, LENGUA, lenguaAlta } from './metro-torre.js';
 import { etapa, ENEMIGOS, vivo, zona, TIRO_E, prensa, PRENSA } from './motor.js';
 export const mente = (n = 1) => ({ r: n * 7919 % 2147483647 || 1, k: 0, b: 0 });
 const az = m => (m.r = (m.r * 16807) % 2147483647) / 2147483647;
 export function piensaCabro(s, pid, m, solo = false) {
   const f = s.a.find(p => p.pid === pid); if (!f || !vivo(f) || s.fase !== 'juega') return 0; let b = 0; const E = etapa(s.et), P = ahora(s), pulsa = k => { if (s.n % 5 < 3) b |= k; }, hacia = d => { b |= d > 0 ? BTN.R : BTN.L; };
-  const caido = s.a.find(p => p.e === 'ko' && p !== f && Math.abs(p.x - f.x) < 50000), otros = s.a.filter(p => p !== f && vivo(p)), lejos = otros.reduce((a, p) => (p.x > a ? p.x : a), 0) - f.x > 80000, guia = solo ? null : otros.sort((x, y) => (lejos ? y.x - x.x : Math.abs(x.x - f.x) - Math.abs(y.x - f.x)))[0]; // si alguien se ha adelantado mucho, se va con él: si no, la máquina se queda siguiendo a la máquina
+  const caido = s.a.find(p => p.e === 'ko' && p !== f && Math.abs(p.x - f.x) < 50000), otros = s.a.filter(p => p !== f && vivo(p)), lejos = otros.reduce((a, p) => (p.x > a ? p.x : a), 0) - f.x > 80000, gente = otros.filter(p => (m.gente || [s.a[0].pid]).includes(p.pid)), guia = solo ? null : (gente.length ? gente : otros).sort((x, y) => (lejos ? y.x - x.x : Math.abs(x.x - f.x) - Math.abs(y.x - f.x)))[0], cola = 7000 + s.a.indexOf(f) * 3200; // sigue a las personas, cada uno a su distancia; si la máquina sigue a la máquina, se quedan todos dando vueltas
   const L = s.en.filter(e => e.hp > 0 && !ENEMIGOS[e.k].quieto && Math.abs(e.x - f.x) < (e.z ? 90000 : 30000) && Math.abs(e.y - f.y) < (e.z ? 22000 : 9000) && (!guia || e.z || Math.abs(e.x - guia.x) < 42000)).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x)), e = L[0], hueco = d => !P.some(q => q.x0 * 100 <= f.x + d * 3400 && q.x1 * 100 >= f.x + d * 3400 && Math.abs(q.y * 100 - f.y) < 800);
   // Peligro cerca: rodar o saltar
   const onda = s.pr.find(p => !p.p && TIRO_E[p.k].suelo && Math.abs(p.x - f.x) < 7600 && Math.sign(f.x - p.x) === Math.sign(p.vx)), viene = s.en.find(q => q.e === 'ataca' && q.k === 'patinete' && Math.abs(q.x - f.x) < 9000) || s.en.find(q => ((q.e === 'embiste' || q.e === 'licua') && q.t > 38 || ['sandia', 'maleta', 'mochila', 'moneda'].includes(q.k) && q.e === 'ataca' && (f.x - q.x) * q.f > 0) && Math.abs(q.x - f.x) < 13000), cae = s.pr.find(p => !p.p && ['cartel', 'monedon'].includes(p.k) && Math.abs(p.x - f.x) < 4200);
@@ -39,6 +40,7 @@ export function piensaCabro(s, pid, m, solo = false) {
   if (!f.gr && (onda || viene)) { if (f.vy < 200 && viene) pulsa(BTN.JUMP); else b |= BTN.JUMP; return b; }
   if (cae) { hacia(f.x >= cae.x ? 1 : -1); return b; }
   const Zr = zona(s), A = Zr?.reto && s.ze < 0 && !(caido && !e) ? ayuda(s, Zr, f) : null, cercano = e && Math.abs(e.x - f.x) < 9000, poste = Zr?.reto && s.en.filter(q => ENEMIGOS[q.k].poste && q.hp > 0).sort((x, y) => Math.abs(x.x - f.x) - Math.abs(y.x - f.x))[0];
+  const Q = solo || Zr || e || !gente.includes(guia) ? null : ayudaSecreto(s, f, guia); if (Q !== null) return Q;
   if (A && (A.ya || !cercano)) { // el encargo de la zona
     const d = A.x - f.x; if (f.ob && Zr.reto.k === 'camion') { hacia(d); return b; } if (Math.abs(d) > 1200) { hacia(d); if (A.y && Math.abs(d) < 12000 && f.gr) pulsa(BTN.JUMP); return b; }
     if (A.empuja) return b | BTN.R; if (A.coge) { pulsa(BTN.ATK); return b; } if (A.y) { return f.vy > 0 ? b | BTN.JUMP : b; } if (A.baila && !cercano) { pulsa(BTN.BURLA); return b; } if (A.baila) { if (Math.sign(e.x - f.x) !== f.f) hacia(e.x - f.x); pulsa(BTN.ATK); return b; }
@@ -48,10 +50,10 @@ export function piensaCabro(s, pid, m, solo = false) {
     const dx = e.x - f.x, ad = Math.abs(dx), alto = e.y - f.y; if (f.ki >= 10000 && ad < 20000 && f.gr && (L.length > 2 || ENEMIGOS[e.k].grande)) { b |= BTN.U; if (Math.sign(dx) !== f.f) hacia(dx); pulsa(BTN.SPEC); return b; }
     if (ad > 5600 || Math.sign(dx) !== f.f) hacia(dx); if (ad < 6400 && alto < 9000) { if (s.n % 60 === 0) m.k = Math.floor(az(m) * 5); if (alto > 5000) b |= BTN.U; pulsa(m.k === 1 ? BTN.PATADA : m.k === 2 && f.ki > 4000 ? BTN.SPEC : BTN.ATK); } else if (ad < 9000 && alto > 7000 && f.gr) pulsa(BTN.JUMP); else if (!f.gr && ad < 7000) pulsa(BTN.ATK);
     if (e.e === 'avisa' && ad < 7000 && ENEMIGOS[e.k].grande && az(m) < 0.3) { b |= BTN.DASH | BTN.D; }
-  } else { const meta = guia ? guia.x - guia.f * 9000 : 1e9, d = meta - f.x; if (guia && Math.abs(guia.x - f.x) < 7000 ? Math.abs(d) > 1200 : Math.abs(d) > 3600) hacia(d); if (guia && Math.abs(d) > 26000) { if (f.e !== 'corre') pulsa(BTN.DASH); } if (guia && guia.y > f.y + 5000 && f.gr && guia.gr) pulsa(BTN.JUMP); }
+  } else { const meta = guia ? guia.x - guia.f * cola : 1e9, d = meta - f.x; if (guia && Math.abs(guia.x - f.x) < cola ? Math.abs(d) > 1200 : Math.abs(d) > 3600) hacia(d); if (guia && Math.abs(d) > 26000) { if (f.e !== 'corre') pulsa(BTN.DASH); } if (guia && guia.y > f.y + 5000 && f.gr && guia.gr) pulsa(BTN.JUMP); }
   // Barcas y norias: se salta cuando el siguiente piso está a mano; si no, se espera sin caerse
   if (f.gr && E.hayMv) { const v = b & BTN.R ? 1 : b & BTN.L ? -1 : 0, borde = q => (v > 0 ? q.x0 * 100 - f.x : f.x - q.x1 * 100), aqui = P.find(q => f.x >= q.x0 * 100 - 600 && f.x <= q.x1 * 100 + 600 && Math.abs(q.y * 100 - f.y) < 300);
-    if (v && hueco(v)) { const L = P.filter(q => q !== aqui && !(q.y > f.y / 100 + 175) && borde(q) > -1500 && borde(q) < 70000).sort((x, y) => borde(x) - borde(y)), q = L[0]; if (q && (q.mv || aqui?.mv)) { b &= ~(BTN.DASH | BTN.JUMP); if (borde(q) > 13500) b &= ~(BTN.R | BTN.L); else return b | BTN.JUMP; } } }
+    if (v && hueco(v) && !(f.y > 1000 && P.some(q => !q.mv && q.y * 100 < f.y - 800 && q.x0 * 100 <= f.x + v * 5000 && q.x1 * 100 >= f.x + v * 5000))) { const L = P.filter(q => q !== aqui && !(q.y > f.y / 100 + 175) && borde(q) > -1500 && borde(q) < 70000).sort((x, y) => borde(x) - borde(y)), q = L[0]; if (q && (q.mv || aqui?.mv)) { b &= ~(BTN.DASH | BTN.JUMP); if (borde(q) > 13500) b &= ~(BTN.R | BTN.L); else return b | BTN.JUMP; } } }
   else if (E.hayMv && f.vy < 0) { const v = b & BTN.R ? 1 : b & BTN.L ? -1 : 0, bajo = P.some(q => q.x0 * 100 <= f.x && q.x1 * 100 >= f.x && q.y * 100 <= f.y); if (bajo && v && P.some(q => q.mv && q.x0 * 100 + 1500 <= f.x && q.x1 * 100 - 1500 >= f.x && q.y * 100 <= f.y)) b &= ~(BTN.R | BTN.L); }
   const d = b & BTN.R ? 1 : b & BTN.L ? -1 : 0; const Z = zona(s); if (d && f.gr && hueco(d) && f.y < 1000 && !(Z && (f.x + d * 3400 < Z.x0 * 100 || f.x + d * 3400 > Z.x1 * 100))) b = d > 0 ? BTN.R | BTN.JUMP : BTN.L | BTN.JUMP; else if (!f.gr && f.y < 9000 && hueco(d) && f.vy > 0) b |= BTN.JUMP; else if (!f.gr && f.vy < -150 && !f.sa && hueco(0) && P.every(q => !(q.x0 * 100 <= f.x + d * 1500 && q.x1 * 100 >= f.x + d * 1500 && q.y * 100 <= f.y))) pulsa(BTN.JUMP);
   // Ante un láser: si no da tiempo a cruzar, se espera fuera

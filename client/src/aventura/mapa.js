@@ -2,9 +2,8 @@
 import { CHARACTERS } from '../../../shared/config.js';
 import { ETAPAS } from '../../../shared/aventura/etapas.js';
 import { ENEMIGOS } from '../../../shared/aventura/motor.js';
-import { INICIALES } from '../../../shared/aventura/cabros.js';
 import { ENCARGOS } from '../../../shared/aventura/retos.js';
-import { abiertas, apunta, estrellas, jugables, todas, lee, DORMIDO, MARCAS } from '../../../shared/aventura/sala.js';
+import { abiertas, apunta, estrellas, todas, hallado, lee, vuestros, ESCONDIDOS, MARCAS } from '../../../shared/aventura/sala.js';
 import { assets, face } from '../assets.js';
 import { COLOR, clock } from '../comun.js';
 import { store } from '../net.js';
@@ -20,15 +19,15 @@ export function mapa({ pr, elegida, libre = false }) {
 export function ficha(id, pr) {
   const e = ETAPAS.find(q => q.id === id), J = e.zonas.find(z => z.jefe).jefe, R = e.zonas.find(z => z.reto)?.reto, t = pr.etapas?.[id];
   return `<div class="ma-ficha"><h2 class="cx">${ETAPAS.indexOf(e) + 1}. ${e.nombre}</h2><p>${e.frase}</p><div class="ma-quien"><figure><img src="${assets.url(`bosses/${J}/idle.webp`)}" alt=""><figcaption>Jefe<b>${ENEMIGOS[J].nombre}</b></figcaption></figure><figure class="${t ? '' : 'preso'}" style="--k:${COLOR[e.libera]}"><img src="${face(e.libera)}" alt=""><figcaption>${t ? 'Liberado' : 'Hay que liberar a'}<b>${nom(e.libera)}</b></figcaption></figure></div>
-    <p class="ma-marca">${t ? `${tres(estrellas(pr, id))} Vuestro mejor tiempo: <b>${clock(t)}</b>` : `Tres estrellas si bajáis de <b>${clock(e.oro || MARCAS.oro)}</b>`}${R ? `<br>Encargo: <b>${ENCARGOS[R.k].corto}</b>` : ''}</p></div>`;
+    <p class="ma-marca">${t ? `${tres(estrellas(pr, id))} Vuestro mejor tiempo: <b>${clock(t)}</b>` : `Tres estrellas si bajáis de <b>${clock(e.oro || MARCAS.oro)}</b>`}${R ? `<br>Encargo: <b>${ENCARGOS[R.k].corto}</b>` : ''}${e.sec ? `<br>${hallado(pr, e.sec.c) ? `Secreto: <b>encontrasteis a ${nom(e.sec.c)}</b>` : 'Secreto: <b>aquí se esconde alguien</b>'}` : ''}</p></div>`;
 }
 // Los doce, en fila: en color los que ya están, a oscuras los que faltan
 export function pandilla(pr) {
-  const L = jugables(pr), n = todas(pr), T = ETAPAS.length * 3, falta = c => { const e = ETAPAS.find(q => q.libera === c.id); return e ? `Se libera en ${e.nombre}` : c.id === DORMIDO.id ? `Dormido. Se despierta con ${DORMIDO.estrellas} estrellas` : 'Todavía no se sabe dónde está'; };
-  return `<div class="ma-pandilla"><b class="cx">La pandilla ${L.length}/${CHARACTERS.length}</b><ul>${[...CHARACTERS].sort((a, b) => INICIALES.includes(b.id) - INICIALES.includes(a.id)).map(c => { const si = L.includes(CHARACTERS.indexOf(c)); return `<li class="${si ? 'on' : ''}" style="--k:${COLOR[c.id]}" title="${c.name}${si ? '' : `. ${falta(c)}`}"><img src="${face(c.id)}" alt="${c.name}${si ? '' : `, falta. ${falta(c)}`}"></li>`; }).join('')}</ul><span class="ma-total">${EST.replace('<svg', '<svg class="on"')}<b class="cx">${n}/${T}</b></span></div>`;
+  const L = vuestros(pr), n = todas(pr), T = ETAPAS.length * 3, falta = c => { const e = ETAPAS.find(q => q.libera === c.id), h = ESCONDIDOS.find(q => q.id === c.id); return e ? `Se libera en ${e.nombre}` : h ? `Está escondido en ${ETAPAS.find(q => q.id === h.etapa).nombre}` : 'Todavía no se sabe dónde está'; };
+  return `<div class="ma-pandilla"><b class="cx">La pandilla ${L.length}/${CHARACTERS.length}</b><ul>${[...CHARACTERS].map(c => { const si = L.includes(CHARACTERS.indexOf(c)); return `<li class="${si ? 'on' : ''}" style="--k:${COLOR[c.id]}" title="${c.name}${si ? '' : `. ${falta(c)}`}"><img src="${face(c.id)}" alt="${c.name}${si ? '' : `, falta. ${falta(c)}`}"></li>`; }).join('')}</ul><span class="ma-total">${EST.replace('<svg', '<svg class="on"')}<b class="cx">${n}/${T}</b></span></div>`;
 }
 // En vertical el mapa es más ancho que la pantalla: se coloca en la etapa elegida
 export function centra(raiz, suave) { const M = raiz.querySelector('.mapa'), b = M?.querySelector('[aria-checked=true]'); if (b) M.scrollTo({ left: b.offsetLeft - M.clientWidth / 2, behavior: suave ? 'smooth' : 'auto' }); }
 // La página de prueba guarda lo suyo en el navegador, aparte de las partidas de verdad
 export const deprueba = () => ({ etapas: lee(store.get('etapas-prueba'), (v, m) => Math.max(0, Math.min(m, +v || 0))) });
-export function apuntaPrueba(id, t) { const pr = deprueba(); apunta(pr, id, Math.round(t)); store.set('etapas-prueba', pr.etapas); }
+export function apuntaPrueba(id, t, sec) { const pr = deprueba(); apunta(pr, id, Math.round(t), sec); store.set('etapas-prueba', pr.etapas); }

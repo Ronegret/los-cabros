@@ -8,12 +8,16 @@ const num = id => CHARACTERS.findIndex(c => c.id === id);
 export const MARCAS = { plata: 420, oro: 270 };
 export const estrellas = (pr, id) => { const t = pr.etapas?.[id], e = ETAPAS.find(q => q.id === id); return !t || !e ? 0 : t <= (e.oro || MARCAS.oro) ? 3 : t <= (e.plata || MARCAS.plata) ? 2 : 1; };
 export const todas = pr => ETAPAS.reduce((n, e) => n + estrellas(pr, e.id), 0);
-// Peter no está preso: se ha dormido. Se despierta con unas cuantas estrellas
-export const DORMIDO = { id: 'peter', estrellas: 12 };
-export const jugables = pr => CHARACTERS.map((_, i) => i).filter(i => INICIALES.includes(CHARACTERS[i].id) || CHARACTERS[i].id === DORMIDO.id && todas(pr) >= DORMIDO.estrellas || ETAPAS.some(e => e.libera === CHARACTERS[i].id && pr.etapas?.[e.id]));
-// Apunta la etapa superada y devuelve lo que cambia: récord y cabros nuevos
-export function apunta(pr, id, time) { const antes = pr.etapas[id], had = jugables(pr); pr.etapas[id] = antes ? Math.min(antes, time) : time; return { record: !antes || time < antes, unlocked: jugables(pr).filter(c => !had.includes(c)) }; }
-export const lee = (d, n) => Object.fromEntries(ETAPAS.filter(e => d?.[e.id]).map(e => [e.id, n(d[e.id], 1e6)]));
+// Los escondidos: uno en cada etapa que tiene secreto. Se guardan con las etapas, como s_ y el cabro
+export const ESCONDIDOS = ETAPAS.filter(e => e.sec).map(e => ({ id: e.sec.c, etapa: e.id, k: e.sec.k }));
+export const hallado = (pr, id) => !!pr.etapas?.[`s_${id}`];
+const DEPRESTADO = INICIALES.filter(id => ESCONDIDOS.some(q => q.id === id));
+// Los que ya son vuestros, y con los que se puede jugar: si sois más que cabros tenéis, los que falten vienen de prestado aunque no los hayáis encontrado
+export const vuestros = pr => CHARACTERS.map((_, i) => i).filter(i => { const id = CHARACTERS[i].id; return INICIALES.includes(id) && !DEPRESTADO.includes(id) || hallado(pr, id) || ETAPAS.some(e => e.libera === id && pr.etapas?.[e.id]); });
+export function jugables(pr, n = 5) { const L = vuestros(pr); for (const id of DEPRESTADO) if (L.length < n && !L.includes(num(id))) L.push(num(id)); return L.sort((a, b) => a - b); }
+// Apunta la etapa superada y devuelve lo que cambia: récord y cabros nuevos, primero el del jefe. sec: habéis encontrado al escondido
+export function apunta(pr, id, time, sec = false) { const antes = pr.etapas[id], had = vuestros(pr), E = ETAPAS.find(e => e.id === id); pr.etapas[id] = antes ? Math.min(antes, time) : time; if (sec && E?.sec) pr.etapas[`s_${E.sec.c}`] = 1; const j = num(E?.libera); return { record: !antes || time < antes, unlocked: vuestros(pr).filter(c => !had.includes(c)).sort((a, b) => (b === j) - (a === j)) }; }
+export const lee = (d, n) => Object.fromEntries([...ETAPAS.filter(e => d?.[e.id]).map(e => [e.id, n(d[e.id], 1e6)]), ...ESCONDIDOS.filter(q => d?.[`s_${q.id}`]).map(q => [`s_${q.id}`, 1])]);
 // Etapas a las que ya se puede jugar: la primera y la que sigue a cada una superada
 export const abiertas = pr => ETAPAS.filter((e, i) => !i || pr.etapas?.[ETAPAS[i - 1].id]).map(e => e.id);
 export const siguiente = id => ETAPAS[ETAPAS.findIndex(e => e.id === id) + 1]?.id || null;

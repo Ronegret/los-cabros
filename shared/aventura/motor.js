@@ -9,6 +9,7 @@ import { ahora, REBOTA, arrastra, chorros, luces, trenes, vigas, laseres } from 
 import { aMano, mueveCosas, reparte, recoge, lanza, pon as poncosa, suelta as sueltaCosa } from './objetos.js';
 import { ajuste, AYUDA, PREDETERMINADO } from './dificultad.js';
 import { encargo } from './retos.js';
+import { busca } from './secretos.js';
 
 const GRAV = 56, BUF = 9, MAX = 10000, FOTO = 26, VISTA = 56000, HOYO = -26000;
 const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -27,7 +28,7 @@ export const TIRO_E = { papel: { r: 13, d: 75, g: 17, flojo: 1 }, regalo: { r: 1
   tarjeta: { r: 11, d: 60, g: 0, vida: 120, flojo: 1 }, calderilla: { r: 10, d: 50, g: 26, flojo: 1 }, monedon: { r: 24, d: 100, g: 46 } };
 
 const jugador = (pid, c, x) => ({ pid, c, x, y: 0, vx: 0, vy: 0, f: 1, e: 'quieto', t: 0, m: '', gr: 1, hp: CABROS[c].vida, ki: 5000, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, co: 0, inv: 60, ar: 0, tn: 1, du: 0, rap: 0, sin: 0, al: 0, alt: 0, cx: 0, cxt: 0, sx: x, sy: 0, rev: 0, baj: 0, tq: [], ob: 0, dt: 0, ba: 0, ko: 0, cp: 0, mc: 0 });
-export function crea(id, semilla = 7, df = PREDETERMINADO) { return { n: 0, et: id, df, fase: 'entra', ft: 0, pausa: 0, cine: 0, zo: -1, ol: 0, ze: 0, zh: 0, cp: -1, ch: 0, cg: [0, 0, 0, 0], ig: 0, ev: 0, ev2: 0, sem: semilla, id: 1, vac: 0, rj: 0, it: 0, prox: 150, rt: 0, rq: 0, a: [], en: [], pr: [], ob: [], cs: [] }; }
+export function crea(id, semilla = 7, df = PREDETERMINADO) { return { n: 0, et: id, df, fase: 'entra', ft: 0, pausa: 0, cine: 0, zo: -1, ol: 0, ze: 0, zh: 0, cp: -1, ch: 0, cg: [0, 0, 0, 0], ig: 0, ev: 0, ev2: 0, sem: semilla, id: 1, vac: 0, rj: 0, it: 0, prox: 150, rt: 0, rq: 0, se: 0, sp: 0, sr: 0, su: 0, a: [], en: [], pr: [], ob: [], cs: [] }; }
 export function entra(s, pid, c) { const E = etapa(s.et), v = s.a.find(p => p.hp > 0), x = v ? v.x : E.salida * 100 + s.a.length * 5200; s.a.push(jugador(pid, c, x)); return s.a.at(-1); }
 export const copia = s => ({ ...s, cg: [...s.cg], a: s.a.map(p => ({ ...p, tq: [...p.tq] })), en: s.en.map(e => ({ ...e })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })), cs: s.cs.map(o => ({ ...o })) });
 
@@ -81,7 +82,7 @@ export function paso(s, bs, salida = []) {
   for (const e of s.en) { if (e.hs > 0) { e.hs--; continue; } mueveE(s, e); }
   if (s.fase === 'juega') aupa(s); separa(s); prensas(s); chorros(s, MC); if (s.fase === 'juega') { luces(s, MC); vigas(s, MC); laseres(s, MC); } trenes(s, MC); tiros(s); if (s.fase === 'juega') reparte(s, etapa(s.et), zona(s), MC); mueveCosas(s, MC); objetos(s);
   for (const p of s.a) if (p.e === 'golpe' && p.hs <= 0) pega(s, p);
-  if (s.fase === 'juega') for (const e of s.en) if (e.hs <= 0) hiere(s, e);
+  if (s.fase === 'juega') for (const e of s.en) if (e.hs <= 0) hiere(s, e); if (s.fase === 'juega') busca(s, MR);
   if (s.en.some(e => e.q === 9)) s.en = s.en.filter(e => e.q !== 9);
   if (s.fase === 'juega') caidos(s); return salida;
 }
@@ -108,6 +109,7 @@ function lee(f, b) {
   if ((b & 3) === 3) b &= ~3; if (f.al === 3 && Math.floor(f.alt / 38) % 3 === 0) b = (b & ~3) | (b & 1 ? 2 : b & 2 ? 1 : 0); // los pies van por libre a ratos
   const n = b & ~f.pb; f.pb = b; f.b = b; for (const [k, m] of [['bA', BTN.ATK], ['bE', BTN.SPEC], ['bD', BTN.DASH], ['bJ', BTN.JUMP], ['bB', BTN.BURLA], ['bK', BTN.PATADA]]) if (n & m) f[k] = BUF; else if (f[k] > 0 && f.hs <= 0) f[k]--;
 }
+export const cogible = (s, f) => f.gr && aMano(s, f) && !s.en.some(e => e.hp > 0 && !ENEMIGOS[e.k].quieto && Math.abs(e.x - f.x) < 6500 && Math.abs(e.y - f.y) < 6000); // el próximo puño coge lo que tiene a los pies
 const dir = f => (f.b & BTN.R ? 1 : f.b & BTN.L ? -1 : 0);
 
 // ---------- El cabro ----------
@@ -126,7 +128,7 @@ function elige(s, f, or = 0, tras = '') {
   }
   if (f.bA > 0 && !or) {
     if (f.ob) { f.bA = 0; return golpe(s, f, f.gr ? 'tira' : 'tiraA'); }
-    if (f.gr && aMano(s, f) && !s.en.some(e => e.hp > 0 && !ENEMIGOS[e.k].quieto && Math.abs(e.x - f.x) < 6500 && Math.abs(e.y - f.y) < 6000)) { f.bA = 0; f.vx = 0; return golpe(s, f, 'coge'); }
+    if (cogible(s, f)) { f.bA = 0; f.vx = 0; return golpe(s, f, 'coge'); }
   }
   if (f.bA > 0 && f.bK > 0 && f.gr) { const m = sello(f); if (vale(m)) { f.bA = f.bK = 0; return golpe(s, f, m); } }
   if (f.bK > 0) { const b = f.b & BTN.D, m = f.gr ? (f.e === 'corre' || f.e === 'dash' ? 'desliza' : f.b & BTN.U ? 'p3' : b ? (vale('b2') ? 'b2' : 'abajo') : ['p1', 'p2', 'p3'].find(k => vale(k) && k !== tras)) : b || !vale('k1') ? 'k2' : 'k1'; if (m && vale(m)) { f.bK = 0; return golpe(s, f, m); } }
@@ -185,6 +187,7 @@ const debajoSuelo = (s, f) => etapa(s.et).pisos.some(q => q.k === 'suelo' && f.x
 function cae(s, f, h) {
   const v = f.vy, x = f.x; f.y = h; f.vy = 0; f.gr = 1; f.sa = f.da = 0;
   if (f.e === 'vuela') { pasa(f, 'tirado'); f.inv = 2; ev({ t: 'cae', p: f.pid, x, y: h, v: -v }); return; }
+  if (f.hp <= 0) return; // tumbado sin vida y resbalando de un bordillo: sigue tumbado. Si se levantara, ni jugaría ni se le podría ayudar
   if (f.e === 'golpe') { const g = gol(f); if (g.fin || g.cae) { f.t = Math.max(f.t, g.i + g.a); f.vx = 0; ev({ t: 'planta', p: f.pid, x, y: h, g: 1 }); return; } pasa(f, 'aterriza'); f.st = f.co ? 1 : 3; return; }
   if (f.e === 'dano') return; const toldo = etapa(s.et).pisos.some(q => REBOTA.has(q.k) && q.y * 100 === h && x >= q.x0 * 100 && x <= q.x1 * 100);
   if (toldo) { f.gr = 0; f.vy = c2(16.4); f.sa = 0; pasa(f, 'salto'); f.da = 1; ev({ t: 'toldo', p: f.pid, x, y: h }); return; }
