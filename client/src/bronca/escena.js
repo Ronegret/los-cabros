@@ -41,6 +41,7 @@ export class BroncaScene extends LuchaScene {
     const pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
     this.elenco = [...new Set((this.room()?.members || []).map(m => viste(this.room().members).get(m.pid)?.id || CHARACTERS[m.ch].id))]; const usan = new Set(this.elenco.map(c => LUCHADOR[c].cuerpo));
     // La cámara está lejos: con la hoja normal sobra nitidez y la tarjeta gráfica carga menos de la mitad
+    for (const k of this.textures.getTextureKeys()) if (/^l_/.test(k) && ![...usan].some(id => k.startsWith(`l_${id}_`))) this.textures.remove(k); // las hojas de peleas anteriores se sueltan: en el móvil la memoria cuenta
     for (const id of usan) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${ANIM[id].de || id}-${h}.webp`);
     for (const id of this.elenco) if (ANIM[id]) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
     for (const id of this.elenco) if (!ANIM[id]) { const k = `r_${id}`; if (this.textures.exists(k) && !this.textures.get(k).busto) this.textures.remove(k); pon(k, `lucha/busto/${id}.webp`); }
@@ -188,7 +189,7 @@ export class BroncaScene extends LuchaScene {
   // ---------- Súper ----------
   // Con más de dos en el tejado el súper no para la pelea: ni retrato, ni fondo, ni cámara encima
   empiezaCine(v) {
-    if (this.v.length < 3) { super.empiezaCine(v); return; } const X = this.X; this.cine?.fin(); X.colores(v.id); X.aura(v, X.s, 0, 1.4); X.destello(v.x, v.y - 58, 340, X.s); sfx('hyper'); this.sacude(6); this.rotulo(v.x, v.y - 128, PODERES[v.id].n, hex(X.s[2]));
+    if (this.v.length < 3) { super.empiezaCine(v); return; } const X = this.X; this.cine?.fin(); X.colores(v.id); X.aura(v, X.s, 0, 1.4); X.destello(v.x, v.y - 58, 340, X.s); sfx('hyper'); this.sacude(6); this.rotulo(v.x, v.y - 134 - 40 * (this.leer || 1), PODERES[v.id].n, hex(X.s[2]));
     const o = { v, t: 0, k: 0, paso: dt => { o.t += dt; const s = this.ses.s, f = s.a[v.i]; if (!o.ya && o.t > 0.25 && !s.acto && !(f.e === 'golpe' && f.m === 'super')) o.fin(); if (o.t > 5) o.fin(); }, fin: () => { X.auras.forEach(q => X.apaga(q)); X.gris(false); if (!o.va) X.e = X.c; o.ya = true; this.sueltaDobles(); if (this.cine === o) this.cine = null; } }; this.cine = o;
   }
   async acto(a, b, n0) {
@@ -247,7 +248,7 @@ export class BroncaScene extends LuchaScene {
     // Cuantos más quedan, más escenario se ve y más pequeños salen: con 2, como siempre; con 5, un 40 % más de ancho
     const lejos = 1 + 0.135 * lim(s.a.filter(f => f.vi > 0 && !f.ido).length - 2, 0, 3);
     u = Math.max(u, Math.min(0, t + 260)); const fie = this.fie && ['intro', 'lucha', 'corte'].includes(s.fase), todo = fie ? this.fie.ancho(s, alto) : 0; if (todo) { a = -todo; b = todo; u = Math.max(u, 0); } // en la fiesta el suelo va por encima de los botones, y hay pruebas que se ven enteras
-    const arriba = dedo ? 80 : 105, pie = alto ? 0.36 : dedo ? (fie ? 0.2 : 0.1) : 0.17, margen = dedo ? 40 : 50; let z = Math.min(W / Math.max((alto ? 480 : dedo ? 860 : 1040) * lejos, b - a + (todo ? (alto ? 0 : dedo ? 290 : 90) : alto ? 230 : 420)), H / Math.max((alto ? 760 : dedo ? 480 : 570) * lejos, (u - t + arriba + margen) / (1 - pie))); if (alto) z = Math.max(z, W / (todo ? 970 : 900));
+    const arriba = dedo ? 80 : 105, pie = alto ? 0.36 : dedo ? (fie ? 0.2 : 0.1) : 0.17, margen = dedo ? 40 : 50; let z = Math.min(W / Math.max((alto ? 480 : dedo ? 860 : 1040) * lejos, b - a + (todo ? (alto ? 0 : dedo ? 290 : 90) : alto ? 230 : 420)), H / Math.max((alto ? 760 : dedo ? 480 : 570) * lejos, (u - t + arriba + margen) / (1 - pie))); if (alto) z = Math.max(z, W / (todo ? Math.max(970, todo * 2 + 16) : 900));
     if (this.cam.e) this.cam.z = this.cam.e / this.game.scale.zoom; // la nitidez automática cambia los puntos del lienzo, no el encuadre
     const q = 1 - Math.exp(-dt * (z < this.cam.z ? 6 : 2.2)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z; this.cam.e = z * this.game.scale.zoom; let vh = H / z, x = (a + b) / 2 + (dedo && !alto ? W * (todo ? 0.068 : 0.05) / z : 0), y = u + margen + vh * pie - vh / 2; y = Math.min(y, (t - arriba + u + margen + vh * pie) / 2 + vh); y = Math.min(y, 415 - vh / 2);
     // Con botones en pantalla, tu cabro no puede quedar debajo de ellos: a la derecha están los golpes y a la izquierda la palanca
@@ -258,7 +259,8 @@ export class BroncaScene extends LuchaScene {
     const R = this.escena, fr = s.fase === 'remate' || R; this.enR = lerp(this.enR || 0, fr ? 1 : 0, 1 - Math.exp(-dt * 5)); if (this.enR > 0.01 && s.reo >= 0) { const p = this.v[s.gana], q = this.v[s.reo], g = Math.min(H / 430, W / (R ? 430 : Math.max(430, Math.abs(p.x - q.x) + 240))); if (fr) this.ojo = [(p.x + q.x) / 2, Math.min(p.y, 0) / 2 - 92]; const [ox, oy] = this.ojo; z = lerp(z, g, this.enR); x = lerp(x, ox, this.enR); y = lerp(y, oy, this.enR); }
     this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; vh = H / z; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; this.bar.paso(dt, x, y, W / z, vh); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender(); this.enc = { x, y, e: z * this.game.scale.zoom };
     // El nombre no crece con la cámara: siempre se lee igual
-    const n = lim((this.v.length > 3 ? 1.1 : 0.9) / (z * this.game.scale.zoom), 0.6, 2); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G || R ? 0 : 1); this.leer = lim(n * 1.05, 0.9, 1.7);
+    const n = lim((this.v.length > 3 ? 1.1 : 0.9) / (z * this.game.scale.zoom), 0.6, 2); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G || R || this.cine?.v === v ? 0 : 1); if (G && !R) for (const v of this.v) if (v !== G.v && Math.abs(v.x - x) > W / z / 2 - 62) for (const o of [v.im, v.som, v.aro, v.pre, v.ant, ...v.borde || []]) o?.setAlpha(0); // al celebrar de cerca, nadie a medias en el borde
+    this.leer = lim(n * 1.05, 0.9, 1.7);
   }
   // Sin vidas y con un compañero al que le sobran: se le puede pedir una
   fiado(s) {

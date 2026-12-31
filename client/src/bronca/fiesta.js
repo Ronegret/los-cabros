@@ -60,7 +60,7 @@ export class Fiesta {
     this.maq.setTexture(`o_tragaperras${g > 0.05 ? 1 + Math.floor(this.t * 20) % 2 : Math.floor(this.t * 2) % 2 * 2}`).setPosition(F.z + (calma ? 0 : Math.sin(this.t * 70) * g * 5), -caer * caer * 620).setScale(0.56 * (1 + g * 0.12 + sq * 0.12), 0.56 * (1 - g * 0.1 - sq * 0.16)).setRotation(calma ? 0 : Math.sin(this.t * 50) * g * 0.07);
   }
   // Medio ancho que tiene que verse siempre: las dos salidas del simpa o las seis calles del agua; con el móvil de pie, el escenario entero. 0: sigue a los cabros
-  ancho(s, alto) { const k = prueba(s).k; return k === 'simpa' ? 482 : k === 'agua' ? 476 : !alto || k === 'mesa' ? 0 : k === 'barriles' ? 485 : s.esc === 'noria' ? 440 : 476; }
+  ancho(s, alto) { const k = prueba(s).k; return k === 'simpa' ? 556 : k === 'agua' ? 476 : !alto || k === 'mesa' ? 0 : k === 'barriles' ? 485 : s.esc === 'noria' ? 462 : 476; }
   // Una flecha junto a tu cabro hacia su destino y otra encima del destino
   flechas(s) {
     const F = s.fi, P = prueba(s).k, f = s.a[this.g.ses.lado], v = this.g.v[this.g.ses.lado], b = calma ? 0 : Math.abs(Math.sin(this.t * 5)) * 10, n = 0.42 * (this.g.leer || 1); let x = null, y = 0;

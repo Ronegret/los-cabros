@@ -2,10 +2,10 @@
 import { ESCENARIOS } from '../../../shared/bronca/datos.js';
 import { AVISA, COCHE, CUBOS, coche, riada } from '../../../shared/bronca/sucesos.js';
 import { sfx } from '../audio.js';
-import { vibra } from '../input.js';
+import { input, vibra } from '../input.js';
 
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, AGUA = [0x3a9ade, 0xa8def8, 0xffffff], TINTO = [0x7a1230, 0xc43058, 0xffc8d4], T = '#240f08', ROTULOS = [['¡REMOJÓN!', '#9fdcff'], ['¡ATROPELLO!', '#ff8a6a'], ['¡A BOTAR!', '#ffe08a'], ['¡AGUANTA!', '#8fdcff']];
-const GRITO = { azotea: '¡AGUA VA!', noria: '¡VIENE SIN FRENOS!', bodega: '¡REVIENTA LA CUBA!' };
+const GRITO = { azotea: '¡AGUA VA!', bodega: '¡REVIENTA LA CUBA!' };
 export const hoja = (G, k, w, h, f) => { if (G.textures.exists(k)) return; const t = G.textures.createCanvas(k, w, h), c = t.getContext(); c.lineJoin = c.lineCap = 'round'; c.lineWidth = 6; c.strokeStyle = T; f(c, (col, q) => { c.beginPath(); q(); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); }); t.refresh(); };
 // El cubo de la vecina baja atado a una cuerda que llega hasta fuera de la pantalla. El chorro sale estrecho y cae con la punta redonda: ni arriba ni abajo se ve un corte
 export function aguas(G) {
@@ -60,13 +60,13 @@ export class Sucesos {
       if (R) { const a = R[0] / 100, b = R[1] / 100, h = 0.5; this.ola.setPosition(a, 3).setSize((b - a) / h, 64).setScale(h); if (!calma) this.ola.tilePositionX -= V.d * dt * 420; this.cresta.setPosition(V.d > 0 ? b + 12 : a - 12, 3).setFlipX(V.d < 0); }
     }
     // El triángulo de aviso, en el lado por el que viene; si ese borde no se ve, pegado al de la pantalla
-    const av = !this.cubos && n < 0; this.ojo.setVisible(av && (calma || Math.floor(this.t * 7) % 3 !== 2)); if (av) { const e = 0.5 * Math.max(1, g.leer || 1), m = 40 * e / 0.5; this.ojo.setScale(e).setPosition(Math.max(W.x + m, Math.min(W.right - m, -V.d * (X - 16))), this.ola ? -196 : -96); }
+    const av = !this.cubos && n < 0; this.ojo.setVisible(av && (calma || Math.floor(this.t * 7) % 3 !== 2)); if (av) { const e = 0.5 * Math.max(1, g.leer || 1), m = 40 * e / 0.5; this.ojo.setScale(e).setPosition(Math.max(W.x + m, Math.min(W.right - m, -V.d * (X - 16))), Math.min(this.ola ? -196 : -96, input.control === 'tactil' && W.width > W.height ? W.y + W.height * 0.45 : 0)); } // en el móvil, por encima de los botones
   }
   // true si el suceso era de aquí
   suceso(e, x, y, yo) {
     const g = this.g, X = g.X, mio = e.p === yo;
     switch (e.t) {
-      case 'suceso': g.ui.big(GRITO[e.k], 900); sfx(e.k === 'azotea' ? 'resbala' : e.k === 'noria' ? 'arena-sirena' : 'madera', e.k === 'bodega' ? 0.6 : 1.2, 0.6); return true;
+      case 'suceso': g.ui.big(e.k === 'noria' ? `¡COCHE POR LA ${e.n < 0 ? 'DERECHA' : 'IZQUIERDA'}!` : GRITO[e.k], 1000); sfx(e.k === 'azotea' ? 'resbala' : e.k === 'noria' ? 'arena-sirena' : 'madera', e.k === 'bodega' ? 0.6 : 1.2, 0.6); return true;
       case 'cubo': sfx('resbala', 1.3, 0.25); return true;
       case 'cae': sfx('water', 0.9, 0.6); g.sacude(3); g.time.delayedCall(110, () => { if (g.dead) return; X.salpica(x, -14, e.n % 2 ? 1 : -1, 70, AGUA); X.humo(x - 36, -4, 24, 0xc8ecff); X.humo(x + 36, -4, 24, 0xc8ecff); }); return true;
       case 'mojado': g.rotulo(x, y - 50, e.c ? '¡AGUANTA!' : '¡REMOJÓN!', e.c ? '#8fdcff' : '#9fdcff'); X.salpica(x, y, 1, 50, AGUA); if (mio) vibra(60, 0.6); return true;
