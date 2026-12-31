@@ -48,7 +48,7 @@ export function startServer({ port = 3000, savesDir = path.join(ROOT, 'saves'), 
       if (rooms.size >= MAX_ROOMS) return null;
       let code; do code = randomCode(4); while (rooms.has(code));
       const r = new Room(code, (id, ev, data) => (ev === 's' ? io.to(id).volatile.emit(ev, data) : io.to(id).emit(ev, data)), store);
-      r.esperaCarga = true; rooms.set(code, r); return r;
+      r.esperaCarga = r.enRed = true; rooms.set(code, r); return r;
     };
     const find = code => rooms.get(String(code ?? '').toUpperCase().trim());
 

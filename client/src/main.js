@@ -81,7 +81,7 @@ function wire(n) {
     // La pelea no empieza hasta que todos la tienen en pantalla
     const S = ses, listo = () => { if (net !== n || ses !== S) return; if (g && !(g.lista && g.ses === S)) { setTimeout(listo, 60); return; } if (historia) { historia = false; contado = room?.code || 1; prologo = true; cuenta('prologo').then(() => { prologo = false; listo(); }); return; } n.emit('cargado'); }; listo(); ui.espera(true);
   });
-  n.on('l', m => { if (!ses || !m) return; if (prologo) cierra(); ui.espera(false);
+  n.on('l', m => { if (!ses || !m) return; if (prologo) cierra(); if (m.z !== undefined) ui.espera(true, m); else ui.espera(false);
     // Torneo: cada pelea del cuadro empieza de cero, y mientras se ve el cuadro no hay nada que pintar
     if (cuadro) { if (m.t) { cuadro.pon(m.t, room, pid); if (m.t.j !== ses.j && m.t.j < m.t.p.length) { if (ses.j !== undefined) pelea(n, { id: room.level, mode: 'torneo' }); ses.j = m.t.j; } } if (m.j !== undefined && ses.j === undefined) n.emit('in', 'E'); if (!m.o || m.j !== ses.j) return; }
     const g = ses.escena; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
