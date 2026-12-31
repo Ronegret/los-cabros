@@ -52,8 +52,19 @@ def carga(dib, sale, id_, clips, meta, encaja):
     for k in [k for k in meta if k.startswith('retro_')]: del meta[k]
     clips.pop('retro', None)
     for k, f in enumerate(F): n(f).save(f'{sale}/llevanda_{k:02d}.png'); meta[f'llevanda_{k:02d}'] = m
-    Q = f'{dib}/carga/carga_quieto.png'; n(Q if os.path.exists(Q) else F[0]).save(f'{sale}/lleva_00.png'); meta['lleva_00'] = m; cen = [round(float(cx * W)), round(float(cy * W))]; clips['lleva']['cen'] = cen
+    Q = f'{dib}/carga/carga_quieto.png'; n(Q if os.path.exists(Q) else F[0]).save(f'{sale}/lleva_00.png'); meta['lleva_00'] = m; T = f'{dib}/mas/tira_i0.png'; meta['tira_00'] = [float(v * W) for v in (palma(n(T))[:2] if os.path.exists(T) else PALMA[id_])]; cen = [round(float(cx * W)), round(float(cy * W))]; clips['lleva']['cen'] = cen
     clips['llevanda'] = dict(n=8, p=None, d=.55, l=1, z=clips['anda']['z'], ph=ph, cen=cen, ad=1); print('llevanda dibujada', ph); return True
+def mas(dib, sale, clips, meta, ref, encaja):
+    # Dibujos propios para un golpe que usaba los de otro: mas/<golpe>_i0.png (prepara), _a0 (pega), _r0 (recoge); puede haber _i1, _a1... Si falta alguna de las tres partes, se queda como estaba
+    F = {}
+    for f in sorted(glob.glob(f'{dib}/mas/*_[iar][0-9].png')): c, k = os.path.basename(f)[:-4].rsplit('_', 1); F.setdefault(c, {}).setdefault(k[0], []).append(f)
+    for c, P in F.items():
+        if len(P) < 3: print('mas: faltan partes de', c); continue
+        for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
+        for k in [k for k in meta if k.rsplit('_', 1)[0] == c]: del meta[k]
+        L = P['i'] + P['a'] + P['r']
+        for j, f in enumerate(L): encaja(Image.open(f)).save(f'{sale}/{c}_{j:02d}.png'); meta[f'{c}_{j:02d}'] = ref
+        clips[c] = {**clips.get(c, dict(d=.4, l=0)), 'n': len(L), 'p': (len(P['i']), len(P['a']), len(P['r']))}; print('mas:', c, len(L))
 def cose(sale, id_, clips, meta):
     n = clips.get('retro', {}).get('n'); f = f'{sale}/lleva_00.png'
     if not n or id_ not in CINTURA or not os.path.exists(f): return
