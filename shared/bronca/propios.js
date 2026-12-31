@@ -78,7 +78,7 @@ export function antes(s, f, r, h, x, y, ev, tiro) {
 }
 // Ha entrado: efectos sobre el que recibe
 export function despues(s, f, r, h, d, ev) {
-  if (f.ej && h.em && !h.agarre) f.ej = 0; if (h.cambia) { f.lar = 0; const [a, b] = borde(s, f.g || 1); r.x = lim(f.x - d * 4000, a, b); r.vx = -r.vx; r.f = d; f.f = -d; }
+  if (f.ej && h.em && !h.agarre) f.ej = 0; if (h.cambia) { f.lar = 0; const [a, b] = borde(s, f.g || 1, f.x); r.x = lim(f.x - d * 4000, a, b); r.vx = -r.vx; r.f = d; f.f = -d; }
   const T = cab(r).torpe; if (T && h.d >= FUERTE && r.zp <= 0 && (T !== 'derrama' || r.rap > 0)) { r.zz = 1; r.zp = 720; if (T === 'derrama') r.rap = 0; }
   const E = h.ef; if (!E) return;
   if (E.reves && r.rv <= 0) { r.rv = E.reves; ev.push({ t: 'reves', p: r.i }); } if (E.flojo) { r.fl = E.flojo; ev.push({ t: 'flojo', p: r.i }); }
@@ -109,7 +109,7 @@ const VIDA = {
   // Rebota por el suelo y las tablas y vuelve sola desde fuera. Cualquier golpe la devuelve y la acelera; después de volver le puede dar a cualquiera
   pelota(s, p, T, f, pelea, ev) {
     if (suelo(s, p, T)) { p.vy = Math.max(560, -ent(p.vy * 0.92)); ev.push({ t: 'bota', k: p.k, x: p.x, y: p.y - T.r * 100 }); }
-    const L = borde(s, 1)[1] + 12000; if (Math.abs(p.x) > L) { p.x = Math.sign(p.x) * L; p.vx = -p.vx; p.vy = Math.max(p.vy, 700); p.w = 1; p.gi = 0; ev.push({ t: 'bota', k: p.k, x: p.x, y: p.y }); }
+    const L = borde(s, 1, 1)[1] + 12000; if (Math.abs(p.x) > L) { p.x = Math.sign(p.x) * L; p.vx = -p.vx; p.vy = Math.max(p.vy, 700); p.w = 1; p.gi = 0; ev.push({ t: 'bota', k: p.k, x: p.x, y: p.y }); }
     if (!pelea) return; if (p.z > 0) { p.z--; return; }
     for (const q of s.a) { const g = gol(q); if (!g || q.hs > 0) continue; for (const h of g.gs) if (q.t >= h.t && q.t < h.t + h.a && cruza(caja(q, h.caja), tapa(p, T, 8))) {
       p.vx = q.f * Math.min(2500, ent(Math.abs(p.vx) * 1.15)); p.vy = q.b & BTN.U ? 900 : q.b & BTN.D ? -300 : 260; p.p = q.i; p.w = 0; p.gi = 0; p.z = 8; p.t = Math.min(p.t, T.vida - 180); q.hs = 3; ev.push({ t: 'devuelve', p: q.i, x: p.x, y: p.y }); return; } }
@@ -129,7 +129,7 @@ const VIDA = {
     const h = p.y - T.r * 100; for (const o of s.pr) if (o !== p && o.p !== p.p && o.on && !o.fin && Math.abs(o.x - p.x) < 2600 && Math.abs(o.y - p.y) < 4000) { if (!tiroDe(o).queda) o.fin = 1; p.u++; ev.push({ t: 'miau', p: p.p, x: p.x, y: p.y }); }
     for (const r of rivales(s, p)) {
       const g = gol(r); if (g && r.hs <= 0) for (const q of g.gs) if (r.t === q.t && cruza(caja(r, q.caja), tapa(p, T))) { p.u++; ev.push({ t: 'miau', p: p.p, x: p.x, y: p.y }); }
-      const d = r.x - p.x, m = 2000 + cab(r).ancho * 100; if (r.g && Math.abs(r.y - h) < 1000 && Math.abs(d) < m && !['rueda', 'preso'].includes(r.e)) { const [a, b] = borde(s, r.g); r.x = lim(p.x + (d < 0 ? -m : m), a, b); }
+      const d = r.x - p.x, m = 2000 + cab(r).ancho * 100; if (r.g && Math.abs(r.y - h) < 1000 && Math.abs(d) < m && !['rueda', 'preso'].includes(r.e)) { const [a, b] = borde(s, r.g, r.x); r.x = lim(p.x + (d < 0 ? -m : m), a, b); }
     }
     if (p.u >= T.muro) p.fin = 1;
   },

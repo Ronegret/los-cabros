@@ -1,4 +1,5 @@
 // Los escenarios de la arena: cielo quieto, fondo que se mueve poco y el suelo con sus tablas. Dibujos: arte/azotea.py y arte/escenarios.py
+import { CIMA, PIEZAS, piezas } from './plantas.js';
 import { assets, has } from '../assets.js';
 import { Detalles } from './detalles.js';
 import { dibuja, VIA } from './mirador.js';
@@ -18,16 +19,16 @@ const PINTA = {
 for (const id in PINTA_MUNDOS) PINTA[id] = { ...PINTA_MUNDOS[id], obra: true };
 const CALIDA = { club: 0xffa850, santiago: 0xffa850, isla: 0xffe0a0, neon: 0xff5ac8, obra: 0xffa850, templo: 0xffe0a0 }; for (const id in CALIDA) PINTA[id] = { capas: ['cielo', 'fondo', 'casa'], y: 40, luz: [[-240, 260], [0, 340], [240, 260]], col: CALIDA[id] };
 const EXTRAS = ['pintado', 'medio', 'delante'], hay = (e, c) => has(`lucha/${e}/${c}.webp`), VUELTA = Math.PI * 2 / 6400;
-export const preload = (g, esc) => { if (MUNDOS[esc]?.laminas) dibujaLugar(g, esc); if (PINTA[esc].obra && hay(esc, 'pintado')) g.load.image(`${esc}_pintado`, assets.url(`lucha/${esc}/pintado.webp`)); if (PINTA[esc].obra) return MUNDOS[esc] ? dibujaMundo(g, esc) : dibuja(g); for (const c of [...PINTA[esc].capas.slice(hay(esc, 'pintado') ? 2 : 0), ...EXTRAS.filter(c => hay(esc, c))]) if (!g.textures.exists(`${esc}_${c}`)) g.load.image(`${esc}_${c}`, assets.url(`lucha/${esc}/${c}.webp`)); };
+export const preload = (g, esc) => { if (MUNDOS[esc]?.laminas) dibujaLugar(g, esc); if (PINTA[esc].obra && hay(esc, 'pintado')) g.load.image(`${esc}_pintado`, assets.url(`lucha/${esc}/pintado.webp`)); if (PINTA[esc].obra) return MUNDOS[esc] ? dibujaMundo(g, esc) : dibuja(g); for (const c of [...PINTA[esc].capas.slice(hay(esc, 'pintado') ? 2 : 0), ...EXTRAS.filter(c => hay(esc, c)), ...piezas(esc)]) if (!(c === 'casa' && MUNDOS[esc]?.grande && !PIEZAS[esc]) && !g.textures.exists(`${esc}_${c}`)) g.load.image(`${esc}_${c}`, assets.url(`lucha/${esc}/${c}.webp`)); };
 const lim = (v, m) => (v < -m ? -m : v > m ? m : v);
 export class Escenario {
   constructor(g, esc) {
     const P = PINTA[esc], [a, b, c] = P.capas; Object.assign(this, { g, P, esc, t: 0, avisa: 0, lado: 0, animo: 0 });
     const pone = (n, d) => hay(esc, n) ? g.add.image(0, 0, `${esc}_${n}`).setDepth(d) : null; this.pintado = pone('pintado', -30); if (P.apaga) this.pintado?.setTint(P.apaga); this.medio = pone('medio', -20); this.delante = pone('delante', 30);
-    if (!this.pintado) { this.cielo = g.add.image(0, 0, `${esc}_${a}`).setDepth(-30); this.lejos = g.add.image(0, 0, `${esc}_${b}`).setDepth(-25).setTint(P.tinte ?? 0xffffff); } if (P.bajo && !this.pintado) this.bajo = g.add.rectangle(0, 0, 10, 10, P.bajo).setOrigin(0.5, 0).setDepth(-25); this.casa = g.add.image(0, -330, `${esc}_${c}`, '__BASE').setOrigin(0.5, 0).setScale(0.5).setDepth(-10);
+    if (!this.pintado) { this.cielo = g.add.image(0, 0, `${esc}_${a}`).setDepth(-30); this.lejos = g.add.image(0, 0, `${esc}_${b}`).setDepth(-25).setTint(P.tinte ?? 0xffffff); } if (P.bajo && !this.pintado) this.bajo = g.add.rectangle(0, 0, 10, 10, P.bajo).setOrigin(0.5, 0).setDepth(-25); const cima = MUNDOS[esc]?.grande && !PIEZAS[esc] ? CIMA : 330; this.casa = g.add.image(0, -cima, `${esc}_${c}`, '__BASE').setOrigin(0.5, 0).setScale(0.5).setDepth(-10);
     // El edificio sigue hacia abajo (sus últimas filas, estiradas): en pantallas altas no se ve dónde acaba el dibujo. Solo el centro de la cuarta fila por abajo, que en los tres es pared lisa.
     // La casa pide '__BASE' a propósito: al añadir un trozo, Phaser lo toma por el dibujo entero la próxima vez
-    const T = g.textures.get(`${esc}_${c}`), W = this.casa.width, H = this.casa.height; if (!T.has('pie')) T.add('pie', 0, 0, H - 3.55, W, 0.1); this.pie = g.add.image(0, -330 + H / 2 - 1.75, `${esc}_${c}`, 'pie').setOrigin(0.5, 0).setScale(0.5, 12000).setDepth(-10.01);
+    const T = g.textures.get(`${esc}_${c}`), W = this.casa.width, H = this.casa.height; if (!T.has('pie')) T.add('pie', 0, 0, H - 3.55, W, 0.1); this.pie = g.add.image(0, -cima + H / 2 - 1.75, `${esc}_${c}`, 'pie').setOrigin(0.5, 0).setScale(0.5, 12000).setDepth(-10.01);
     // Luz cálida sobre el suelo: separa la pelea del fondo
     this.luz = P.luz.map(([q, r]) => g.add.image(q, -120, 'e_luz').setTint(P.col ?? 0xffa850).setBlendMode(1).setAlpha(0.3).setScale(r / 128, r / 190).setDepth(-11));
     const N = this.N = ESCENARIOS[esc].noria; if (N) { this.rueda = g.add.image(0, -N.y, 'noria_rueda').setScale(0.5).setDepth(-10.5); this.cabinas = Array.from({ length: N.n }, () => g.add.image(0, 0, 'noria_cabina').setOrigin(0.5, 24 / 170).setScale(0.5).setDepth(-9)); this.brillo = g.add.image(0, -N.y, 'e_luz').setTint(0xffc060).setBlendMode(1).setScale(3.4).setAlpha(0).setDepth(-11); }
