@@ -54,7 +54,9 @@ DE = {'rodrigo': {
 # Los dibujados sin carpeta extra/: los mismos gestos con sus dibujos de siempre
 SIN = {'baile': ('+baile_00=dano_02 +baile_01=dano_02 +baile_02=dano_02 +baile_03=dano_02', 1.6, 1), 'frenazo': ('aterriza_00', .12, 0), 'lleva': ('agarre_02', 1, 0), 'tira': ('agarre_02|agarre_03|agarre_05', .4, 0),
     'lanzalata': ('+lanzalata_00=lanza_00|+lanzalata_02=lanza_02|+lanzalata_03=lanza_05', .4, 0), 'patada': ('patada_00|patada_02|patadafrontal_04 patada_03', None, None), 'deslizada': ('deslizada_00|deslizada_02|deslizada_04 agachado_01', None, None)}
-for i in ('charles', 'tono'): DE[i] = {**SIN, **DE[i]}
+for i in ('charles', 'tono'): DE[i] = {**{k: q for k, q in SIN.items() if k not in ('frenazo', 'patada')}, 'jab': ('+jab_impulso=jab_00 jab_00|jab_01|jab_03', None, None), 'patadagiro': ('+giro_prep=patadagiro_01|+giratoria=patadagiro_04|+giro_final=patadagiro_05 patadafrontal_04', None, None), **DE[i]}
+DE['rodrigo'].update(burla=('+burla0=burla_00 +burla0=burla_04 burla_09 +burla1=burla_13 +burla2=burla_17', None, None), victoria=('+victoria0=victoria_00 +victoria1=victoria_03 +victoria2=victoria_06 +victoria3=victoria_09', None, None),
+    pesazo=('+pesa0=pesazo_00 +pesa1=pesazo_00|+pesa2=pesazo_03|+pesa3=pesazo_07 pesazo_07', None, None), mareo=('+tambaleo0=mareo_00 +tambaleo2=mareo_02 +tambaleo3=mareo_04 +tambaleo1=mareo_06', None, None))
 
 N = 720
 def claves(c):
