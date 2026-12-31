@@ -4,7 +4,7 @@ import { CABROS, tiroDe } from '../../../shared/lucha/golpes.js';
 import { COSAS, RITMO } from '../../../shared/cosas.js';
 import { ocupado, REMATE, meta } from '../../../shared/lucha/motor.js';
 import { assets } from '../assets.js';
-import { sfx, play } from '../audio.js';
+import { sfx, play, hayTema } from '../audio.js';
 import { input, readButtons, tecla, vibra } from '../input.js';
 import { Espectaculo, PODERES, preload as cargaPoderes } from '../espectaculo.js';
 import { ANIM } from './anim.js';
@@ -24,11 +24,11 @@ export const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], 
 const VINO = [0x7c1638, 0xb3284f, 0xff9db4], CERVEZA = [0xe88c14, 0xffcd46, 0xfffaeb], MADERA = [0xa8662c, 0xe0a050, 0xffe6b8];
 const COLOR = { vino: VINO, botella: VINO, barril: CERVEZA }, SUENA = { platano: 'bounce', bocata: 'bounce', patito: 'bounce', bloques: 'block', botella: 'block', jamon: 'slam' }, MANOS = { barril: 1, vino: 1, sorpresa: 1, taburete: 1 };
 // Rastro de tinta de cada golpe con peso: giro, largo, alto sobre los pies y avance
-const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], panzaire: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], guantazo: [-0.15, 90, 66, 40], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
+export const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], panzaire: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], guantazo: [-0.15, 90, 66, 40], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
 
 const AVISOS = [['¡PILLADO!', '#ff8a6a'], ['¡POR ABAJO!', '#8fdcff'], ['¡POR ARRIBA!', '#8fdcff'], ['¡AGARRE!', '#ffe08a'], ['¡ARRIBA!', '#8dff7a'], ['¡PARADA!', '#8fdcff'], ['¡SIGUE!', '#8dff7a'], ['¡QUITA!', '#ffe23a'], ['¡CONTRA!', '#8dff7a'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡DEVUELTO!', '#8dff7a'], ['¡RESBALÓN!', '#ffe23a'], ['¡ÉCHAME UNA MANO!', '#ffe08a'], ['¡RELEVO!', '#8dff7a'], ['¡AHORA YO!', '#8dff7a'], ['¡CAZADO!', '#ff8a6a']];
 export class LuchaScene extends Phaser.Scene {
-  constructor() { super('lucha'); }
+  constructor(k = 'lucha') { super(k); }
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, mode: d.mode, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false }); }
   preload() {
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
@@ -181,6 +181,7 @@ export class LuchaScene extends Phaser.Scene {
   }
   // CABROTITI: la escena manda sobre los muñecos hasta que el motor diga que ha acabado
   async remata(a, b) {
+    if (hayTema('cabrotiti')) play('cabrotiti');
     const X = this.X; this.fin = null; this.sinEscena = false; this.escena = { a, b };
     try { this.escena.hecha = await cabrotiti(this, a, b); } catch (err) { if (!this.dead) console.warn('cabrotiti', err); }
   }

@@ -7,7 +7,7 @@ import { pose, titulo, has, assets, face } from './assets.js';
 import { COLOR, esc } from './comun.js';
 import { input, tecla } from './input.js';
 
-const cara = id => (has(`marcador/c-${id}.webp`) ? assets.url(`marcador/c-${id}.webp`) : face(id));
+const cara = id => { const f = [`lucha/busto/${id}.webp`, `lucha/cara/${id}.webp`, `marcador/c-${id}.webp`].find(has); return f ? assets.url(f) : face(id); }; // primero los retratos de cómic
 const cid = m => CHARACTERS[m.ch].id;
 const chapas = (n, t) => Array.from({ length: t }, (_, i) => `<span class="chapa${i < n ? '' : ' no'}"></span>`).join('');
 const txt = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };

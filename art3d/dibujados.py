@@ -48,7 +48,12 @@ DE = {'rodrigo': {
   'charles': {
     'barrigazo': ('barrigazo_00 barrigazo_02|barrigazo_04|dosmanos_04 barrigazo_07', None, None), 'pausa': ('pausa_00 pausa_02|pausa_03|pausa_02 pausa_06', None, None),
     'machaca': ('machaca_02|machaca_04 machaca_02 machaca_04 machaca_02 gancho_02 gancho_00 machaca_04 machaca_02 gancho_02 gancho_00 machaca_02 machaca_07 machaca_07|dosmanos_04 machaca_11', None, None),
-    'panzazo': ('agachado_01 panzazo_01|panzazo_03|panzazo_07 +levanta_rodilla=levanta_02', None, None), 'panzaire': ('panzazo_01|panzazo_03|panzazo_07 +levanta_rodilla=levanta_02', .8, 0)}}
+    'panzazo': ('agachado_01 panzazo_01|panzazo_03|panzazo_07 levanta_02', None, None), 'panzaire': ('panzazo_01|panzazo_03|panzazo_07 levanta_02', .8, 0)},
+  'tono': {}}
+# Los dibujados sin carpeta extra/: los mismos gestos con sus dibujos de siempre
+SIN = {'baile': ('+baile_00=dano_02 +baile_01=dano_02 +baile_02=dano_02 +baile_03=dano_02', 1.6, 1), 'frenazo': ('aterriza_00', .12, 0), 'lleva': ('agarre_02', 1, 0), 'tira': ('agarre_02|agarre_03|agarre_05', .4, 0),
+    'lanzalata': ('+lanzalata_00=lanza_00|+lanzalata_02=lanza_02|+lanzalata_03=lanza_05', .4, 0), 'patada': ('patada_00|patada_02|patadafrontal_04 patada_03', None, None), 'deslizada': ('deslizada_00|deslizada_02|deslizada_04 agachado_01', None, None)}
+for i in ('charles', 'tono'): DE[i] = {**SIN, **DE[i]}
 
 N = 720
 def claves(c):
@@ -132,7 +137,7 @@ def carrera(dib, sale, clips, meta, ref, vuelo=1.7):
         x = [pisa(F[h], 'd', L)[0], pisa(F[h + 1], 'd', L)[0], pisa(F[h + 2], 'i', L)[0]]; a = x[0] - x[2]; b = min(max(x[0] - x[1], a * .25), a * .6); P += [o, o + b, o + a, o + a * (1 + vuelo) / 2]; o += a * vuelo
     for f in glob.glob(f'{sale}/dash_??.png'): os.remove(f)
     for j, f in enumerate(F): encaja(Image.open(f)).save(f'{sale}/dash_{j:02d}.png'); meta[f'dash_{j:02d}'] = ref
-    clips['dash'] = dict(n=8, p=None, d=.36, l=1, z=round(o / 7), ph=[round(p / o, 3) for p in P]); print('carrera avanza', clips['dash']['z'], clips['dash']['ph'])
+    clips['dash'] = dict(n=8, p=None, d=.36, l=1, z=min(190, round(o / 7)), ph=[round(p / o, 3) for p in P]); print('carrera avanza', clips['dash']['z'], clips['dash']['ph'])
 
 if __name__ == '__main__':
     que, id_, src = sys.argv[1:4]; lucha.instala(id_)
@@ -159,7 +164,7 @@ if __name__ == '__main__':
             g = caja(alfa(Image.open(f'{src}/{k}.png'))); d = caja(alfa(o)); print(k, 'guía', *g, '| dibujo', *d)
         clips[c] = dict(n=len(K), p=p)
     for c, (q, d, l) in {**EXTRA, **DE.get(id_, {})}.items():
-        T = [t.split() for t in q.split('|')]; F = sum(T, []); ruta = lambda f: f'{dib}/extra/{f[1:].split("=")[0]}.png' if f[0] == '+' else f'{dib}/{f}.png'
+        T = [t.split() for t in q.split('|')]; F = sum(T, []); ruta = lambda f: next((p for p in (f'{dib}/extra/{f[1:].split("=")[0]}.png', f'{dib}/{f[1:].split("=")[0]}.png') if os.path.exists(p)), '') if f[0] == '+' else f'{dib}/{f}.png'
         if not all(os.path.exists(ruta(f)) for f in F): print(c, 'sin todos los extra'); continue
         L = []
         for f in F: k = f.split('=')[-1]; n = f[1:].split('=')[0] if f[0] == '+' else f; L.append((encaja(Image.open(ruta(f)), *ajuste.get(n, (0, 0))), meta[k]))
