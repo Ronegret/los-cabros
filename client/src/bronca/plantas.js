@@ -93,7 +93,8 @@ export const PIEZAS = { obra: { cima: 330, losas: [['losa', 180, 40], ['losa_cor
   santiago: { cima: 540, losas: [], moviles: [['balcon', 58, 20, -10.3], ['balcon', 58, 20, -10.3]], mas: [], solas: 1 },
   club: { cima: 410, losas: [], moviles: [['cabina', 92, 200], ['dron', 62, 30], ['dron', 62, 30]], mas: [], pie: 220 },
   neon: { cima: 350, losas: [], moviles: [['taxi', 84, 40], ['placa', 80, 40]], mas: [], pie: 400 },
-  glaciar: { cima: 505, losas: [], moviles: [['cabina', 62, 360], ['pilar', 58, 20, -10.3]], mas: [], solas: 1, cable: [0, 17.5] } };
+  glaciar: { cima: 505, losas: [], moviles: [['cabina', 62, 360], ['pilar', 58, 20, -10.3]], mas: [], solas: 1, cable: [0, 17.5] },
+  luna: { cima: 350, losas: [], moviles: [['disco', 70, 70], ['disco', 70, 70], ['nave', 84, 50]], mas: [], pie: 2000, gira: 2 } };
 export const pintada = esc => !!PIEZAS[esc]; // ya con las láminas de diseño
 export const cima = esc => PIEZAS[esc]?.cima || (entera(esc) ? CIMA : 330);
 export const piezas = esc => { const P = PIEZAS[esc]; return P ? [...new Set([...P.losas, ...P.moviles].map(q => q[0]).concat(P.mas))] : []; };
@@ -129,7 +130,7 @@ export class Plantas {
     if (this.hilo) for (const h of this.hilo) h.y = this.L[PIEZAS[this.esc].cable[0]].im.y + this.hilo.y;
     this.t += dt; const V = this.g.cameras.main.worldView, A = tablasEn(this.esc, s.ga), Z = tablasEn(this.esc, s.gn), q = s.pausa ? 1 : k, n = this.M.tablas.length;
     this.L.forEach((o, i) => {
-      const a = A[n + i], z = Z[n + i], m = o.m, x = (a[0] + a[1] + (z[0] - a[0]) * 2 * q) / 200, y = -(a[2] + (z[2] - a[2]) * q) / 100, d = o.sube ? z[2] - a[2] : z[0] - a[0]; o.im.setPosition(x, y); o.cola?.setPosition(x, y + o.baja); if (this.pie && o.sube) o.im.setCrop(0, 0, o.im.width, Math.max(1, this.pie - y * 2));
+      const a = A[n + i], z = Z[n + i], m = o.m, x = (a[0] + a[1] + (z[0] - a[0]) * 2 * q) / 200, y = -(a[2] + (z[2] - a[2]) * q) / 100, d = o.sube ? z[2] - a[2] : z[0] - a[0]; o.im.setPosition(x, y); if (d && PIEZAS[this.esc]?.gira === i) o.im.setFlipX(d < 0); o.cola?.setPosition(x, y + o.baja); if (this.pie && o.sube) o.im.setCrop(0, 0, o.im.width, Math.max(1, this.pie - y * 2));
       const ap = APOYO[this.esc] || []; for (const c of o.cab) if (ap[1]) c.setPosition(x, y + 16).setSize(ap[2] + (this.esc === 'isla' ? Math.sin(this.t * 11 + i) * 6 : 0), Math.max(10, V.bottom - y + 40)); else c.setPosition(x + c.l * m.w * 0.68, y - (o.alza || -4)).setSize(4, Math.max(10, y - V.y + 80));
       const va = d || (o.sube ? (m.y0 + m.y1) / 2 + y : (m.x0 + m.x1) / 2 - x), para = !d; o.fl.setPosition(x, y + (o.sube ? 30 : 22)).setRotation(o.sube ? (va > 0 ? 0 : Math.PI) : va > 0 ? Math.PI / 2 : -Math.PI / 2).setTint(para ? 0xffe14f : 0x8dff9a).setAlpha(para && Math.sin(this.t * 14) < 0 ? 0.25 : 1);
     });
