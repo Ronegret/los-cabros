@@ -202,3 +202,5 @@ body:has(.capa .p-menu) .prueba{visibility:hidden}
 body.rematando :is(.mk.duelo .kid,.facil .pista){visibility:hidden}
 /* El fondo del resultado ya lleva el color del equipo: el título, en papel */
 .eqt{color:#FFF0D8}
+/* Con el móvil de pie las fichas van arriba: los avisos salen justo debajo, no tapados */
+@media(max-aspect-ratio:9/10){[data-modo=bronca] .feed{--u:min(1.5vw,1.1vh);top:calc(max(66px,var(--u)*13) + var(--u)*20.6)}[data-modo=bronca] .feed span:nth-last-child(n+2){display:none}}
