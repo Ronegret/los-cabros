@@ -9,7 +9,7 @@ import { mapa, ficha, pandilla, centra, deprueba } from './mapa.js';
 
 // Las etapas a lo ancho solo están en la página de prueba hasta que gusten
 for (const e of ANCHAS) if (!MODES.etapas.stages.some(q => q.id === e.id)) MODES.etapas.stages.push({ id: e.id, name: e.nombre });
-const FRASE = { rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], carreno: ['Masaje, corriente y selfi', '#7d2ab0'] }, E = { etapa: ANCHAS[0].id, dif: 'normal', con: 1 };
+const FRASE = { rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], carreno: ['Masaje, corriente y selfi', '#7d2ab0'], isa: ['Escudo y gatos', '#e02080'] }, E = { etapa: ANCHAS[0].id, dif: 'normal', con: 1 };
 const fila = (k, n, L) => `<div class="nivel" role="radiogroup" aria-label="${n}">${L.map(([v, t]) => `<button class="btn${String(E[k]) === String(v) ? ' pri' : ''}" role="radio" aria-checked="${String(E[k]) === String(v)}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
 export function entrada(ui, act) {
   ui.game(false); ui.layer(); ui.view = 'title'; const pr = deprueba(); if (!ANCHAS.some(e => e.id === E.etapa)) E.etapa = (ETAPAS.find(e => !pr.etapas[e.id]) || ETAPAS.find(e => e.id === E.etapa) || ETAPAS[0]).id;
@@ -18,5 +18,5 @@ export function entrada(ui, act) {
     <div class="ee-dos">${Object.keys(FRASE).map(id => `<button data-c="${id}" style="--c:${FRASE[id][1]}"><img src="${assets.url(`lucha/cara/${id}.webp`)}" alt=""><b class="cx">Jugar con ${CHARACTERS.find(c => c.id === id).name}</b><span>${FRASE[id][0]}</span></button>`).join('')}</div></main>`;
   const S = ui.scr; centra(S);
   S.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; E[k] = b.dataset.v; S.querySelectorAll(`[data-k=${k}]`).forEach(q => { q.classList.toggle('pri', q === b && k !== 'etapa'); q.setAttribute('aria-checked', q === b); }); if (k === 'etapa') { S.querySelector('.ee-ficha').innerHTML = ficha(E.etapa, pr); centra(S, true); } }));
-  let ya = 0; S.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async () => { if (ya) return; ya = 1; if (E.etapa === 'barrio' && !pr.etapas.barrio) await cuenta('prologo'); const n = id => CHARACTERS.findIndex(c => c.id === id), yo = b.dataset.c; act(n(yo), +E.con ? n(yo === 'rodrigo' ? 'charles' : 'rodrigo') : -1, E.etapa, E.dif, +E.con - 1); }));
+  let ya = 0; S.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async () => { if (ya) return; ya = 1; if (E.etapa === 'barrio' && !pr.etapas.barrio) await cuenta('prologo'); const n = id => CHARACTERS.findIndex(c => c.id === id), yo = b.dataset.c; const L = ['charles', 'rodrigo', 'carreno', 'isa', 'migue'].filter(id => id !== yo).slice(0, +E.con).map(n); act(n(yo), L[0] ?? -1, E.etapa, E.dif, L.slice(1)); }));
 }

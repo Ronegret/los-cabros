@@ -6,6 +6,7 @@ import { sfx, play } from '../audio.js';
 import { input, readButtons, tecla, vibra } from '../input.js';
 import { Espectaculo, PODERES, preload as cargaPoderes } from '../espectaculo.js';
 import { ANIM } from '../lucha/anim.js';
+import { TIROS } from '../lucha/nueve/index.js';
 import { ENCARGOS } from '../../../shared/aventura/retos.js';
 import { COSAS } from '../../../shared/cosas.js';
 import { FRASES, caera } from '../../../shared/aventura/calle.js';
@@ -18,6 +19,7 @@ import { cierra, cuenta } from './vinetas.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`, AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], ORO = [0xe07a0c, 0xffcd46, 0xfff6c8];
+const GATOS = new Set(['naranja', 'negro', 'gordo']); // van de cara, sin dar vueltas
 const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30] };
 const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], panzaire: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
 
@@ -166,7 +168,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'helada': for (let i = 0; i < 2; i++) X.humo(x + e.f * az(60, 210), y + az(10, 85), az(18, 34), 0xdff5ff); if (s.n % 18 < 6) sfx('water', 0.7, 0.4); break;
       case 'muro': if (cerca) { X.onda(x, y, 80, 260, 1.7, ORO); sfx('slam', 0.9); this.sacude(8); } break;
       case 'bolos': X.golpe(x, y, 1, 1, ORO); this.rotulo(x, y - 40, '¡BOLOS!', '#ffcd46'); sfx('hit', 0.8); this.sacude(4); break;
-      case 'cosa': X.onda(x, -6, 40, 380, 0.35, ORO); sfx('rocket', 1.7, 0.3); break;
+      case 'cosa': X.onda(x, (e.ho || 0) / 100 - 6, 40, 380, 0.35, ORO); sfx('rocket', 1.7, 0.3); break;
       case 'cogecosa': X.destello(v.x, v.y - 60, 90, ORO); sfx('check', 1.1, 0.5); break;
       case 'lanza': sfx('throw', 0.8); X.destello(v.x + v.face * 24, v.y - 70, 80, col); v.sq = -0.08; break;
       case 'bota': if (cerca) { X.humo(x, y - 4, 16, 0xe8d8cc); sfx('hit', 0.6, 0.25); } break;
@@ -215,14 +217,14 @@ export class EtapaScene extends Phaser.Scene {
 
   // ---------- Proyectiles y objetos ----------
   dibujaTiros(s, k, dt, G) {
-    const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const mio = TIRO[p.k], HO = this.E.hondo, S = (p.ho || 0) / 100, x = p.x / 100, y = -p.y / 100 + S, cae = p.k === 'cartel' || p.k === 'monedon', w = cae && p.w > 0; if (!o) { o = { i: mio ? this.X.obj(mio[0], x, y, mio[1]) : cosa(this, p.k === 'coche' ? `coche${p.m}0` : p.k, x, y, 21), k: p.k, d: Math.sign(p.vx) || 1, n: s.n }; this.tiros.set(p.id, o); }
+    const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const mio = TIRO[p.k] || (p.p && p.m !== 'dev' && TIROS[p.k]), HO = this.E.hondo, S = (p.ho || 0) / 100, x = p.x / 100, y = -p.y / 100 + S, cae = p.k === 'cartel' || p.k === 'monedon', w = cae && p.w > 0; if (!o) { o = { i: mio ? this.X.obj(mio[0], x, y, mio[1]) : cosa(this, p.k === 'coche' ? `coche${p.m}0` : p.k, x, y, 21), k: p.k, d: Math.sign(p.vx) || 1, n: s.n }; this.tiros.set(p.id, o); }
       const q = p.q || p.hs || w ? 0 : k - 1; o.i.setPosition(x + p.vx / 100 * q, p.q ? y - 14 : y + ((p.vh || 0) - p.vy) / 100 * q).setVisible(!w); if (HO) { o.i.setDepth(capa(p.ho) + 0.04); this.enSuelo(p, o, x, S, q); }
       if (p.k === 'charco') { o.n0 ??= this.now; const a = Math.min(1, (this.now - o.n0) / 0.12); o.i.setPosition(x, y + 3).setScale(a * 1.15 / 5, a / 5).setDepth(16.2); }
       else if (HO && ['coche', 'vomito', 'charcolejia', 'agua', 'lejia', 'jarra'].includes(p.k)) this.deCalle(p, o, S, dt);
       else if (p.k === 'plato' || p.k === 'nota' || p.k === 'multa' || p.k === 'tarjeta') o.i.setRotation(Math.sin(this.now * 20) * 0.22); else if (p.k === 'lazo' || p.k === 'disco' || p.k === 'alioli') o.i.rotation += dt * (p.k === 'alioli' ? 7 : 16) * (Math.sign(p.vx) || 1);
       else if (p.k === 'onda') { o.i.setScale(o.d / 5 * (1 + Math.sin(this.now * 30) * 0.06), 1 / 5 * (1 + Math.sin(this.now * 24) * 0.14)).setY(y + 13); if (s.n % 4 === 0 && o.e !== s.n) { o.e = s.n; this.X.humo(x - o.d * 12, y + 10, 15, 0xe8d8cc); } }
       else if (cae) { const t = lim(1 - y / -340, 0.25, 1); const Q = HO ? this.S : G; Q.fillStyle(0xb3223a, 0.25 + 0.35 * t).fillEllipse(x, S - 1, 62 * t, 14 * t); Q.lineStyle(2.4, 0xffcd46, 0.9).strokeEllipse(x, S - 1, 62, 14); }
-      else if (p.k === 'papel' || p.k === 'llave' || p.k === 'cubito' || p.k === 'calderilla') o.i.rotation += dt * (p.k === 'papel' ? 9 : 13) * (Math.sign(p.vx) || 1); else if (p.k === 'pez') o.i.setFlipX(p.vx < 0).setRotation(Math.sin(this.now * 26) * 0.12); else if (p.k === 'pausa') o.i.setScale(mio[1] / o.i.height * (1 + Math.sin(this.now * 18) * 0.08)); else if (mio && !p.q) o.i.rotation += p.vx / 100 * dt * 1.6; else if (mio) o.i.rotation = 0;
+      else if (p.k === 'papel' || p.k === 'llave' || p.k === 'cubito' || p.k === 'calderilla') o.i.rotation += dt * (p.k === 'papel' ? 9 : 13) * (Math.sign(p.vx) || 1); else if (p.k === 'pez') o.i.setFlipX(p.vx < 0).setRotation(Math.sin(this.now * 26) * 0.12); else if (p.k === 'pausa') o.i.setScale(mio[1] / o.i.height * (1 + Math.sin(this.now * 18) * 0.08)); else if (mio && GATOS.has(p.k)) o.i.setFlipX(p.vx < 0).setRotation(-Math.sign(p.vx) * lim(p.vy / 1200, -0.6, 0.6)); else if (mio && !p.q) o.i.rotation += p.vx / 100 * dt * 1.6; else if (mio) o.i.rotation = 0;
       if (mio && p.on && !calma && s.n - (o.e || 0) > 2) { o.e = s.n; const c = PODERES[p.c].c, g = this.add.image(o.i.x, o.i.y, o.i.texture.key).setScale(o.i.scaleX).setRotation(o.i.rotation).setTintFill(c[1]).setAlpha(0.5).setDepth(19); this.tweens.add({ targets: g, alpha: 0, duration: 160, onComplete: () => g.destroy() }); } }
     for (const [id, o] of this.tiros) if (!hay.has(id)) { if (o.k === 'lata') { sfx('drink', 1.4, 0.6); this.X.rompeLata(o.i.x, o.i.y, o.d, o.i.y + 50); } o.i.destroy(); this.tiros.delete(id); }
   }
@@ -245,7 +247,7 @@ export class EtapaScene extends Phaser.Scene {
     const hay = new Set(), yo = this.yo(s); let cerca = null;
     for (const p of s.cs) {
       hay.add(p.id); const T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, S = (p.ho || 0) / 100, HO = this.E.hondo, y = S - p.y / 100 + T.r - T.h / 2 + ((p.vh || 0) - p.vy) / 100 * q, d = HO ? capa(p.ho) : 17, r = 0; if (!o) this.cosas.set(p.id, o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), g: 0 }); const i = o.i; let h = T.h;
-      if (p.e === 0) r = Math.sin(this.now * 7) * 0.2; else if (p.e === 1) { y -= (Math.sin(this.now * 4 + p.id) + 1) * 1.4; if (yo && !yo.ob && yo.gr && Math.abs(yo.x - p.x) < 4200 && Math.abs(yo.y - p.y) < 5000 && (!HO || Math.abs(yo.ho - p.ho) < 2800)) cerca = [x, y - h / 2 - 13]; }
+      if (p.e === 0) r = Math.sin(this.now * 7) * 0.2; else if (p.e === 1) { y -= (Math.sin(this.now * 4 + p.id) + 1) * 1.4; if (yo && !yo.ob && yo.gr && Math.abs(yo.x - p.x) < 4200 && Math.abs(yo.y - p.y) < 5000 && (!HO || Math.abs(yo.ho - p.ho) < 2800)) cerca = [x, HO ? S + 15 : y - h / 2 - 13]; }
       else if (p.e === 4) { if (!o.c) { o.c = 1; i.setTexture('o_cosa_cascara'); } h = 16; y = S - p.y / 100 - 7; }
       else if (p.e === 2) { const f = s.a.find(a => a.pid === p.p), v = this.v.get(p.p); if (!f || !v) continue; const sube = v.A?.clips?.lleva ? (o.alza = lerp(o.alza || 0, f.e === 'quieto' || f.m === 'tira' ? 1 : 0, 1 - Math.exp(-dt * 24))) : 0, a = Math.max(sube, f.e === 'golpe' && f.m.startsWith('tira') ? Math.min(1, f.t / 6) : 0); x = v.x + v.face * lerp(28, 2, a); y = v.y - lerp(54, 112, a) + Math.sin(this.now * 7) * (f.e === 'quieto' ? 1 : 2.4); r = v.face * lerp(0.2, -0.5, a); d = v.im.depth + 0.02; }
       else { o.g += (T.que === 'rueda' && !p.vy ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; r = o.g; if (!HO) d = 21.5; if (s.n - (o.e || 0) > 5) { o.e = s.n; this.X.humo(x - Math.sign(p.vx) * 14, y, 13, 0xe8d8cc); } }

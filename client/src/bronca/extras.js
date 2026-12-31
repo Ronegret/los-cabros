@@ -9,7 +9,7 @@ const PIE = { onda: 13, gordo: 20, azucar: 22, naranja: 14, negro: 14, pasta: 12
 export class ExtrasBronca extends Extras {
   constructor(g) {
     super(g); this.nubes = new Map(); this.tose = new Set(); if (!this.on) return; this.pulso.forEach((p, i) => { if (p && provisional(g.v[i].id)) { p.destroy(); this.pulso[i] = null; } });
-    const yo = g.ses.lado, isa = yo >= 0 && g.v.some((v, i) => i !== yo && v.id === 'isa' && !provisional('isa')); if (isa && !this.velo) { this.velo = g.X.ui.add.graphics().setVisible(false); this.zarpa = [0, 1].map(k => g.X.ui.add.image(0, 0, 'o_isa_pata').setFlipX(!!k).setVisible(false)); }
+    const yo = g.ses.lado, isa = yo >= 0 && g.v.some((v, i) => i !== yo && v.id === 'isa' && !provisional('isa')); if (isa && !this.velo) { this.velo = g.X.ui.add.graphics().setVisible(false); this.zarpa = [0, 1].map(k => g.X.ui.add.image(0, 0, 'o_isa_zarpa').setOrigin(0.5, 1).setFlipX(!!k).setVisible(false)); }
   }
   paso(s, dt = 0) {
     super.paso(s); this.humo(s, dt); if (!this.on) return;

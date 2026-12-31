@@ -67,10 +67,12 @@ export class BroncaScene extends LuchaScene {
     g.generateTexture('o_para', 128, 126); g.destroy();
   }
   monta() {
-    const M = this.room()?.members || [], V = viste(M), sabe = sastre(this.game); this.v = this.ses.s.a.map((f, i) => { const T = V.get(this.orden[i]), v = new VistaBronca(this, i, f.c, sabe && T?.ropa || 0); v.salta(f); const m = M.find(q => q.pid === this.orden[i]), yo = i === this.ses.lado; v.nom = T?.nom || (m && !m.bot ? m.name : CHARACTERS.find(c => c.id === f.c).name); const col = T?.col || COLOR[f.c];
+    const M = this.room()?.members || [], V = viste(M), sabe = sastre(this.game); this.v = this.ses.s.a.map((f, i) => { const T = V.get(this.orden[i]), v = new VistaBronca(this, i, f.c, sabe && T?.ropa || 0); v.salta(f); const m = M.find(q => q.pid === this.orden[i]), yo = i === this.ses.lado; v.nom = T?.nom || (m && !m.bot ? m.name : CHARACTERS.find(c => c.id === f.c).name); const col = T?.col || COLOR[f.c]; v.tono = col;
       v.tag = this.add.text(0, 0, yo ? `${v.nom}\n▼` : '▼', { fontFamily: 'Anton', fontSize: yo ? 17 : 14, color: yo ? '#ffffff' : col, align: 'center', stroke: '#12060a', strokeThickness: 5, resolution: 3, lineSpacing: -6 }).setOrigin(0.5, 1).setDepth(25); return v; });
     // Por equipos: aro de color a los pies, marcador agrupado y triángulo del color del equipo
     const s = this.ses.s; input.equipos = s.eqs ? new Map(s.a.map((f, i) => [this.orden[i], f.eq])) : null; if (s.eqs) this.v.forEach((v, i) => { const E = EQUIPOS[s.a[i].eq], amigo = this.ses.lado >= 0 && s.a[i].eq === s.a[this.ses.lado].eq; v.aro = this.add.ellipse(0, 0, 74, 17).setStrokeStyle(5, E.c, 1).setFillStyle(E.c, 0.28).setDepth(16.6); v.tag.setColor(E.col); if (amigo && i !== this.ses.lado) v.tag.setText(`${v.nom}\n▼`); });
+    // Con tres o más, la cámara se aleja: un aro fino del color de cada uno a los pies, y el tuyo más marcado
+    else if (this.v.length > 2) this.v.forEach((v, i) => { const yo = i === this.ses.lado, c = parseInt(v.tono.slice(1), 16); v.aro = this.add.ellipse(0, 0, 70, 16).setStrokeStyle(yo ? 5 : 3, yo ? 0xffffff : c, 1).setFillStyle(c, yo ? 0.6 : 0.3).setDepth(16.6); });
     if (s.fi) this.fie = new Fiesta(this); this.X.colores(this.ses.s.a[Math.max(0, this.ses.lado)].c); this.extra = this.elenco.some(id => id === 'tono' || REMATES[id]) ? new ExtrasBronca(this) : null;
   }
   // La fiesta cambia de escenario entre prueba y prueba
@@ -230,7 +232,9 @@ export class BroncaScene extends LuchaScene {
   camara(s, dt) {
     const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', F = ESCENARIOS[s.esc].fuera; let a = 1e9, b = -1e9, t = 1e9, u = -1e9;
     this.v.forEach((v, i) => { const f = s.a[i]; if (f.e === 'fuera' || f.e === 'ko') return; const x = lim(v.x, -F.x + 90, F.x - 90), y = lim(v.y, -F.arriba + 60, 300); a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y - 100); u = Math.max(u, y); }); if (a > b) { a = b = 0; t = -100; u = 0; }
-    u = Math.max(u, Math.min(0, t + 260)); const arriba = dedo ? 80 : 105, pie = alto ? 0.36 : dedo ? 0.1 : 0.12, margen = dedo ? 40 : 50; let z = Math.min(W / Math.max(alto ? 480 : dedo ? 860 : 1040, b - a + (alto ? 230 : 420)), H / Math.max(alto ? 760 : dedo ? 480 : 570, (u - t + arriba + margen) / (1 - pie))); if (alto) z = Math.max(z, W / 900);
+    // Cuantos más quedan, más escenario se ve y más pequeños salen: con 2, como siempre; con 5, un 40 % más de ancho
+    const lejos = 1 + 0.135 * lim(s.a.filter(f => f.vi > 0 && !f.ido).length - 2, 0, 3);
+    u = Math.max(u, Math.min(0, t + 260)); const arriba = dedo ? 80 : 105, pie = alto ? 0.36 : dedo ? 0.1 : 0.12, margen = dedo ? 40 : 50; let z = Math.min(W / Math.max((alto ? 480 : dedo ? 860 : 1040) * lejos, b - a + (alto ? 230 : 420)), H / Math.max((alto ? 760 : dedo ? 480 : 570) * lejos, (u - t + arriba + margen) / (1 - pie))); if (alto) z = Math.max(z, W / 900);
     if (this.cam.e) this.cam.z = this.cam.e / this.game.scale.zoom; // la nitidez automática cambia los puntos del lienzo, no el encuadre
     const q = 1 - Math.exp(-dt * (z < this.cam.z ? 6 : 2.2)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z; this.cam.e = z * this.game.scale.zoom; let vh = H / z, x = (a + b) / 2, y = u + margen + vh * pie - vh / 2; y = Math.min(y, (t - arriba + u + margen + vh * pie) / 2 + vh); y = Math.min(y, 415 - vh / 2);
     const m = 1 - Math.exp(-dt * 5.5); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
@@ -239,7 +243,7 @@ export class BroncaScene extends LuchaScene {
     const R = this.escena, fr = s.fase === 'remate' || R; this.enR = lerp(this.enR || 0, fr ? 1 : 0, 1 - Math.exp(-dt * 5)); if (this.enR > 0.01 && s.reo >= 0) { const p = this.v[s.gana], q = this.v[s.reo], g = Math.min(H / 430, W / (R ? 430 : Math.max(430, Math.abs(p.x - q.x) + 240))); if (fr) this.ojo = [(p.x + q.x) / 2, Math.min(p.y, 0) / 2 - 92]; const [ox, oy] = this.ojo; z = lerp(z, g, this.enR); x = lerp(x, ox, this.enR); y = lerp(y, oy, this.enR); }
     this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; vh = H / z; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; this.bar.paso(dt, x, y, W / z, vh); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender(); this.enc = { x, y, e: z * this.game.scale.zoom };
     // El nombre no crece con la cámara: siempre se lee igual
-    const n = lim(0.9 / (z * this.game.scale.zoom), 0.6, 1.8); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G || R ? 0 : 1); this.leer = lim(n * 1.05, 0.9, 1.7);
+    const n = lim((this.v.length > 3 ? 1.1 : 0.9) / (z * this.game.scale.zoom), 0.6, 2); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G || R ? 0 : 1); this.leer = lim(n * 1.05, 0.9, 1.7);
   }
   // Sin vidas y con un compañero al que le sobran: se le puede pedir una
   fiado(s) {

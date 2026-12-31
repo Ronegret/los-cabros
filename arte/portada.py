@@ -11,7 +11,7 @@ def pinta(W, H, alto, sep, sale):
     # luz cálida detrás de los dos, y el suelo oscuro para que se lean los botones
     luz = Image.new('L', (W, H)); ImageDraw.Draw(luz).ellipse((W * .02, H * .12, W * .98, H * 1.15), fill=150); luz = luz.filter(ImageFilter.GaussianBlur(W / 9))
     f = Image.composite(ImageChops.screen(f, Image.new('RGB', (W, H), (122, 62, 14))), f, luz)
-    for n, lado, giro in (('rodrigo-golpe', -1, 0), ('charles-golpe', 1, 1)):
+    for n, lado, giro in (('rodrigo-golpe', -1, 0), ('charles', 1, 1)):
         p = fig(n); k = H * alto / p.height; p = p.resize((round(p.width * k), round(H * alto)), Image.LANCZOS)
         if giro: p = p.transpose(Image.FLIP_LEFT_RIGHT)
         cx = W / 2 + lado * W * sep; px, py = round(cx - p.width / 2), round(H * .985 - p.height)

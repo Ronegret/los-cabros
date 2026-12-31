@@ -4,6 +4,8 @@ import { newStats } from './sim.js';
 import { MODES } from './modes.js';
 import { jugables, apunta, lee, abiertas, siguiente } from './aventura/sala.js';
 import { NIVELES } from './aventura/dificultad.js';
+import { LISTOS } from './lucha/golpes.js';
+import { INICIALES } from './aventura/cabros.js';
 
 const PRESENTA = Math.round(2.6 * TICK); // presentación antes de una pelea
 const CARGA = 20 * TICK, RELEVO = 8 * TICK; // espera máxima a que carguen todos, y lo que tarda otro en hacer de Host si se cae el suyo
@@ -18,12 +20,14 @@ export class Room {
     Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', reparto: 'todos', botLevel: 2, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false });
     this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {}, etapas: {} };
   }
+  // De los libres, primero los que ya se juegan en todos los modos y luego los de la aventura
+  mejores(L) { const de = f => L.filter(c => f(CHARACTERS[c].id)), a = de(id => LISTOS[id]), b = de(id => INICIALES.includes(id)); return a.length ? a : b.length ? b : L; }
   get size() { return this.members.length; }
   member(id) { return this.members.find(m => m.id === id); }
   get humans() { return this.members.filter(m => !m.bot); }
   // Personajes disponibles: todos en pelea y mientras se reúne el grupo; en la aventura, los iniciales y los ganados
   chars() { if (this.step !== 'grupo' && MODES[this.mode].etapas) return jugables(this.progress, this.members.length); const P = this.step !== 'grupo' && MODES[this.mode].pelean; if (P) return CHARACTERS.map((_, i) => i).filter(i => P[CHARACTERS[i].id]); return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
-  freeChar() { const used = this.members.map(m => m.ch); return this.chars().find(i => !used.includes(i)) ?? CHARACTERS.findIndex((_, i) => !used.includes(i)); }
+  freeChar() { const used = this.members.map(m => m.ch); return this.mejores(this.chars().filter(i => !used.includes(i)))[0] ?? CHARACTERS.findIndex((_, i) => !used.includes(i)); }
   // Cada persona conserva el personaje que pidió (want); si el modo no lo permite, juega con otro libre y lo recupera después
   fit() {
     if (MODES[this.juega].repite && this.step !== 'grupo') { const L = this.chars(); this.members.forEach((m, i) => { const q = m.bot ? m.ch : m.want; m.ch = L.includes(q) ? q : L[i % L.length]; }); return; }
@@ -188,7 +192,7 @@ export class Room {
         else if (data?.del) this.members = this.members.filter(q => !(q.bot && q.pid === data.del));
         else {
           if (this.size >= MAX_PLAYERS) return { error: 'Ya sois cinco.' };
-          const used = this.members.map(q => q.ch), free = this.chars().filter(c => !used.includes(c)), ch = free[Math.floor(Math.random() * free.length)] ?? this.freeChar(), pid = this.nextPid++;
+          const used = this.members.map(q => q.ch), free = this.mejores(this.chars().filter(c => !used.includes(c))), ch = free[Math.floor(Math.random() * free.length)] ?? this.freeChar(), pid = this.nextPid++;
           this.members.push({ id: `cpu${pid}`, pid, name: CHARACTERS[ch].name, ch, bot: true, on: true, left: 0 });
         }
         this.sync(); return { ok: true };

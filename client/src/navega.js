@@ -14,11 +14,12 @@ export function setupNavega(ui) {
   const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .oro, .juega')) || l.find(e => e.tagName === 'BUTTON' && !e.matches('[data-foco=atras]')) || l[0];
   const actual = () => { const a = document.activeElement; return a && a !== body && raiz().contains(a) && a.matches('button, input') ? a : null; };
 
+  const junto = (a, b) => Math.max(6, Math.min(a.width, b.width) * .3); // los carteles inclinados se pisan un poco por las esquinas
   function mueve([dx, dy]) {
     body.classList.add('nav'); const l = lista(), a = actual(); if (!l.length) return; if (!a) { elige(principal(l)); return; }
     const c = a.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2; let m = Infinity, q = null;
     for (const e of l) {
-      if (e === a) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy, av = dx ? x * dx : y * dy; if (av < 5 || (dx && (Math.abs(y) > Math.max(c.height, r.height) / 2 || (dx > 0 ? r.left < c.right - 6 : r.right > c.left + 6)))) continue; // de lado solo se va a lo que está en la misma fila
+      if (e === a) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy, av = dx ? x * dx : y * dy; if (av < 5 || (dx && (Math.abs(y) > Math.max(c.height, r.height) / 2 || (dx > 0 ? r.left < c.right - junto(c, r) : r.right > c.left + junto(c, r))))) continue; // de lado solo se va a lo que está en la misma fila
       const hueco = dx ? Math.max(0, r.top - c.bottom, c.top - r.bottom) : Math.max(0, r.left - c.right, c.left - r.right), p = av + hueco * 3 + Math.abs(dx ? y : x) * (dx ? 0.9 : 0.35);
       if (p < m) { m = p; q = e; }
     }
