@@ -74,8 +74,8 @@ export class Cabrotiti {
     this.pose(a, 'lanzalata', 1); o.son('throw'); await X.tiraLata(a, { x, y: Y1 + 34 }, 210); o.son('hit'); this.cartel('¡INVITA LA CASA!', 1000, 0.24, 7); await X.t(780);
   }
   // Las piernas fuera del barril siguen moviéndose hasta que se limpia; en el baile llevan el ritmo
-  // Lo que queda por debajo de la boca no asoma por los lados
-  patalea(b, y) { const m = this.g.make.graphics({ add: false }).fillStyle(0xffffff).fillRect(b.x - 200, y - 200, 400, y * -1 + 200 - 84).fillEllipse(b.x, -82, 92, 22); b.im.setMask(m.createGeometryMask()); const quita = this.limpia; this.limpia = () => { if (b.im.active) b.im.clearMask(true); quita.call(this); }; const e = this.g.time.addEvent({ delay: 16, loop: true, callback: () => { if (this.roto() || !b.im.active) { e.remove(); return; } const t = this.g.time.now / (this.fin ? 234 : 90); b.y = y + Math.sin(t * PI) * 2; b.ang = PI + Math.sin(t * PI) * 0.09; if (Math.floor(t) !== b.pat) { b.pat = Math.floor(t); this.pose(b, 'salto', b.pat % 2 ? 1 : 2); } } }); }
+  // Una sola postura y su espejo: las de brazos y piernas abiertos no caben en la boca. Lo que queda por debajo no asoma por los lados
+  patalea(b, y) { const m = this.g.make.graphics({ add: false }).fillStyle(0xffffff).fillRect(b.x - 200, y - 200, 400, 200 - y - 108).fillRect(b.x - 44, -110, 88, 26).fillEllipse(b.x, -82, 92, 22); b.im.setMask(m.createGeometryMask()); const quita = this.limpia; this.limpia = () => { if (b.im.active) b.im.clearMask(true); quita.call(this); }; const e = this.g.time.addEvent({ delay: 16, loop: true, callback: () => { if (this.roto() || !b.im.active) { e.remove(); return; } const t = this.g.time.now / (this.fin ? 234 : 90); b.y = y + Math.sin(t * PI) * 2; b.ang = PI + Math.sin(t * PI) * 0.09; if (Math.floor(t) !== b.pat) { b.pat = Math.floor(t); this.pose(b, 'salto', 1); b.face = b.pat % 2 ? 1 : -1; } } }); }
 
   // Partida borrada: pausa, «¿borrar?», SÍ o SÍ, y el rival en pequeño acaba guardado en la caja
   async charles(a, b) {
@@ -113,7 +113,7 @@ const tactil = matchMedia('(pointer: coarse)').matches;
 // «¡Hazle un CABROTITI!» y la jarra que se vacía en ms. mio: juega aquí el que gana, y se le dice qué pulsar
 export function cuentaAtras(g, v, r, ms = 5500, mio = true, tecla = 'L') {
   const C = new Cabrotiti(g.X, pega(g)), J = C.cuenta(mio ? '¡HAZLE UN…' : `${nombres[v.id].toUpperCase()} PREPARA SU…`, mio && tecla ? (tactil ? 'PULSA EL BOTÓN CABROTITI' : `PULSA ${tecla} (ESPECIAL)`) : ''); let q = 1, fuera = false;
-  const t0 = g.time.now, e = g.time.addEvent({ delay: 16, loop: true, callback: () => { if (g.dead) return fin(); q = 1 - (g.time.now - t0) / ms; if (q > 0) J.pon(q); } }), fin = () => { if (fuera) return; fuera = true; e.remove(); J.fin(); }; return { fin };
+  const t0 = g.time.now, e = g.time.addEvent({ delay: 16, loop: true, callback: () => { if (g.dead) return fin(); q = 1 - (g.time.now - t0) / ms; if (q > 0) J.pon(q); } }), sin = () => document.body.classList.remove('rematando'), fin = () => { if (fuera) return; fuera = true; sin(); e.remove(); J.fin(); }; document.body.classList.add('rematando'); g.events.once('shutdown', sin); return { fin };
 }
 // La escena. Al acabar deja el remate puesto (piernas fuera del barril, caja que tiembla) mientras b siga suelto; se quita solo cuando b.suelto pasa a false o al cortar
 export async function cabrotiti(g, a, b, extra) {
