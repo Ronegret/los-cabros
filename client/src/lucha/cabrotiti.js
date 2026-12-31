@@ -34,7 +34,7 @@ export class Cabrotiti {
   bote(v) { v.sq = 0.16; }
   trozos(x, y, n) { for (let i = 0; i < n; i++) this.X.trozo('cosa_tabla', x + az(-20, 20), y - az(0, 30), 13); }
   moja(x, y, d, r, col = ORO) { const X = this.X, e = X.dibujo('salpica', x, y, col, 36).setScale(r / 100 * d, r / 100); e.list.forEach(s => s.setOrigin(0.42, 0.57)); e.last.once('animationcomplete', () => e.destroy()); }
-  cartel(s, ms = 1100, y = 0.24, px = 7) { const u = this.ui, W = u.scale.width, H = u.scale.height, t = u.txt(W / 2, H * y, s, Math.min(H * px / 56, W * 0.11)); if (t.width > W * 0.92) t.setScale(W * 0.92 / t.width); const k = t.scale; t.setScale(k * 1.7).setAngle(-3); u.tweens.add({ targets: t, scale: k, duration: 130, ease: 'Back.out' }); u.tweens.add({ targets: t, alpha: 0, delay: ms, duration: 180, onComplete: () => t.destroy() }); this.titulo = t; return t; }
+  cartel(s, ms = 1100, y = 0.24, px = 7) { const u = this.ui, W = u.scale.width, H = u.scale.height, t = u.txt(W / 2, H * y, s, Math.min(H * px / 56, W * 0.11)); const cabe = W * (W > H ? 0.8 : 0.92) / t.width, k = Math.min(1, cabe); t.setScale(k * Math.max(1.12, Math.min(1.7, cabe / k))).setAngle(-3); u.tweens.add({ targets: t, scale: k, duration: 130, ease: 'Back.out' }); u.tweens.add({ targets: t, alpha: 0, delay: ms, duration: 180, onComplete: () => t.destroy() }); this.titulo = t; return t; }
 
   // ---------- Cuenta atrás ----------
   // Rótulo y jarra que se vacía. Llamar a pon(q) en cada fotograma con lo que queda, de 1 a 0; fin() lo quita

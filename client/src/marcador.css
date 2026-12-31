@@ -125,6 +125,9 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 .banca em{position:absolute;top:calc(var(--u)*2.5);font:400 max(11px,calc(var(--u)*1.4))/1.1 Anton,Impact,sans-serif;color:#8dff7a;-webkit-text-stroke:3px #240F08;paint-order:stroke fill}.banca.i em{left:calc(var(--u)*5.2)}.banca.d em{right:calc(var(--u)*5.2)}
 .banca.fuera img{filter:grayscale(1) brightness(.6)}.banca.fuera em{color:#FF9A6A}.banca:not(.lista):not(.fuera) img{filter:brightness(.75)}
 @media(max-aspect-ratio:9/10){.banca{top:78px;height:26px;width:40vw}.banca.i{left:2vw}.banca.d{right:2vw}.banca img{width:26px;height:26px}.banca .vaso{top:4px;height:10px;width:26vw}.banca.i .vaso{left:28px}.banca.d .vaso{right:28px}.banca em{top:14px}.banca.i em{left:34px}.banca.d em{right:34px}.mk.duelo.par .mio{top:112px}}
+/* De pie y con teclado: los avisos van abajo, en una línea, lejos del número de golpes */
+.mk.duelo .mio b{white-space:nowrap}
+@media(max-aspect-ratio:9/10){.mk.duelo .mio,.mk.duelo.par .mio{position:fixed;top:auto;bottom:calc(14px + var(--sa-b,0px));left:12px;max-width:none}}
 /* Torneo: el cuadro entre peleas */
 .cuadro{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(6px,1.8vh,16px);overflow:auto;padding:calc(10px + var(--sa-t)) calc(14px + var(--sa-r)) calc(10px + var(--sa-b)) calc(14px + var(--sa-l));background:radial-gradient(circle at 50% 35%,#5a1a22,#1a0c12 75%);color:var(--papel);text-align:center;animation:cuadro-entra .22s both;pointer-events:auto}.cuadro.sale{animation:cuadro-entra .24s reverse both}@keyframes cuadro-entra{from{opacity:0}}
 .cuadro h2{margin:0;font-size:clamp(26px,7vh,62px);line-height:1.05;color:var(--ambar)}.cuadro .fr{margin:0;font-size:clamp(16px,3.2vh,24px);font-weight:700}.cuadro .ct{margin:0;font-size:clamp(18px,4vh,34px)}.cuadro .ct b{color:var(--ambar)}
