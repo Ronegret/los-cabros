@@ -20,5 +20,5 @@ export function apunta(pr, id, time, sec = false) { const antes = pr.etapas[id],
 export const lee = (d, n) => Object.fromEntries([...ETAPAS.filter(e => d?.[e.id]).map(e => [e.id, n(d[e.id], 1e6)]), ...ESCONDIDOS.filter(q => d?.[`s_${q.id}`]).map(q => [`s_${q.id}`, 1])]);
 // Etapas a las que ya se puede jugar: la primera y la que sigue a cada una superada
 export const abiertas = pr => ETAPAS.filter((e, i) => !i || pr.etapas?.[ETAPAS[i - 1].id]).map(e => e.id);
-export const siguiente = id => ETAPAS[ETAPAS.findIndex(e => e.id === id) + 1]?.id || null;
+export const siguiente = id => { const i = ETAPAS.findIndex(e => e.id === id); return (i >= 0 && ETAPAS[i + 1]?.id) || null; };
 export { num };
