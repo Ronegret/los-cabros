@@ -91,7 +91,8 @@ export const PIEZAS = { obra: { cima: 330, losas: [['losa', 180, 40], ['losa_cor
   // isla: las tres islas y sus tarimas van en la casa; el chorro sale por detrás (cuarto dato: a qué altura del montón va)
   isla: { cima: 330, losas: [], moviles: [['chorro', 46, 20, -10.3], ['chorro', 46, 20, -10.3], ['globo', 78, 640]], mas: [], solas: 1 },
   santiago: { cima: 540, losas: [], moviles: [['balcon', 58, 20, -10.3], ['balcon', 58, 20, -10.3]], mas: [], solas: 1 },
-  club: { cima: 410, losas: [], moviles: [['cabina', 92, 200], ['dron', 62, 30], ['dron', 62, 30]], mas: [], pie: 220 } };
+  club: { cima: 410, losas: [], moviles: [['cabina', 92, 200], ['dron', 62, 30], ['dron', 62, 30]], mas: [], pie: 220 },
+  neon: { cima: 350, losas: [], moviles: [['taxi', 84, 40], ['placa', 80, 40]], mas: [], pie: 400 } };
 export const cima = esc => PIEZAS[esc]?.cima || (entera(esc) ? CIMA : 330);
 export const piezas = esc => { const P = PIEZAS[esc]; return P ? [...new Set([...P.losas, ...P.moviles].map(q => q[0]).concat(P.mas))] : []; };
 const flecha = G => lienzo(G, 'lu_flecha', 60, 60, (c, p) => p('#ffffff', [[30, 6], [54, 34], [38, 34], [38, 54], [22, 54], [22, 34], [6, 34]], 5));
