@@ -66,9 +66,14 @@ export const PODERES = {
   luis: { n: 'RONDA DE LA CASA', c: [0xff2a1a, 0xff8060, 0xffeedd], s: [0x1a5aff, 0xff8a2a, 0xfff4c0], tiro: 'luis_chupito', mot: 'luis_chupito', async acto(X, a, b, da) {
     X.aura(a, X.s, 2600, 1.2); for (let i = 0; i < 7; i++) { a.clip?.('puno'); const o = X.obj('luis_chupito_fuego', a.x + a.face * 20, a.y - 70, 48), l = X.sigueLuz(o, X.s, .8), h = az(60, 170), x0 = o.x, y0 = o.y; X.cuenta(260, q => o.setPosition(x0 + (b.x - x0) * q, y0 + (b.y - 45 - y0) * q - Math.sin(q * PI) * h).setAngle(q * 400)).then(() => { l(); X.explota(o.x, o.y, 100); o.destroy(); da(1); }); await X.t(120); } await X.t(260);
     const g = [-1, 1].map(d => X.obj('luis_chupito', b.x + d * 330, b.y - 105, 200)); await Promise.all(g.map((o, i) => X.a(o, { x: b.x + (i ? 58 : -58), angle: i ? -14 : 14 }, 250, 'Quad.in'))); X.pixeles(b.x, b.y - 150, 60, [0xffd040, 0xff5a4a, 0x4ac0ff, 0x8aff6a]); X.destello(b.x, b.y - 150, 500); X.columna(b.x, b.y, 330, 130, 800); X.grieta(b.x, b.y, 300); da(3); await X.t(420); g.forEach(o => X.a(o, { alpha: 0 }, 200).then(() => o.destroy())); await X.t(300); } },
-  isa: { n: 'LOS OTROS SIETE', c: [0xe02080, 0xff80b8, 0xffeaf4], s: [0xff1a7a, 0xff8ac0, 0xffffff], tiro: 'isa_gato_naranja', mot: 'isa_pata', async acto(X, a, b, da) {
-    X.aura(a, X.s, 2700, 1.2); a.clip?.('burla'); await X.t(200); for (let i = 0; i < 7; i++) { const d = i % 2 ? -a.face : a.face, o = X.obj(i % 2 ? 'isa_gato_negro' : 'isa_gato_naranja', b.x - d * 260, b.y - az(40, 100), 80); o.setFlipX(d < 0); X.a(o, { x: b.x + d * 280, y: b.y - az(30, 130) }, 300).then(() => o.destroy()); X.t(130).then(() => { for (const k of [-16, 0, 16]) X.arco(b.x + k, b.y - 50 + k, .8 * d, 110, d); da(1); }); await X.t(125); } await X.t(230);
-    const p = X.obj('isa_pata', b.x, b.y - 600, 300); X.sombra(b.x, b.y, 300, 300); await X.t(150); await X.a(p, { y: b.y - 130 }, 170, 'Quad.in'); X.grieta(b.x, b.y, 380); X.onda(b.x, b.y, 260, 420, .3); da(3); await X.t(480); X.a(p, { y: b.y - 600 }, 260, 'Quad.in').then(() => p.destroy()); await X.t(260); } },
+  isa: { n: 'LOS OTROS SIETE', c: [0xe02080, 0xff80b8, 0xffeaf4], s: [0xff1a7a, 0xff8ac0, 0xffffff], tiro: 'isa_gato_naranja', mot: 'isa_gato_negro', async acto(X, a, b, da) {
+    // Abre la caja: siete gatos cruzan por encima del rival, el último lo manda arriba y del cielo baja la zarpa del más grande
+    const M = X.empieza('isa'), d = a.face, y1 = b.y; X.posa(a, 'sueltagato', 0, 'burla'); X.aura(a, X.s, 2500, .8); X.rotuloMundo('¡A COMER!', a.x + d * 10, a.y - 122); await X.hasta(M[0] - 170); X.posa(a, 'sueltagato', 1, 'suelta'); X.humo(a.x + d * 40, a.y - 14, 34, 0xe8d8cc);
+    for (let i = 0; i < 7; i++) { const s = i % 2 ? -d : d, o = X.obj(i % 2 ? 'isa_gato_negro' : 'isa_gato_naranja', i ? b.x - s * 250 : a.x + d * 46, i ? b.y - az(30, 90) : a.y - 24, 74).setFlipX(s < 0), h = az(20, 70), x0 = o.x, y0 = o.y, x1 = b.x + s * 270; X.cuenta(320, q => o.setPosition(x0 + (x1 - x0) * q, y0 - Math.sin(q * PI) * h).setAngle(s * (q * 40 - 20))).then(() => o.destroy());
+      await X.hasta(M[i]); for (const k of [-16, 0, 16]) X.arco(b.x + k, b.y - 50 + k, .8 * s, 104, s); da(1); if (i > 3) X.a(b, { y: y1 - (i - 3) * 26 }, 110, 'Quad.out'); X.posa(b, i > 3 ? 'vuela' : i % 2 ? 'dano' : 'danobajo', i > 3 ? 1 + i % 2 : 0, 'dano'); }
+    X.a(b, { y: y1 }, 420, 'Quad.in'); X.posa(a, 'zarpazoalto', 0, 'carga'); await X.hasta(M[6] + 230); X.gris(true); X.posa(a, 'zarpazoalto', 1, 'golpeup'); X.destello(a.x + d * 20, a.y - 104, 300); X.rotuloMundo('¡MICHI!', a.x - d * 30, a.y - 138); X.sombra(b.x, y1, 330, X.queda(M[7])); X.posa(b, 'mareo', 0, 'dano'); await X.hasta(M[7] - 150); X.gris(false);
+    const p = X.obj('isa_zarpa', b.x, y1 - 1240, 1040).setDepth(22); await X.a(p, { y: y1 - 502 }, X.queda(M[7]), 'Quad.in'); X.posa(b, 'tirado', 0, 'dano'); X.grieta(b.x, y1, 380); X.onda(b.x, y1, 260, 420, .3); X.blanco(120); X.tiembla(12, 260); for (let i = 0; i < 6; i++) X.humo(b.x + (i - 2.5) * 56, y1 - 6, 52, 0xe8d8cc); da(3); X.posa(b, 'tirado', 0, 'dano');
+    await X.t(420); X.a(p, { y: y1 - 1300 }, 300, 'Quad.in').then(() => p.destroy()); await X.t(330); a.clip?.('victoria', 500); } },
   jano: { n: 'PUNTO DE PARTIDO', c: [0x4aa800, 0xb6f030, 0xfbffd0], s: [0xff6a00, 0xc8ff30, 0xffffe0], tiro: 'jano_pelota', mot: 'jano_pelota', async acto(X, a, b, da) {
     X.aura(a, X.s, 2700, 1.2); a.clip?.('golpe'); const o = X.obj('jano_pelota', a.x + a.face * 30, a.y - 70, 26), l = X.sigueLuz(o, X.c, .6), R = [[1, -150], [-1, -30], [.4, -230], [1, -60], [-1, -170], [.2, -20], [1, -210]];
     for (const [dx, dy] of R) { X.traza(o, 90); await X.a(o, { x: b.x + az(-8, 8), y: b.y - az(35, 75) }, 62); X.estrella(o.x, o.y, 120); da(1); X.traza(o, 90); await X.a(o, { x: b.x + dx * 170, y: b.y + dy }, 72); X.onda(o.x, o.y, 34, 180); }
@@ -93,7 +98,7 @@ const OBJETOS = {
   vegano: ['vegano_berenjena', 'vegano_calabaza', 'vegano_lechuga'],
   carreno: ['carreno_electrodos', 'carreno_movil'],
   luis: ['luis_chupito', 'luis_chupito_fuego'],
-  isa: ['isa_gato_gordo', 'isa_gato_naranja', 'isa_gato_negro', 'isa_pata'],
+  isa: ['isa_gato_gordo', 'isa_gato_naranja', 'isa_gato_negro', 'isa_zarpa'],
   jano: ['jano_pelota', 'jano_pelota_fuego', 'jano_raqueta'],
   peter: ['peter_charco', 'peter_dentadura', 'peter_jeringa', 'peter_muela', 'peter_pasta', 'peter_torno', 'peter_torno_gigante'],
   sammy: ['migue_notas', 'sammy_jarra', 'sammy_maracas', 'sammy_onda'],
@@ -185,8 +190,9 @@ export class Espectaculo {
   columna(x, y, alto, ancho, ms, col = this.e) {
     if (alto > 180) alto = 720; // Hasta fuera de la pantalla: el corte de arriba no se ve
     const pie = [-1, 0, 1].map(d => Object.assign(this.dibujo('llama', x + d * ancho * .36, y + 9 + (d ? 0 : 4), col, 31, Math.floor(az(0, 11)), .97), { d })); // Llamas en la base, que tapan el corte del suelo
+    const punta = alto > 180 ? null : this.forma('estrella', x, y + 6 - alto, [col[0], col[1], 0xffffff], 32); // La corta acaba en un estallido, no en un corte recto
     const P = this.chorro(x, y + 6, alto, ancho, col, -PI / 2), b = this.im('luz', x, y, col[1], 17.5).setAlpha(.5);
-    this.cuenta(ms, q => { const s = Math.min(1, q * ms / 110), f = Math.min(1, (1 - q) * ms / 260); for (const i of P) { i.tilePositionX -= i.v; i.setScale(s, i.q * f * (1 + Math.sin(q * ms / 24) * .1)); } b.setScale(ancho / 34 * f, ancho / 120 * f); for (const l of pie) l.setScale(ancho / 150 * f * (l.d || 1), ancho / 190 * s * f); }).then(() => [...P, ...pie, b].forEach(i => i.destroy()));
+    this.cuenta(ms, q => { const s = Math.min(1, q * ms / 110), f = Math.min(1, (1 - q) * ms / 260); for (const i of P) { i.tilePositionX -= i.v; i.setScale(s, i.q * f * (1 + Math.sin(q * ms / 24) * .1)); } punta?.setPosition(x, y + 6 - alto * s).setScale(ancho / 105 * f).setRotation(q * 9); b.setScale(ancho / 34 * f, ancho / 120 * f); for (const l of pie) l.setScale(ancho / 150 * f * (l.d || 1), ancho / 190 * s * f); }).then(() => [...P, ...pie, b, punta].forEach(i => i?.destroy()));
   }
   rayo(x0, y0, x1, y1, w = 4, col = this.e) {
     const G = this.g.add.graphics().setDepth(33), traza = () => { const n = 9, p = [], nx = y1 - y0, ny = x0 - x1, L = Math.hypot(nx, ny) || 1; for (let i = 0; i <= n; i++) { const q = i / n, z = i % n ? az(-.13, .13) * L : 0; p.push({ x: x0 + (x1 - x0) * q + nx / L * z, y: y0 + (y1 - y0) * q + ny / L * z }); } G.clear(); for (const [k, c, a] of [[3.4, TINTA, 1], [2.3, col[1], 1], [.9, 0xffffff, 1]]) G.lineStyle(w * k, c, a).strokePoints(p); }; traza(); this.luz(x1, y1, col[1], 60, 180); let n = 0; const e = this.g.time.addEvent({ delay: 38, repeat: 3, callback: () => { if (++n > 3) { G.destroy(); } else traza(); } }); return e;
@@ -236,7 +242,8 @@ export class Espectaculo {
   pausa(ms) { if (!ms || calma || !this.enActo) return; const g = this.g; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = .04; this.quieto = true; clearTimeout(this.tp); this.tp = setTimeout(() => { if (!g.sys?.isActive()) return; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = 1; this.quieto = false; }, ms); }
   blanco(ms) { this.ui.blanco(ms); }
   gris(on) { if (on) { const v = this.g.cameras.main.worldView; this.gr = this.g.add.rectangle(v.centerX, v.centerY, v.width * 2, v.height * 2, 0x0a0718, .74).setDepth(17); } else { this.gr?.destroy(); this.gr = null; } }
-  rotuloMundo(s, x, y, c) { const t = this.g.add.text(x, y, s, { fontFamily: 'Anton', fontSize: 26, color: '#fff', stroke: '#12060a', strokeThickness: 6, resolution: 3 }).setOrigin(.5).setDepth(36); this.g.tweens.add({ targets: t, y: y - 36, alpha: 0, duration: 900, onComplete: () => t.destroy() }); }
+  dentro(x, w) { const v = this.g.cameras.main.worldView, m = w / 2 + 8; return w + 16 > v.width ? v.centerX : Math.max(v.x + m, Math.min(v.right - m, x)); } // ningún rótulo se sale por los lados
+  rotuloMundo(s, x, y, c) { const t = this.g.add.text(x, y, s, { fontFamily: 'Anton', fontSize: 26, color: '#fff', stroke: '#12060a', strokeThickness: 6, resolution: 3 }).setOrigin(.5).setDepth(36); t.x = this.dentro(x, t.width); this.g.tweens.add({ targets: t, y: y - 36, alpha: 0, duration: 900, onComplete: () => t.destroy() }); }
 
   // ---- fondo del súper ----
   fondo(on, col = this.s, mot = PODERES[this.id].mot) {

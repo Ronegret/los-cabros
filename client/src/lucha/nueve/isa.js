@@ -3,8 +3,8 @@ const PI = Math.PI, lim = (v, m) => Math.max(-m, Math.min(m, v)), COL = [0xe0208
 const bucle = (C, f) => { const e = C.g.time.addEvent({ delay: 16, loop: true, callback: () => { if (C.roto()) e.remove(); else f(C.g.time.now / 1000); } }); return () => e.remove(); };
 export default {
   titulo: 'SOFÁ PARA GATOS', objetos: ['isa_escudo', 'isa_gato_ovillo', 'isa_gato_pan', 'isa_gato_culo', 'isa_cola'],
-  // Zarpazos de gato de la suerte, sin prisa, y se agacha a acariciar a Michi
-  baile: [['gancho', 1, 0, 0], ['gancho', 0, 0, 0], ['gancho', 1, 1, 0], ['gancho', 0, 1, 0], ['agachado', 1, 0, 0], ['punobajo', 1, 0, 0], ['agachado', 1, 1, 0], ['lanza', 1, 0, 1]],
+  // Su baile, zarpazos de gato de la suerte y se agacha a acariciar a Michi
+  baile: [['baile', 0, 0, 0], ['baile', 1, 0, 0], ['baile', 2, 0, 0], ['baile', 3, 0, 0], ['zarpazoalto', 1, 0, 1], ['agachado', 1, 0, 0], ['baile', 0, 1, 0], ['baile', 1, 1, 0], ['baile', 2, 1, 0], ['baile', 3, 1, 0], ['zarpazoalto', 1, 1, 1], ['victoria', 1, 1, 0]],
   async remate(C, X, a, b) {
     const o = C.o, d = a.face, x = lim(b.x + d * 34, 390), oculto = (k, h, z) => X.obj(k, x, -900, h).setDepth(z).setVisible(false);
     const esc = oculto('isa_escudo', 50, 21.9), nar = oculto('isa_gato_naranja', 46, 22).setFlipX(d < 0), neg = oculto('isa_gato_negro', 50, 22).setFlipX(d > 0), gor = oculto('isa_gato_gordo', 58, 22).setFlipX(d > 0), ovi = oculto('isa_gato_ovillo', 36, 21.4).setFlipX(d > 0), pan = oculto('isa_gato_pan', 50, 21.3).setFlipX(d < 0), culo = oculto('isa_gato_culo', 66, 21.6), cola = oculto('isa_cola', 50, 21.7).setOrigin(0.62, 0.92);
