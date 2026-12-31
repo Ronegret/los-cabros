@@ -5,7 +5,7 @@ import { assets } from '../assets.js';
 import { ANIM } from '../lucha/anim.js';
 import { Vista } from '../lucha/vista.js';
 import { mueve } from '../lucha/movimiento.js';
-import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K } from './hoja.js';
+import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K, KP, CICLO } from './hoja.js';
 
 const t2 = t => t * 22, lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, NADIE = { e: '', x: 1e9 };
 export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt', 'win'], JEFE = ['idle', 'attack', 'special', 'hurt'];
@@ -74,16 +74,17 @@ export class Suelto {
 Suelto.prototype.salta = function (f) { this.h0 = this.h1 = (f.ho || 0) / 100; Vista.prototype.salta.call(this, alto(f)); }; Suelto.prototype.toma = function (f, c) { this.h0 = this.h1; this.h1 = (f.ho || 0) / 100; Vista.prototype.toma.call(this, alto(f), c); }; for (const m of ['color', 'quita', 'suaviza']) Suelto.prototype[m] = Cabro.prototype[m];
 
 // ---------- Enemigos ----------
-const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40, carriles: 30, abanico: 40, corro: 42 }, GOLPE = { rata: 'rata_anda1', patinete: 'patinete_anda', gamba: 'gamba_anda1', peluche: 'peluche_anda1', maleta: 'maleta_anda1', senora: 'senora_anda1', moneda: 'moneda_anda1', rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set(['jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'bombo', 'rico']); // tics en que el jefe prepara el golpe
+const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40, carriles: 30, abanico: 40, corro: 42 }, GOLPE = { rata: 'rata_anda1', patinete: 'patinete_anda', gamba: 'gamba_anda1', peluche: 'peluche_anda1', maleta: 'maleta_anda1', senora: 'senora_anda1', moneda: 'moneda_anda1', rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set(['jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'barra', 'bombo', 'ladron', 'rico']); // tics en que el jefe prepara el golpe
 // Cada etapa trae su hoja: la común (cosas) y, si la tiene, la suya
 const HOJAS = [['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2], ['av_cosas9', CRUCES]], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
 export function hojas(g) { for (const [t, H] of HOJAS) { if (!g.textures.exists(t)) continue; const T = g.textures.get(t); for (const n in H) if (!T.has(n)) T.add(n, 0, ...H[n].slice(0, 4)); } }
-export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k / K); }
+export const talla = n => (DE[n][0] === 'av_cosas7' ? 1 / KP : 1 / K); // los de la calle vienen pintados a otra resolución
+export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k * talla(n)); }
 export function pon(i, n) { const [t, h] = DE[n]; return i.setTexture(t, n).setOrigin(h[4] / h[2], h[5] / h[3]); }
 export class Bicho {
   constructor(g, e) {
     this.g = g; this.id = e.id; this.k = e.k; this.D = ENEMIGOS[e.k]; this.jefe = !!this.D.jefe; this.t = e.id * 0.37; this.som = sombra(g).setScale(this.D.an / 26); this.luz = this.sq = 0; this.fr = 0; this.paso = 0; this.hpv = 0; this.r = 0;
-    this.im = this.jefe ? g.add.image(0, 0, `jefe_${e.k}_idle`).setOrigin(0.5, 496 / 512) : cosa(g, this.D.poste ? 'megafono' : this.D.quieto ? g.barril : e.k + (e.k === 'patinete' ? '_anda' : '_anda1'), 0, 0); this.esc = this.jefe ? this.D.al / 440 : 1 / K; this.im.setDepth(this.D.quieto ? 14 : 18 + (e.id % 10) * 0.05); this.salta(e);
+    this.im = this.jefe ? g.add.image(0, 0, `jefe_${e.k}_idle`).setOrigin(0.5, 496 / 512) : cosa(g, this.D.poste ? 'megafono' : this.D.quieto ? g.barril : e.k + (e.k === 'patinete' ? '_anda' : '_anda1'), 0, 0); this.esc = this.jefe ? this.D.al / 440 : talla(this.im.frame.name); this.im.setDepth(this.D.quieto ? 14 : 18 + (e.id % 10) * 0.05); this.salta(e);
   }
   salta(e) { this.x0 = this.x1 = e.x / 100; this.y0 = this.y1 = (-e.y + (e.ho || 0)) / 100; this.h0 = this.h1 = (e.ho || 0) / 100; this.ox = this.oy = 0; }
   toma(e, corrige) { const x = e.x / 100, y = (-e.y + (e.ho || 0)) / 100; this.h0 = this.h1; this.h1 = (e.ho || 0) / 100; if (corrige) { this.ox += this.x1 - x; this.oy += this.y1 - y; this.x0 += x - this.x1; this.y0 += y - this.y1; if (Math.hypot(this.ox, this.oy) > 90) this.ox = this.oy = 0; } else { this.x0 = this.x1; this.y0 = this.y1; } this.x1 = x; this.y1 = y; }
@@ -115,7 +116,7 @@ export class Bicho {
       // Los de la calle ancha
       case 'nausea': this.ve('borracho_nausea'); return [Math.sin(t * 9) * 0.07, 0, Math.sin(t * 38) * 0.05];
       case 'vomita': this.ve('borracho_vomita'); return [Math.sin(t * 40) * 0.03, 0, e.t < 8 ? 0.1 : Math.sin(t * 34) * 0.04];
-      case 'huye': { const p = Math.floor(this.paso / 24) % 2; this.ve(`ladron_huye${p + 1}`); return [0.05, -Math.abs(Math.sin(this.paso / 24 * Math.PI)) * 4]; }
+      case 'huye': this.ve(`ladron_huye${Math.floor(this.paso / CICLO.huye * 8) % 8 + 1}`); return [0.04];
       case 'bolsazo': this.ve('senora_bolso'); return [e.t < 5 ? -0.12 : 0.1, 0, e.t > 4 && e.t < 9 ? 0.08 : 0];
       case 'tarjetas': this.ve(e.t % 16 > 1 && e.t % 16 < 11 ? 'corbata_tarjetas' : 'corbata_avisa'); return [0.03];
       case 'recoge': this.ve(k === 'paloma' ? this.ala() : GOLPE[k] || (CANSA.has(k) ? `${k}_cansa` : `${k}_dano`)); return [0, 0, CANSA.has(k) ? Math.sin(t * 9) * 0.03 : 0];
@@ -128,6 +129,8 @@ export class Bicho {
         if (k === 'medusa') { const w = Math.sin(t * 5); this.ve(w > 0 ? 'medusa_anda1' : 'medusa_anda2'); return [lim(e.vx * e.f / 2400, -0.12, 0.2), w * 3, -w * 0.06]; }
         if (k === 'dron') { this.ve(Math.floor(t * 9) % 2 ? 'dron_anda1' : 'dron_anda2'); return [lim(e.vx * e.f / 2600, -0.2, 0.28), Math.sin(t * 6) * 2]; }
         if (k === 'patinete') { this.ve(Math.floor(this.paso / 7) % 2 ? 'patinete_anda2' : 'patinete_anda'); return [0, Math.abs(e.vx) > 20 ? Math.sin(t * 30) * 0.8 : 0, Math.sin(t * 5) * 0.015]; }
+        // Pintados: ocho dibujos por ciclo, atados a lo que avanza (hacia atrás si recula). Parado, los dos pies en el suelo
+        if (CICLO[k]) { const c = CICLO[k]; this.pie = ((this.pie ?? e.id * 0.37) + (e.vx * e.f < -20 ? -d : d) / c) % 1; if (this.pie < 0) this.pie += 1; this.quedo = d > 0.02 ? 0 : (this.quedo || 0) + 1; this.ve(`${k}_anda${this.quedo > 8 ? 2 : Math.floor(this.pie * 8) % 8 + 1}`); return [k === 'borracho' ? Math.sin(t * 3.1) * 0.05 : 0, 0, Math.sin(t * 4) * 0.012]; }
         { const p = Math.floor(this.paso / (ZANCADA[k] || 11)) % 2; this.ve(`${k}_anda${p + 1}`); const w = this.paso / (ZANCADA[k] || 11) * Math.PI; return [Math.sin(w) * (ZANCADA[k] ? 0.05 : 0.08), -Math.abs(Math.sin(w)) * 2.4, Math.sin(t * 4) * 0.015]; }
     }
   }

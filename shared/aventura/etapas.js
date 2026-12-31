@@ -188,7 +188,7 @@ export const ANCHAS = [
     .punto(5500).i('semilla', 5560, 40).i('burger', 5600, 90).cartel(5500, 'super').jefe('promesas', 5700, 6440)
     .casa(['portal', 40], ['bar', 520], ['azul', 1000], ['carnes', 1470], ['portal', 2010], ['kebab', 2480], ['azul', 3090], ['carnes', 3560], ['bar', 4110], ['portal', 4590], ['azul', 4900], ['kebab', 5370], ['plaza', 6090], ['bar', 6900])
     .es({ mundo: 'ancha', de: 'barrio', musica: 'w0', libera: 'tono', fin: '¡Barrio recuperado!', limpia: '¡CALLE LIMPIA!', hoyo: '¡A LA ZANJA!' })
-    .cosa('farola', 250, 880, 1420, 2440, 3290, 3540, 4540, 5340, 5640).cosa('contenedor', 700, 2560, 5420).cosa('cartelon', 5160),
+    .cosa('farola', 250, 880, 1420, 2440, 3290, 3540, 4540, 5340, 5700).cosa('contenedor', 700, 2560, 5420).cosa('cartelon', 5540),
   // El polígono: carretillas sueltas entre las naves
   new Obra('poligono2', 'El polígono, a lo ancho', 'Turno de noche y carretillas sin conductor. Frigotrón tiene a El Carreño en la cámara.', 6640).ancha()
     .calle([-1600, 8400])
