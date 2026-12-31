@@ -34,9 +34,16 @@ export class VistaBronca extends Vista {
   foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; if (this.fot && this.pre && !(this.liso && C.f.length > 7 && this.fot.startsWith(c))) { this.pre.setTexture(this.im.texture.key, this.im.frame.name).setOrigin(this.im.originX, this.im.originY); this.mez = 1; } this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.br = this.cu === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.pa = c === 'lleva' || c === 'llevanda' || c === 'tira' && !n ? [a[6] * this.q, a[7] * this.q] : null; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
   ve(on) { this.mez = 0; this.pre.setVisible(false); this.im.setVisible(on); this.som.setVisible(on); this.borde?.forEach(b => b.setVisible(on)); this.tag?.setVisible(on); }
 
+  // Con cinco y mala conexión las correcciones son grandes: se deslizan hasta 420 px y solo a partir de ahí el muñeco salta de golpe
+  toma(f, corrige) {
+    if (!corrige) { super.toma(f); return; } const x = f.x / 100, y = -f.y / 100, dx = this.b.x - x, dy = this.b.y - y; this.off.x += dx; this.off.y += dy; this.a.x -= dx; this.a.y -= dy; this.b.x = x; this.b.y = y;
+    if (this.fuera || Math.hypot(this.off.x, this.off.y) > 420) this.off.x = this.off.y = 0;
+  }
+
   // suelo: alto del suelo que tiene debajo, o null si debajo hay vacío
   dibuja(s, f, suelo, k, dt) {
-    const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m; const fuera = !this.suelto && (f.e === 'ko' || f.e === 'fuera'); if (fuera !== this.fuera) { this.fuera = fuera; this.ve(!fuera); } if (fuera) return;
+    // Lo que corrige el online se reparte: cuanto más lejos, más deprisa, pero nunca a más de 1.800 px por segundo
+    const l = Math.hypot(this.off.x, this.off.y), m = l > 0.1 ? Math.min(1 - Math.exp(-dt * 11), dt * 1800 / l) : 1, x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m; const fuera = !this.suelto && (f.e === 'ko' || f.e === 'fuera'); if (fuera !== this.fuera) { this.fuera = fuera; this.ve(!fuera); } if (fuera) return;
     if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; if (this.face !== f.f) { this.face = f.f; this.vuelta = 1; }
       if (s.fase === 'intro' && s.ft < ENTRA) this.x -= f.f * (1 - (s.ft + k) / ENTRA) * Math.min(105, (this.A.clips.anda.z || 90) * 1.05); } // cada uno llega andando a su sitio
     this.sq *= Math.exp(-dt * 13); const o = this.orden; let dx = 0, dy = 0, ang = this.ang, cara = this.face; this.dy = 0; this.cambia = 0;
