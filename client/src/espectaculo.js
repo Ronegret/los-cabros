@@ -139,9 +139,9 @@ class Capa extends Phaser.Scene {
   combo(n, col, lado) {
     const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? .3 : .24); [...this.cb || [], ...this.cbv || []].forEach(o => { this.tweens.killTweensOf(o); o.setVisible(false); }); this.cbv = null; const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
     const a = this.letra(String(n), u * 11, '#fff8d0', '#ffb21e').setPosition(x, y).setVisible(true), b = this.letra(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4).setVisible(true); this.cb = [a, b]; if (pal) this.cb.push(this.letra(pal, u * 3.4, '#ffffff', '#' + col[1].toString(16).padStart(6, '0')).setPosition(x, y + u * 11.6).setVisible(true));
-    a.setScale(1.7).setAngle(-6); this.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cbv = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
+    a.setScale(1.35).setAngle(-6).setY(y - u * 1.9); this.tweens.add({ targets: a, scale: 1, y, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cbv = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
   }
-  blanco(ms, c = 0xffffff, a = .9) { const r = this.add.rectangle(0, 0, this.scale.width, this.scale.height, c, a).setOrigin(0); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }
+  blanco(ms, c = 0xffffff, a = .9) { if (this.bl?.active) { if (this.bl.alpha >= a) return; this.tweens.killTweensOf(this.bl); this.bl.destroy(); } const r = this.bl = this.add.rectangle(0, 0, this.scale.width, this.scale.height, c, a).setOrigin(0); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }
 }
 
 export class Espectaculo {
