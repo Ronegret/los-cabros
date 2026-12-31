@@ -1,6 +1,8 @@
 // Motor de la arena: de 2 a 5 cabros, tejado, tablas y vacío. Determinista como el del duelo (posiciones y velocidades enteras, azar dentro del estado),
 // para que cada navegador calcule la pelea entera y pueda rebobinar: ver red.js. Alturas (y) hacia arriba; el tejado está en 0.
 import { BTN } from '../config.js';
+import { MUNDOS } from './mundos.js';
+import { SIN, siempre, sinPeso } from './sucesos-mundos.js';
 import { LUCHADOR, ESCENARIOS, VIDAS, TIEMPO, FUERZA, EURO, COSAS, tablasEn, tiroDe, vuelta } from './datos.js';
 import { campos, mando, empieza, cambia, veloz, brinco, cadaTic, cursa, echa, traga, ajusta, alcanza, toca, antes, despues, vive, suelo } from './propios.js';
 import { monta, juega, corta, atropella, toma, cobra, pasa, REGLAS } from './fiesta.js';
@@ -24,7 +26,7 @@ export function crea(ids, esc = 'azotea', sem = 1, eq = null, fiesta = 0) {
   if (fiesta) return monta({ ...crea(ids, 'azotea', sem), fi: 1 }, fiesta); if (eq && new Set(eq).size < 2) eq = null; const S = ESCENARIOS[esc].salen, n = [0, 0], tam = e => eq.filter(q => q === e).length, a = ids.map((c, i) => { if (!eq) return nuevo(i, c, S[i % S.length]); const e = eq[i]; return Object.assign(nuevo(i, c, (e ? 1 : -1) * (S[1] - 105 * n[e]++), e), tam(e) < tam(1 - e) ? { vi: VIDAS + 1, rab: 1, ki: KI / 2 } : {}); });
   return { n: 0, eqs: eq ? 1 : 0, reo: -1, hecho: 0, esc, az: (sem | 0) || 1, fase: 'intro', ft: 0, reloj: TIEMPO, gana: -1, pausa: 0, lenta: 0, acto: null, a, pr: [], ob: [], sig: 540, pid: 1, mt: 0, gn: 0, ga: 0, bl: 1, vv: null, fi: null };
 }
-export const copia = s => ({ ...s, vv: s.vv && { ...s.vv }, acto: s.acto && { ...s.acto }, fi: s.fi && { ...s.fi }, a: s.a.map(f => ({ ...f })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })) });
+export const copia = s => ({ ...s, vv: s.vv && { ...s.vv }, acto: s.acto && { ...s.acto }, fi: s.fi && { ...s.fi }, a: s.a.map(f => ({ ...f })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })), ...(s.tb && { tb: s.tb.slice() }) });
 export function huella(s) { let h = 7; const m = v => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; m(s.reloj); m(s.az); m(s.pausa); m(s.gn); m(s.gana); m(s.reo); if (s.vv) for (const k in s.vv) m(s.vv[k]); if (s.fi) { for (const k in s.fi) m(s.fi[k]); for (const f of s.a) m(f.deu); } for (const f of s.a) for (const k of ['x', 'y', 'vx', 'vy', 'pc', 'vi', 'ki', 't', 'hs', 'st', 'gu', 'inv', 'cg', 'rv', 'par']) m(f[k]); for (const p of s.pr) { m(p.x); m(p.y); } for (const o of s.ob) m(o.y); return h; }
 
 const E = s => ESCENARIOS[s.esc], cab = f => LUCHADOR[f.c], gol = f => cab(f).golpes[f.m];
@@ -66,9 +68,11 @@ export function paso(s, B, ev = []) {
 }
 // Lo propio de cada escenario
 function sitio(s, ev) {
-  const { noria: N, barriles: B, funi: C } = E(s); if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c);
+  const { noria: N, barriles: B, funi: C } = E(s); if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c); if (MUNDOS[s.esc]) siempre(s, ev);
   if (N || C) { // la noria y el funicular se llevan a quien esté encima
-    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 }); }
+    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 });
+      // La cabina que acaba de llegar abajo carga algo, y lo sube: motivo para montarse o para esperarla
+      if (s.fase === 'lucha' && !s.fi && s.gn % (C.va + C.para) === C.va && s.ob.filter(o => o.p < 0).length < 4) { const g = s.gn > C.va ? 3 : 4, z = T(s)[g - 2], o = pone(s, sortea(s, 'barril'), (z[0] + z[1]) / 2, z[2]); Object.assign(o, { q: 1, g, h: z[2] }); ev.push({ t: 'carga', k: o.k, x: o.x, y: o.y }); } }
     if (N && q === N.cada - N.dura - 70) ev.push({ t: 'aviso', k: 'noria' }); if (N) s.gn = (s.gn + (q >= N.cada - N.dura ? N.corre : N.va)) % 6400; const Z = T(s);
     const lleva = o => { const a = A[o.g - 2], z = Z[o.g - 2]; o.x += z[0] - a[0]; o.y += z[2] - a[2]; }; for (const f of s.a) if (f.g > 1 && vivo(f)) lleva(f); for (const o of [...s.ob, ...s.pr]) if (o.q && o.g > 1) lleva(o);
   }
@@ -169,9 +173,9 @@ function mueve(s, f, ev) {
       if (f.bJ > 0) { salta(s, f, ev); break; }
       if (f.bD > 0 && (d || f.b & BTN.D)) { f.bD = 0; rueda(f, d, ev); break; }
       if (f.b & (BTN.DASH | BTN.D)) { if (f.e !== 'cubre') entra(f, 'cubre'); f.vx = ent(f.vx * 0.7); if (d && f.t > 3 && f.bD <= 0) f.f = d; break; }
-      if (!d) { if (f.e === 'corre' && Math.abs(f.vx) > 380) ev.push({ t: 'frena', p: f.i, x: f.x, y: f.y, k: Math.sign(f.vx) }); f.vx = ent(f.vx * 0.78); if (f.e !== 'quieto') entra(f, 'quieto'); break; }
+      if (!d) { if (f.e === 'corre' && Math.abs(f.vx) > 380) ev.push({ t: 'frena', p: f.i, x: f.x, y: f.y, k: Math.sign(f.vx) }); f.vx = ent(f.vx * (E(s).hielo && f.g === 1 ? 0.965 : 0.78)); if (f.e !== 'quieto') entra(f, 'quieto'); break; }
       if (d !== f.f) { f.f = d; if (f.e === 'corre') { entra(f, 'anda'); if (Math.abs(f.vx) > 380) ev.push({ t: 'frena', p: f.i, x: f.x, y: f.y, k: -d }); } }
-      const top = c2(C.corre) * vel / 100; f.vx = ent(lim(f.vx + d * 90, -top, top)); if (f.vx * d < 0) f.vx = ent(f.vx * 0.74); // al dar la vuelta derrapa un par de pasos
+      const top = c2(C.corre) * vel / 100; const liso = E(s).hielo && f.g === 1; f.vx = ent(lim(f.vx + d * (liso ? 38 : 90), -top, top)); if (f.vx * d < 0) f.vx = ent(f.vx * (liso ? 0.95 : 0.74)); // al dar la vuelta derrapa un par de pasos
       if (f.e !== 'corre') { if (f.e !== 'anda') entra(f, 'anda'); if (f.t > 9) { entra(f, 'corre'); ev.push({ t: 'dash', p: f.i, k: 0, x: f.x, y: f.y }); } } break;
     }
     case 'rueda': if (f.t > 2 && f.t < 17) f.inv = Math.max(f.inv, 2); f.vx = f.t < 19 ? ent(c2(8) * f.f * vel / 100) : ent(f.vx * 0.68); if (f.t > 26) entra(f, 'quieto'); break;
@@ -230,7 +234,7 @@ function fisica(s, f, ev) {
     const [a, b] = borde(s, f.g); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || f.ay === 1 && f.g === 1 && !(f.b & BTN.D) && ['anda', 'corre'].includes(f.e) || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) { f.x = lim(f.x, a, b); if (f.ay === 1 && ['anda', 'corre'].includes(f.e)) { f.vx = 0; entra(f, 'quieto'); } } else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
     if (f.vy > 0) f.g = 0; else if (f.g) { f.y = alto(s, f.g); return; } else return;
   } else f.x += f.vx;
-  if (!(g && g.cae && f.t <= g.cae.en)) f.vy -= f.e === 'vuela' ? GRAV - 8 : GRAV;
+  if (!(g && g.cae && f.t <= g.cae.en)) f.vy -= S.g ? ent((f.e === 'vuela' ? 46 : GRAV * S.g / 100) * (sinPeso(s) ? (f.e === 'vuela' ? 0.7 : 0.36) : 1)) : f.e === 'vuela' ? GRAV - 8 : GRAV; if (S.g && f.vy > SIN.tope && f.e !== 'vuela' && sinPeso(s)) f.vy = SIN.tope;
   const tope = f.e === 'vuela' || (g && g.cae) || f.b & BTN.D ? -1700 : CAIDA; if (f.vy < tope) f.vy = tope;
   const y0 = f.y; f.y += f.vy;
   if (f.y < 0 && y0 < 0 && Math.abs(f.x) < L + w) { const l = Math.sign(f.x) || 1; if (f.e === 'vuela' && Math.abs(f.vx) > 700) { f.vx = -ent(f.vx * 0.5); ev.push({ t: 'muro', p: f.i, de: f.de, x: f.x, y: f.y + 4500 }); } else f.vx = 0; f.x = l * (L + w); } // la pared del edificio

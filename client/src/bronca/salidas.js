@@ -8,7 +8,7 @@ const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, PASOS = 13
 // Adónde va a parar quien sale despedido si no hace nada: true si acaba en la calle
 function calle(s, f) {
   const F = ESCENARIOS[s.esc].fuera; let x = f.x, y = f.y, vx = f.vx, vy = f.vy; if (f.g && vy <= 0) return false;
-  for (let i = 0; i < 70; i++) { vx *= 0.985; vy -= 50; x += vx; y += vy; if (Math.abs(x) > F.x * 100 || y > F.arriba * 100) return true; if (y < 0 && Math.abs(x) < ESCENARIOS[s.esc].x * 100) return false; }
+  const G = ESCENARIOS[s.esc].g ? ESCENARIOS[s.esc].g * 0.46 : 50; for (let i = 0; i < 70; i++) { vx *= 0.985; vy -= G; x += vx; y += vy; if (Math.abs(x) > F.x * 100 || y > F.arriba * 100) return true; if (y < 0 && Math.abs(x) < ESCENARIOS[s.esc].x * 100) return false; }
   return false;
 }
 export class Salidas {

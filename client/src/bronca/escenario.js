@@ -2,6 +2,8 @@
 import { assets, has } from '../assets.js';
 import { Detalles } from './detalles.js';
 import { dibuja, VIA } from './mirador.js';
+import { PINTA_MUNDOS, dibujaMundo } from './mundos.js';
+import { MUNDOS } from '../../../shared/bronca/mundos.js';
 import { ESCENARIOS, tablasEn } from '../../../shared/bronca/datos.js';
 // Fondos pintados (opcionales, en client/assets/lucha/<escenario>/): si está pintado.webp sustituye a cielo y fondo; medio.webp (algo entre la lejanía y la pelea)
 // y delante.webp (siluetas del primer plano) tienen fondo transparente. Todos miden 2400x1350 y se mueven a su ritmo: 0,08, 0,35 y 1,25 veces la cámara
@@ -12,8 +14,9 @@ const PINTA = {
   bodega: { capas: ['cielo', 'fondo', 'casa'], tinte: 0xa598b0, y: 40, bajo: 0x1d1520, luz: [[-300, 280], [0, 360], [300, 280]] },
   mirador: { capas: ['cielo', 'fondo', 'casa', 'cabina'], y: 40, bajo: 0x27405f, luz: [[-330, 240], [0, 360], [330, 240]], obra: true }, // obra: aún sin láminas, lo dibuja mirador.js
 };
+for (const id in PINTA_MUNDOS) PINTA[id] = { ...PINTA_MUNDOS[id], obra: true };
 const EXTRAS = ['pintado', 'medio', 'delante'], hay = (e, c) => has(`lucha/${e}/${c}.webp`), VUELTA = Math.PI * 2 / 6400;
-export const preload = (g, esc) => { if (PINTA[esc].obra) return dibuja(g); for (const c of [...PINTA[esc].capas.slice(hay(esc, 'pintado') ? 2 : 0), ...EXTRAS.filter(c => hay(esc, c))]) if (!g.textures.exists(`${esc}_${c}`)) g.load.image(`${esc}_${c}`, assets.url(`lucha/${esc}/${c}.webp`)); };
+export const preload = (g, esc) => { if (PINTA[esc].obra) return MUNDOS[esc] ? dibujaMundo(g, esc) : dibuja(g); for (const c of [...PINTA[esc].capas.slice(hay(esc, 'pintado') ? 2 : 0), ...EXTRAS.filter(c => hay(esc, c))]) if (!g.textures.exists(`${esc}_${c}`)) g.load.image(`${esc}_${c}`, assets.url(`lucha/${esc}/${c}.webp`)); };
 const lim = (v, m) => (v < -m ? -m : v > m ? m : v);
 export class Escenario {
   constructor(g, esc) {
@@ -24,7 +27,7 @@ export class Escenario {
     // La casa pide '__BASE' a propósito: al añadir un trozo, Phaser lo toma por el dibujo entero la próxima vez
     const T = g.textures.get(`${esc}_${c}`), W = this.casa.width, H = this.casa.height; if (!T.has('pie')) T.add('pie', 0, 0, H - 3.55, W, 0.1); this.pie = g.add.image(0, -330 + H / 2 - 1.75, `${esc}_${c}`, 'pie').setOrigin(0.5, 0).setScale(0.5, 12000).setDepth(-10.01);
     // Luz cálida sobre el suelo: separa la pelea del fondo
-    this.luz = P.luz.map(([q, r]) => g.add.image(q, -120, 'e_luz').setTint(0xffa850).setBlendMode(1).setAlpha(0.3).setScale(r / 128, r / 190).setDepth(-11));
+    this.luz = P.luz.map(([q, r]) => g.add.image(q, -120, 'e_luz').setTint(P.col ?? 0xffa850).setBlendMode(1).setAlpha(0.3).setScale(r / 128, r / 190).setDepth(-11));
     const N = this.N = ESCENARIOS[esc].noria; if (N) { this.rueda = g.add.image(0, -N.y, 'noria_rueda').setScale(0.5).setDepth(-10.5); this.cabinas = Array.from({ length: N.n }, () => g.add.image(0, 0, 'noria_cabina').setOrigin(0.5, 24 / 170).setScale(0.5).setDepth(-9)); this.brillo = g.add.image(0, -N.y, 'e_luz').setTint(0xffc060).setBlendMode(1).setScale(3.4).setAlpha(0).setDepth(-11); }
     if (ESCENARIOS[esc].funi) { this.via = g.add.image(0, -VIA.arriba, `${esc}_via`).setOrigin(0.5, 0).setScale(1 / VIA.e).setDepth(-10.6); this.coches = [1, 2].map(n => Object.assign(g.add.image(0, 0, `${esc}_cabina`).setOrigin(0.5, 12 / 170).setScale(0.52).setDepth(-9), { n })); }
     const B = this.B = ESCENARIOS[esc].barriles; if (B) this.foco = g.add.image(0, -B.y - 60, 'e_luz').setTint(0xff4030).setBlendMode(1).setScale(1.3).setAlpha(0).setDepth(-9); this.vida = new Detalles(g, esc, this.pintado);

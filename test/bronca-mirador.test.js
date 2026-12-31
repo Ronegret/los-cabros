@@ -33,3 +33,7 @@ test('saltando a tiempo o subido al cenador no se nota; cubrirse lo aguanta', ()
 test('las peleas de la máquina acaban y se repiten igual desde una copia', () => {
   const T = Object.keys(LUCHADOR); for (let j = 0; j < 5; j++) { const n = 2 + j % 4, ids = T.slice(j * 2, j * 2 + n), m = ids.map((_, i) => mente(j * 7 + i)), s = crea(ids, 'mirador', j + 1); let r = null, k = 0; for (; k < 60 * 290 && s.fase !== 'fin'; k++) { const b = ids.map((_, i) => piensa(s, i, m[i], 1 + j % 4)); if (k === 1500) r = copia(s); paso(s, b); if (r) { paso(r, b); if (k % 50 === 0) assert.equal(huella(r), huella(s), `pelea ${j}, tic ${k}`); } } assert.equal(s.fase, 'fin', `pelea ${j}`); }
 });
+test('la cabina que llega abajo carga algo y lo sube', () => {
+  const s = lista(); let o = null; for (let i = 0; i < 900 && !o; i++) { s.vv = null; const e = []; paso(s, [], e); if (e.some(q => q.t === 'carga')) o = s.ob.find(q => q.g > 2); } assert.ok(o); const g = o.g, y = o.y; assert.ok(Math.abs(o.x) > E.x * 100);
+  for (let i = 0; i < E.funi.para + E.funi.va; i++) { s.vv = null; paso(s, []); } assert.equal(o.g, g); assert.ok(o.y > y && Math.abs(o.x) < E.x * 100);
+});
