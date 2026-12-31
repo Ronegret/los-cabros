@@ -5,6 +5,7 @@ AQUI=os.path.dirname(os.path.abspath(__file__))
 s=open(os.path.join(AQUI,'azotea.py')).read().replace('os.path.abspath(__file__)','AQUI+"/x"');exec(s[:s.index("for i,(n,g,w,h)")])
 def farol(x,y0,y1,r=9):return lin(x,y0,x,y1,4)+f'<circle cx="{x}" cy="{y1}" r="{r*6}" fill="url(#halo)"/>'+forma(elipse(x,y1,r,r*1.2,12),'#ffe9a8',2.4)
 def bombillitas(P,cols,r=6):return ''.join(forma(elipse(x,y,r,r,10),cols[i%len(cols)],1.8) for i,(x,y) in enumerate(P))
+def trazo(P,w,c):return '<path d="M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in P)+f'" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round"/>' # grueso igual en todo el recorrido: para los arcos
 LUZ=['#ffeeb8','#ff9e7a','#ffd45a']
 # ---------- Feria ----------
 def f_cielo():
@@ -92,21 +93,28 @@ def b_fondo():
         s=pol(rec(cx-w/2,0,w,H),'#2a1e2a');s+=f'<circle cx="{cx}" cy="{t+190}" r="250" fill="url(#halo)" opacity=".8"/>'
         s+=caja(cx-w/2-10,470,w+20,22,MAD,3)+tonel(cx-92,384,78)+tonel(cx+92,384,78)+tonel(cx,690,150)+caja(cx-w/2-10,868,w+20,40,MAD2,3)
         s+=farol(cx,t,t+110,12)+pol(P,INK,.16);o+=clip(P,s)
-        o+=tinta(seg(P),44,INK,pu=.001)+tinta(seg(P),36,'#7a6870',pu=.001)
+        o+=trazo(P,44,INK)+trazo(P,36,'#7a6870')
         for a in np.linspace(0,math.pi,11):o+=lin(cx-math.cos(a)*(w/2-17),t+190-math.sin(a)*173,cx-math.cos(a)*(w/2+17),t+190-math.sin(a)*207,2.4)
         for y in range(380,880,70):o+=lin(cx-w/2-17,y,cx-w/2+17,y,2.4)+lin(cx+w/2-17,y+20,cx+w/2+17,y+20,2.4)
     o+=caja(-20,60,W+40,34,MAD,4,pol(rec(-20,80,W+40,16),MAD2)+veta(0,64,W,26,30))
     for x in range(90,W,240):o+=caja(x-15,-10,30,74,MAD2,3.4)
     return o
+VIGA=56 # de esta viga cuelgan las cadenas y las rampas; la sujetan dos pilares: nada queda cortado en el aire al subir la vista
 def caida(d): # rampa por la que salen los barriles, a la altura 175
     o='';q=lambda x,y:(X(d*x),Y(y));o+=forma([q(468,172),q(462,184),q(606,262),q(606,240)],MAD,4,s=''.join(lin(*q(480+i*20,180+i*10.8),*q(484+i*20,168+i*10.8),2.4) for i in range(7)))
-    for x in(500,570):a,b=q(x,190+(x-500)*.54);o+=caja(a-7,-10,14,b,'#4a4a4c',3)
+    for x in(500,570):a,b=q(x,190+(x-500)*.54);o+=caja(a-7,VIGA,14,b-VIGA,'#4a4a4c',3)
     a,b=q(548,248);o+=barril(a,b,38);a,b=q(596,276);o+=barril(a,b,38);a,b=q(520,310);return o+caja(a-74,b-32,148,58,'#8f332f',3.6)+f'<text x="{a}" y="{b+13}" class="r" font-size="36" fill="#ffc452" stroke="{INK}" stroke-width="8">¡OJO!</text>'
 def b_casa():
-    L=520;x0,x1,y0=X(-L),X(L),Y(0);o=caida(-1)+caida(1)
+    L=520;x0,x1,y0=X(-L),X(L),Y(0);o=''
+    for x in(-452,452):
+        c=X(x);o+=caja(c-17,VIGA,34,y0-VIGA,MAD2,4,pol(rec(c+5,VIGA,12,y0-VIGA),'#40282a'))+caja(c-26,y0-52,52,40,'#5d4e58',3.6)
+        for d in(-1,1):o+=forma([(c+d*15,VIGA+104),(c+d*15,VIGA+136),(c+d*122,VIGA+26),(c+d*92,VIGA+26)],MAD2,3.6)
+    o+=caja(X(-602),VIGA-18,X(602)-X(-602),38,MAD,4.4,pol(rec(X(-602),VIGA+6,X(602)-X(-602),14),MAD2)+veta(X(-600),VIGA-14,X(600)-X(-600),30,26))
+    for x in(-602,602):o+=caja(X(x)-14,VIGA-25,28,52,MAD2,4)
+    o+=caida(-1)+caida(1)
     # tabla alta colgada de cadenas con lámpara
     for x in(-112,112):
-        for y in range(0,int(Y(168)),26):o+=tinta(elipse(X(x),y+13,7,15,14),4.4,'#4a4a4c',True)
+        for y in range(VIGA+16,int(Y(168)),26):o+=tinta(elipse(X(x),y+13,7,15,14),4.4,'#4a4a4c',True)
     a,b,t=X(-130),X(130),Y(168);o+=tabla(-130,130,168)
     o+=caja(a+70,t+34,b-a-140,92,'#5a2440',4,pol(rec(a+70,t+104,b-a-140,24),'#40182e'))+tinta(seg(rec(a+82,t+45,b-a-164,70),True),3,'#e4c78c',True)+f'<text x="{(a+b)/2}" y="{t+98}" class="r" font-size="50" fill="#ffc452" stroke="{INK}" stroke-width="9">LA BODEGA</text>'+lin(a+96,t+18,a+96,t+36,4)+lin(b-96,t+18,b-96,t+36,4)
     # estanterías de botellas de los lados: su tapa es la tabla
@@ -121,7 +129,7 @@ def b_casa():
     o+=pol(rec(x0+8,y0,x1-x0-16,H),'#5d4e58')+ladrillos(x0+20,y0+80,x1-x0-60,H-y0-60,70,PIE)
     for i in range(5):
         cx=X(-400+i*200);w=250;t=y0+110;P=[(cx-w/2,H+20),(cx-w/2,t+120)]+[(cx-math.cos(a)*w/2,t+120-math.sin(a)*110) for a in np.linspace(0,math.pi,14)]+[(cx+w/2,H+20)]
-        o+=pol(P,'#241824')+clip(P,tonel(cx,t+270,96)+tonel(cx,t+530,96)+pol(P,INK,.3))+tinta(seg(P),24,INK,pu=.001)+tinta(seg(P),17,'#857278',pu=.001)
+        o+=pol(P,'#241824')+clip(P,tonel(cx,t+270,96)+tonel(cx,t+530,96)+pol(P,INK,.3))+trazo(P,24,INK)+trazo(P,16,'#857278')
     o+=forma([(x0+16,y0-15),(x1-16,y0-15),(x1+4,y0+13),(x0-4,y0+13)],'#9a8580',3.8,s=''.join(lin(x0+q,y0-13,x0+(q-L*E)*1.018+L*E,y0+12,2.2,op=.5) for q in range(70,2*L*E,96))+pol([(x0+16,y0-15),(x1-16,y0-15),(x1-14,y0-9),(x0+14,y0-9)],'#fff',.16))
     return o+caja(x0-4,y0+13,x1-x0+8,30,'#7d6a6c',3.8,pol(rec(x0-4,y0+31,x1-x0+8,12),'#5d4c52'))+caja(x0+6,y0+43,x1-x0-12,16,'#4f3f48',3)
 G=lambda n,L:f'<linearGradient id="{n}" x1="0" y1="0" x2="0" y2="1">'+''.join(f'<stop offset="{a}" stop-color="{c}"/>' for a,c in L)+'</linearGradient>'

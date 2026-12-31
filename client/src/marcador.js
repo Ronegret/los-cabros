@@ -60,7 +60,7 @@ function pintaBanca(mk, E, i) {
 const trago = (el, m, p) => txt(el, p.u.tr > 0 && m ? `${CABROS[cid(m)].pelea?.trago.nombre || ''} ${p.u.tr}` : '');
 // Lo que solo le importa a quien juega: su trago disponible, el súper y los efectos del alcohol
 export function pintaMio(mk, m, me, P) {
-  input.colega = P?.u.as || 0; if (!m) return; const T = CABROS[cid(m)].pelea?.trago, dedo = input.control === 'tactil'; // en el móvil ya lo dicen los propios botones
+  input.colega = P?.u.as || 0; if (!m) return; const T = CABROS[me.cab || cid(m)].pelea?.trago, dedo = input.control === 'tactil'; // en el móvil ya lo dicen los propios botones
   txt(mk.querySelector('.t1'), !dedo && T && me.tn > 0 && P?.s === 0 ? `${tecla('trago')}: ${T.nombre.toLowerCase()}${me.tn > 1 ? ` x${me.tn}` : ''}` : '');
   txt(mk.querySelector('.t2'), !dedo && me.ki >= 99.5 ? `${tecla('super')}: ¡súper listo!` : '');
   if (me.co >= 0) { txt(mk.querySelector('.t3'), dedo || !me.co ? '' : [me.co & 1 && `${tecla('compa')}: ayuda`, me.co & 2 && `mantén ${tecla('compa')}: relevo`].filter(Boolean).join(' · ')); return; }
@@ -95,7 +95,7 @@ export function suma(raiz) {
 const otras = L => { L = L.filter(Boolean); return L.length ? `<button class="btn puntos" data-mas aria-label="Más opciones"><svg viewBox="0 0 24 24" width="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></svg></button><div class="otras" hidden>${L.map(([k, t]) => `<button class="op" data-k="${k}">${t}</button>`).join('')}</div>` : ''; };
 export function final(R, host) {
   const D = datos(R), g = D.gana, c = g && cid(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid), rt = m => dibujada(cid(m)) || cara(cid(m));
-  const eq = D.eq, tit = eq !== null ? `<h1 class="eqt" style="color:${EQ[eq]}">Gana el equipo ${EQN[eq].toLowerCase()}</h1>` : c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>', otro = g && !g.bot && g.name !== CHARACTERS[g.ch].name;
+  const eq = D.eq, tit = eq !== null ? `<h1 class="eqt">Gana el equipo ${EQN[eq].toLowerCase()}</h1>` : c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>', otro = g && !g.bot && g.name !== CHARACTERS[g.ch].name;
   return marco({
     color: eq !== null ? EQ[eq] : c ? COLOR[c] : '#7a4a9a', izq: `${tit}${c ? heroe(c) : ''}<div class="placa">${eq !== null ? `<p>${R.rows.filter(q => q.eq === eq).map(q => esc(mote(q))).join(', ').replace(/, ([^,]*)$/, ' y $1')}</p>` : otro ? `<b>${esc(g.name)}</b>` : ''}${g && MODES[R.mode].torneo ? '<p class="campeon">Campeón del torneo</p>' : premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}${R.sigue ? `<p>Ahora: ${R.sigue.map(esc).join(' contra ')}</p>` : ''}</div>`,
     donde: esc(D.sub), filas: D.filas.map(m => ({ cara: rt(m), nombre: nom(m), txt: linea(m), eu: `${Math.round(m.paga || 0)} €`, paga: m === D.paga, color: COLOR[cid(m)] })), total: D.total, sello: D.paga ? `PAGA ${eq !== null ? `EL ${EQN[1 - eq]}` : esc(D.sello)}` : '', pagador: D.paga && D.paga !== g ? rt(D.paga) : '',

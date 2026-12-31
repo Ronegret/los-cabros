@@ -12,7 +12,7 @@ export class Vista {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
     for (const c in A.clips) A.clips[c].f.forEach((f, n) => T[f[8]].has(c + n) || T[f[8]].add(c + n, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q));
     this.k = 100 / A.alto / q; this.som = g.add.ellipse(0, 0, 64, 13, 0x120a10, 0.42).setDepth(16.5); this.im = g.add.image(0, 0, `l_${id}_${A.clips.reposo.f[0][8]}`, 'reposo0').setDepth(20 + i * 0.1);
-    this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0;
+    this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0; this.fijo = 0;
   }
   // Fotograma n del clip c
   foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot && !(this.liso && this.A.clips[c].f.length > 7 && this.fot.startsWith(c))) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
@@ -38,11 +38,11 @@ export class Vista {
     if (corrige) { const dx = this.b.x - x, dy = this.b.y - y; this.off.x += dx; this.off.y += dy; this.a.x -= dx; this.a.y -= dy; if (Math.hypot(this.off.x, this.off.y) > 160) this.off.x = this.off.y = 0; } else { this.a.x = this.b.x; this.a.y = this.b.y; }
     this.b.x = x; this.b.y = y;
   }
-  salta(f) { this.a.x = this.b.x = f.x / 100; this.a.y = this.b.y = -f.y / 100; this.off.x = this.off.y = 0; }
+  salta(f) { this.a.x = this.b.x = f.x / 100; this.a.y = this.b.y = -f.y / 100; this.off.x = this.off.y = this.fijo = 0; }
 
   dibuja(s, f, r, k, dt) {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
-    if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = Math.min(0, lerp(this.a.y, this.b.y, k) + this.off.y); this.face = f.f; }
+    if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x + this.fijo; this.y = Math.min(0, lerp(this.a.y, this.b.y, k) + this.off.y); this.face = f.f; }
     this.sq *= Math.exp(-dt * 13); this.giro = 1; this.bote = 0; if (this.tb && f.e !== 'victoria') { this.tb = 0; this.ang = 0; } const o = this.orden;
     if (o) { o.t += dt; const C = this.A.clips[o.c]; if (!C.l && o.t > o.d + 0.12) this.orden = null; else this.pon(o.c, C.l ? o.t / C.d : o.t / o.d); }
     if (!this.orden) { if (f.e === 'victoria' && f.vic >= meta(s)) baila(this, this.tb = (this.tb || 0) + dt); else this.estado(s, f, r, Math.abs(this.x - x0)); }
