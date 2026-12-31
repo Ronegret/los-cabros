@@ -9,8 +9,8 @@ const lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b
 const cuerpo = c => LUCHADOR[c].cuerpo, oscuro = (c, k) => ((c >> 16 & 255) * k << 16) | ((c >> 8 & 255) * k << 8) | (c & 255) * k;
 // Baile del que gana: [clip, fotograma, mira al revés]. Un paso por golpe de música. Los nuevos se añaden aquí
 const BAILE = {
-  rodrigo: [['baile', 0], ['baile', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2], ['agachado', 0], ['baile', 2, 1], ['victoria', 0]],
-  charles: [['victoria', 0], ['barrigazo', 1], ['victoria', 0, 1], ['barrigazo', 1, 1], ['patadagiro', 0], ['agachado', 0], ['victoria', 0], ['victoria', 2]],
+  rodrigo: [['baile', 0], ['baile', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2], ['agachado', 0], ['baile', 3], ['baile', 2, 1]],
+  charles: [['baile', 0], ['baile', 1], ['baile', 0, 1], ['baile', 1, 1], ['barrigazo', 1], ['patadagiro', 0], ['agachado', 0], ['baile', 1]],
 }, PASO = 60 / 138;
 
 export class VistaBronca extends Vista {
@@ -50,11 +50,12 @@ export class VistaBronca extends Vista {
   estado(s, f, r, d) {
     const D = this.A.clips;
     if (s.fase === 'intro' && f.e === 'quieto') { if (s.ft < 70) this.pon('burla', s.ft / 70); else this.pon('cubre', 1); return; }
+    if (f.lo && this.encima && D.lleva && f.e === 'quieto') { this.foto('lleva', 0); return; } // barriles y cajas, por encima de la cabeza
     switch (f.e) {
       case 'anda': this.paso += d / 74; this.pon('anda', this.paso); break;
       case 'cubre': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubre', 1); break;
       case 'guarda': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubregolpe', f.hs > 0 ? 0 : 0.4 + 0.6 * f.t / Math.max(1, f.st)); break;
-      case 'golpe': { const g = LUCHADOR[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r); break; }
+      case 'golpe': { const g = LUCHADOR[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : f.m === 'tira' && D.tira ? 'tira' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r, f.g > 0 && !g.echa); break; }
       case 'cuelga': this.foto('aire3', 0); this.dy = this.y > 40 ? this.manos - 94 : 0; break;
       case 'trepa': if (f.t < 7) { this.foto('aire3', 0); this.dy = (this.manos - 94) * (1 - f.t / 7); } else this.foto('agachado', 0); break;
       case 'baja': this.pon('cubre', 1); break;

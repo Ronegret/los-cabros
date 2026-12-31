@@ -73,7 +73,7 @@ export const CABROS = {
       ea: G(7, 26, 21, null, { clip: 'machaca', or: 5, ch: 1, g: 5, mov: [[3, 4.6], [30, 1], [34, 0]], gs: [
         ...[7, 11, 15, 19, 23].map(t => ({ t, a: 2, caja: [0, 74, 24, 88], d: 16, p: 5, at: 20, cu: 10, em: 2.6, peso: 0 })), { t: 29, a: 4, caja: [0, 80, 20, 92], d: 48, p: 13, at: 34, cu: 16, em: 9, vy: 6.4, pared: 1, peso: 3 }] }),
       eb: G(14, 26, 22, null, { clip: 'panzazo', or: 5, ch: 1, arm: [4, 30], fin: 1, g: 20, mov: [[5, 5.4, 10.4]], gs: [{ t: 14, a: 26, caja: [-18, 44, -6, 58], d: 104, p: 14, at: 40, cu: 20, em: 5, vy: 8.2, peso: 3 }] }),
-      eA: G(9, 34, 18, null, { clip: 'panzazo', or: 5, aire: 1, cae: { vx: 2.4, vy: -14.5, en: 9 }, ch: 1, g: 14, gs: [{ t: 9, a: 34, caja: [-22, 46, -14, 56], d: 90, p: 14, at: 38, cu: 19, em: 4, vy: -14, suelo: 1, peso: 3 }] }),
+      eA: G(9, 34, 18, null, { clip: 'panzaire', or: 5, aire: 1, cae: { vx: 2.4, vy: -14.5, en: 9 }, ch: 1, g: 14, gs: [{ t: 9, a: 34, caja: [-22, 46, -14, 56], d: 90, p: 14, at: 38, cu: 19, em: 4, vy: -14, suelo: 1, peso: 3 }] }),
     },
   },
   // El tranquilo: pega lento y largo, y llena el sitio de humo y juguetes. El humo frena a quien lo pisa; los bloques también le duelen a él

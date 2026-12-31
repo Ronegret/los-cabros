@@ -18,7 +18,7 @@ import { cierra, cuenta } from './vinetas.js';
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`, AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], ORO = [0xe07a0c, 0xffcd46, 0xfff6c8];
 const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30] };
-const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
+const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], panzaire: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
 
 export class EtapaScene extends Phaser.Scene {
   constructor() { super('etapa'); }
@@ -219,7 +219,7 @@ export class EtapaScene extends Phaser.Scene {
       hay.add(p.id); const T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, y = -p.y / 100 + T.r - T.h / 2 - p.vy / 100 * q, d = 17, r = 0; if (!o) this.cosas.set(p.id, o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), g: 0 }); const i = o.i; let h = T.h;
       if (p.e === 0) r = Math.sin(this.now * 7) * 0.2; else if (p.e === 1) { y -= (Math.sin(this.now * 4 + p.id) + 1) * 1.4; if (yo && !yo.ob && yo.gr && Math.abs(yo.x - p.x) < 4200 && Math.abs(yo.y - p.y) < 5000) cerca = [x, y - h / 2 - 13]; }
       else if (p.e === 4) { if (!o.c) { o.c = 1; i.setTexture('o_cosa_cascara'); } h = 16; y = -p.y / 100 - 7; }
-      else if (p.e === 2) { const f = s.a.find(a => a.pid === p.p), v = this.v.get(p.p); if (!f || !v) continue; const a = f.e === 'golpe' && f.m.startsWith('tira') ? Math.min(1, f.t / 6) : 0; x = v.x + v.face * lerp(28, 2, a); y = v.y - lerp(54, 112, a) + Math.sin(this.now * 7) * (f.e === 'quieto' ? 1 : 2.4); r = v.face * lerp(0.2, -0.5, a); d = v.im.depth + 0.02; }
+      else if (p.e === 2) { const f = s.a.find(a => a.pid === p.p), v = this.v.get(p.p); if (!f || !v) continue; const sube = v.A?.clips?.lleva ? (o.alza = lerp(o.alza || 0, f.e === 'quieto' || f.m === 'tira' ? 1 : 0, 1 - Math.exp(-dt * 24))) : 0, a = Math.max(sube, f.e === 'golpe' && f.m.startsWith('tira') ? Math.min(1, f.t / 6) : 0); x = v.x + v.face * lerp(28, 2, a); y = v.y - lerp(54, 112, a) + Math.sin(this.now * 7) * (f.e === 'quieto' ? 1 : 2.4); r = v.face * lerp(0.2, -0.5, a); d = v.im.depth + 0.02; }
       else { o.g += (T.que === 'rueda' && !p.vy ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; r = o.g; d = 21.5; if (s.n - (o.e || 0) > 5) { o.e = s.n; this.X.humo(x - Math.sign(p.vx) * 14, y, 13, 0xe8d8cc); } }
       i.setPosition(x, y).setRotation(r).setScale(h / i.height).setDepth(d).setVisible(p.e !== 1 || p.t < 1380 || p.t % 12 < 7);
     }

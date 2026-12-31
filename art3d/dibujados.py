@@ -30,8 +30,25 @@ EXTRA = {
     'directo': ('directo_00 +directo_impulso=directo_00|directo_02|+directo_final=directo_02 directo_04', None, None),
     'cabezazo': ('cabezazo_00|cabezazo_02|+cabezazo_final=cabezazo_02 cabezazo_03', None, None),
     'levanta': ('+levanta_sentado=levanta_01 +levanta_rodilla=levanta_02 levanta_04', None, None),
-    'danocara': ('+dano_cara=dano_00 dano_02', .3, 0), 'danobarriga': ('+dano_barriga=dano_00 dano_02', .3, 0),
-    'frenazo': ('+dash_frenazo=dano_02', .12, 0), 'empuja': ('+dosmanos_impulso=dosmanos_04|+dosmanos_final=dosmanos_03|dosmanos_04', .4, 0), 'baile': ('+baile_1=dano_02 +baile_2=dano_02 +baile_3=dano_02', 1, 1)}
+    'danocara': ('+dano_cara=dano_00 dano_02', .3, 0), 'danobarriga': ('+dano_barriga=dano_00 dano_02', .3, 0), 'danobajo': ('+dano_agachado=danobajo_00 danobajo_02', None, None),
+    'frenazo': ('+dash_frenazo=dano_02', .12, 0), 'empuja': ('+dosmanos_impulso=dosmanos_04|+dosmanos_final=dosmanos_03|dosmanos_04', .4, 0),
+    'baile': ('+baile_1=dano_02 +baile_2=dano_02', 1, 1), 'lleva': ('+objeto_llevar=dano_02', 1, 0), 'tira': ('+objeto_llevar=dano_02|+objeto_lanzar=dosmanos_03|dosmanos_04', .4, 0),
+    # Golpes con más dibujos, juntando los que ya hay: agacharse antes de subir, recoger la pierna, dejar caer los brazos
+    'gancho': ('gancho_00|gancho_02|cabezazo_03 gancho_05', None, None), 'lanza': ('agachado_01 lanza_00|lanza_02|cabezazo_03 lanza_05', None, None),
+    'dosmanos': ('carga_00 dosmanos_01|dosmanos_03|agachado_00 dosmanos_04', None, None), 'agarre': ('agarre_00|agarre_02 agarre_03|agarre_05', None, None),
+    'patada': ('patada_00|patada_02|+patada_final=patada_03 patada_00', None, None), 'patadafrontal': ('patadafrontal_01|patadafrontal_03|+patada_final=patada_03 patadafrontal_04', None, None),
+    'patadagiro': ('patadagiro_01 patadagiro_02|patadagiro_04|patadagiro_05 patadafrontal_04', None, None), 'barrido': ('barrido_00|barrido_02|barrido_05 agachado_01', None, None),
+    'hombro': ('hombro_00|hombro_03|+dash_frenazo=dano_02 hombro_04', None, None), 'deslizada': ('deslizada_00|deslizada_02|deslizada_04 +levanta_rodilla=levanta_02', None, None),
+    'picado': ('picado_00|picado_02|picado_03 aterriza_02', None, None), 'suelta': ('suelta_00|suelta_02|cabezazo_03 suelta_05', None, None)}
+# Los que solo son de uno
+DE = {'rodrigo': {
+    'baile': ('+baile_1=dano_02 +baile_2=dano_02 +baile_3=dano_02 +baile_4=dano_02', 1, 1), 'lanzapesa': ('lanzapesa_00 balanceo_07|lanzapesa_04|lanzapesa_04 lanzapesa_07', None, None),
+    'balanceo': ('balanceo_00|balanceo_03 balanceo_03 balanceo_05 balanceo_05 balanceo_07 balanceo_07 balanceo_07|balanceo_10 pesazo_07', None, None),
+    'arranque': ('arranque_00|arranque_02 arranque_04|arranque_06 pesazo_07', None, None), 'plomo': ('plomo_00|plomo_03|plomo_03 pesazo_07', None, None)},
+  'charles': {
+    'barrigazo': ('barrigazo_00 barrigazo_02|barrigazo_04|dosmanos_04 barrigazo_07', None, None), 'pausa': ('pausa_00 pausa_02|pausa_03|pausa_02 pausa_06', None, None),
+    'machaca': ('machaca_02|machaca_04 machaca_02 machaca_04 machaca_02 gancho_02 gancho_00 machaca_04 machaca_02 gancho_02 gancho_00 machaca_02 machaca_07 machaca_07|dosmanos_04 machaca_11', None, None),
+    'panzazo': ('agachado_01 panzazo_01|panzazo_03|panzazo_07 +levanta_rodilla=levanta_02', None, None), 'panzaire': ('panzazo_01|panzazo_03|panzazo_07 +levanta_rodilla=levanta_02', .8, 0)}}
 
 N = 720
 def claves(c):
@@ -96,7 +113,7 @@ if __name__ == '__main__':
             k = f'{c}_{i:02d}'; dx, dy = ajuste.get(k, (0, 0)); o = encaja(im, dx, dy); o.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = meta[k]
             g = caja(alfa(Image.open(f'{src}/{k}.png'))); d = caja(alfa(o)); print(k, 'guía', *g, '| dibujo', *d)
         clips[c] = dict(n=len(K), p=p)
-    for c, (q, d, l) in EXTRA.items():
+    for c, (q, d, l) in {**EXTRA, **DE.get(id_, {})}.items():
         T = [t.split() for t in q.split('|')]; F = sum(T, []); ruta = lambda f: f'{dib}/extra/{f[1:].split("=")[0]}.png' if f[0] == '+' else f'{dib}/{f}.png'
         if not all(os.path.exists(ruta(f)) for f in F): print(c, 'sin todos los extra'); continue
         L = []

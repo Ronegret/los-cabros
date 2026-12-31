@@ -16,10 +16,11 @@ import { input } from './input.js';
 import { Fluidez } from './fluidez.js';
 import { llenaMovil, despierta } from './ayuda.js';
 import { Cuadro } from './lucha/cuadro.js';
+import { cuenta, cierra } from './aventura/vinetas.js';
 import { entrada } from './lucha/entrada.js';
 
 const Phaser = window.Phaser, params = new URLSearchParams(location.search);
-let net = null, ses = null, pid = 0, room = null, result = null, cuadro = null;
+let net = null, ses = null, pid = 0, room = null, result = null, cuadro = null, prologo = false, contado = '';
 await loadManifest();
 await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
 
@@ -45,7 +46,7 @@ const ui = new UI(document.getElementById('ui'), act);
 const scene = (on, d) => { for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
 const inGame = () => PELEAS.some(k => game.scene.isActive(k) || game.scene.getScene(k)?.sys.settings.status === Phaser.Scenes.LOADING);
 
-function home(msg) {
+function home(msg) { cierra();
   net?.close(); net = null; room = null; result = null; play('menu'); despierta(false);
   if (!game.scene.isActive('menu')) scene('menu');
   ui.offline(false); if (window.__DUELO__) { entrada(ui, duelo); return; } if (window.__ARENA__) { entradaArena(ui, arena); return; } if (window.__ETAPA__) { entraEtapa(ui, etapa); return; } ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
@@ -62,10 +63,12 @@ function wire(n) {
     if (l.pid) pid = l.pid; // al entrar con la partida empezada llega antes que la respuesta de la sala
     result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); cuadro?.quita(); cuadro = MODES[l.mode].torneo ? new Cuadro(ui) : null; if (!cuadro) ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();
     input.fiesta = l.fiesta || 0; const g = pelea(n, l);
+    // La historia se cuenta una vez, antes de la primera etapa, con la pantalla ya cargada. Si alguien se queda leyendo, la partida empieza igual pasado el tiempo de espera
+    let historia = l.mode === 'etapas' && l.id === 'barrio' && !l.pid && !room?.progress?.etapas?.barrio && contado !== (room?.code || 1);
     // La pelea no empieza hasta que todos la tienen en pantalla
-    const S = ses, listo = () => { if (net !== n || ses !== S) return; if (g && !(g.lista && g.ses === S)) { setTimeout(listo, 60); return; } n.emit('cargado'); }; listo(); ui.espera(true);
+    const S = ses, listo = () => { if (net !== n || ses !== S) return; if (g && !(g.lista && g.ses === S)) { setTimeout(listo, 60); return; } if (historia) { historia = false; contado = room?.code || 1; prologo = true; cuenta('prologo').then(() => { prologo = false; listo(); }); return; } n.emit('cargado'); }; listo(); ui.espera(true);
   });
-  n.on('l', m => { if (!ses || !m) return; ui.espera(false);
+  n.on('l', m => { if (!ses || !m) return; if (prologo) cierra(); ui.espera(false);
     // Torneo: cada pelea del cuadro empieza de cero, y mientras se ve el cuadro no hay nada que pintar
     if (cuadro) { if (m.t) { cuadro.pon(m.t, room, pid); if (m.t.j !== ses.j && m.t.j < m.t.p.length) { if (ses.j !== undefined) pelea(n, { id: room.level, mode: 'torneo' }); ses.j = m.t.j; } } if (m.j !== undefined && ses.j === undefined) n.emit('in', 'E'); if (!m.o || m.j !== ses.j) return; }
     const g = ses.escena; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });

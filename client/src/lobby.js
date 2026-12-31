@@ -128,7 +128,7 @@ function grupo(ui, r, me, host, local) {
     <footer class="bajo">${host ? `<button class="btn pri gor" data-a="modo" data-foco="ok" ${faltan.length ? 'disabled' : ''}>${faltan.length ? `Falta${faltan.length > 1 ? 'n' : ''} ${faltan.length}` : 'Elegir juego'}</button>` : `<button class="btn gor ${me.ready ? '' : 'pri'}" data-a="listo" data-foco="ok" aria-pressed="${me.ready}">${me.ready ? 'Esperad, no estoy' : 'Estoy listo'}</button>`}</footer>${ui.eligiendo ? selector(ui, r, me, local) : ''}</div>`;
 }
 function selector(ui, r, me, local) {
-  const t = r.members.find(m => m.bot && m.pid === ui.para) || me, c = CHARACTERS[t.ch], P = PELEA[c.id], aviso = !INICIALES.includes(c.id) && !t.bot && !jugables(r.progress).includes(t.ch) ? 'En la aventura se une más adelante' : LISTOS[c.id] ? '' : 'En el duelo te tocará Rodrigo o Charles';
+  const t = r.members.find(m => m.bot && m.pid === ui.para) || me, c = CHARACTERS[t.ch], P = PELEA[c.id], aviso = !INICIALES.includes(c.id) && !t.bot && !jugables(r.progress, r.members.length).includes(t.ch) ? 'En la aventura se une más adelante' : LISTOS[c.id] ? '' : 'En el duelo te tocará Rodrigo o Charles';
   return `<section class="selector" style="--k:${COLOR[c.id]}" role="dialog" aria-label="Elegir cabro"><header class="cabeza">${atras(local && t === me && !ui.rivales ? 'data-a="salir"' : 'data-a="hecho"', 'Volver')}${rot('elige-tu-cabro', 'Elige a tu cabro')}</header>
     <figure class="grande"><img src="${cuerpo(c.id, '-golpe')}" alt=""><figcaption><b class="an">${c.name}</b><span>${P.nombres.especial}</span>${aviso ? `<small>${aviso}</small>` : ''}</figcaption></figure>
     <div class="reja">${CHARACTERS.map((q, i) => { const o = r.members.find(m => m.ch === i && m !== t && !m.bot), no = !r.chars.includes(i);
