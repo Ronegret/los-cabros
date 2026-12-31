@@ -7,7 +7,16 @@ const LUGAR = {
   bar: { sy: 1777, suelo: 0x2e2623, cielo: 0x2c2125, fondo: [0xc4bcd6, 0xd8ccd6], quieto: 0x968dae, fiesta: 0xb0a4bc, barra: 0xe4dcec, primer: 0x5a4c60, cuelga: 0xa698b4, foco: '255,206,132' },
   playa: { sy: 1826, suelo: 0x231919, cielo: 0x493474, fondo: [0xb4a8cc, 0xe0ccd4], quieto: 0xc4b4cc, fiesta: 0xdccce0, barra: 0xb8a8bc, primer: 0xffffff, cuelga: 0xd8c8d8, foco: '255,196,120' },
   feria: { sy: 1805, suelo: 0x2c2132, cielo: 0x15143e, fondo: [0xd8d0f0, 0xc8bcd8], quieto: 0xe0d8f0, fiesta: 0xffffff, barra: 0xbcb0cc, primer: 0xffffff, cuelga: 0xd8d0e4, foco: '255,214,150' },
+  club: { sy: 1826, suelo: 0x1a1125, cielo: 0x0b0f3a, fondo: [0xd8d0f0, 0xd0c4e0], quieto: 0xd8d0f0, fiesta: 0xffffff, barra: 0xc8bcd8, primer: 0xffffff, cuelga: 0xd0c8e4, foco: '255,150,230' },
+  santiago: { sy: 1826, suelo: 0x2f191a, cielo: 0x141a4e, fondo: [0xccc8e4, 0xc4bcd4], quieto: 0xdcd4ec, fiesta: 0xffffff, barra: 0xc4b8c8, primer: 0xffffff, cuelga: 0xd8d0dc, foco: '255,214,150' },
+  playanoche: { sy: 1841, suelo: 0x251c33, cielo: 0x120f3a, fondo: [0xd0c8ec, 0xc8bce0], quieto: 0xd8d0ec, fiesta: 0xffffff, barra: 0xb8b0d0, primer: 0xffffff, cuelga: 0xd8d0ec, foco: '255,170,230' },
+  terraza: { sy: 1841, suelo: 0x432d22, cielo: 0x4a4a9c, fondo: [0xe8e0ec, 0xdcd0d8], quieto: 0xc4b4cc, fiesta: 0xe0d0e0, barra: 0xb4a8bc, primer: 0xffffff, cuelga: 0xe0d4dc, foco: '255,206,140' },
+  neones: { sy: 1841, suelo: 0x171525, cielo: 0x0f0c2c, fondo: [0xdcd4f0, 0xc4bcdc], quieto: 0xd0c8e8, fiesta: 0xffffff, barra: 0xc4bcd8, primer: 0xffffff, cuelga: 0xe0d8ec, foco: '255,190,210' },
+  rio: { sy: 1842, suelo: 0x333134, cielo: 0x2f8fd8, fondo: [0xd8e0ec, 0xc8ccd8], quieto: 0xc4c4d0, fiesta: 0xe4e0e4, barra: 0xb8b4c4, primer: 0xffffff, cuelga: 0xdcd8dc, foco: '255,236,190' },
 };
+// Mientras un sitio no tenga su propia canción (music/duelo_<id>.mp3), suena la que mejor le va
+const PRESTADA = { club: 'feria', santiago: 'feria', playanoche: 'feria', neones: 'feria', rio: 'playa' };
+export const temas = id => [`duelo_${id}`, `duelo_${PRESTADA[id] || 'bar'}`, 'duelo_bar', 'duelo'];
 export const cual = id => LUGAR[id] ? id : 'bar';
 export const ANCHO = 3280 * K / 2; // media anchura en unidades del mundo
 // Solo se queda en memoria el escenario que toca
@@ -21,7 +30,7 @@ export class Bar {
     this.fondo = im('fondo', 0, -19); this.quieto = im('publico-1', 1040, -15); this.fiesta = im('publico-2', 1040, -15).setVisible(false); this.barra = im('barra', 1228, -10); this.largo = im('suelo', L.sy, -9.9).setScale(K * 2); this.primer = im('primer', 1209, 38).setScale(K * 1.3).setY(Y(1209) + 78);
     const f = `${e}_fin`, hasta = this.largo.y + this.largo.displayHeight; if (!g.textures.exists(f)) { const c = g.textures.createCanvas(f, 4, 128), x = c.getContext(), q = x.createLinearGradient(0, 0, 0, 122), h = '#' + L.suelo.toString(16).padStart(6, '0'); q.addColorStop(0, h + '00'); q.addColorStop(1, h); x.fillStyle = q; x.fillRect(0, 0, 4, 128); c.refresh(); }
     g.add.image(0, hasta + 1, f).setOrigin(0.5, 1).setDisplaySize(4000, 120).setDepth(-9.8); // el dibujo del suelo se funde con su color: con el móvil de pie no se ve dónde acaba
-    this.jamones = [60, 460, 860, 1160, 1560, 1960, 2360, 2660, 3060].filter(x => x !== { playa: 1560, bar: 1960 }[e]).map((x, i) => { const j = g.add.image(0, Y(962), `${e}_jamon-${'abc'[i % 3]}`).setOrigin(0.5, 0).setScale(K * (0.86 + (i * 37 % 10) / 50)).setDepth(-17); j.x0 = (x - 1640) * K; j.f = i * 1.7; j.v = j.a = 0; return j; }); this.luz(g, L); this.ciudad = new Ciudad(g, e);
+    this.jamones = [60, 460, 860, 1160, 1560, 1960, 2360, 2660, 3060].filter(x => x !== { playa: 1560, bar: 1960, club: 1560, playanoche: 1560, neones: 1560 }[e]).map((x, i) => { const j = g.add.image(0, Y(962), `${e}_jamon-${'abc'[i % 3]}`).setOrigin(0.5, 0).setScale(K * (0.86 + (i * 37 % 10) / 50)).setDepth(-17); j.x0 = (x - 1640) * K; j.f = i * 1.7; j.v = j.a = 0; return j; }); this.luz(g, L); this.ciudad = new Ciudad(g, e);
   }
   // Luz: el fondo se enfría y se apaga con un tinte (gratis para la gráfica) y un charco de luz cálida deja a los luchadores delante
   luz(g, L) {

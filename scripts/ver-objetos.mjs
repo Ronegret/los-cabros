@@ -1,4 +1,4 @@
-// Fotos de los objetos de la pelea con su borde (dorado para coger, rojo si hace daño): node scripts/ver-bordes.mjs [carpeta]
+// Fotos de los objetos de la pelea en el suelo, en la mano y lanzados: node scripts/ver-objetos.mjs [carpeta]
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 const { startServer } = await import('../server/index.js'), { chromium } = createRequire(import.meta.url)('playwright');
