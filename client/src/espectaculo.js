@@ -127,7 +127,7 @@ class Capa extends Phaser.Scene {
   get u() { return Math.min(this.scale.width / 100, this.scale.height / 56); }
   txt(x, y, s, px, c1 = '#fff8d0', c2 = '#ffb21e') { const t = this.add.text(x, y, s, { fontFamily: 'Anton, Impact, sans-serif', fontSize: Math.round(px), color: '#fff', stroke: '#1a0508', strokeThickness: px * .16, align: 'center', lineSpacing: -px * .22, padding: { x: px * .15, y: px * .12 } }).setOrigin(.5); const g = t.context.createLinearGradient(0, 0, 0, t.height); g.addColorStop(.2, c1); g.addColorStop(.75, c2); return t.setFill(g); }
   // Textos de los combos: se crean una vez y se enseñan o esconden
-  letra(s, px, c1, c2) { const k = `${s}|${Math.round(px)}|${c2}`; this.letras ??= new Map(); let t = this.letras.get(k); if (!t) { t = this.txt(0, 0, s, px, c1, c2).setVisible(false); this.letras.set(k, t); } this.tweens.killTweensOf(t); return t.setAlpha(1).setScale(1).setAngle(0); }
+  letra(s, px, c1, c2) { const k = `${s}|${Math.round(px)}|${c2}`; this.letras ??= new Map(); let t = this.letras.get(k); if (!t) { t = this.txt(0, 0, s, px, c1, c2).setVisible(false).setDepth(-1); /* detrás del retrato del súper */ this.letras.set(k, t); } this.tweens.killTweensOf(t); return t.setAlpha(1).setScale(1).setAngle(0); }
   calienta() { const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52; for (let n = 2; n <= 14; n++) this.letra(String(n), u * 11, '#fff8d0', '#ffb21e'); this.letra('GOLPES', u * 3.6, '#fff', '#ffe0b0'); }
   retrato(id, col, lado, dura = 960) {
     const W = this.scale.width, H = this.scale.height, u = this.u, P = PODERES[id], alto = W > H, h = alto ? H * .6 : W * .86, y = H * (alto ? .46 : .4), d = lado, C = this.add.container(0, 0), k = h * .2;
