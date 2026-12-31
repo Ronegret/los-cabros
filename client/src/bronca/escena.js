@@ -292,9 +292,16 @@ export class BroncaScene extends LuchaScene {
     if (G) { G.k = lerp(G.k, 1, 1 - Math.exp(-dt * 4)); const [gx, ga] = s.a.length > 2 ? this.corro(s, G.v) : [G.v.x, 0]; G.x = G.x === undefined ? gx : lerp(G.x, gx, 1 - Math.exp(-dt * 6)); G.a = G.a ? lerp(G.a, ga, 1 - Math.exp(-dt * 6)) : ga; const g = Math.max(1, s.a.length > 2 ? Math.min(H / z / 400, W / z / Math.max(440, G.a)) : H / z / 400); z *= 1 + (g - 1) * G.k; x = lerp(x, G.x, G.k); y = lerp(y, G.v.y - (s.a.length > 2 ? 88 : 62), G.k); }
     const R = this.escena, fr = s.fase === 'remate' || R; this.enR = lerp(this.enR || 0, fr ? 1 : 0, 1 - Math.exp(-dt * 5)); if (this.enR > 0.01 && s.reo >= 0) { const p = this.v[s.gana], q = this.v[s.reo], [cx, ca] = R || s.a.length < 3 ? [(p.x + q.x) / 2, Math.abs(p.x - q.x) + 240] : this.corro(s, p), g = Math.min(H / (R && !alto ? 345 : 430), W / (R ? 430 : Math.max(430, ca))); if (fr) this.ojo = [cx, Math.min(p.y, 0) / 2 - 92]; const [ox, oy] = this.ojo; z = lerp(z, g, this.enR); x = lerp(x, ox, this.enR); y = lerp(y, oy, this.enR); }
     this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; vh = H / z; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; this.bar.paso(dt, x, y, W / z, vh); c.setVisible(true).setRotation(this.suc?.mundo?.giro || 0).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender(); this.enc = { x, y, e: z * this.game.scale.zoom };
+    this.clarea(s, W, H, z, x, y, alto || dedo);
     // El nombre no crece con la cámara: siempre se lee igual
     const n = lim((this.v.length > 3 ? 1.1 : 0.9) / (z * this.game.scale.zoom), 0.6, 2); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G || R || this.cine?.v === v ? 0 : 1); if (G || R || s.fase === 'remate') for (const v of this.v) if (v !== G?.v && v.i !== s.gana && (v.i !== s.reo || G && !R) && Math.abs(v.x - x) > W / z / 2 - 62) for (const o of [v.im, v.som, v.aro, v.pre, v.ant, ...v.borde || []]) o?.setAlpha(0); // al celebrar de cerca, nadie a medias en el borde
     this.leer = lim(n * 1.05, 0.9, 1.7);
+  }
+  // Quien pelea en lo más alto no queda tapado: el reloj y el rótulo grande se aclaran mientras tenga a alguien detrás
+  clarea(s, W, H, z, x, y, movil) {
+    let r = 0, g = 0; if (s.fase === 'lucha') for (const v of this.v) { const f = s.a[v.i]; if (!v.im?.visible || f.e === 'fuera' || f.e === 'ko') continue; const px = Math.abs((v.x - x) * z / W), hi = (v.y - 95 - y) * z / H + 0.5, lo = (v.y - y) * z / H + 0.5; if (!movil && px < 0.06 && hi < 0.16 && lo > 0) r = 1; if (px < 0.32 && hi < 0.38 && lo > 0.17) g = 1; }
+    if (r !== this.clR) { const e = this.ui.hudEl.querySelector('.posa'); if (e) { this.clR = r; e.style.filter = r ? 'opacity(.35)' : ''; } }
+    if (g !== this.clG) { const e = this.ui.hudEl.querySelector('.big'); if (e) { this.clG = g; e.style.filter = g ? 'opacity(.45)' : ''; } }
   }
   // Sin vidas y con un compañero al que le sobran: se le puede pedir una
   fiado(s) {
