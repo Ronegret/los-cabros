@@ -24,8 +24,10 @@ export function sellos(g) {
 function mareo(b, ve, x, y, t, r = 20) { if (!ve && !b.bolas) return; b.bolas ??= [0, 1, 2].map(() => b.g.add.image(0, 0, 's_bola').setScale(0.24).setDepth(27)); b.bolas.forEach((o, i) => { const a = t * 5 + i * 2.09; o.setVisible(ve).setPosition(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.32); }); }
 
 // ---------- Cabro con todos sus dibujos ----------
+// Lo que avanza un ciclo de andar y en qué punto pisa cada dibujo, medido siguiendo el pie que apoya. En estos tres, la medida de la hoja sale la mitad de lo real y las piernas iban al doble
+const PASO = { jano: [104, 0, 5, 9, 19, 31, 42, 57, 62, 67, 70, 73, 93], polonio: [142, 0, 8, 16, 48, 58, 70, 79, 88, 112, 130], peter: [93, 0, 6, 10, 39, 44, 48, 51, 56, 60, 74, 87, 90] };
 export class Cabro extends Vista {
-  constructor(g, i, id) { super(g, i, id); this.face = 1; this.som.setDepth(16); }
+  constructor(g, i, id) { super(g, i, id); this.face = 1; this.som.setDepth(16); const P = PASO[id], C = this.A.clips; if (P) this.A = { ...this.A, clips: { ...C, anda: { ...C.anda, z: P[0], ph: P.slice(1).map(v => v / P[0]) } } }; }
   salta(f) { this.h0 = this.h1 = (f.ho || 0) / 100; super.salta(alto(f)); }
   toma(f, corrige) { this.h0 = this.h1; this.h1 = (f.ho || 0) / 100; super.toma(alto(f), corrige); }
   viene(s, f) { return s.en.some(e => (e.e === 'ataca' || e.e === 'avisa' || e.e === 'embiste') && Math.abs(e.x - f.x) < 11000 && Math.abs(e.y - f.y) < 9000) || s.pr.some(p => !p.p && !p.w && Math.abs(p.x - f.x) < 14000); }
@@ -35,7 +37,7 @@ export class Cabro extends Vista {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
     this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; this.face = f.f; this.sq *= Math.exp(-dt * 13);
     const h = this.g.E.hondo ? lerp(this.h0, this.h1, k) : 0, dh = h - (this.hv ?? h); this.hv = h; // subiendo o bajando por la calle, los pies también andan
-    this.pose(s, f, Math.hypot(this.x - x0, dh)); const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0;
+    this.pose(s, f, Math.max(Math.abs(this.x - x0), Math.abs(dh) * 1.25)); /* en diagonal manda lo que avanza de lado: así el pie que apoya no resbala */ const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0;
     const M = this.suaviza(f, dt); this.im.setPosition(this.x + T + M.x, this.y + M.y).setRotation(M.a).setScale(this.k * this.gira * (1 + this.sq) * M.sx, this.k * (1 - this.sq) * M.sy); this.color(f, dt); pisa(this.som, s, this.x, this.y, f.e === 'tirado' || f.e === 'ko' ? 1.5 : 1, this.g.E.hondo ? lerp(this.h0, this.h1, k) : undefined);
   }
   // De una postura a otra: la anterior se desvanece en unas centésimas, el giro pasa por el perfil y el cuerpo coge impulso y se estira (movimiento.js). Los golpes que recibe entran de golpe, para que duelan
@@ -90,7 +92,7 @@ export class Bicho {
   toma(e, corrige) { const x = e.x / 100, y = (-e.y + (e.ho || 0)) / 100; this.h0 = this.h1; this.h1 = (e.ho || 0) / 100; if (corrige) { this.ox += this.x1 - x; this.oy += this.y1 - y; this.x0 += x - this.x1; this.y0 += y - this.y1; if (Math.hypot(this.ox, this.oy) > 90) this.ox = this.oy = 0; } else { this.x0 = this.x1; this.y0 = this.y1; } this.x1 = x; this.y1 = y; }
   ve(n) { if (this.jefe) { const k = `jefe_${this.k}_${n}`; if (this.im.texture.key !== k) this.im.setTexture(k).setOrigin(0.5, 496 / 512); } else if (this.im.frame.name !== n) pon(this.im, n); }
   dibuja(s, e, k, dt, G) {
-    const m = 1 - Math.exp(-dt * 16), px = this.x || this.x1; this.t += dt; this.ox -= this.ox * m; this.oy -= this.oy * m; this.x = lerp(this.x0, this.x1, k) + this.ox; this.y = lerp(this.y0, this.y1, k) + this.oy; this.sq *= Math.exp(-dt * 11); const hy = lerp(this.h0, this.h1, k), d = Math.hypot(this.x - px, hy - (this.hy ?? hy)); this.hy = hy; let r = 0, y = 0, q = this.sq, gx = 1;
+    const m = 1 - Math.exp(-dt * 16), px = this.x || this.x1; this.t += dt; this.ox -= this.ox * m; this.oy -= this.oy * m; this.x = lerp(this.x0, this.x1, k) + this.ox; this.y = lerp(this.y0, this.y1, k) + this.oy; this.sq *= Math.exp(-dt * 11); const hy = lerp(this.h0, this.h1, k), d = Math.max(Math.abs(this.x - px), Math.abs(hy - (this.hy ?? hy)) * 1.25); this.hy = hy; let r = 0, y = 0, q = this.sq, gx = 1;
     const o = this.jefe ? this.poseJefe(e, d) : this.D.poste ? this.posePoste(s, e) : this.D.quieto ? null : this.pose(e, d); if (o) { r = o[0] || 0; y = o[1] || 0; q += o[2] || 0; gx = o[3] ?? 1; }
     this.r = e.e === 'vuela' ? this.r + (Math.abs(e.vx) > 300 ? 9 : 3) * dt : r; const T = e.hs > 0 && e.e !== 'muere' ? (Math.floor(this.t * 60) % 2 ? 2 : -2) : 0, f = e.f, rueda = e.k === 'sandia' && e.e === 'ataca'; if (rueda) this.r = (this.rr = (this.rr || 0) + Math.abs(e.vx) / 100 * 60 / 38 * dt); const h = e.e === 'vuela' ? this.D.al * 0.45 : rueda ? 42 : 0, a = e.e === 'vuela' ? -this.r * f : (rueda ? this.rr : r) * f;
     // En el aire gira sobre su centro
