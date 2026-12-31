@@ -64,3 +64,17 @@ def saca(f,n=48,pct=100,transp=False,hilos=4):
     try: F.media_type='MULTI_LAYER_IMAGE'
     except Exception: pass
     F.file_format='OPEN_EXR_MULTILAYER'; F.color_depth='32'; s.render.filepath=f; bpy.ops.render.render(write_still=True)
+def piedra(n,col,an=1.2,al=.5,junta=.03,ruido=.35,rel=.8,uv=True,esc=1.,m2=None):
+    """sillares: color, juntas y desgaste"""
+    m=bpy.data.materials.new(n); m.use_nodes=True; t=m.node_tree; b=t.nodes['Principled BSDF']; N=t.nodes.new; L=t.links.new; b.inputs['Roughness'].default_value=.9; u=N('ShaderNodeUVMap'); g=N('ShaderNodeNewGeometry'); k=N('ShaderNodeTexBrick'); L(u.outputs[0],k.inputs['Vector'])
+    for i,v in (('Scale',1),('Brick Width',an),('Row Height',al),('Mortar Size',junta),('Mortar Smooth',.4),('Bias',-.1)): k.inputs[i].default_value=v
+    k.inputs['Color1'].default_value=(*[c*1.12 for c in col],1); k.inputs['Color2'].default_value=(*(m2 or [c*.78 for c in col]),1); k.inputs['Mortar'].default_value=(*[c*.34 for c in col],1)
+    q=N('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=.9*esc; q.inputs['Detail'].default_value=10; q.inputs['Roughness'].default_value=.66; L(g.outputs['Position'],q.inputs['Vector']); r=N('ShaderNodeMapRange'); r.inputs[1].default_value=.3; r.inputs[2].default_value=.7; r.inputs[3].default_value=1-ruido; r.inputs[4].default_value=1+ruido*.55; L(q.outputs[0],r.inputs[0]); x=N('ShaderNodeVectorMath'); x.operation='SCALE'; L(k.outputs['Color'],x.inputs[0]); L(r.outputs[0],x.inputs['Scale']); L(x.outputs[0],b.inputs['Base Color'])
+    a=N('ShaderNodeMath'); a.operation='MULTIPLY_ADD'; L(k.outputs['Fac'],a.inputs[0]); a.inputs[1].default_value=-1; L(q.outputs[0],a.inputs[2]); p=N('ShaderNodeBump'); p.inputs['Strength'].default_value=rel; p.inputs['Distance'].default_value=.05/esc; L(a.outputs[0],p.inputs['Height']); L(p.outputs[0],b.inputs['Normal']); return m
+def pieza(nom,f,w,h,y0,M,n=24,mundo=(.34,.30,.62,.75),luz=(38,-48,4.6,(1,.62,.36),2),pct=100):
+    """lámina de juego: cámara ortográfica picada 9°, 100 px por unidad, el filo (y=-0,3; z=0) en la fila y0+5"""
+    random.seed(4); limpia(); A=Mallas(); f(A); A.fin(M()); W=bpy.data.worlds.new('w'); bpy.context.scene.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(*mundo[:3],1); b.inputs[1].default_value=mundo[3]; sol(*luz)
+    T=math.radians(9); c,s=math.cos(T),math.sin(T); v0=-.3*s-(h/2-(y0+5))/100; camara((0,-60*c+v0*s,60*s+v0*c),(0,v0*s,v0*c),orto=max(w,h)/100,w=w,h=h); saca(f'/home/user/b3/pz_{nom}.exr',n,pct,True)
+def esc_z(alto,y): # z de una planta cuyo filo está en y para que salga justo a su altura de juego
+    T=math.radians(9); return (alto+(-.3-y)*math.sin(T))/math.cos(T)
+def luzp(x,y,z,e=30,c=(1,.66,.32),r=.15): l=bpy.data.lights.new('p','POINT'); l.energy=e; l.color=c; l.shadow_soft_size=r; o=bpy.data.objects.new('p',l); o.location=(x,y,z); bpy.context.collection.objects.link(o)
