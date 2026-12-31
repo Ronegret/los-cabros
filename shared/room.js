@@ -22,7 +22,7 @@ export class Room {
   member(id) { return this.members.find(m => m.id === id); }
   get humans() { return this.members.filter(m => !m.bot); }
   // Personajes disponibles: todos en pelea y mientras se reúne el grupo; en la aventura, los iniciales y los ganados
-  chars() { if (this.step !== 'grupo' && MODES[this.mode].etapas) return jugables(this.progress); const P = this.step !== 'grupo' && MODES[this.mode].pelean; if (P) return CHARACTERS.map((_, i) => i).filter(i => P[CHARACTERS[i].id]); return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
+  chars() { if (this.step !== 'grupo' && MODES[this.mode].etapas) return jugables(this.progress, this.members.length); const P = this.step !== 'grupo' && MODES[this.mode].pelean; if (P) return CHARACTERS.map((_, i) => i).filter(i => P[CHARACTERS[i].id]); return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
   freeChar() { const used = this.members.map(m => m.ch); return this.chars().find(i => !used.includes(i)) ?? CHARACTERS.findIndex((_, i) => !used.includes(i)); }
   // Cada persona conserva el personaje que pidió (want); si el modo no lo permite, juega con otro libre y lo recupera después
   fit() {
@@ -275,7 +275,7 @@ export class Room {
   finishEtapa() {
     const L = this.sim.filas(), time = Math.round(this.sim.time), rows = this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, bot: !!m.bot, ...newStats(), ...L.find(q => q.pid === m.pid) }));
     for (const r of rows) if (!r.bot) for (const k in this.progress.totals) this.progress.totals[k] += Math.round(r[k] || 0);
-    const g = apunta(this.progress, this.levelId, time); this.dirty = true; this.state = 'result'; this.result = { mode: this.mode, ...g, level: this.levelId, time, rows, awards: awards(rows), next: siguiente(this.levelId) };
+    const g = apunta(this.progress, this.levelId, time, this.sim.s?.se === 2); this.dirty = true; this.state = 'result'; this.result = { mode: this.mode, ...g, level: this.levelId, time, rows, awards: awards(rows), next: siguiente(this.levelId) };
     this.sync(); this.broadcast('result', this.result);
   }
   finish() {
