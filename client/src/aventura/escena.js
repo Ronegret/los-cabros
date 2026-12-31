@@ -21,7 +21,8 @@ const CRUZA = { toro: 2, ola: 2, auto: 6, monedaza: 1, coche: 6 }, dibujaCruce =
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`, AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], ORO = [0xe07a0c, 0xffcd46, 0xfff6c8];
 const GATOS = new Set(['naranja', 'negro', 'gordo']); // van de cara, sin dar vueltas
-const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30] };
+const TIRO = { pesa: ['rodrigo_pesa', 34], pausa: ['charles_pausa', 40], lata: ['rodrigo_lata', 30], patito: ['tono_patito', 36], bloques: ['tono_bloques', 34] };
+const NUBE = [[-66, -44, 88], [2, -66, 104], [66, -42, 92], [-32, -18, 58], [46, -16, 54]]; // las bolas del humo de Toño: las tres primeras, detrás de quien esté dentro
 const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], panzaire: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
 
 export class EtapaScene extends Phaser.Scene {
@@ -106,6 +107,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'caeE': if (cerca) { X.humo(x, y - 4, 30 + e.g * 14, 0xe8d8cc); sfx('slam', 1.35 - e.g * 0.25, 0.4 + e.g * 0.15); if (e.g) this.sacude(5); } break;
       case 'cumplido': X.ui.blanco(180, 0xffffff, 0.5); this.ui.big('¡CUMPLIDO!', 1000); sfx('win'); this.sacude(6); break;
       case 'ados': X.golpe(x, y + 30, 1, 2, ORO); if (!(this.now - this.dosT < 1.6)) { this.dosT = this.now; this.rotulo(x, y - 14, '¡A DOS!', '#ffcd46'); } sfx('parry', 1.25, 0.6); this.golpeZ = Math.max(this.golpeZ, 0.03); break;
+      case 'tose': this.rotulo(x, y - 12, '¡COF, COF!', '#dfe5e4'); break;
       case 'bombazo': X.onda(x, y, 90, 330, 0.42, ORO); X.humo(x - 40, y, 34, 0xe8d8cc); X.humo(x + 40, y, 34, 0xe8d8cc); X.golpe(x, y - 20, 1, 2, ORO); this.rotulo(x, y - 90, '¡BOMBAZO!', '#ffcd46'); sfx('boom', 1.2); this.sacude(11); v.sq = 0.24; break;
       case 'duo': sfx('hyper', 1.2); break; // el rótulo sale con el golpe, cuando ya se ha ido el retrato
       case 'duopum': this.ui.big('¡SÚPER A DOS!', 1100); X.ui.blanco(140, 0xffffff, 0.5); X.onda(x, y, 160, 760, 0.6, PODERES[v.id].c); X.golpe(x, y - 50, 1, 3, ORO); sfx('boom', 0.8); this.sacude(18); vibra(180, 1); break;
@@ -127,7 +129,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'toldo': sfx('bounce'); this.mundo.bota(x, y); X.onda(x, y, 60, 240, 0.3, ORO); v.sq = -0.2; break;
       case 'zanja': this.hoyo(x); this.rotulo(lim(x, this.cam.x - 200, this.cam.x + 200), -40, this.E.hoyo, '#ff8a6a'); sfx('down'); if (yo) { this.ui.hurt(); this.sacude(8); } break;
       case 'zanjaE': this.rotulo(x, -30, this.E.hoyo, '#8dff7a'); this.hoyo(x); sfx('down', 1.4); break;
-      case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', carreno: '¡CON EMBUDO!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
+      case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', carreno: '¡CON EMBUDO!', tono: '¡QUÉ CALMA!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
       case 'tira': sfx('throw'); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
       case 'clava': X.humo(x, y - 4, 26, 0xe8d8cc); sfx('slam', 1.4, 0.45); break;
       case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.5); break;
@@ -221,8 +223,12 @@ export class EtapaScene extends Phaser.Scene {
     this.ganada = 0.001; this.time.delayedCall(900, () => { if (this.dead) return; this.mundo.libera(Math.max(...[...this.v.values()].map(v => v.x)) + 62); sfx('crash'); }); this.time.delayedCall(1700, () => { if (this.dead) return; const N = CHARACTERS.find(c => c.id === this.E.libera).name; this.ui.big(`¡${N.toUpperCase()} LIBRE!`, 2200); this.dice(`${N} se une a la pandilla`); sfx('win'); for (let i = 0; i < 7; i++) this.time.delayedCall(i * 380, () => { if (this.dead) return; const x = this.cam.x + az(-190, 190), y = az(-250, -150), c = Phaser.Utils.Array.GetRandom([ORO, AZUL, [0xff2a6a, 0xff9ad0, 0xffffff], [0x2fa84f, 0x8dff7a, 0xffffff]]); this.X.pixeles(x, y, 22, c); this.X.estrella(x, y, 90, c); sfx('boom', 1.7, 0.25); }); }); }
 
   // ---------- Proyectiles y objetos ----------
+  nubes(s, dt) {
+    const N = this.nub ??= new Map(), hay = new Set(); for (const p of s.pr) { if (p.k !== 'humo') continue; hay.add(p.id); let n = N.get(p.id); const S = (p.ho || 0) / 100, base = this.E.hondo ? capa(p.ho) : 20; if (!n) N.set(p.id, n = { k: 0, B: NUBE.map(([x, y, r], i) => ({ x, y, r, i, c: this.X.obj('tono_humo', 0, 0, 10).setDepth(base + (i < 3 ? -0.2 : 0.2)).setFlipX(!!(i % 2)) })) }); n.k = Math.min(1, n.k + dt * 5); const q = n.k * lim((170 - p.t) / 24, 0, 1); for (const b of n.B) b.c.setPosition(p.x / 100 + b.x * (0.4 + 0.6 * n.k) + Math.sin(this.now * 1.3 + b.i * 2) * 5, -p.y / 100 + S + b.y * 0.85 + Math.sin(this.now * 1.7 + b.i) * 4).setScale(Math.max(0.01, b.r / 220 * q)).setAlpha(b.i < 3 ? 0.85 : 0.5); }
+    for (const [id, n] of N) if (!hay.has(id)) { n.B.forEach(b => b.c.destroy()); N.delete(id); }
+  }
   dibujaTiros(s, k, dt, G) {
-    const hay = new Set(); for (const p of s.pr) { hay.add(p.id); let o = this.tiros.get(p.id); const mio = TIRO[p.k] || (p.p && p.m !== 'dev' && TIROS[p.k]), HO = this.E.hondo, S = (p.ho || 0) / 100, x = p.x / 100, y = -p.y / 100 + S, cae = p.k === 'cartel' || p.k === 'monedon', w = cae && p.w > 0; if (!o) { o = { i: mio ? this.X.obj(mio[0], x, y, mio[1]) : p.k === 'nota' && this.textures.exists('o_migue_notas') && !this.textures.exists('av_cosas5') ? this.X.obj('migue_notas', x, y, 40).setDepth(21) : p.k === 'expreso' || p.k === 'convoy' ? this.add.image(x, y, 'av_tren').setOrigin(0.5, 311 / 316).setScale(1 / 3) : cosa(this, CRUZA[p.k] ? dibujaCruce(p, 0) : p.k, x, y, 21), k: p.k, d: Math.sign(p.vx) || 1, n: s.n }; this.tiros.set(p.id, o); }
+    this.nubes(s, dt); const hay = new Set(); for (const p of s.pr) { if (p.k === 'humo') continue; hay.add(p.id); let o = this.tiros.get(p.id); const mio = TIRO[p.k] || (p.p && p.m !== 'dev' && TIROS[p.k]), HO = this.E.hondo, S = (p.ho || 0) / 100, x = p.x / 100, y = -p.y / 100 + S, cae = p.k === 'cartel' || p.k === 'monedon', w = cae && p.w > 0; if (!o) { o = { i: mio ? this.X.obj(mio[0], x, y, mio[1]) : p.k === 'nota' && this.textures.exists('o_migue_notas') && !this.textures.exists('av_cosas5') ? this.X.obj('migue_notas', x, y, 40).setDepth(21) : p.k === 'expreso' || p.k === 'convoy' ? this.add.image(x, y, 'av_tren').setOrigin(0.5, 311 / 316).setScale(1 / 3) : cosa(this, CRUZA[p.k] ? dibujaCruce(p, 0) : p.k, x, y, 21), k: p.k, d: Math.sign(p.vx) || 1, n: s.n }; this.tiros.set(p.id, o); }
       const q = p.q || p.hs || w ? 0 : k - 1; o.i.setPosition(x + p.vx / 100 * q, p.q ? y - 14 : y + ((p.vh || 0) - p.vy) / 100 * q).setVisible(!w); if (HO) { o.i.setDepth(capa(p.ho) + 0.04); this.enSuelo(p, o, x, S, q); }
       if (p.k === 'charco') { o.n0 ??= this.now; const a = Math.min(1, (this.now - o.n0) / 0.12); o.i.setPosition(x, y + 3).setScale(a * 1.15 / 5, a / 5).setDepth(16.2); }
       else if (TIROS_CALLE[p.k]?.coche) this.deCalle(p, o, S, dt); else if (HO && ['vomito', 'charcolejia', 'agua', 'lejia', 'jarra'].includes(p.k)) this.deCalle(p, o, S, dt);

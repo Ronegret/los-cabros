@@ -5,9 +5,10 @@ import { ENCARGOS, pide } from '../../../shared/aventura/retos.js';
 import { assets, face, pose, has } from '../assets.js';
 import { input, tecla } from '../input.js';
 import { COLOR, esc, clock } from '../comun.js';
+import { ANIM } from '../lucha/anim.js';
 import { finalEtapa } from '../marcador.js';
 
-export const cara = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
+export const cara = id => { const f = (ANIM[id] ? ['cara', 'busto'] : ['busto', 'cara']).map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
 const nom = id => CHARACTERS.find(c => c.id === id).name, T = k => `<kbd>${tecla(k)}</kbd>`;
 const PISTA = {
   ancha: () => `${tecla('mover') === 'A D' ? '<kbd>W A S D</kbd>' : T('mover')} te mueves también hacia el fondo y hacia ti. Dos empujones en cualquier dirección esquivan`, linea: () => `Solo das a quien está en tu misma línea. Súbete o bájate hasta la suya, y ${T('golpe')}`,
