@@ -74,4 +74,4 @@
 [data-modo=etapas] .big { font-size: clamp(34px, 8.6vw, 110px); }
 .et-reto span { max-width: 40vw; margin-inline: auto; } .et-reto i { flex: 0 1 auto; min-width: 3px; }
 [data-control=tactil] .etapa.etapa .et-dice.et-dice { max-width: 48vw; } @media (max-aspect-ratio: 9/10) { [data-control=tactil] .etapa.etapa .et-dice.et-dice { bottom: 36%; max-width: 88vw; } .et-ve { top: 46%; } }
-@media (min-aspect-ratio: 9/10) { .et-pista { max-width: min(62vw, 760px); } }
+@media (min-aspect-ratio: 9/10) { .et-pista { max-width: min(62vw, 760px); top: 17%; } }
