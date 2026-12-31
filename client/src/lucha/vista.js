@@ -20,7 +20,7 @@ export class Vista {
     this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0; this.fijo = 0;
   }
   // Fotograma n del clip c
-  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot && !(this.liso && this.A.clips[c].f.length > 7 && this.fot.startsWith(c))) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.br = this.id === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.pa = c === 'lleva' || c === 'llevanda' || c === 'tira' && !n ? [a[6] * this.q, a[7] * this.q] : null; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
+  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot && !(this.liso && this.A.clips[c].f.length > 7 && this.fot.startsWith(c))) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.br = this.id === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.pa = c === 'lleva' || c === 'llevanda' || c === 'tira' && !n ? [a[6] * this.q, a[7] * this.q] : null; this.cen = this.pa && this.A.clips[c].cen; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
   // El dibujo anterior se apaga en tres o cuatro fotogramas detrás del nuevo: el ojo une los dos y no se ve el salto
   rastro() {
     const i = this.im; if (this.suelto || calma) return; if (!this.ant) { this.ant = this.g.add.image(0, 0, i.texture.key, i.frame.name).setVisible(false); i.once('destroy', () => this.ant.destroy()); }
@@ -72,7 +72,7 @@ export class Vista {
     if (f.ob && D.lleva && !SUELTO[f.e]) { this.foto('lleva', 0); return; }
     switch (f.e) {
       case 'anda': { // hacia atrás, el mismo andar al revés: el pie que apoya no resbala. Cargando con algo, con las manos en alto (llevanda)
-        const at = f.vx * f.f < 0, D2 = f.ob && D.llevanda ? D.llevanda : D.anda, ob = D2 !== D.anda; if (this.ez !== 'anda' && D.anda.ph) this.paso = ob ? 0 : at ? 0.45 : 0.1; this.paso += (at === ob ? d : -d) / (D2.z || 74);
+        const at = f.vx * f.f < 0, D2 = f.ob && D.llevanda ? D.llevanda : D.anda, ob = D2 !== D.anda, rv = ob && !D2.ad; /* el ciclo cosido va hacia atrás; el dibujado, no */ if (this.ez !== 'anda' && D.anda.ph) this.paso = rv ? 0 : at ? 0.45 : 0.1; this.paso += (at === rv ? d : -d) / (D2.z || 74);
         this.libre(ob ? 'llevanda' : this.suave(at && this.alerta(s, f, r) ? 'cubre' : 'anda')); break; }
       case 'cubre': if (this.viene(s, f, r)) this.pon('cubrebajo', 0); else this.pon('agachado', f.t / 5); break;
       case 'corre': case 'dash': if (this.ez !== 'corre' && this.ez !== 'dash') this.paso = D.dash.ph ? D.dash.ph[2] - 0.02 : 0; /* arranca empujando con el pie de detrás */ this.paso += d / (D.dash.z || 118); this.pon('dash', this.paso); break;
