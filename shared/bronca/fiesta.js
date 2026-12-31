@@ -100,7 +100,7 @@ const JUEGA = {
 // Un tic de prueba. Al acabar la última se cobra: gana quien menos debe
 export function juega(s, ev) {
   for (const f of s.a) { f.ki = 0; f.tn = 0; f.pc = Math.min(f.pc, 250); } const L = dentro(s); if (L.length < 2) { acaba(s, L.length ? L[0].i : -1, ev); return; }
-  if (JUEGA[prueba(s).k](s, ev)) { s.fase = 'corte'; s.ft = 0; s.fi.de = -1; s.ob = []; s.pr = []; ev.push({ t: 'corte', n: s.fi.i }); }
+  if (JUEGA[prueba(s).k](s, ev)) { s.fase = 'corte'; s.ft = 0; s.fi.de = -1; s.ob = []; s.pr = []; for (const f of s.a) if (!f.ido && f.e !== 'ko' && f.e !== 'fuera' && (Math.abs(f.x) > ESCENARIOS[s.esc].x * 100 || f.y < 0)) Object.assign(f, { e: 'quieto', t: 0, m: null, x: Math.sign(f.x) * (ESCENARIOS[s.esc].x * 100 - 4000 - f.i * 2600), y: 0, vx: 0, vy: 0, g: 1, hs: 0, st: 0 }); /* a quien pille cayendo vuelve al tejado: que el recuento no enseñe el vacío */ ev.push({ t: 'corte', n: s.fi.i }); }
 }
 export function corta(s, ev) { if (s.ft < CORTE) return; if (++s.fi.i < RONDAS) { coloca(s); ev.push({ t: 'prueba', n: s.fi.i }); return; } s.fi.i--; for (const f of s.a) if (!f.ido && !vivo(f)) { entra(f, 'salto'); Object.assign(f, { x: 0, y: 26000, vx: 0, vy: 0, g: 0 }); } acaba(s, orden(s)[0].i, ev); }
 
