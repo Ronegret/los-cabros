@@ -205,6 +205,7 @@ function curso(s, f) {
   if (g.fin && !f.gr && f.t >= g.i + g.a - 1) f.t = g.i + g.a - 1;
   if (g.tiro && f.t === g.tiro.en) { const T = g.tiro; s.pr.push({ id: s.id++, p: f.pid, c: f.c, m: f.m, k: T.k, x: f.x + T.x * 100 * f.f, y: f.y + T.y * 100, vx: c2(T.vx) * f.f, vy: c2(T.vy), t: 0, on: 1, q: 0, hs: 0, w: 0 }); if (T.queda) f.sin = 1; ev({ t: 'tira', p: f.pid, k: T.k }); }
   if (f.t < 5 && !f.co && f.gr && (MANO.has(f.m) ? f.bK > 5 : PIE.has(f.m) && f.bA > 5)) { f.bA = f.bK = 0; golpe(s, f, sello(f)); return; }
+  if (g.sigue && f.co && f.t === g.i + g.a + 3) { golpe(s, f, g.sigue); return; }
   if (f.co) {
     if (g.lanza && (f.bJ > 0) && f.t > g.i + 2) { f.bA = f.bJ = f.bK = 0; pasa(f, 'salto'); f.gr = 0; f.vy = c2(14); f.vx = 120 * f.f; ev({ t: 'salto', p: f.pid, n: 3, x: f.x, y: f.y }); return; }
     if (f.bD > 0 && f.gr && f.t > g.i + g.a) { f.bD = 0; if (dir(f)) f.f = dir(f); pasa(f, f.b & BTN.D ? 'rueda' : 'dash'); ev({ t: 'dash', p: f.pid, x: f.x, y: f.y }); return; } // salir de la cadena esquivando
@@ -246,6 +247,7 @@ function da(s, f, e, h, x, y, d, tiro) {
   if (D.jefe) { if (muerto) { e.hp = 0; pasa(e, 'vuela'); e.gr = 0; e.vx = 380 * d; e.vy = 900; ev({ t: 'jefeko', q: e.id, x: e.x, y: e.y }); } else e.f = -d; return 1; }
   e.cx++; e.f = -d; const sale = h.vy || !e.gr || muerto || D.vuela;
   if (sale) { pasa(e, 'vuela'); let vy = h.vy ?? 3.2; if (h.vy < 0 && e.gr) vy = 5; if (muerto) vy = Math.max(vy, 6.5); if (vy > 0) vy = Math.max(3, vy / D.peso - Math.max(0, e.cx - 6) * 0.5); e.vy = c2(vy); e.vx = c2(h.em * (muerto ? 1.35 : 1) / Math.sqrt(D.peso)) * d; e.gr = 0; e.q = Math.abs(e.vx) > 420 ? 1 : 0; if (!tiro && !f.gr && h.vy > 0) { f.vy = Math.max(f.vy, e.vy - 60); f.vx = ent((e.x - f.x - f.f * 3000) / 14); } }
+  else if (h.ef?.para) { pasa(e, 'mareo'); e.st = h.ef.para; e.vx = 0; }
   else { pasa(e, 'dano'); e.st = Math.max(12, h.at + 4); e.vx = c2(h.em) * d; }
   return 1;
 }
@@ -277,7 +279,7 @@ function mueveE(s, e) {
   const D = ENEMIGOS[e.k], y0 = e.y; e.t++; if (e.inv > 0) e.inv--; if (D.quieto) return;
   switch (e.e) {
     case 'dano': e.vx = ent(e.vx * 0.86); if (e.t >= e.st) { pasa(e, 'anda'); e.cx = 0; } break;
-    case 'mareo': e.vx = 0; if (e.t >= e.st) { pasa(e, 'anda'); if (D.jefe) e.t = 26; e.cx = 0; e.gu = D.dura; } break;
+    case 'mareo': e.vx = 0; if (e.t >= e.st) { pasa(e, 'anda'); if (D.jefe) e.t = 26; e.cx = 0; e.gu = D.dura || 0; } break;
     case 'vuela': if (e.q === 1) bolos(s, e); break;
     case 'tirado': e.vx = ent(e.vx * 0.82); if (e.hp <= 0) { if (e.t > (D.jefe ? 70 : 8)) muere(s, e); } else if (e.t > 26) { pasa(e, 'levanta'); e.inv = 16; } break;
     case 'levanta': e.vx = 0; if (e.t > 16) { pasa(e, 'anda'); e.cx = 0; } break;

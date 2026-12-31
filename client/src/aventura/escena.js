@@ -83,7 +83,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'sigue': this.ui.big(this.E.limpia, 900); this.marca.ve(true); this.time.delayedCall(4200, () => this.marca?.ve(false)); sfx('win', 1.2, 0.5); break;
       case 'punto': this.mundo.punto(e.k); this.rotulo(x, -120, '¡A SALVO!', '#ffcd46'); X.destello(x + 12, -90, 150, ORO); sfx('check'); break;
       case 'gana': if (window.__ETAPA__) apuntaPrueba(this.levelId, s.n / 60, s.se === 2); this.gana(); break;
-      case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs?.length && cerca && Math.abs(v.x - this.cam.x) < 400) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, yo ? 0.45 : 0.22); break; }
+      case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs?.length && cerca && Math.abs(v.x - this.cam.x) < 400) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, yo ? 0.45 : 0.22); if (v.id === 'carreno' && cerca) this.corriente(e.k, v); break; }
       case 'da': this.impacto(e, x, y, v, b, yo); break;
       case 'dale': this.recibe(e, x, y, v, yo); break;
       case 'cubre': X.onda(x, y, 34 + e.g * 10, 200, 1, AZUL); X.estrella(x, y, 40 + e.g * 14, AZUL); v.sq = 0.06; sfx('block', az(0.92, 1.08)); this.sacude(1 + e.g * 1.5); break;
@@ -119,7 +119,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'toldo': sfx('bounce'); this.mundo.bota(x, y); X.onda(x, y, 60, 240, 0.3, ORO); v.sq = -0.2; break;
       case 'zanja': this.hoyo(x); this.rotulo(lim(x, this.cam.x - 200, this.cam.x + 200), -40, this.E.hoyo, '#ff8a6a'); sfx('down'); if (yo) { this.ui.hurt(); this.sacude(8); } break;
       case 'zanjaE': this.rotulo(x, -30, this.E.hoyo, '#8dff7a'); this.hoyo(x); sfx('down', 1.4); break;
-      case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
+      case 'trago': X.destello(v.x, v.y - 80, 120, col); this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', carreno: '¡CON EMBUDO!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
       case 'tira': sfx('throw'); X.destello(v.x + v.face * 30, v.y - 58, 90, col); break;
       case 'clava': X.humo(x, y - 4, 26, 0xe8d8cc); sfx('slam', 1.4, 0.45); break;
       case 'recoge': X.destello(v.x, v.y - 40, 70, col); sfx('check', 1.2, 0.5); break;
@@ -188,6 +188,11 @@ export class EtapaScene extends Phaser.Scene {
   }
   cine(v, yo) { const X = this.X, P = PODERES[v.id]; X.colores(v.id); X.aura(v, P.s, 1500, 1.4); X.destello(v.x, v.y - 58, 380, P.s); sfx('hyper'); this.sacude(7); this.foco = { v, t: 0, d: 0.75 }; if (yo || this.ses.s.a.length < 2) X.ui.retrato(v.id, P.s, 1); else this.rotulo(v.x, v.y - 120, P.n, hex(P.s[1])); }
   coge(e, x, y, v, yo) { const X = this.X; if (e.k === 'chapa') { X.onda(x, y - 10, 20, 180, 1, ORO); sfx('chapa', 1, yo ? 0.6 : 0.25); return; } const O = OBJETOS[e.k]; X.destello(x, y - 14, 120, ORO); sfx(e.k === 'semilla' ? 'seed' : e.k === 'agua' ? 'water' : O.trago ? 'drink' : 'eat'); this.rotulo(x, y - 60, (e.n ? COPAS[e.n].nombre : O.txt || O.nombre).toUpperCase(), e.k === 'agua' ? '#8fdcff' : '#fff0a0'); }
+  // El Carreño: rayos de los electrodos a los que tenga cerca y el fogonazo del selfi
+  corriente(k, v) {
+    const X = this.X, c = PODERES.carreno.s, d = v.face; if (k === 'chispa') { const L = [...this.bs.values()].filter(b => (b.x - v.x) * d > -60 && (b.x - v.x) * d < 210 && Math.abs(b.y - v.y) < 120).slice(0, 4); for (const b of L) X.rayo(v.x + d * 26, v.y - 60, b.x, b.y - 40, 4, c); if (!L.length) X.rayo(v.x + d * 26, v.y - 60, v.x + d * 150, v.y - 30, 4, c); sfx('beam', 1.3, 0.6); }
+    else if (k === 'e') this.time.delayedCall(200, () => { if (this.dead) return; X.destello(v.x + d * 46, v.y - 84, 200, c); X.haz(v.x + d * 30, v.y - 74, d, 230, 90, 130, [0xc060ff, 0xffffff, 0xffffff]); this.rotulo(v.x + d * 60, v.y - 126, '¡SONRÍE!', '#f0c8ff'); sfx('flash', 1.1, 0.6); });
+  }
   hoyo(x) { if (this.mundo.M.agua) { for (const q of [-18, 0, 18]) this.X.humo(x + q, 14, 44, 0xd8f6ff); this.X.salpica(x, 10, 1, 70, [0x2f9ccc, 0x8fdcff, 0xffffff]); sfx('water', 0.8, 0.7); } else this.X.humo(x, 34, 60, 0x9a8f8c); }
   rompe(n, x, y, N) { for (let i = 0; i < N; i++) { const o = cosa(this, i % 3 === 2 && n === 'duela1' ? 'duela2' : n, x, y, 26), vx = az(-190, 190), vy = az(-330, -120), w = az(-9, 9); this.X.cuenta(760, q => { const t = q * 0.76; o.setPosition(x + vx * t, y + vy * t + 520 * t * t).setRotation(w * t).setAlpha(q > 0.7 ? (1 - q) / 0.3 : 1); }).then(() => o.destroy()); } }
   migas(x, y) { for (let i = 0; i < 9; i++) { const vx = az(-170, 170), vy = az(-260, -60), o = this.add.image(x, y, 's_miga').setTint([0xd98a2e, 0xfff3d2, 0xb5661d][i % 3]).setScale(az(0.09, 0.2)).setDepth(26); this.X.cuenta(620, q => { const t = q * 0.62; o.setPosition(x + vx * t, y + vy * t + 480 * t * t).setAlpha(1 - q); }).then(() => o.destroy()); } }
