@@ -243,6 +243,8 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 @media(min-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(7)) button{flex:0 0 clamp(96px,17vw,176px)}.eligearena.p2 .dos:has(button:nth-child(9)) button{flex-basis:clamp(84px,13.4vw,146px)}.eligearena.p2 .dos:has(button:nth-child(7)) img{height:21vh}.eligearena.p2 .dos:has(button:nth-child(7)) b{margin-top:2px;font-size:clamp(16px,min(2.1vw,4vh),30px)}}
 @media(max-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(7)) img{height:min(14.5vh,30vw)}.eligearena.p2 .dos:has(button:nth-child(7)) b{margin-top:2px;font-size:clamp(17px,5.2vw,24px)}}
 @media(min-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(7)):not(:has(button:nth-child(9))){max-width:calc(4*clamp(96px,17vw,176px) + 3*clamp(10px,1.6vw,24px) + 2px)}}
-[data-modo=bronca] .chuleta.tapa{visibility:hidden}
+[data-modo=bronca] .chuleta.tapa,.facil .pista.tapa{visibility:hidden}
 /* En vertical el aviso del trago va debajo de todas las barras: encima tapaba el nombre */
 @media(max-aspect-ratio:9/10){.mk.duelo .duelista .trg{position:fixed;top:calc(134px + var(--sa-t,0px))}.mk.duelo.par .duelista .trg{top:calc(164px + var(--sa-t,0px))}.mk.duelo .duelista.i .trg{left:12px}.mk.duelo .duelista.d .trg{right:12px}}
+/* Con los doce y el móvil de pie: cuatro filas y los ajustes, sin bajar */
+@media(max-aspect-ratio:9/10){.eligearena.p2 .dos:has(button:nth-child(10)){gap:10px 8px}.eligearena.p2 .dos:has(button:nth-child(10)) img{height:min(10vh,30vw)}.eligearena.p2 .dos:has(button:nth-child(10)) b{font-size:clamp(16px,4.6vw,22px)}}
