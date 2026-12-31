@@ -54,7 +54,7 @@ export function nueve(G, cuerpo) {
     },
     // El más rápido y el que más lejos sale volando
     vegano: {
-      prov: 1, vida: 880, anda: 4.3, atras: 3.5, corre: 9.8, salto: 12.3, avance: 4.9, peso: 0.9, vuela: 115, ancho: 21, alto: 90,
+      vida: 880, anda: 4.3, atras: 3.5, corre: 9.8, salto: 12.3, avance: 4.9, peso: 0.9, vuela: 115, ancho: 21, alto: 90,
       trago: { nombre: 'Batido verde', ki: 20, cura: 15 },
       golpes: {
         ...cuerpo({ i: -1, d: 82 }), ...manos({ i: -1, d: 82 }, {
@@ -153,7 +153,7 @@ export function nueve(G, cuerpo) {
     },
     // Baile y movilidad: atrae, hace bailar y bebe andando. Un golpe fuerte le tira la cerveza
     sammy: {
-      prov: 1, vida: 1010, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.6, peso: 0.94, ancho: 22, alto: 92, torpe: 'derrama',
+      vida: 1010, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.6, peso: 0.94, ancho: 22, alto: 92, torpe: 'derrama',
       trago: { nombre: 'Cerveza en marcha', ki: 25, rojo: 1, rap: 300 },
       golpes: {
         ...cuerpo({ d: 104 }), ...manos({ d: 104 }, {
