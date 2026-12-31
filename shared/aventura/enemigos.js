@@ -3,7 +3,8 @@
 import { nivel } from './dificultad.js';
 import { NUEVOS as DOS, FICHAS, FRASES } from './costa-feria.js';
 import { NUEVOS as TRES, FICHAS as F3, FRASES as L3 } from './metro-torre.js';
-const NUEVOS = { ...DOS, ...TRES };
+import { NUEVOS as CALLE, FICHAS as F4, FRASES as L4, HONDO, pideCoche } from './calle.js';
+const NUEVOS = { ...DOS, ...TRES, ...CALLE };
 
 export const ENEMIGOS = {
   barril: { nombre: 'Barril', vida: 1, an: 20, al: 50, peso: 9, quieto: 1, suelta: ['burger', 'chapas', 'cerveza', 'chapas'] },
@@ -18,9 +19,9 @@ export const ENEMIGOS = {
   portero: { nombre: 'Portero de after', vida: 430, an: 26, al: 112, peso: 1.7, vel: 1.05, d: 135, avisa: 34, ataca: 24, recoge: 70, dura: 210, guardia: 1, chapas: 6, grande: 1 },
   promesas: { nombre: 'DON PROMESAS', sub: 'Candidato a todo, culpable de nada', vida: 3300, an: 28, al: 142, peso: 2.4, vel: 2, d: 120, dura: 420, jefe: 1, grande: 1, chapas: 0, pega: [['embiste', 40, 999]], ko: '¡DIMITE!' },
   frigotron: { nombre: 'FRIGOTRÓN', sub: 'Consumo G, mala leche A+++', vida: 3700, an: 36, al: 150, peso: 3, vel: 1.5, d: 130, dura: 460, jefe: 1, grande: 1, chapas: 0, pega: [['punetazo', 34, 48], ['salton', 40, 999]], ko: '¡DESENCHUFADO!' },
-  ...FICHAS, ...F3,
+  ...FICHAS, ...F3, ...F4,
 };
-export const LEMAS = { ...FRASES, ...L3, frigotron: ['¡Cierra la puerta!', '¡Se rompe la cadena de frío!', '¡Caduca hoy!', '¡Consumir preferentemente!', '¿Garantía? ¡Ja!'], promesas: ['¡Bajaré los impuestos!', '¡Wifi en las playas!', '¡Puentes de cinco días!', '¡Cañas a un euro!', '¡Yo no conozco a ese señor!'] };
+export const LEMAS = { ...FRASES, ...L3, ...L4, frigotron: ['¡Cierra la puerta!', '¡Se rompe la cadena de frío!', '¡Caduca hoy!', '¡Consumir preferentemente!', '¿Garantía? ¡Ja!'], promesas: ['¡Bajaré los impuestos!', '¡Wifi en las playas!', '¡Puentes de cinco días!', '¡Cañas a un euro!', '¡Yo no conozco a ese señor!'] };
 const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign;
 
 // M: herramientas del motor { azar, pasa, tira, cerca, suelo, ev }
@@ -62,12 +63,14 @@ function promesas(s, e, p, D, M, N) {
   if (!e.u && e.hp < e.mx * 0.66 && e.e === 'anda') { e.u = 1; va('asesores'); } else if (e.u === 1 && e.hp < e.mx * 0.33 && e.e === 'anda') { e.u = 2; va('asesores'); }
   switch (e.e) {
     case 'entra': e.vx = 0; e.f = -1; e.inv = 2; if (e.t > 130) { M.pasa(e, 'anda'); } break;
-    case 'anda': e.f = d; e.vx = ad > 15000 ? c2(D.vel) * d : ad < 7000 ? -c2(D.vel * 0.8) * d : 0; if (e.t > (rabia ? 34 : 62)) { const L = rabia ? ['papeles', 'embiste', 'carteles', 'grito'] : ['papeles', 'embiste', 'grito', 'carteles']; let k = L[M.azar(s, 4)]; if (k === e.ul) k = L[(L.indexOf(k) + 1) % 4]; e.ul = k; e.vx = 0; va(k); } break;
+    case 'anda': e.f = d; e.vx = ad > 15000 ? c2(D.vel) * d : ad < 7000 ? -c2(D.vel * 0.8) * d : 0; if (e.t > (rabia ? 34 : 62)) { const L = rabia ? ['papeles', 'embiste', 'carteles', 'grito'] : ['papeles', 'embiste', 'grito', 'carteles']; if (M.hondo()) L.push('chofer'); let k = L[M.azar(s, L.length)]; if (k === e.ul) k = L[(L.indexOf(k) + 1) % L.length]; e.ul = k; e.vx = 0; va(k); } break;
     case 'papeles': { e.vx = 0; const N = rabia ? 5 : 3; if (e.t > 30 && (e.t - 31) % 17 === 0 && e.n < N) { e.f = d; const t = 44; M.tira(s, e, 'papel', e.f * 3400, 9800, Math.max(-900, Math.min(900, ent((dx - e.f * 3400) / t))), ent((p.y + 4000 - e.y - 9800) / t + 17 * t / 2)); e.n++; } if (e.t > 48 + N * 17) M.pasa(e, 'cansado'), e.st = 40; break; }
     case 'embiste': if (e.t < 40) { e.f = d; e.vx = -60 * e.f; } else { e.vx = (rabia ? 1060 : 900) * e.f; const tope = e.f > 0 ? e.x > (Z.x1 - 50) * 100 : e.x < (Z.x0 + 50) * 100; if (tope) { e.vx = 0; M.ev({ t: 'planta', x: e.x, y: e.y, g: 2 }); if (rabia && !e.n) { e.n = 1; e.f = -e.f; e.t = 22; } else { M.pasa(e, 'cansado'); e.st = 110; } } } break;
     case 'carteles': e.vx = 0; if (e.t === 36) { const N = rabia ? 8 : 5, a = (Z.x1 - Z.x0) / N; for (let i = 0; i < N; i++) { const x = i ? Z.x0 + a * (i + 0.2 + M.azar(s, 60) / 100) : p.x / 100; M.tira(s, e, 'cartel', ent(x * 100) - e.x, 34000 - e.y, 0, 0, 34 + i * 9); } } if (e.t > 120) { M.pasa(e, 'cansado'); e.st = 70; } break;
+    // En la calle ancha tiene coche oficial: pasa por la línea de cada uno, una vez detrás de otra
+    case 'chofer': { e.vx = 0; e.f = d; const N = rabia ? 4 : 3, G = s.a.filter(M.vivo); if (e.t >= 30 && (e.t - 30) % 42 === 0 && e.n < N && G.length) { const q = G[e.n % G.length]; pideCoche(s, e, M, q.x, e.n % 2 && G.length < 2 ? (q.ho + HONDO / 2) % HONDO : q.ho, e.n % 2 ? 1 : -1); e.n++; } if (e.t > 40 + N * 42) { M.pasa(e, 'cansado'); e.st = 80; } break; }
     case 'grito': e.vx = 0; e.f = d; if (e.t >= 42 && (e.t - 42) % 34 === 0 && e.n < (rabia ? 3 : 2)) { e.n++; for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 3400, 1400, q * (rabia ? 560 : 470), 0); M.ev({ t: 'megafono', x: e.x, y: e.y + 9000 }); } if (e.t > (rabia ? 140 : 106)) { M.pasa(e, 'cansado'); e.st = 80; } break;
-    case 'asesores': e.vx = 0; e.inv = 2; if (e.t === 50) { const l = e.u === 1 ? ['croqueta', 'croqueta'] : ['croqueta', 'patinete']; for (let i = 0; i < l.length + Math.max(0, s.a.length - 2); i++) M.nace(s, l[i % 2], i % 2 ? Z.x1 + 40 : Z.x0 - 40, 0, i % 2 ? -1 : 1); } if (e.t > 84) M.pasa(e, 'anda'); break;
+    case 'asesores': e.vx = 0; e.inv = 2; if (e.t === 50) { const l = M.hondo() ? (e.u === 1 ? ['barra', 'barra'] : ['barra', 'ladron', 'rico']) : e.u === 1 ? ['croqueta', 'croqueta'] : ['croqueta', 'patinete']; for (let i = 0; i < l.length + Math.max(0, s.a.length - 2); i++) M.nace(s, l[i % l.length], i % 2 ? Z.x1 + 40 : Z.x0 - 40, 0, i % 2 ? -1 : 1); } if (e.t > 84) M.pasa(e, 'anda'); break;
     case 'cansado': e.vx = 0; if (e.t >= e.st * N.respiro) { M.pasa(e, 'anda'); e.st = 0; e.gu = D.dura; } break;
     default: M.pasa(e, 'anda');
   }

@@ -1,0 +1,118 @@
+// La calle con profundidad, «yo contra el barrio»: se anda también hacia el fondo y hacia la pantalla. Aquí están sus malos, lo que cae de los balcones y cómo juega la máquina.
+// ho, en centésimas de px: 0 es la pared de las casas y HONDO el borde de abajo. Los golpes solo entran si se está más o menos en la misma línea.
+import { BTN } from '../config.js';
+
+export const HONDO = 13200;
+const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign, lim = (v, a, b) => (v < a ? a : v > b ? b : v);
+const SUELO = ['tirado', 'levanta', 'ko', 'vuela'];
+
+export const FICHAS = {
+  borracho: { nombre: 'Borracho de jarra', calle: 1, vida: 190, an: 20, al: 88, peso: 1.1, vel: 1.15, d: 70, avisa: 34, ataca: 18, recoge: 56, chapas: 3, flojo: 1, caja: [4, 56, 20, 74], pega: [['vomita', 4, 22]] },
+  barra: { nombre: 'Hincha de la barra', calle: 1, vida: 165, an: 19, al: 90, peso: 1, vel: 1.95, d: 65, avisa: 24, ataca: 20, recoge: 38, chapas: 2, flojo: 1, caja: [-4, 62, 16, 88], pega: [['ataca', 2, 12]] },
+  bombo: { nombre: 'El del bombo', calle: 1, vida: 500, an: 30, al: 108, peso: 1.7, vel: 1.05, d: 110, avisa: 46, ataca: 46, recoge: 80, dura: 190, chapas: 7, grande: 1, radio: 13000 },
+  ladron: { nombre: 'Mano larga', calle: 1, vida: 120, an: 18, al: 84, peso: 0.9, vel: 2.7, d: 30, avisa: 18, ataca: 18, recoge: 44, chapas: 2, flojo: 1, roba: 1, caja: [0, 46, 10, 74], pega: [['ataca', 1, 14]] },
+  rico: { nombre: 'El del descapotable', calle: 1, vida: 150, an: 18, al: 94, peso: 1, vel: 1.7, d: 0, avisa: 44, ataca: 30, recoge: 96, chapas: 8 },
+};
+export const FRASES = { rico: ['¿Sabes cuánto cuesta?', '¡Papá me compra otro!', '¡Aparta, peatón!', '¡Es de renting!'], abuelos: ['¡Que hay gente durmiendo!', '¡A la cama!', '¡Os vais a enterar!', '¡Llamo a la policía!'] };
+// an y al: el tamaño del coche; wh: lo ancho que es en profundidad; moja: el redondel del cubo; frio: lo que se tarda en secarse
+export const TIROS_CALLE = {
+  jarra: { r: 12, d: 65, g: 15, flojo: 1 }, vomito: { r: 20, d: 40, g: 0, vida: 260, suelo: 1, flojo: 1, queda: 1, wh: 1500 },
+  coche: { r: 30, an: 88, al: 50, d: 170, g: 0, vida: 118, suelo: 1, queda: 1, wh: 2300, coche: 1 },
+  agua: { r: 14, d: 45, g: 40, moja: 4000, frio: 110 }, lejia: { r: 14, d: 85, g: 40, moja: 3800, deja: 'charcolejia' }, charcolejia: { r: 24, d: 45, g: 0, vida: 240, suelo: 1, flojo: 1, queda: 1, wh: 1600 },
+};
+export const COCHE = { avisa: 74, lejos: 88000, vel: 1500 }, AZOTEA = { alto: 21400, espera: 40, vuela: 36 };
+
+const libre = (s, e, p, N) => s.en.filter(q => q !== e && q.o === e.o && ['avisa', 'ataca', 'nausea', 'vomita'].includes(q.e)).length < N.juntos && !SUELO.includes(p.e);
+// Ir hacia un punto de la calle, sin correr más en diagonal. Devuelve lo que falta
+function ve(e, x, h, v) { const dx = x - e.x, dh = h - e.ho, L = Math.hypot(dx, dh * 1.4) || 1, k = Math.min(1, L / (v * 6)); e.vx = ent(dx / L * v * k); e.vh = ent(dh * 1.4 / L * v * 0.75 * k); return L; }
+// Lo común de los de a pie: rodear a su presa por los dos lados, esperar turno un poco lejos y ponerse en su línea para pegar
+function ronda(s, e, p, D, M, N, lejos, margen = 1400, turno = true) {
+  if (e.e === 'entra') { const Z = M.zona(s), dentro = !Z || e.x > (Z.x0 + 30) * 100 && e.x < (Z.x1 - 30) * 100; e.vx = dentro ? 0 : c2(D.vel * 1.4) * e.f; e.vh = e.ho < 2600 ? 130 : 0; if (e.t > 16 && dentro && e.ho >= 2400 || e.t > 160) M.pasa(e, 'anda'); return true; }
+  if (e.e === 'recoge') { e.vx = ent(e.vx * 0.86); e.vh = 0; if (e.t >= D.recoge) M.pasa(e, 'anda'); return true; }
+  if (e.e !== 'anda') return false;
+  const L = s.en.filter(q => q.o === e.o && q.hp > 0 && ['anda', 'avisa', 'ataca'].includes(q.e)).sort((a, b) => a.id - b.id), i = L.indexOf(e), lado = L.length > 1 ? (i % 2 ? 1 : -1) : sg(e.x - p.x) || 1, toca = turno && libre(s, e, p, N) && e.t > 24 + e.id % 5 * 9, Z = M.zona(s);
+  let tx = p.x + lado * (toca ? lejos * 0.8 : lejos + 5200 + (i >> 1) * 2600); if (Z && (tx < (Z.x0 + 24) * 100 || tx > (Z.x1 - 24) * 100)) tx = 2 * p.x - tx;
+  const th = lim(toca ? p.ho : p.ho + ((e.id * 7 % 5) - 2) * 1700, 300, HONDO - 300); ve(e, tx, th, c2(D.vel * (toca ? 1.1 : 0.8))); if (Math.abs(p.x - e.x) > 900) e.f = sg(p.x - e.x);
+  if (toca && Math.abs(p.x - e.x) < lejos && Math.abs(p.ho - e.ho) < margen && Math.abs(p.y - e.y) < 7000) { M.pasa(e, 'avisa'); e.vx = e.vh = 0; e.n = 0; M.ev({ t: 'avisa', e: e.id, k: e.k }); }
+  return true;
+}
+const grita = (e, M) => M.ev({ t: 'grita', e: e.id, k: e.k });
+export function pideCoche(s, e, M, x, ho, lado, w = COCHE.avisa) { const q = M.tira(s, e, 'coche', 0, 0, -COCHE.vel * lado, 0, w); q.x = x + lado * COCHE.lejos; q.y = 3000; q.ho = lim(ho, 2600, HONDO); q.vh = 0; q.m = s.id % 3; M.ev({ t: 'claxon', x, y: 0, ho: q.ho, f: lado }); return q; }
+
+export const NUEVOS = {
+  // De lejos tira la jarra; de cerca se marea y vomita: deja un charco que quema el orgullo
+  borracho(s, e, p, D, M, N, aviso) {
+    if (e.e === 'anda') e.u = e.id % 3 === 0 ? 1 : e.ul ? 1 : 0; // ul: ya ha tirado una y ahora le toca de cerca
+    if (ronda(s, e, p, D, M, N, e.u ? 5200 : 20000, e.u ? 1500 : 1100)) { if (e.e === 'anda') e.vh += ent(Math.sin((s.n + e.id * 40) / 17) * 60); if (e.e === 'avisa' && e.u) M.pasa(e, 'nausea'); return; }
+    const d = sg(p.x - e.x) || 1; e.vx = e.vh = 0;
+    if (e.e === 'avisa') { if (e.t < aviso - 8) e.f = d; if (e.t >= aviso) { M.pasa(e, 'ataca'); const t = 30, q = M.tira(s, e, 'jarra', e.f * 2600, 7200, lim(ent((p.x - e.x - e.f * 2600) / t), -900, 900), ent((4400 - 7200) / t + 15 * t / 2)); q.vh = lim(ent((p.ho - e.ho) / t), -60, 60); e.ul = 1; grita(e, M); } }
+    else if (e.e === 'ataca') { if (e.t >= D.ataca) M.pasa(e, 'recoge'); }
+    else if (e.e === 'nausea') { e.f = d; if (e.t >= aviso) { M.pasa(e, 'vomita'); grita(e, M); } }
+    else if (e.e === 'vomita') { if (e.t === 12) { const q = M.tira(s, e, 'vomito', e.f * 4600, 2000, 0, 0); q.vh = 0; e.ul = 0; } if (e.t > 34) M.pasa(e, 'recoge'); }
+    else M.pasa(e, 'anda');
+  },
+  // En grupo y con el palo de la bandera: carrerita y palazo
+  barra(s, e, p, D, M, N, aviso) {
+    if (ronda(s, e, p, D, M, N, 7400)) return; const d = sg(p.x - e.x) || 1; e.vh = 0;
+    if (e.e === 'avisa') { e.vx = -40 * e.f; if (e.t < aviso - 6) e.f = d; if (e.t >= aviso) { M.pasa(e, 'ataca'); grita(e, M); } }
+    else if (e.e === 'ataca') { e.vx = e.t < 9 ? 460 * e.f : ent(e.vx * 0.8); if (e.t >= D.ataca) M.pasa(e, 'recoge'); }
+    else M.pasa(e, 'anda');
+  },
+  // Tres bombazos: el suelo tiembla en redondo y se esquiva saltando
+  bombo(s, e, p, D, M, N, aviso) {
+    if (ronda(s, e, p, D, M, N, 8600, 4200)) return; e.vx = e.vh = 0;
+    if (e.e === 'avisa') { e.f = sg(p.x - e.x) || 1; if (e.t >= aviso) M.pasa(e, 'ataca'); }
+    else if (e.e === 'ataca') { if (e.t === 4 || e.t === 34) { M.ev({ t: 'bum', e: e.id, x: e.x, y: e.y + 1200, k: e.t }); for (const q of s.a) if (M.vivo(q) && q.inv <= 0 && q.e !== 'tirado' && q.y < 2200 && ((q.x - e.x) / D.radio) ** 2 + ((q.ho - e.ho) / (D.radio * 0.5)) ** 2 < 1) M.recibe(s, q, { d: D.d, sale: 1 }, sg(q.x - e.x) || 1, q.x, q.y + 4000); } if (e.t >= D.ataca) M.pasa(e, 'recoge'); }
+    else M.pasa(e, 'anda');
+  },
+  // Te quita lo que lleves en la mano, o unas chapas, y sale corriendo. Un golpe y lo suelta todo
+  ladron(s, e, p, D, M, N, aviso) {
+    if (e.e === 'huye') { const Z = M.zona(s); if (e.t === 1) { const xs = s.a.filter(M.vivo).map(q => q.x), m = xs.reduce((a, b) => a + b, 0) / (xs.length || 1); e.n = e.x < m ? -1 : 1; e.u = e.ho > HONDO / 2 ? -1 : 1; } e.f = e.n; e.vx = e.t < 14 ? 0 : c2(D.vel * 1.32) * e.n; e.vh = e.t < 14 ? 0 : ent(Math.sin(e.t / 13) * 150); if (e.t > 40 && (Z ? e.x < Z.x0 * 100 - 9000 || e.x > Z.x1 * 100 + 9000 : s.a.every(q => Math.abs(q.x - e.x) > 72000))) { e.q = 9; M.ev({ t: 'escapa', e: e.id, x: e.x, y: 0, n: e.bo, k: e.bk || 0 }); } return; }
+    const rico = s.a.filter(q => M.vivo(q) && q.ob).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x))[0]; if (rico && e.e === 'anda') { e.o = rico.pid; p = rico; }
+    if (ronda(s, e, p, D, M, N, 6400)) return; const d = sg(p.x - e.x) || 1; e.vh = 0;
+    if (e.e === 'avisa') { e.vx = 0; e.f = d; if (e.t >= aviso) { M.pasa(e, 'ataca'); grita(e, M); } }
+    else if (e.e === 'ataca') { e.vx = e.t < 14 ? 560 * e.f : ent(e.vx * 0.8); if (e.t >= D.ataca) M.pasa(e, 'recoge'); }
+    else M.pasa(e, 'anda');
+  },
+  // No se mancha las manos: enseña la llave y el coche pasa por tu línea
+  rico(s, e, p, D, M, N, aviso) {
+    if (e.e === 'anda' && Math.abs(p.x - e.x) < 11000) { const Z = M.zona(s); let l = sg(e.x - p.x) || 1; if (Z && (l < 0 ? e.x < (Z.x0 + 60) * 100 : e.x > (Z.x1 - 60) * 100)) l = -l; ve(e, e.x + l * 12000, p.ho > HONDO / 2 ? 1500 : HONDO - 1500, c2(D.vel * 1.15)); e.f = sg(e.vx) || 1; if (e.t < 170) return; }
+    if (ronda(s, e, p, D, M, N, 30000, 20000, !s.pr.some(q => q.k === 'coche'))) return; e.vx = e.vh = 0; e.f = sg(p.x - e.x) || 1;
+    if (e.e === 'avisa') { if (e.t === 12) pideCoche(s, e, M, p.x, p.ho, e.f > 0 ? -1 : 1); if (e.t >= aviso) { M.pasa(e, 'ataca'); grita(e, M); } }
+    else if (e.e === 'ataca') { if (e.t >= D.ataca) M.pasa(e, 'recoge'); }
+    else M.pasa(e, 'anda');
+  },
+};
+
+// Los abuelos del balcón: si te paras debajo, te cae un cubo. El redondel del suelo dice dónde
+export function azoteas(s, E, M) {
+  (E.abuelos || []).forEach((q, i) => { if ((s.rj + q.fase) % q.per) return; const X = q.x * 100, L = s.a.filter(p => M.vivo(p) && Math.abs(p.x - X) < 26000).sort((a, b) => Math.abs(a.x - X) - Math.abs(b.x - X)); if (!L.length) return;
+    const p = L[s.rj % L.length], T = AZOTEA.vuela, g = TIROS_CALLE[q.k].g, r = M.tira(s, { x: X, y: AZOTEA.alto, ho: 0, o: 0 }, q.k, 0, 0, ent((p.x + p.vx * 14 - X) / T), ent(-AZOTEA.alto / T + g * (T + 1) / 2)); r.m = i + 1; r.w = AZOTEA.espera; r.vh = ent(p.ho / T); M.ev({ t: 'abuelo', x: X, y: AZOTEA.alto, ho: 0, k: i, n: s.rj % 4 }); });
+}
+// Dónde va a caer un cubo
+export const caera = p => { const t = AZOTEA.vuela - p.t; return { x: p.x + p.vx * t, ho: p.ho + p.vh * t, u: p.w > 0 ? 0 : p.t / AZOTEA.vuela }; };
+
+// ---------- La máquina en la calle ancha ----------
+export function piensaCalle(s, f, m, solo, M) {
+  let b = 0; const { BICHOS, vivo, zona, az } = M, Z = zona(s), pulsa = k => { if (s.n % 5 < 3) b |= k; }, va = (dx, dh, mx = 700, mh = 500) => { if (Math.abs(dx) > mx) b |= dx > 0 ? BTN.R : BTN.L; if (Math.abs(dh) > mh) b |= dh > 0 ? BTN.D : BTN.U; };
+  const otros = s.a.filter(p => p !== f && vivo(p)), gente = otros.filter(p => (m.gente || [s.a[0].pid]).includes(p.pid)), guia = solo ? null : (gente.length ? gente : otros)[0], caido = s.a.find(p => p !== f && p.e === 'ko');
+  const huye = h => (h > HONDO / 2 ? h - f.ho > 0 || f.ho > HONDO - 1200 ? -1 : 1 : f.ho - h >= 0 || f.ho < 1200 ? 1 : -1);
+  // Peligros: el coche de mi línea, el cubo que me va a caer, el bombazo y los charcos
+  const car = s.pr.find(p => p.k === 'coche' && p.w < 44 && Math.abs(p.ho - f.ho) < 3400 && (p.w > 0 || (f.x - p.x) * sg(p.vx) > -6000)); if (car && f.gr) { b |= huye(car.ho) > 0 ? BTN.D : BTN.U; if (car.w < 14 && s.n % 9 < 2) b |= BTN.DASH; return b; }
+  const cubo = s.pr.map(p => (p.k === 'agua' || p.k === 'lejia') && caera(p)).find(q => q && Math.abs(q.x - f.x) < 5200 && Math.abs(q.ho - f.ho) < 3200); if (cubo && f.gr) { va((f.x - cubo.x || 1) * 99, 0); return b; }
+  const bum = s.en.find(e => e.k === 'bombo' && e.hp > 0 && (e.e === 'avisa' && e.t > 38 || e.e === 'ataca' && (e.t < 5 || e.t > 24 && e.t < 36)) && Math.abs(e.x - f.x) < 14000); if (bum) { if (f.gr) pulsa(BTN.JUMP); else b |= BTN.JUMP; return b; }
+  const mancha = s.pr.find(p => (p.k === 'vomito' || p.k === 'charcolejia') && Math.abs(p.x - f.x) < 4600 && Math.abs(p.ho - f.ho) < 2200);
+  const L = s.en.filter(e => e.hp > 0 && !BICHOS[e.k].quieto && Math.abs(e.x - f.x) < (e.z ? 90000 : 34000)).map(e => ({ e, n: Math.abs(e.x - f.x) + Math.abs(e.ho - f.ho) * 1.4 + (e.k === 'ladron' && e.e === 'huye' ? -9000 : 0) + otros.filter(q => Math.abs(q.x - e.x) < 7000).length * 3500 })).sort((p, q) => p.n - q.n), e = L[0]?.e;
+  if (caido && (!e || L[0].n > 9000)) { va(caido.x - f.x, caido.ho - f.ho, 2000, 1500); return b; }
+  if (e) {
+    const dx = e.x - f.x, ad = Math.abs(dx), dh = e.ho - f.ho;
+    if (f.ki >= 10000 && ad < 20000 && f.gr && (L.length > 2 || BICHOS[e.k].grande)) { if (sg(dx) !== f.f) b |= dx > 0 ? BTN.R : BTN.L; else if (s.n % 12 < 3) b |= BTN.U | BTN.SPEC; return b; }
+    if (mancha && ad > 5000) { b |= huye(mancha.ho) > 0 ? BTN.D : BTN.U; }
+    if (e.e === 'avisa' && BICHOS[e.k].grande && ad < 8000 && az(m) < 0.2) { va(0, huye(e.ho) * 9000); b |= BTN.DASH; return b; }
+    if (ad > 5400 || Math.abs(dh) > 1500) va(ad > 5400 ? dx : 0, dh, 700, 900); else if (sg(dx) !== f.f && ad > 300) b |= dx > 0 ? BTN.R : BTN.L;
+    if (ad < 6600 && Math.abs(dh) < 2400) { if (s.n % 60 === 0) m.k = Math.floor(az(m) * 5); pulsa(m.k === 1 ? BTN.PATADA : m.k === 2 && f.ki > 4000 ? BTN.SPEC : BTN.ATK); } else if (ad > 26000 && f.e !== 'corre' && s.n % 40 < 3) b |= BTN.DASH;
+    return b;
+  }
+  const meta = guia ? guia.x - guia.f * (6000 + s.a.indexOf(f) * 2600) : 1e9, h = guia ? lim(guia.ho + ((s.a.indexOf(f) % 3) - 1) * 3000, 800, HONDO - 800) : 6600; va(meta - f.x, h - f.ho, guia ? 3000 : 700, 1200); if (mancha && guia === null) b = (b & ~(BTN.U | BTN.D)) | (huye(mancha.ho) > 0 ? BTN.D : BTN.U); if (guia && Math.abs(meta - f.x) > 24000 && f.e !== 'corre' && s.n % 40 < 3) b |= BTN.DASH;
+  return b;
+}
