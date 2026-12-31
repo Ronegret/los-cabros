@@ -159,7 +159,8 @@ export class BroncaScene extends LuchaScene {
       case 'gana': this.ui.big(s.eqs ? s.a[Math.max(0, yo)].eq === s.a[e.p].eq && yo >= 0 ? '¡GANÁIS VOSOTROS!' : `¡GANA EL EQUIPO ${EQUIPOS[s.a[e.p].eq].nom}!` : v.nom === 'Tú' ? '¡GANAS TÚ!' : `¡GANA ${v.nom.toUpperCase()}!`, s.a.length > 2 ? 1400 : 2200); this.callan = this.time.now + 1300; X.destello(v.x, v.y - 60, 220, col); this.fin = { v, k: 0 }; sfx('win'); this.son.aplaude(); this.fiesta(v, col); this.bar.gana(); break;
       case 'fin': if (input.control !== 'tactil') setTimeout(() => { const b = document.querySelector('[data-k="otra"]'); if (b && document.activeElement === document.body) b.focus({ preventScroll: true }); }, 2600); break; // con teclado, Intro es la revancha
       case 'jalea': this.jalea(v, this.v[e.q], e.k); break;
-      case 'remate': { const b = this.ui.hudEl?.querySelector('.big'); if (b && b.textContent !== 'K.O.') b.classList.remove('go'); } X.sombra(x, 0, 70, 700); sfx('hyper', 0.7, 0.6); break;
+      case 'remate': { const b = this.ui.hudEl?.querySelector('.big'); if (b && b.textContent !== 'K.O.') { b.classList.remove('go'); b.textContent = ''; } // sin texto: lo que lo escondía era el final de la animación
+      } X.sombra(x, 0, 70, 700); sfx('hyper', 0.7, 0.6); break;
       case 'tarde': this.ui.big('SE TE CALENTÓ LA CERVEZA', 1500); sfx('down'); break;
       case 'adios': this.estalla(x, y, v, 1); break;
       case 'presta': { const q = this.v[e.q]; this.ui.big(e.q === yo ? `¡${v.nom.toUpperCase()} TE PRESTA UNA VIDA!` : `¡${q.nom.toUpperCase()} VUELVE!`, 1300); this.ui.feed(e.q === yo ? `${v.nom} te presta una vida` : e.p === yo ? `Le prestas una vida a ${q.nom}` : `${v.nom} le presta una vida a ${q.nom}`); sfx('check', 0.9); break; }
