@@ -28,6 +28,7 @@ export const RONDAS = 3;
 const VUELTAS = 3, muchos = s => dentro(s).length > 3; // veces que explota la cuenta; con cuatro o cinco, cinco y con la mecha más corta
 export const ONDA = 11000; // hasta dónde alcanza la cuenta al explotar
 export const mesas = s => (s.fi.z < 0 ? [] : s.fi.m ? [s.fi.z, s.fi.m - 1] : [s.fi.z]); // con cuatro o cinco hay dos mesas
+export const FIESTAS = [...new Set(PRUEBAS.map(q => q.esc))]; // los escenarios que hacen falta para una fiesta entera
 export const prueba = s => PRUEBAS[(s.fi.l >> 3 * s.fi.i) & 7];
 export const quedan = s => (prueba(s).dura ? Math.max(0, prueba(s).dura - (s.fase === 'lucha' ? s.ft : s.fase === 'intro' ? 0 : prueba(s).dura)) : 0);
 const dentro = s => s.a.filter(f => !f.ido);

@@ -2,7 +2,7 @@
 import { libera } from '../memoria.js';
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
 import { LUCHADOR, ESCENARIOS, COSAS, provisional, tablasEn, tiroDe } from '../../../shared/bronca/datos.js';
-import { quedan } from '../../../shared/bronca/fiesta.js';
+import { quedan, FIESTAS } from '../../../shared/bronca/fiesta.js';
 import './losas.js';
 import { enActo, remateDe, vivo, ACTO_VIVO } from '../../../shared/bronca/motor.js';
 import { assets } from '../assets.js';
@@ -51,7 +51,7 @@ export class BroncaScene extends LuchaScene {
     for (const id of usan) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${ANIM[id].de || id}-${h}.webp`);
     for (const id of this.elenco) if (ANIM[id]) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
     for (const id of this.elenco) if (!ANIM[id]) { const k = `r_${id}`; if (this.textures.exists(k) && !this.textures.get(k).busto) this.textures.remove(k); pon(k, `lucha/busto/${id}.webp`); }
-    this.esc = ESCENARIOS[this.levelId] ? this.levelId : 'azotea'; for (const e of input.fiesta ? Object.keys(ESCENARIOS) : [this.esc]) cargaEscenario(this, e); if (this.esc === 'azotea' || input.fiesta) cargaAgua(this); cargaPoderes(this, this.elenco); cargaCabrotiti(this, assets.url); for (const id of this.elenco) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
+    this.esc = ESCENARIOS[this.levelId] ? this.levelId : 'azotea'; for (const e of input.fiesta ? FIESTAS : [this.esc]) cargaEscenario(this, e); if (this.esc === 'azotea' || input.fiesta) cargaAgua(this); cargaPoderes(this, this.elenco); cargaCabrotiti(this, assets.url); for (const id of this.elenco) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
   }
   create() {
     for (const id of this.elenco) this.textures.get(`r_${id}`)[ANIM[id] ? 'lucha' : 'busto'] = 1; this.telita();
