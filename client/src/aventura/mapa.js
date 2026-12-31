@@ -18,7 +18,7 @@ export function mapa({ pr, elegida, libre = false }) {
 }
 export function ficha(id, pr) {
   const e = etapa(id), J = e.zonas.find(z => z.jefe).jefe, R = e.zonas.find(z => z.reto)?.reto, t = pr.etapas?.[id];
-  return `<div class="ma-ficha"><h2 class="cx">${e.de ? '' : `${ETAPAS.indexOf(e) + 1}. `}${e.nombre}</h2><p>${e.frase}</p><div class="ma-quien"><figure><img src="${assets.url(`bosses/${J}/idle.webp`)}" alt=""><figcaption>Jefe<b>${ENEMIGOS[J].nombre}</b></figcaption></figure><figure class="${t ? '' : 'preso'}" style="--k:${COLOR[e.libera]}"><img src="${face(e.libera)}" alt=""><figcaption>${t ? 'Liberado' : 'Hay que liberar a'}<b>${nom(e.libera)}</b></figcaption></figure></div>
+  return `<div class="ma-ficha"><h2 class="cx">${e.de ? '' : `${ETAPAS.indexOf(e) + 1}. `}${e.nombre}</h2><p>${e.frase}</p><div class="ma-quien"><figure><img src="${assets.url(`bosses/${J}/quieto.webp`)}" alt=""><figcaption>Jefe<b>${ENEMIGOS[J].nombre}</b></figcaption></figure><figure class="${t ? '' : 'preso'}" style="--k:${COLOR[e.libera]}"><img src="${face(e.libera)}" alt=""><figcaption>${t ? 'Liberado' : 'Hay que liberar a'}<b>${nom(e.libera)}</b></figcaption></figure></div>
     <p class="ma-marca">${t ? `${tres(estrellas(pr, id))} Vuestro mejor tiempo: <b>${clock(t)}</b>` : `Tres estrellas si bajáis de <b>${clock(e.oro || MARCAS.oro)}</b>`}${R ? `<br>Encargo: <b>${ENCARGOS[R.k].corto}</b>` : ''}${e.sec ? `<br>${hallado(pr, e.sec.c) ? `Secreto: <b>encontrasteis a ${nom(e.sec.c)}</b>` : 'Secreto: <b>aquí se esconde alguien</b>'}` : ''}</p></div>`;
 }
 // Los doce, en fila: en color los que ya están, a oscuras los que faltan

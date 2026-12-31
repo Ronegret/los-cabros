@@ -5,6 +5,7 @@ import { prensa, zona } from '../../../shared/aventura/motor.js';
 import { ahora, baldosa, chorro, laser, LASER, LUZ, REBOTA, tren } from '../../../shared/aventura/decorado.js';
 import { BAILE, MAREA, PISO, doradas, marea, peso } from '../../../shared/aventura/retos.js';
 import { cosa, pon, talla, hojas, capa } from './vistas.js';
+import { MALOS } from './hoja.js';
 import { MUNDOS } from './mundos.js';
 import { Escondite, precarga } from './escondite.js';
 
@@ -14,7 +15,7 @@ const ANCHO = { barca: 150, boya: 90, gondola: 120, tren: 420, vagon: 300, pelda
 const dibujo = q => q.k + (['andamio', 'tejado'].includes(q.k) ? q.x1 - q.x0 : q.k === 'caja' ? 1 + (Math.round(q.x0 / 10) & 1) : '');
 export function piezas(E) { const M = MUNDOS[E.mundo], P = E.pisos.filter(q => q.k !== 'suelo'); return [...new Set([...(M.pintada ? [...M.pintada.dibujos, ...(M.azotea ? [M.azotea.k] : []), ...(M.pintada.lejos ? [M.lejos] : []), ...(M.pintada.via ? [M.suelo] : [])] : [M.suelo, M.lejos]), M.borde, ...(M.frente ? [M.frente] : []), ...P.map(dibujo), ...P.flatMap(q => ({ balcon: ['baranda'], tejado: ['chimenea'] })[q.k] || []), ...(E.prensas.length ? ['guia'] : []), ...(E.vigas.length ? ['viga'] : []), ...(P.some(q => q.mv?.b) ? ['portal5'] : []), ...(P.some(q => q.k === 'peldano') ? ['mecanica'] : []), ...(E.zonas.some(z => z.reto?.k === 'peso') ? ['plantas'] : []), ...(E.zonas.some(z => z.reto?.k === 'carga') ? ['camion'] : []), ...(E.cruces?.some(c => c.k === 'expreso') ? ['tren'] : []), ...E.cosas.map(c => c.k), ...(M.pintada ? [] : E.casas).map(c => `casa_${c.k}`)])]; }
 export function preload(g, E) {
-  const L = (k, f) => g.textures.exists(k) || g.load.image(k, assets.url(f)); L('av_cosas', 'aventura/cosas.webp'); const H = MUNDOS[E.mundo].hoja; for (const h of [H || []].flat()) L(`av_${h}`, `aventura/${h}.webp`); L(`av_cielo_${E.mundo}`, MUNDOS[E.mundo].cielo); if (MUNDOS[E.mundo].azotea?.cielo) L(`av_cielo2_${E.mundo}`, MUNDOS[E.mundo].azotea.cielo);
+  const L = (k, f) => g.textures.exists(k) || g.load.image(k, assets.url(f)); L('av_cosas', 'aventura/cosas.webp'); L('av_malos', 'aventura/malos.webp'); const H = MUNDOS[E.mundo].hoja; for (const h of [H || []].flat()) { L(`av_${h}`, `aventura/${h}.webp`); const m = h.replace('cosas', 'malos'); if (MALOS[m]) L(`av_${m}`, `aventura/${m}.webp`); } L(`av_cielo_${E.mundo}`, MUNDOS[E.mundo].cielo); if (MUNDOS[E.mundo].azotea?.cielo) L(`av_cielo2_${E.mundo}`, MUNDOS[E.mundo].azotea.cielo);
   for (const p of piezas(E)) L(`av_${p}`, `aventura/${p}.webp`); for (const p of ['idle', 'win']) L(`p_${E.libera}_${p}`, `characters/${E.libera}/${p}.webp`); precarga(g, E, L);
 }
 const im0 = (g, k, x, y) => g.add.image(x, y, `av_${k}`).setOrigin(0, 0).setScale(S).setDepth(-21);

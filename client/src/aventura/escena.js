@@ -18,7 +18,7 @@ import { MUNDOS } from './mundos.js';
 import { apuntaPrueba, apuntaDoradas, deprueba } from './mapa.js';
 import { cuantas } from '../../../shared/aventura/momentos.js';
 import { cierra, cuenta } from './vinetas.js';
-const CRUZA = { toro: 2, ola: 2, auto: 6, monedaza: 1, coche: 6 }, dibujaCruce = (p, n) => (p.k === 'monedaza' ? 'monedaza' : CRUZA[p.k] === 6 ? `${p.k}${p.m}${n}` : `${p.k === 'ola' ? 'olon' : p.k}${n}`), AVISA = { coche: '¡COCHE!', toro: '¡CARRETILLA!', ola: '¡OLA!', auto: '¡COCHE DE CHOQUE!', convoy: '¡EL EXPRESO!', expreso: '¡QUE VIENE EL TREN!', monedaza: '¡MONEDÓN!' };
+const CRUZA = { toro: 2, ola: 2, auto: 6, monedaza: 1, coche: 6 }, dibujaCruce = (p, n) => (p.k === 'monedaza' ? 'monedaza' : p.k === 'auto' ? `auto${p.id % 4}${n}` : CRUZA[p.k] === 6 ? `${p.k}${p.m}${n}` : `${p.k === 'ola' ? 'olon' : p.k}${n}`), AVISA = { coche: '¡COCHE!', toro: '¡CARRETILLA!', ola: '¡OLA!', auto: '¡COCHE DE CHOQUE!', convoy: '¡EL EXPRESO!', expreso: '¡QUE VIENE EL TREN!', monedaza: '¡MONEDÓN!' };
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`, AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], ORO = [0xe07a0c, 0xffcd46, 0xfff6c8];
@@ -272,7 +272,7 @@ export class EtapaScene extends Phaser.Scene {
   deCalle(p, o, S, dt) {
     const i = o.i;
     if (p.k !== 'coche' && TIROS_CALLE[p.k]?.coche) { // lo que cruza en cada sitio
-      const d = Math.sign(p.vx), n = this.ses.s.n, tren = p.k === 'expreso' || p.k === 'convoy'; i.setVisible(!(p.w > 0)); if (p.k === 'monedaza') i.setY(S - 42).setRotation(i.x / 42); else { if (!tren) { const q = dibujaCruce(p, Math.floor(this.now * (p.k === 'ola' ? 6 : 18)) % 2); if (i.frame.name !== q) pon(i, q); } i.setY(S + (tren ? 3 : 2) + Math.sin(this.now * 60) * (p.k === 'ola' ? 0 : 0.8)).setScale(d / (tren ? 3 : p.k === 'ola' ? 4.6 : 5), tren ? 1 / 3 : p.k === 'ola' ? 1 / 4.6 : 1 / 5); }
+      const d = Math.sign(p.vx), n = this.ses.s.n, tren = p.k === 'expreso' || p.k === 'convoy'; i.setVisible(!(p.w > 0)); if (p.k === 'monedaza') i.setY(S - 42).setRotation(i.x / 42); else { if (!tren) { const q = dibujaCruce(p, Math.floor(this.now * (p.k === 'ola' ? 6 : 18)) % 2); if (i.frame.name !== q) pon(i, q); } i.setY(S + (tren ? 3 : 2) + Math.sin(this.now * 60) * (p.k === 'ola' ? 0 : 0.8)).setScale(d * (tren ? 1 / 3 : talla(i.frame.name)), tren ? 1 / 3 : talla(i.frame.name)); }
       if (!p.w && !calma && n % 5 === 0 && o.e !== n) { o.e = n; this.X.humo(i.x - d * TIROS_CALLE[p.k].an, S - 6, p.k === 'ola' ? 30 : 20, p.k === 'ola' ? 0xd8f6ff : 0xb8b4c4); } return;
     }
     if (p.k === 'coche') { const n = `coche${p.m}${Math.floor(this.now * 26) % 3}`; if (i.frame.name !== n) pon(i, n); i.setVisible(!(p.w > 0)).setY(S + 2 + Math.sin(this.now * 60) * 0.8).setScale(Math.sign(p.vx) * talla(n), talla(n)); if (!p.w && !calma && this.ses.s.n % 4 === 0 && o.e !== this.ses.s.n) { o.e = this.ses.s.n; this.X.humo(i.x - Math.sign(p.vx) * 92, S - 8, 24, 0xb8b4c4); } }
