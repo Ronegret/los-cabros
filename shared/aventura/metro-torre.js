@@ -125,7 +125,7 @@ export const NUEVOS = {
 
   // La Dolorosa: lengua de papel alta o baja, cajón a la cara, monedas del techo y sellazo. Y su «¡a escote!»: o entráis todos en el círculo y la dejáis tonta, o cada uno paga lo suyo
   dolorosa(s, e, p, D, M, N) {
-    if (jefe(s, e, p, D, M, N, 'cobradores', ad => ((e.vz || 0) % 4 === 1 ? ['escote'] : ad < 10500 ? ['cajonazo', 'lengua', 'sello', 'monedas'] : ['lengua', 'monedas', 'sello', 'lengua']))) { if (e.e !== 'anda' && e.t === 0 && !['entra', 'cansado', 'cobradores'].includes(e.e)) e.vz = (e.vz || 0) + 1; return; }
+    if (jefe(s, e, p, D, M, N, 'cobradores', ad => ((e.vz || 0) % 4 === 1 ? ['escote'] : ad < 10500 ? ['cajonazo', 'lengua', 'sello', 'monedas'] : ['lengua', 'monedas', 'sello', 'lengua']).concat(M.hondo() && (e.vz || 0) % 4 !== 1 ? ['carriles', 'carriles'] : []))) { if (e.e !== 'anda' && e.t === 0 && !['entra', 'cansado', 'cobradores'].includes(e.e)) e.vz = (e.vz || 0) + 1; return; }
     const Z = M.zona(s), dx = p.x - e.x, d = sg(dx) || 1, rabia = e.hp < e.mx / 2;
     switch (e.e) {
       case 'lengua': { e.vx = 0; const n = rabia ? 4 : 3, q = e.t % LENGUA.paso; if (q < LENGUA.sale - 8) e.f = d; if (q === 1 && e.t < n * LENGUA.paso) M.ev({ t: 'afila', e: e.id, x: e.x, y: e.y, k: ent(e.t / LENGUA.paso), n: lenguaAlta(e) }); if (q === LENGUA.sale) M.ev({ t: 'lengua', e: e.id, x: e.x, y: e.y, k: ent(e.t / LENGUA.paso), n: lenguaAlta(e) });

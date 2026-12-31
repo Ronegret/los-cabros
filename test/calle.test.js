@@ -41,3 +41,15 @@ test('las otras cinco etapas anchas: enteros, se terminan con uno y con cinco y 
     assert.equal(s.fase, 'fin', `${id} con ${n}`); assert.ok(jefe, `${id}: falta el jefe`); assert.ok(lejos < 82000, `${id} con ${n}: ${lejos / 100} px`); assert.ok(bajo > 3000, `${id}: no se usa la calle`);
   }
 });
+
+test('¡aúpa!: caer sobre un compañero con Salto apretado lanza, y al caer tumba al corro', () => {
+  const [s, e] = con('barra', 2), [f, o] = s.a; anda(s, 0, 40); for (const p of s.a) { p.hp = 900; p.inv = 0; } e.hp = e.mx = 900; o.e = 'quieto'; o.gr = 1; o.y = 0; o.vx = 0; o.ho = f.ho = 5000; f.x = o.x; f.y = 7000; f.vy = -300; f.gr = 0; f.e = 'salto'; f.t = 9; f.sa = f.da = 1; e.x = f.x + 5000; e.ho = 5000; e.e = 'mareo'; e.st = 900; e.t = 0;
+  const L = anda(s, BTN.JUMP, 140).map(q => q.t); assert.ok(L.includes('aupa')); assert.ok(L.includes('bombazo')); assert.ok(e.hp < 900); assert.equal(f.bz, 0);
+});
+test('súper a dos: solo si el segundo llega a tiempo, y una sola vez', () => {
+  for (const [espera, sale] of [[20, true], [400, false]]) { const [s, e] = con('bombo', 2), [f, o] = s.a; for (let i = 0; i < 60; i++) { e.e = 'mareo'; e.t = 0; e.st = 900; e.hp = 9000; s.pr = []; anda(s, 0, 1); } e.hp = e.mx = 9000; for (const p of s.a) { p.us = -9999; p.dd = 0; p.ki = 10000; p.e = 'quieto'; p.gr = 1; p.y = 0; p.hp = 1000; p.vy = 0; } const L = [], ve = (a, b, n) => { for (let i = 0; i < n; i++) { s.a.forEach(p => { p.hp = 1000; p.inv = 9; }); e.hp = 9000; paso(s, [a, b], L); } };
+    ve(BTN.U, 0, 1); ve(BTN.U | BTN.SPEC, 0, 4); ve(0, 0, espera); ve(0, BTN.U, 1); ve(0, BTN.U | BTN.SPEC, 4); ve(0, 0, 240); assert.equal(L.filter(q => q.t === 'cine').length, 2); assert.equal(L.filter(q => q.t === 'duopum').length, sale ? 1 : 0, `espera ${espera}`); }
+});
+test('los jefes usan la calle entera y siempre dejan una franja libre', () => {
+  for (const [et, k] of [['poligono2', 'abanico'], ['paseo2', 'carriles'], ['feria2', 'corro'], ['torre2', 'carriles']]) { let v = 0; for (let q = 1; q < 6 && !v; q++) { const s = crea(et, q); entra(s, 1, 'rodrigo'); entra(s, 2, 'charles'); const m = [mente(q), mente(q + 9)]; for (let i = 0; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map((p, j) => piensaCabro(s, p.pid, m[j], !j)), L); if (L.some(e => e.t === 'jefe' && e.k === k)) v++; const C = s.pr.filter(p => (p.k === 'ola' || p.k === 'monedaza') && p.w === 70 && !p.t); if (k === 'carriles' && C.length > 1) assert.ok([2600, 7200, 11800].some(h => C.every(p => p.ho !== h))); } } assert.ok(v, `${et}: ${k}`); }
+});

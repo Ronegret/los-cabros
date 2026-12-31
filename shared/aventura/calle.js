@@ -92,6 +92,24 @@ export const NUEVOS = {
   },
 };
 
+// Ataques de jefe que usan la calle entera. carriles: dos franjas de tres, y hay que verse en la libre; abanico: pescado abierto en profundidad; corro: notas en redondo
+export const FRANJAS = [2600, 7200, 11800], CARRIL = { gordzilla: 'ola', dolorosa: 'monedaza' };
+const RED = [[1000, 0], [924, 383], [707, 707], [383, 924], [0, 1000], [-383, 924], [-707, 707], [-924, 383], [-1000, 0], [-924, -383], [-707, -707], [-383, -924], [0, -1000], [383, -924], [707, -707], [924, -383]];
+export const DE_CALLE = new Set(['carriles', 'abanico', 'corro']);
+export function jefeCalle(s, e, p, M) {
+  const d = sg(p.x - e.x) || 1, n = e.hp < e.mx / 2 ? 3 : 2, cansa = k => { M.pasa(e, 'cansado'); e.st = k; }; e.vx = e.vh = 0;
+  if (e.e === 'carriles') {
+    e.f = d; if (e.t >= 30 && (e.t - 30) % 118 === 0 && e.n < n) { const k = CARRIL[e.k], T = TIROS_CALLE[k], lado = e.n % 2 ? 1 : -1, li = (e.q + 1 + M.azar(s, 2)) % 3; e.q = li; let y = 0; FRANJAS.forEach((h, i) => { if (i === li) return; const q = M.tira(s, e, k, 0, 0, -T.vel * lado, 0, COCHE.avisa); q.x = p.x + lado * COCHE.lejos; q.y = 3000; q.ho = h; q.vh = 0; if (!y++) M.ev({ t: 'claxon', k, x: q.x, y: 0, ho: h, f: lado }); }); e.n++; }
+    if (e.t > 70 + n * 118) { e.q = 0; cansa(100); }
+  } else if (e.e === 'abanico') {
+    if (e.t < 38) e.f = d; if (e.t >= 42 && (e.t - 42) % 44 === 0 && e.n < n) { const t = lim(ent(Math.abs(p.x - e.x) / 700), 12, 60), m = lim(ent((p.ho - e.ho) / t), -150, 150); for (let i = 0; i < 4; i++) M.tira(s, e, 'pez', e.f * 5000, 7600, e.f * 700, 0).vh = m + (i * 2 - 3 + (e.n % 2 ? 1 : 0)) * 95; e.n++; M.ev({ t: 'scratch', e: e.id, x: e.x, y: e.y + 8000, k: e.n }); }
+    if (e.t > 60 + n * 44) cansa(84);
+  } else {
+    if (e.t >= 44 && (e.t - 44) % 40 === 0 && e.n < n + 1) { for (let i = e.n % 2; i < 16; i += 2) { const [a, b] = RED[i]; M.tira(s, e, 'nota', ent(a * 3), 5200, ent(a * 0.46), 0).vh = ent(b * 0.28); } e.n++; M.ev({ t: 'scratch', e: e.id, x: e.x, y: e.y + 9000, k: e.n }); }
+    if (e.t > 60 + (n + 1) * 40) cansa(92);
+  }
+}
+
 // Los abuelos del balcón: si te paras debajo, te cae un cubo. El redondel del suelo dice dónde
 export function azoteas(s, E, M) {
   (E.abuelos || []).forEach((q, i) => { if ((s.rj + q.fase) % q.per) return; const X = q.x * 100, L = s.a.filter(p => M.vivo(p) && Math.abs(p.x - X) < 26000).sort((a, b) => Math.abs(a.x - X) - Math.abs(b.x - X)); if (!L.length) return;
@@ -133,7 +151,7 @@ export function piensaCalle(s, f, m, solo, M) {
   const otros = s.a.filter(p => p !== f && vivo(p)), gente = otros.filter(p => (m.gente || [s.a[0].pid]).includes(p.pid)), guia = solo ? null : (gente.length ? gente : otros)[0], caido = s.a.find(p => p !== f && p.e === 'ko');
   const huye = h => (h > HONDO / 2 ? h - f.ho > 0 || f.ho > HONDO - 1200 ? -1 : 1 : f.ho - h >= 0 || f.ho < 1200 ? 1 : -1);
   // Peligros: el coche de mi línea, el cubo que me va a caer, el bombazo y los charcos
-  const car = s.pr.find(p => TIROS_CALLE[p.k]?.coche && p.w < 44 && Math.abs(p.ho - f.ho) < TIROS_CALLE[p.k].wh + 1100 && (p.w > 0 || (f.x - p.x) * sg(p.vx) > -6000)); if (car && f.gr) { b |= huye(car.ho) > 0 ? BTN.D : BTN.U; if (car.w < 14 && s.n % 9 < 2) b |= BTN.DASH; return b; }
+  const car = s.pr.find(p => TIROS_CALLE[p.k]?.coche && p.w < 44 && Math.abs(p.ho - f.ho) < TIROS_CALLE[p.k].wh + 1100 && (p.w > 0 || (f.x - p.x) * sg(p.vx) > -6000)); if (car && f.gr) { const L = s.pr.filter(p => p.k === car.k && Math.abs(p.t - car.t) < 2 && Math.abs(p.w - car.w) < 2); if (L.length > 1) { const h = FRANJAS.find(h => L.every(p => Math.abs(p.ho - h) > 2000)); if (h !== undefined) { va(0, h - f.ho); return b; } } b |= huye(car.ho) > 0 ? BTN.D : BTN.U; if (car.w < 14 && s.n % 9 < 2) b |= BTN.DASH; return b; }
   const cubo = s.pr.map(p => (p.k === 'agua' || p.k === 'lejia') && caera(p)).find(q => q && Math.abs(q.x - f.x) < 5200 && Math.abs(q.ho - f.ho) < 3200); if (cubo && f.gr) { va((f.x - cubo.x || 1) * 99, 0); return b; }
   const bum = s.en.find(e => e.k === 'bombo' && e.hp > 0 && (e.e === 'avisa' && e.t > 38 || e.e === 'ataca' && (e.t < 5 || e.t > 24 && e.t < 36)) && Math.abs(e.x - f.x) < 14000); if (bum) { if (f.gr) pulsa(BTN.JUMP); else b |= BTN.JUMP; return b; }
   const mal = apuro(s, f, m, M, b, huye, va, pulsa); if (mal !== null) return mal;
