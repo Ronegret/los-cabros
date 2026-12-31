@@ -53,7 +53,7 @@ export class VistaBronca extends Vista {
   estado(s, f, r, d) {
     const D = this.A.clips;
     if (s.fase === 'intro' && f.e === 'quieto') { if (s.ft < 70) this.pon('burla', s.ft / 70); else this.pon('cubre', 1); return; }
-    if (f.lo && this.encima && D.lleva && f.e === 'quieto') { this.foto('lleva', 0); return; } // barriles y cajas, por encima de la cabeza
+    if (f.lo && this.encima && D.lleva && (f.e === 'quieto' || f.e === 'salto')) { this.foto('lleva', 0); return; } // barriles y cajas, por encima de la cabeza
     // Los pies van con el suelo: el paso avanza lo que avanza el cabro. Si aún resbala hacia el otro lado, o acaba de soltar, clava los talones
     const v = f.vx * f.f, sp = Math.abs(f.vx); this.frena = 0; if (f.e !== 'anda' && f.e !== 'corre') this.andaba = '';
     if ((f.e === 'anda' || f.e === 'corre') && v < -110 || f.e === 'quieto' && sp > 130 && s.fase === 'lucha') { this.frena = Math.min(1, sp / 520); this.cambia = v < 0 ? 1 : 0; this.pon(D.frenazo ? 'frenazo' : 'atras', 0); this.ex = 'quieto'; return; }

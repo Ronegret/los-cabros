@@ -188,7 +188,7 @@ export class Espectaculo {
     return this.cuenta(ms, q => { const sale = Math.min(1, q * ms / 90), fin = Math.min(1, (1 - q) * ms / 160), z = (1 + Math.sin(q * ms / 21) * .09) * fin; for (const i of P) { i.tilePositionX -= i.v; i.setScale(d * sale, i.q * z); } l[0].setScale(alto / 62 * z); l[1].setScale(alto / 190 * z).setRotation(q * 9); l[2].setPosition(x + d * largo * sale, y).setScale(alto / 210 * z).setRotation(-q * 14); }).then(() => [...P, ...l].forEach(i => i.destroy()));
   }
   columna(x, y, alto, ancho, ms, col = this.e) {
-    if (alto > 180) alto = 720; // Hasta fuera de la pantalla: el corte de arriba no se ve
+    if (alto > 180) alto = Math.max(720, y - this.g.cameras.main.worldView.y + 120); // Hasta fuera de la pantalla, también con el móvil de pie: el corte de arriba no se ve
     const pie = [-1, 0, 1].map(d => Object.assign(this.dibujo('llama', x + d * ancho * .36, y + 9 + (d ? 0 : 4), col, 31, Math.floor(az(0, 11)), .97), { d })); // Llamas en la base, que tapan el corte del suelo
     const punta = alto > 180 ? null : this.forma('estrella', x, y + 6 - alto, [col[0], col[1], 0xffffff], 32); // La corta acaba en un estallido, no en un corte recto
     const P = this.chorro(x, y + 6, alto, ancho, col, -PI / 2), b = this.im('luz', x, y, col[1], 17.5).setAlpha(.5);

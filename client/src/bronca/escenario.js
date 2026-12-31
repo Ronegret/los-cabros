@@ -16,8 +16,9 @@ export class Escenario {
   constructor(g, esc) {
     const P = PINTA[esc], [a, b, c] = P.capas; Object.assign(this, { g, P, esc, t: 0, avisa: 0, lado: 0, animo: 0 });
     const pone = (n, d) => hay(esc, n) ? g.add.image(0, 0, `${esc}_${n}`).setDepth(d) : null; this.pintado = pone('pintado', -30); this.medio = pone('medio', -20); this.delante = pone('delante', 30);
-    if (!this.pintado) { this.cielo = g.add.image(0, 0, `${esc}_${a}`).setDepth(-30); this.lejos = g.add.image(0, 0, `${esc}_${b}`).setDepth(-25).setTint(P.tinte); } if (P.bajo && !this.pintado) this.bajo = g.add.rectangle(0, 0, 10, 10, P.bajo).setOrigin(0.5, 0).setDepth(-25); this.casa = g.add.image(0, -330, `${esc}_${c}`).setOrigin(0.5, 0).setScale(0.5).setDepth(-10);
-    // El edificio sigue hacia abajo (sus últimas filas, estiradas): en pantallas altas no se ve dónde acaba el dibujo. Solo el centro de la cuarta fila por abajo, que en los tres es pared lisa
+    if (!this.pintado) { this.cielo = g.add.image(0, 0, `${esc}_${a}`).setDepth(-30); this.lejos = g.add.image(0, 0, `${esc}_${b}`).setDepth(-25).setTint(P.tinte); } if (P.bajo && !this.pintado) this.bajo = g.add.rectangle(0, 0, 10, 10, P.bajo).setOrigin(0.5, 0).setDepth(-25); this.casa = g.add.image(0, -330, `${esc}_${c}`, '__BASE').setOrigin(0.5, 0).setScale(0.5).setDepth(-10);
+    // El edificio sigue hacia abajo (sus últimas filas, estiradas): en pantallas altas no se ve dónde acaba el dibujo. Solo el centro de la cuarta fila por abajo, que en los tres es pared lisa.
+    // La casa pide '__BASE' a propósito: al añadir un trozo, Phaser lo toma por el dibujo entero la próxima vez
     const T = g.textures.get(`${esc}_${c}`), W = this.casa.width, H = this.casa.height; if (!T.has('pie')) T.add('pie', 0, 0, H - 3.55, W, 0.1); this.pie = g.add.image(0, -330 + H / 2 - 1.75, `${esc}_${c}`, 'pie').setOrigin(0.5, 0).setScale(0.5, 12000).setDepth(-10.01);
     // Luz cálida sobre el suelo: separa la pelea del fondo
     this.luz = P.luz.map(([q, r]) => g.add.image(q, -120, 'e_luz').setTint(0xffa850).setBlendMode(1).setAlpha(0.3).setScale(r / 128, r / 190).setDepth(-11));
