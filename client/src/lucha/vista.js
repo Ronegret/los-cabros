@@ -9,6 +9,7 @@ const lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // El dibujo del ciclo más cercano a la fase q: no van a intervalos iguales, sino según dónde pisa el pie
 const cerca = (P, q) => { let m = 0, d = 9; for (let i = 0; i < P.length; i++) { const e = Math.abs(P[i] - q), r = Math.min(e, 1 - e); if (r < d) { d = r; m = i; } } return m; };
+const SUELTO = { anda: 1, golpe: 1, dano: 1, vuela: 1, tirado: 1, levanta: 1, mareo: 1, preso: 1, agarra: 1 }; // con algo en la mano, lo demás se hace con los brazos en alto
 export class Vista {
   constructor(g, i, id) {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
@@ -17,7 +18,7 @@ export class Vista {
     this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0; this.fijo = 0;
   }
   // Fotograma n del clip c
-  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot && !(this.liso && this.A.clips[c].f.length > 7 && this.fot.startsWith(c))) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.br = this.id === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
+  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot && !(this.liso && this.A.clips[c].f.length > 7 && this.fot.startsWith(c))) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.br = this.id === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.pa = c === 'lleva' || c === 'llevanda' || c === 'tira' && !n ? [a[6] * this.q, a[7] * this.q] : null; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
   // El dibujo anterior se apaga en tres o cuatro fotogramas detrás del nuevo: el ojo une los dos y no se ve el salto
   rastro() {
     const i = this.im; if (this.suelto || calma) return; if (!this.ant) { this.ant = this.g.add.image(0, 0, i.texture.key, i.frame.name).setVisible(false); i.once('destroy', () => this.ant.destroy()); }
@@ -65,11 +66,11 @@ export class Vista {
     if (s.fase === 'intro' && s.ronda === 1 && f.e === 'quieto' && s.ft < 104) { this.pon('burla', s.ft / 104); return; }
     if (f.e === 'quieto' && (this.ex === 'corre' || this.ex === 'dash')) this.gesto('frenazo', 0.11); this.ez = this.ex; this.ex = f.e;
     if (this.gt > this.t && f.e === 'quieto') { this.pon(this.gc, 1 - (this.gt - this.t) / this.gd); return; } this.gt = 0;
-    if (f.ob && D.lleva && f.e === 'quieto') { this.foto('lleva', 0); return; }
+    if (f.ob && D.lleva && !SUELTO[f.e]) { this.foto('lleva', 0); return; }
     switch (f.e) {
-      case 'anda': { // hacia atrás, y también cargando con algo, con los puños arriba (retro; al derecho o al revés)
-        const at = f.vx * f.f < 0, re = (at || f.ob) && D.retro; if (this.ez !== 'anda' && D.anda.ph) this.paso = re ? 0 : 0.1; this.paso += re ? (at ? d : -d) / D.retro.z : d * (at ? -1.25 : 1) / (D.anda.z || 74);
-        this.libre(this.suave(at && this.alerta(s, f, r) ? 'cubre' : re ? 'retro' : 'anda')); break; }
+      case 'anda': { // hacia atrás, el mismo andar al revés: el pie que apoya no resbala. Cargando con algo, con las manos en alto (llevanda)
+        const at = f.vx * f.f < 0, D2 = f.ob && D.llevanda ? D.llevanda : D.anda, ob = D2 !== D.anda; if (this.ez !== 'anda' && D.anda.ph) this.paso = ob ? 0 : at ? 0.45 : 0.1; this.paso += (at === ob ? d : -d) / (D2.z || 74);
+        this.libre(ob ? 'llevanda' : this.suave(at && this.alerta(s, f, r) ? 'cubre' : 'anda')); break; }
       case 'cubre': if (this.viene(s, f, r)) this.pon('cubrebajo', 0); else this.pon('agachado', f.t / 5); break;
       case 'corre': case 'dash': this.paso += d / (D.dash.z || 118); this.pon('dash', this.paso); break;
       case 'rueda': this.pon('rueda', f.t / 28); break;
@@ -89,7 +90,7 @@ export class Vista {
       default: this.pon('reposo', this.t / D.reposo.d);
     }
   }
-  libre(q) { if (q === 'cubre') this.pon('cubre', 1); else this.pon(q, q === 'anda' || q === 'retro' ? this.paso : this.t / this.A.clips.reposo.d); }
+  libre(q) { if (q === 'cubre') this.pon('cubre', 1); else this.pon(q, q === 'anda' || q === 'llevanda' ? this.paso : this.t / this.A.clips.reposo.d); }
   // Si viene un golpe y se está yendo hacia atrás, sube los brazos antes de que llegue
   alerta(s, f, r) { return !!(f.b & (f.f > 0 ? 1 : 2)) && this.viene(s, f, r); }
   viene(s, f, r) { return (r.e === 'golpe' && !['trago', 'burla'].includes(r.m) && Math.abs(r.x - f.x) < 14000) || s.pr.some(p => p.p !== f.i && p.on && Math.abs(p.x - f.x) < 14000) || s.cs.some(p => p.e === 3 && p.p !== f.i && Math.abs(p.x - f.x) < 14000); }

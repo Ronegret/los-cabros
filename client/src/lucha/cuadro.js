@@ -25,6 +25,6 @@ export class Cuadro {
     this.ui.hudEl.append(d); sfx('ui'); let s = t.s; if (!t.o) this.reloj = setInterval(() => { s--; const b = d.querySelector('.ct b'); if (b && s > 0) b.textContent = s; }, 1000);
   }
   // Quien mira tiene abajo una línea que dice qué se juega
-  etiqueta(m, nom, yo) { const H = this.ui.hudEl; H.querySelector('.ronda-t')?.remove(); input.mira = !!m && m.a !== yo && m.b !== yo; if (!input.mira) return; const e = document.createElement('p'); e.className = 'ronda-t'; e.textContent = `${m.n}: miras a ${nom(m.a)} y ${nom(m.b)}`; H.append(e); }
+  etiqueta(m, nom, yo) { const H = this.ui.hudEl; H.querySelector('.ronda-t')?.remove(); if (!m) return; input.mira = m.a !== yo && m.b !== yo; if (!input.mira) return; const e = document.createElement('p'); e.className = 'ronda-t'; e.textContent = `${m.n}: miras a ${nom(m.a)} y ${nom(m.b)}`; H.append(e); }
   quita() { clearInterval(this.reloj); const e = this.el; this.el = null; if (e) { e.classList.add('sale'); setTimeout(() => e.remove(), 260); } }
 }

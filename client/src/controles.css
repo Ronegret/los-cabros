@@ -22,7 +22,7 @@
 
 /* Recordatorio de botones y aviso de giro */
 .chuleta { position: absolute; left: 50%; bottom: calc(23% + var(--sa-b)); translate: -50% 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; width: max-content; max-width: 94vw; padding: 9px 18px; background: #12060ad9; border: 2px solid #ffc02e99; border-radius: 8px; color: #ffe9c0; font-weight: 700; font-size: 16px; animation: aviso2 9s both; } .chuleta span { white-space: nowrap; } .chuleta kbd { margin-right: 6px; color: #2c0c12; }
-.gira { position: absolute; left: 50%; top: 30%; translate: -50% 0; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 92vw; padding: 9px 14px; background: #12060ae6; border: 2px solid #ffc02e; border-radius: 10px; color: #ffe9c0; font-weight: 700; line-height: 1.2; animation: aviso2 7s both; } .gira svg { width: 40px; flex: none; color: #ffc02e; } .gira .btn { color: #17101f; flex: none; }
+.gira { position: absolute; left: 50%; top: 38.5%; translate: -50% 0; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 92vw; padding: 9px 14px; background: #12060ae6; border: 2px solid #ffc02e; border-radius: 10px; color: #ffe9c0; font-weight: 700; line-height: 1.2; animation: aviso2 7s both; } .gira svg { width: 40px; flex: none; color: #ffc02e; } .gira .btn { color: #17101f; flex: none; }
 .pestanas { display: flex; gap: 8px; } .pestanas [aria-pressed=true] { background: var(--ambar); }
 
 /* Foco grande y siempre visible al moverse con mando o flechas */
