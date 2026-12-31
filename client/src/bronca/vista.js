@@ -14,6 +14,9 @@ const BAILE = {
   carreno: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['baile', 0, 1], ['baile', 1, 1], ['selfi', 1], ['agachado', 0]],
 }, PASO = 60 / 138;
 
+// Lo que avanza el cabro en una vuelta entera de sus dibujos (dos pasos), en puntos de mundo: 100 es su altura
+const ZANCADA = { anda: 98, corre: 150 };
+
 export class VistaBronca extends Vista {
   constructor(g, i, c, ropa = 0) {
     super(g, i, cuerpo(c)); this.ropa = ropa; if (ropa) this.im.setPipeline('ropa').setTint(ropa); this.cu = this.id; this.id = c; this.prov = provisional(c); this.col = num(COLOR[c]); this.sil = this.prov ? oscuro(this.col, 0.62) : 0; this.som.setScale(1); this.gira = 0; this.face = 1;
@@ -36,7 +39,7 @@ export class VistaBronca extends Vista {
     const v = Math.hypot(f.vx, f.vy); if (f.e === 'vuela' && !this.suelto && f.hs <= 0 && v > 1150) this.gira += dt * Math.min(16, v / 110) * (f.vx < 0 ? -1 : 1); else this.gira = f.e === 'vuela' && f.hs <= 0 ? this.gira * Math.exp(-dt * 7) : 0;
     if (this.gira) { ang += this.gira; dx += Math.sin(this.gira) * 48; dy += Math.cos(this.gira) * 48 - 48; }
     // Movimiento por encima de los dibujos (el mismo que en el duelo): coge impulso, se estira al pegar, se dobla al recibir y respira
-    const M = mueve(this, f, f.e === 'golpe' ? LUCHADOR[f.c].golpes[f.m] : null, this.face, dt); this.vuelta *= Math.exp(-dt * 20); const sq = this.sq, gx = 1 - this.vuelta * 0.4; ang += M.a; dx += M.x; dy += M.y;
+    const M = mueve(this, f, f.e === 'golpe' ? LUCHADOR[f.c].golpes[f.m] : null, this.face, dt); this.vuelta *= Math.exp(-dt * 20); const sq = this.sq, gx = 1 - this.vuelta * 0.4; ang += M.a; dx += M.x; dy += M.y; this.fre = (this.fre || 0) + ((this.frena || 0) - (this.fre || 0)) * (1 - Math.exp(-dt * 26)); if (this.fre > 0.01) ang -= 0.2 * this.fre * cara;
     const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) && !this.suelto ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(4.5, 1 + f.hs * 0.25) : f.ca > 4 && f.e === 'golpe' ? Math.sin(this.t * 90) * Math.min(1.8, f.ca / 28) : 0, K = this.k;
     this.im.setPosition(this.x + T + dx, this.y + dy).setScale(K * cara * (1 + sq) * gx * M.sx, K * (1 - sq) * M.sy).setRotation(ang);
     const luz = this.luz > 0 || (f.ca > 8 && f.e === 'golpe' && Math.floor(this.t * 14) % 2), c = luz ? 0xffffff : this.prov ? this.sil : f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : f.fue > 0 && Math.floor(this.t * 8) % 2 ? 0xffc9a0 : 0xffffff, modo = luz || this.prov ? 1 : 0; if (this.luz > 0) this.luz -= dt;
@@ -52,8 +55,11 @@ export class VistaBronca extends Vista {
     const D = this.A.clips;
     if (s.fase === 'intro' && f.e === 'quieto') { if (s.ft < 70) this.pon('burla', s.ft / 70); else this.pon('cubre', 1); return; }
     if (f.lo && this.encima && D.lleva && f.e === 'quieto') { this.foto('lleva', 0); return; } // barriles y cajas, por encima de la cabeza
+    // Los pies van con el suelo: el paso avanza lo que avanza el cabro. Si aún resbala hacia el otro lado, o acaba de soltar, clava los talones
+    const v = f.vx * f.f, sp = Math.abs(f.vx); this.frena = 0;
+    if ((f.e === 'anda' || f.e === 'corre') && v < -110 || f.e === 'quieto' && sp > 130 && s.fase === 'lucha') { this.frena = Math.min(1, sp / 520); this.cambia = v < 0 ? 1 : 0; this.pon(D.frenazo ? 'frenazo' : 'atras', 0); this.ex = 'quieto'; return; }
     switch (f.e) {
-      case 'anda': this.paso += d / 74; this.pon('anda', this.paso); break;
+      case 'anda': case 'corre': if (f.e === 'corre' || sp > 400) { this.paso += d / ZANCADA.corre; this.pon('dash', this.paso); } else { this.paso += d / ZANCADA.anda; this.pon('anda', this.paso); } this.ex = 'quieto'; break;
       case 'cubre': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubre', 1); break;
       case 'guarda': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubregolpe', f.hs > 0 ? 0 : 0.4 + 0.6 * f.t / Math.max(1, f.st)); break;
       case 'golpe': { const g = LUCHADOR[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : f.m === 'tira' && D.tira ? 'tira' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r, f.g > 0 && !g.echa); break; }
