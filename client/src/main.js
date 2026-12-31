@@ -47,7 +47,8 @@ game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, fals
 const ui = new UI(document.getElementById('ui'), act);
 // Mientras se mira la portada llegan las caras y los rótulos de las dos pantallas siguientes: si no, salen de color liso
 setTimeout(() => vienen.set('caras', ['sala/rodrigo', ...CHARACTERS.map(c => `sala/cab-${c.id}`), 'titulos/elige-tu-cabro', 'titulos/a-que-jugamos', 'titulos/arena', 'titulos/duelo', 'titulos/aventura'].filter(k => has(`${k}.webp`)).map(k => trae(`${k}.webp`))), 300);
-const scene = (on, d) => { for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
+const scene = (on, d) => { game.anims.resumeAll(); // salir de un duelo en pausa dejaba paradas las animaciones de los otros modos
+  for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
 const inGame = () => PELEAS.some(k => game.scene.isActive(k) || game.scene.getScene(k)?.sys.settings.status === Phaser.Scenes.LOADING);
 
 function home(msg) { cierra();
