@@ -11,6 +11,7 @@ const cuerpo = c => LUCHADOR[c].cuerpo, oscuro = (c, k) => ((c >> 16 & 255) * k 
 const BAILE = {
   rodrigo: [['baile', 0], ['baile', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2], ['agachado', 0], ['baile', 3], ['baile', 2, 1]],
   charles: [['baile', 0], ['baile', 1], ['baile', 0, 1], ['baile', 1, 1], ['barrigazo', 1], ['patadagiro', 0], ['agachado', 0], ['baile', 1]],
+  carreno: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['baile', 0, 1], ['baile', 1, 1], ['selfi', 1], ['agachado', 0]],
 }, PASO = 60 / 138;
 
 export class VistaBronca extends Vista {

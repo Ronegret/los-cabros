@@ -70,6 +70,10 @@ test('en el duelo se pueden sumar máquinas hasta cinco aunque solo haya dos cab
   assert.equal(new Set(r.members.map(m => m.ch)).size, 5); assert.ok((await r.H('a', 'start', 'bar')).ok);
 });
 
+test('arena recién abierta: con tres o más, todos contra todos mientras el Host no elija otra cosa', async () => {
+  const r = await sala(4, 'bronca'); await r.H('a', 'start', 'azotea'); ticks(r, 5 * TICK); assert.equal(r.eqs, null); assert.ok(!r.sim.o.eq);
+});
+
 test('arena por equipos: al azar quedan repartidos y contra la máquina las personas van juntas', async () => {
   const r = await sala(4, 'bronca'); assert.ok((await r.H('b', 'reparto', 'azar')).error, 'solo el Host'); assert.ok((await r.H('a', 'reparto', 'nada')).error);
   assert.ok((await r.H('a', 'reparto', 'azar')).ok); await r.H('a', 'start', 'azotea'); ticks(r, 5 * TICK); assert.deepEqual(Object.values(r.eqs).sort(), [0, 0, 1, 1]); assert.ok(r.sim.s.eqs);
