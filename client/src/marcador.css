@@ -211,8 +211,9 @@ body.rematando :is(.mk.duelo .kid,.facil .pista){visibility:hidden}
 @media(max-aspect-ratio:9/10){.mk.bronca .cuenta .n{top:calc(var(--u)*-.2)}.mk.bronca .cuenta .e{top:calc(var(--u)*.02)}}
 /* Resultado en el móvil de pie: los botones en una sola fila y el ganador, con sitio */
 @media(max-aspect-ratio:9/10) and (max-width:560px){.final .suelo{height:calc(var(--sa-b) + 92px)}.final .escena{gap:calc(var(--u)*1.6);inset-block-end:calc(var(--sa-b) + 78px)}.final .bajo:has(.puntos){grid-template-columns:1fr auto 52px;gap:8px}.final .bajo:has(.puntos)>.gor:first-child{grid-column:auto}.final .bajo:has(.puntos) .btn{padding-inline:10px;font-size:15px;white-space:nowrap}.final .bajo:has(.puntos) .btn.gor{font-size:18px}.final .bajo:not(:has(.puntos)){bottom:10px}.final .tique .donde{display:none}.final .tique{--u:min(2.2vw,1vh)}.final .gan .pj{height:calc(var(--u)*26);min-height:calc(var(--u)*17)}}
-/* Con el aviso de tumbar el móvil puesto, la cuenta de golpes sale debajo */
-@media(max-aspect-ratio:9/10){#ui:has(.gira) .combo{top:41%}}
+/* Con el aviso de tumbar el móvil puesto, la cuenta de golpes sale encima en el duelo y debajo en la arena */
+@media(max-aspect-ratio:9/10){#ui:has(.gira) .combo{top:20.5%}}
+@media(max-aspect-ratio:9/10){[data-modo=bronca] #ui:has(.gira) .combo{top:41%}}
 /* Con cinco, las fichas caben entre el reloj y la pausa; uno contra cuatro de pie, un bando por fila */
 @media(max-height:460px) and (min-aspect-ratio:9/10){.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)){--u:min(.74vw,1.6vh)}.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(.corte){--u:min(.69vw,1.6vh)}}
 @media(max-aspect-ratio:9/10){.hud .mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(>.cuenta:first-child+.corte,>.corte+.cuenta:last-child){--u:min(1.2vw,1.1vh)}.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(>.cuenta:first-child+.corte,>.corte+.cuenta:last-child) .e{font-size:14px}.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(>.cuenta:first-child+.corte,>.corte+.cuenta:last-child) .n{font-size:10px}}

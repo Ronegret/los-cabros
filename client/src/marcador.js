@@ -76,6 +76,8 @@ function datos(R) {
   const lugar = R.rows[0]?.fiesta ? 'La fiesta' : MODES[R.mode].stages.find(q => q.id === R.level)?.name || '', min = Math.max(1, Math.round(R.time / 60)), filas = [...R.rows].reverse(), gana = R.rows.find(q => q.pid === R.winner), paga = R.rows.find(q => q.pid === R.paga);
   return { sub: `${lugar}. ${n1(R.rows.length, 'cabro', 'cabros')}. ${n1(min, 'minuto', 'minutos')}.`, filas, gana, paga, eq: gana && gana.eq !== undefined ? gana.eq : null, sello: paga && (MODES[R.mode].torneo && paga.bot ? 'LA MÁQUINA' : nom(paga).toUpperCase()), total: R.rows.reduce((a, r) => a + Math.round(r.paga || 0), 0) };
 }
+// Por parejas gana quien está peleando al final, no el primero que se eligió
+const remata = m => m.acaba || cid(m);
 // Quien gana, en cómic: retrato con la jarra si lo tiene y, si no, de cuerpo entero
 const heroe = c => { const f = [`lucha/cara/${c}-gana.webp`, `sala/${c}-gana.webp`, `sala/${c}.webp`].slice(LISTOS[c] ? 0 : 1).find(has); return `<img class="pj${f?.startsWith('lucha') ? ' busto' : ''}" src="${f ? assets.url(f) : pose(c, 'win')}" alt="">`; };
 const GOTAS = '<svg class="gotas" viewBox="0 0 60 60" aria-hidden="true"><g fill="#8fdcff" stroke="#240F08" stroke-width="3"><path d="M12 6c5 8 7 11 7 15a7 7 0 0 1-14 0c0-4 2-7 7-15z"/><path d="M48 14c4 7 6 9 6 13a6 6 0 0 1-12 0c0-4 2-6 6-13z"/></g></svg>';
@@ -94,7 +96,7 @@ export function suma(raiz) {
 // Lo que casi nunca se usa va detrás de los tres puntos
 const otras = L => { L = L.filter(Boolean); return L.length ? `<button class="btn puntos" data-mas aria-label="Más opciones"><svg viewBox="0 0 24 24" width="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></svg></button><div class="otras" hidden>${L.map(([k, t]) => `<button class="op" data-k="${k}">${t}</button>`).join('')}</div>` : ''; };
 export function final(R, host) {
-  const D = datos(R), g = D.gana, c = g && cid(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid), rt = m => dibujada(cid(m)) || cara(cid(m));
+  const D = datos(R), g = D.gana, c = g && remata(g), premio = R.awards[0], quien = premio && R.rows.find(q => q.pid === premio.pid), rt = m => dibujada(cid(m)) || cara(cid(m));
   const eq = D.eq, tit = eq !== null ? `<h1 class="eqt">Gana el equipo ${EQN[eq].toLowerCase()}</h1>` : c ? (titulo(`gana-${c}`) ? `<h1 aria-label="Gana ${esc(nom(g))}"><img src="${titulo(`gana-${c}`)}" alt=""></h1>` : `<h1>Gana ${esc(nom(g))}</h1>`) : '<h1>Empate</h1>', otro = g && !g.bot && g.name !== CHARACTERS[g.ch].name;
   return marco({
     color: eq !== null ? EQ[eq] : c ? COLOR[c] : '#7a4a9a', izq: `${tit}${c ? heroe(c) : ''}<div class="placa">${eq !== null ? `<p>${R.rows.filter(q => q.eq === eq).map(q => esc(mote(q))).join(', ').replace(/, ([^,]*)$/, ' y $1')}</p>` : otro ? `<b>${esc(g.name)}</b>` : ''}${g && MODES[R.mode].torneo ? '<p class="campeon">Campeón del torneo</p>' : premio ? `<p>${premio.title}: ${esc(nom(quien))}, ${premio.text}</p>` : ''}${R.sigue ? `<p>Ahora: ${R.sigue.map(esc).join(' contra ')}</p>` : ''}</div>`,
@@ -114,7 +116,7 @@ export function finalEtapa(R, E, reloj, host) {
 const carga = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 // Foto de recuerdo: el mismo tique dibujado en un lienzo de 1080 x 1350
 export async function foto(R) {
-  const D = datos(R), W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d'), k = D.gana && cid(D.gana); c.width = W; c.height = H;
+  const D = datos(R), W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d'), k = D.gana && remata(D.gana); c.width = W; c.height = H;
   const bg = g.createRadialGradient(W / 2, 380, 60, W / 2, 380, 900); bg.addColorStop(0, k ? COLOR[k] : '#7a3a5a'); bg.addColorStop(0.75, '#2C0C12'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const T = (s, px, x0, y, col, al = 'left', max) => { g.font = `${px}px Anton, sans-serif`; g.textAlign = al; g.fillStyle = col; g.fillText(s, x0, y, max); };
   const [tit, pj, ...caras] = await Promise.all([k && D.eq === null && titulo(`gana-${k}`) ? carga(titulo(`gana-${k}`)) : null, k ? carga(gano(R.mode, k)) : null, ...D.filas.map(m => carga(dibujada(cid(m)) || cara(cid(m))))]);

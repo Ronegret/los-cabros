@@ -34,7 +34,7 @@ export class LuchaSim {
     m.h = huella(s); if (this.pide) { m.e = copia(s); this.pide = false; } return m;
   }
   result() {
-    const s = this.s, g = this.ida ?? (s ? s.gana : -1), fila = (pid, i) => { const f = s?.a[i], p = this.players.get(pid); return { pid, ch: p?.ch, pos: i === g ? 1 : 2, wins: i === g ? 1 : 0, rounds: f?.vic || 0, dmg: f ? Math.round(f.dt / 10) : 0, maxCombo: f?.max || 0, drinks: f ? (CABROS[f.c].tragos || 1) - f.tn : 0, paga: s ? Math.round(s.a[1 - i].dt / 10) : 0, deaths: s ? s.a[1 - i].vic : 0 }; };
+    const s = this.s, g = this.ida ?? (s ? s.gana : -1), fila = (pid, i) => { const f = s?.a[i], p = this.players.get(pid); return { pid, ch: p?.ch, ...(s?.eq ? { acaba: f.c } : null), pos: i === g ? 1 : 2, wins: i === g ? 1 : 0, rounds: f?.vic || 0, dmg: f ? Math.round(f.dt / 10) : 0, maxCombo: f?.max || 0, drinks: f ? (CABROS[f.c].tragos || 1) - f.tn : 0, paga: s ? Math.round(s.a[1 - i].dt / 10) : 0, deaths: s ? s.a[1 - i].vic : 0 }; };
     return { winner: g >= 0 ? this.orden[g] : null, rows: this.orden.map(fila) };
   }
 }
