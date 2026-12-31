@@ -34,7 +34,7 @@ export class Extras {
     this.on = hay.some(c => NUEVE.includes(c)); if (!this.on) return;
     this.m = g.v.map(v => ({ v, arriba: { reves: V('polonio') && im('polonio_reves', 26, 36), baila: V('sammy') && im('migue_notas', 26, 36), flojo: V('peter') && im('peter_jeringa', 24, 36) }, parche: V('carreno') && im('carreno_electrodos', 30, 22), gato: V('isa') && im('isa_gato_negro', 34, 22), copas: v.id === 'luis' ? [0, 1, 2].map(() => im('luis_chupito', 15, 36)) : [] }));
     this.pulso = g.v.map(v => (v.id === 'migue' ? g.add.ellipse(0, 2, 70, 14).setStrokeStyle(3, 0xffcd46).setDepth(16.8) : null));
-    if (V('isa') && g.ses.lado >= 0 && hay[1 - g.ses.lado] === 'isa') { this.velo = g.X.ui.add.graphics().setVisible(false); this.zarpa = [0, 1].map(k => g.X.ui.add.image(0, 0, 'o_isa_pata').setFlipX(!!k).setVisible(false)); }
+    if (V('isa') && g.ses.lado >= 0 && hay[1 - g.ses.lado] === 'isa') { this.velo = g.X.ui.add.graphics().setVisible(false); this.zarpa = [0, 1].map(k => g.X.ui.add.image(0, 0, 'o_isa_zarpa').setOrigin(0.5, 1).setFlipX(!!k).setVisible(false)); }
   }
   // Cada fotograma: marcas de estado de los dos
   paso(s) {
@@ -47,7 +47,8 @@ export class Extras {
       const n = f.c1 + f.c2 + f.c3; M.copas.forEach((c, k) => c.setVisible(vis && k < n && (f.ct > 90 || f.ct % 12 < 7)).setPosition(v.x + (k - (n - 1) / 2) * 14, v.y - 112));
       const p = this.pulso[i]; if (p) { const q = s.n % COMPAS / COMPAS, bien = f.tq > 0 || enCompas(s.n); p.setVisible(vis && f.y === 0 && s.fase === 'lucha').setPosition(v.x, 2).setScale(bien ? 1.12 : 0.62 + q * 0.45).setStrokeStyle(bien ? 4 : 2, bien ? 0xffcd46 : 0xffffff, bien ? 1 : 0.35); }
     });
-    if (this.velo) { const f = s.a[this.g.ses.lado], ve = f.cie > 0 && !fuera, S = this.g.X.ui.scale; if (ve !== this.velo.visible) { this.velo.setVisible(ve); this.zarpa.forEach(z => z.setVisible(ve)); if (ve) { const W = S.width, H = S.height; this.velo.clear().fillStyle(0x0c0610, 0.72).fillRect(0, 0, W, H * 0.24).fillRect(0, H * 0.8, W, H * 0.2).fillRect(0, H * 0.24, W * 0.14, H * 0.56).fillRect(W * 0.86, H * 0.24, W * 0.14, H * 0.56); this.zarpa.forEach((z, k) => z.setPosition(k ? W * 0.9 : W * 0.1, H * 0.5).setScale(H * 0.5 / z.height)); } } }
+    if (this.velo) { const f = s.a[this.g.ses.lado], ve = f.cie > 0 && !fuera, S = this.g.X.ui.scale; if (ve !== this.velo.visible) { this.velo.setVisible(ve); this.zarpa.forEach(z => z.setVisible(ve)); if (ve) { const W = S.width, H = S.height; this.velo.clear().fillStyle(0x0c0610, 0.13); for (let i = 0; i < 9; i++) { const u = W * (0.06 + i * 0.012), t = H * (0.12 + i * 0.016), h = H * (0.86 - i * 0.012) - t; this.velo.fillRect(0, 0, W, t).fillRect(0, t + h, W, H - t - h).fillRect(0, t, u, h).fillRect(W - u, t, u, h); } // en capas: el borde se funde, sin corte
+ const alto = H > W * 1.1; this.zarpa.forEach((z, k) => z.setPosition(k ? W * 0.9 : W * 0.1, H * (alto ? 0.46 : 0.75)).setScale(Math.min(H / 600, W / 800))); } } }
   }
   // Coloca un proyectil propio después de que la escena lo haya puesto donde toca
   tiro(p, o, s) {
