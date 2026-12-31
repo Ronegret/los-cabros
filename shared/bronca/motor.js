@@ -396,6 +396,8 @@ function devuelve(s, o, R, ev) {
   for (const f of ronda(s)) { const g = f.e === 'golpe' && f.hs <= 0 && gol(f); if (!g || f.i === o.d) continue; for (const h of g.gs) if (!h.agarre && !h.super && f.t >= h.t && f.t < h.t + h.a && cruza(caja(f, h.caja), A)) { o.vx = 900 * f.f; if (!o.q) o.vy = 300; o.d = f.i; o.gi = 1 << f.i; o.t = 0; o.n = 0; o.z = 14; f.hs = 4; f.ki = Math.min(KI, f.ki + 400); ev.push({ t: 'devuelve', p: f.i, x: o.x, y: o.y + R }); return true; } }
   return false;
 }
+// ¿Alcanza algún golpe de f la caja A? Una vez por golpe: marca su propio bit
+export function pegando(f, A) { const g = f.e === 'golpe' && f.hs <= 0 && gol(f); if (!g || f.gi & 1024) return false; for (const h of g.gs) if (!h.agarre && !h.super && f.t >= h.t && f.t < h.t + h.a && cruza(caja(f, h.caja), A)) { f.gi |= 1024; f.hs = 4; return true; } return false; }
 function revienta(s, o, ev) { const T = COSAS[o.k]; o.fin = 1; ev.push({ t: 'rompe', k: o.k, x: o.x, y: o.y }); for (const r of s.a) if (r.i !== o.d && vivo(r) && r.e !== 'baja' && Math.abs(r.x - o.x) < T.r2 * 100 && Math.abs(r.y + 4000 - o.y) < T.r2 * 100) golpea(s, quien(s, o), r, T, r.x, r.y + 5000, ev, r.x === o.x ? Math.sign(o.vx) || 1 : r.x > o.x ? 1 : -1); }
 function abre(s, o, ev) { o.fin = 1; ev.push({ t: 'rompe', k: o.k, x: o.x, y: o.y }); const n = pone(s, sortea(s, 'sorpresa'), lim(o.x, -44000, 44000), o.y + 3000); n.vy = 900; }
 // Dos cabros en el mismo sitio se apartan poco a poco

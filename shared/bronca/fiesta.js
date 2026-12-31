@@ -1,9 +1,11 @@
-// La fiesta: cinco pruebas cortas, de las que salen tres al azar, para 2 a 5 cabros con el motor de la arena. Todos salen debiendo lo mismo y al final paga quien más debe.
+// La fiesta: siete pruebas cortas, de las que salen tres al azar, para 2 a 5 cabros con el motor de la arena. Todos salen debiendo lo mismo y al final paga quien más debe.
 // s.fi: { i: prueba, de: quién tiene la cuenta, q: tics para que explote, b: explosiones, cd: espera para pasarla, ul: quién la pasó, sg: tics para lo siguiente que cae,
 // l: las tres que han salido (tres bits cada una), z: mesa reservada, m: el camarero (0 de espaldas, 1 a punto de girarse, 2 mirando) }
+// En ¡Agua va!, z: calles que se mojan (un bit cada una), m: 0 calma, 1 aviso, 2 cae; b: dibujo * 8 + paso; ul: lado por el que empieza.
+// En la tragaperras, z: dónde está (px), m: golpes que aguanta, q: lo que falta para que aterrice, b: cuántas han salido
 import { BTN } from '../config.js';
 import { ESCENARIOS, tablasEn } from './datos.js';
-import { azar, entra, vivo, pone, acaba, nuevo, suelta } from './motor.js';
+import { azar, entra, vivo, pone, acaba, nuevo, suelta, pegando } from './motor.js';
 
 export const DEBEN = 150, REGLAS = 230, CORTE = 210; // euros al empezar; tics del cartel de cada prueba y del recuento
 export const PRUEBAS = [
@@ -12,6 +14,15 @@ export const PRUEBAS = [
   { k: 'barriles', esc: 'bodega', nom: 'Ruedan barriles', que: 'Sáltalos o devuélvelos de un golpe. Cada uno que te dé son 10 €.', dura: 2100 },
   { k: 'mesa', esc: 'azotea', nom: 'Mesa reservada', que: 'Súbete a la mesa que brilla y échalos a todos: estando solo, tu cuenta baja.', dura: 2100 },
   { k: 'simpa', esc: 'bodega', nom: 'El simpa', que: 'Corre de una salida a la otra: 10 € menos. Si el camarero mira, quieto, o son 15 € más.', dura: 2100 },
+  { k: 'agua', esc: 'azotea', nom: '¡Agua va!', que: 'Las vecinas tiran cubos: sal de lo rojo. Cada remojón son 10 €.', dura: 2100 },
+  { k: 'tragaperras', esc: 'noria', nom: 'La tragaperras', que: 'Dale golpes y coge las jarras que suelte. Cuidado, también salen barriles.', dura: 2100 },
+];
+export const CALLES = 6, ANCHO = 15800; // ¡Agua va!: calles del tejado y lo que mide cada una
+export const calle = x => Math.min(CALLES - 1, Math.max(0, Math.trunc((x + CALLES * ANCHO / 2) / ANCHO)));
+// Cómo cae el agua: un barrido, una pinza, salteado, un solo hueco o al azar. Devuelve las calles mojadas del paso n, o 0 si ha terminado
+const AGUA = [
+  (s, n, d) => (n < CALLES ? 1 << (d > 0 ? n : CALLES - 1 - n) : 0), (s, n) => [0b100001, 0b110011, 0b001100][n] || 0, (s, n, d) => (n < 3 ? (n + (d > 0) & 1 ? 0b010101 : 0b101010) : 0),
+  (s, n) => (n < 2 ? 63 & ~(3 << azar(s, 5)) : 0), (s, n) => { if (n > 2) return 0; let z = 0; for (let i = 0; i < 3; i++) z |= 1 << azar(s, CALLES); return z; },
 ];
 export const RONDAS = 3;
 const VUELTAS = 3; // veces que explota la cuenta
@@ -68,6 +79,23 @@ const JUEGA = {
     }
     return s.ft >= prueba(s).dura;
   },
+  agua(s, ev) {
+    const F = s.fi, D = prueba(s).dura, prisa = Math.trunc(24 * s.ft / D); if (F.b < 0 || F.z < 0) { F.b = azar(s, 5) * 8; F.ul = azar(s, 2) ? 1 : -1; F.z = 0; F.q = 40; }
+    if (F.m === 2) for (const f of s.a) if (vivo(f) && f.e !== 'baja' && f.inv <= 0 && F.z >> calle(f.x) & 1 && Math.abs(f.x) < CALLES * ANCHO / 2 && s.n - f.cob > 50) { f.cob = s.n; cobra(s, f, 10, 'agua', ev); suelta(s, f); entra(f, f.g ? 'tirado' : 'salto'); f.vx = f.g ? 420 * f.f : Math.trunc(f.vx); if (!f.g) f.vy = -900; }
+    if (--F.q > 0) return s.ft >= D;
+    if (F.m === 1) { F.m = 2; F.q = 20; ev.push({ t: 'agua', n: F.z, x: 0, y: 0 }); return false; }
+    F.m = 0; const pinta = F.b >> 3, z = s.ft < D - 90 ? AGUA[pinta](s, F.b & 7, F.ul) : 0; F.z = z; if (!z) { F.b = (pinta + 1 + azar(s, 4)) % 5 * 8; F.ul = azar(s, 2) ? 1 : -1; F.q = 46 - prisa; return s.ft >= D; }
+    F.b++; F.m = 1; F.q = pinta ? 74 - prisa : 40 - Math.trunc(prisa / 2); ev.push({ t: 'ojoagua', n: z, x: 0, y: 0 }); return false;
+  },
+  tragaperras(s, ev) {
+    const F = s.fi, D = prueba(s).dura; if (F.m <= 0 && F.q <= 0) { const L = [-280, -100, 100, 280].filter(x => x !== F.z); F.z = L[azar(s, L.length)]; F.q = 48; F.m = 4 + 2 * dentro(s).length + azar(s, 5); F.b++; }
+    if (F.q > 0) { if (--F.q === 0) ev.push({ t: 'maquina', x: F.z * 100, y: 0 }); return s.ft >= D; } const x = F.z * 100, echa = (k, vx, vy) => { const o = pone(s, k, x, 11000); Object.assign(o, { vx, vy }); if (k === 'barril') Object.assign(o, { on: 1, bo: 1, ro: 480 }); };
+    for (const f of s.a) if (F.m > 0 && pegando(f, [x - 3000, x + 3000, 0, 12000])) {
+      F.m--; const q = azar(s, 100), l = azar(s, 2) ? 1 : -1, k = q < 62 ? 'jarra' : q < 70 ? 'petaca' : 'barril'; ev.push({ t: 'premio', p: f.i, k, x, y: 9000 }); if (s.ob.length < 18) echa(k, l * (160 + azar(s, 420)), 900 + azar(s, 500));
+      if (F.m <= 0) { for (let i = 0; i < 6; i++) echa(i ? 'jarra' : 'petaca', (i - 2.5) * 220 + azar(s, 80), 1000 + azar(s, 500)); F.q = 0; ev.push({ t: 'gordo', p: f.i, x, y: 8000 }); }
+    }
+    return s.ft >= D;
+  },
 };
 // Un tic de prueba. Al acabar la última se cobra: gana quien menos debe
 export function juega(s, ev) {
@@ -105,6 +133,18 @@ export function pensar(s, f, m, nivel, toca, sal, rnd) {
     if (f.g === F.z + 2) { if (r && rnd() < 0.06 + listo * 0.2) return toca(hacia(r.x) | (rnd() < 0.45 ? BTN.ATK : BTN.PATADA)); return sal(Math.abs(f.x - c) > w * 0.6 ? hacia(c) : 0); }
     if (aire) { if (f.y < t[2] + 1500 && f.vy < 0 && !f.sa) return toca(hacia(c) | BTN.JUMP, 9); if (r && rnd() < 0.03 * nivel) return toca(hacia(r.x) | BTN.PATADA); return sal(Math.abs(f.x - c) > w * 0.5 ? hacia(c) : 0); }
     if (r && rnd() < 0.01 * nivel) return toca(hacia(r.x) | BTN.ATK); if (f.g > 1 && f.y > t[2] + 2000) return toca(BTN.D, 8); if (--m.esp > 0) return sal(m.anda); m.esp = 6 + Math.floor(rnd() * (28 - nivel * 7)); m.anda = Math.abs(f.x - c) > w * 0.7 ? hacia(c) : 0; return Math.abs(f.x - c) < w + 5000 ? toca((Math.abs(f.x - c) > w * 0.5 ? hacia(c) : 0) | BTN.JUMP, 9) : sal(m.anda);
+  }
+  if (P === 'agua') {
+    const c = calle(f.x), moja = n => F.m && F.z >> n & 1; if (F.m && m.cam !== F.b) { m.cam = F.b; m.des = s.n; m.sab = rnd() < listo + 0.08; m.tarda = 8 + Math.floor(rnd() * (34 - nivel * 8)); }
+    if (moja(c) && m.sab && s.n - m.des > m.tarda) { let n = -1; for (let i = 0; i < CALLES; i++) if (!moja(i) && (n < 0 || Math.abs(i - c) < Math.abs(n - c))) n = i; if (n >= 0) { const x = (n - 2.5) * ANCHO; if (!aire && Math.abs(x - f.x) > 14000 && rnd() < 0.1) return toca(hacia(x) | BTN.DASH, 2); return sal(hacia(x)); } }
+    const r = s.a.find(q => q !== f && vivo(q) && q.inv <= 0 && Math.abs(q.x - f.x) < 6500 && Math.abs(q.y - f.y) < 5000); if (r && !moja(c) && rnd() < (moja(calle(r.x)) ? 0.05 : 0.012) * nivel) return toca(hacia(r.x) | (rnd() < 0.6 ? BTN.ATK : BTN.PATADA));
+    if (--m.esp > 0) { const n = calle(f.x + (m.anda === BTN.R ? 1 : -1) * 3500); return sal(m.sab !== false && moja(n) && !moja(c) ? 0 : m.anda); } m.esp = 14 + Math.floor(rnd() * 34); m.anda = Math.abs(f.x) > 30000 ? hacia(0) : rnd() < 0.45 ? 0 : rnd() < 0.5 ? BTN.L : BTN.R; return sal(m.anda);
+  }
+  if (P === 'tragaperras') {
+    const b = s.ob.find(o => o.k === 'barril' && o.on && o.q && (f.x - o.x) * o.vx > 0 && Math.abs(o.x - f.x) < 9000 && Math.abs(o.y - f.y) < 3000); if (b) { if (m.bar !== b.id) { m.bar = b.id; m.sab = rnd() < listo; } if (m.sab && !aire) return toca(BTN.JUMP, 9); }
+    if (--m.esp > 0) return sal(m.anda); m.esp = 4 + Math.floor(rnd() * (22 - nivel * 6)); const x = F.z * 100, dm = Math.abs(x - f.x), o = s.ob.filter(q => q.k !== 'barril' && q.y < f.y + 16000 && Math.abs(q.x) < X && Math.abs(q.x - f.x) < Math.max(9000, dm + 4000)).sort((a, z) => Math.abs(a.x - f.x) - Math.abs(z.x - f.x))[0];
+    if (o && (o.q || rnd() < listo)) { m.anda = Math.abs(o.x - f.x) > 1500 ? hacia(o.x) : 0; if (!aire && o.q && o.y > f.y + 7000) return toca(m.anda | BTN.JUMP, 9); return sal(m.anda); }
+    if (dm > 5500) { m.anda = hacia(x); if (!aire && dm > 16000 && rnd() < 0.06) return toca(m.anda | BTN.JUMP, 7); return sal(m.anda); } m.anda = 0; if (F.q > 0) return sal(dm < 4000 ? hacia(x) ^ 3 : 0); return toca((f.f === (x > f.x ? 1 : -1) ? 0 : hacia(x)) | (rnd() < 0.6 ? BTN.ATK : BTN.PATADA));
   }
   const z = s.ob.filter(o => o.bo && o.on && o.d !== f.i && (o.q ? (f.x - o.x) * o.vx > 0 : Math.abs(o.x - f.x) < 14000) && Math.abs(o.x - f.x) < 14000 && Math.abs(o.y - f.y) < 16000).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];
   if (z) { if (m.bar !== z.id) { m.bar = z.id; m.sab = rnd() < listo ? (rnd() < 0.3 ? 2 : 1) : 0; } const l = Math.abs(z.x - f.x), v = Math.abs(z.vx); if (!aire && z.q && Math.abs(z.y - f.y) < 3000) { if (m.sab === 1 && l < 2500 + v * 9) return toca(BTN.JUMP, 9); if (m.sab === 2 && l < 4500 + v * 9) return toca(hacia(z.x) | BTN.ATK); } return sal(0); }
