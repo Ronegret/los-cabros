@@ -167,8 +167,8 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 .prueba[hidden]{display:none}.prueba small{display:block;font-size:16px;font-weight:700}.prueba b{display:block;font-weight:400;font-size:clamp(30px,6.4vh,54px);line-height:1.15;color:#C8321C}.prueba p{margin:4px 0 0;font-size:clamp(16px,2.6vh,21px);line-height:1.35;font-weight:600;text-wrap:balance}
 .prueba.recuento{animation-delay:.75s}.prueba.recuento b{font-size:clamp(24px,4.6vh,38px)}.prueba ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;min-width:min(70vw,300px)}.prueba li{display:flex;justify-content:space-between;gap:28px;font-size:clamp(18px,3.2vh,26px);font-weight:700;padding:1px 10px;border-radius:6px}.prueba li i{font-style:normal}.prueba li.tuya{background:#FFD98A}.prueba li.peor i{color:#C8321C}
 @keyframes cae-prueba{from{transform:translate(-50%,-40px);opacity:0}}
-@media(max-height:460px){.prueba{top:62px;padding:6px 20px 9px}.prueba ol{gap:0}}
-@media(max-aspect-ratio:9/10){.prueba{top:max(27vh,270px);width:88vw}}
+@media(max-height:460px){.prueba{top:70px;padding:4px 20px 8px}.prueba ol{gap:0}}
+@media(max-aspect-ratio:9/10){.prueba{top:max(27vh,200px);width:92vw;padding:8px 14px 12px}.prueba b{font-size:min(9vw,5.4vh)}}
 @media(prefers-reduced-motion:reduce){.prueba{animation:none}}
 @media(max-aspect-ratio:9/10){[data-modo=bronca] .big{top:max(32vh,215px);font-size:clamp(44px,15vw,90px)}}
 /* Móvil tumbado: las barras de súper dejan sitio al botón de pausa */

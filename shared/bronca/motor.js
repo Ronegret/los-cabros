@@ -79,7 +79,7 @@ function alremate(s, ev) {
   entra(r, 'salto'); const d = f.x > 0 ? -1 : 1; Object.assign(r, { ...campos(), x: lim(f.x + d * 13000, -28000, 28000), y: 36000, vx: 0, vy: -900, g: 0, f: -d, sal: r.sal, st: 0, ba: 150, inv: 40, pc: Math.max(r.pc, 1400), ar: 0, rap: 0, fue: 0 }); f.f = d; mirones(s, f, r); ev.push({ t: 'remate', p: f.i, q: r.i });
 }
 // Los demás se quedan detrás del que gana: nadie tapa el remate
-function mirones(s, f, r) { let j = 0; for (const q of s.a) if (q !== f && q !== r && vivo(q)) { Object.assign(q, { x: lim(f.x - f.f * (7500 + 4500 * j++), -40000, 40000), y: 0, g: 1, vx: 0, vy: 0, hs: 0, f: f.f }); entra(q, 'quieto'); } }
+function mirones(s, f, r) { let j = 0; for (const q of s.a) if (q !== f && q !== r && vivo(q)) { Object.assign(q, { x: lim(f.x - f.f * (6800 + 3300 * j++), -40000, 40000), y: 0, g: 1, vx: 0, vy: 0, hs: 0, f: f.f }); entra(q, 'quieto'); } }
 function cabrotiti(s, f, ev) {
   const r = s.a[s.reo]; s.gana = f.i; s.acto = { p: f.i, q: r.i, t: 0, n: 0, c: 1 }; f.f = r.x === f.x ? f.f : r.x > f.x ? 1 : -1; r.f = -f.f; const x = lim(r.x, -15000, 15000);
   Object.assign(r, { x, y: 0, g: 1, vx: 0, vy: 0, hs: 0, inv: 0 }); Object.assign(f, { x: x - f.f * 9000, y: 0, g: 1, vx: 0, vy: 0, hs: 0, sa: 0, da: 0, re: 0, li: 0, di: 0 }); mirones(s, f, r);
