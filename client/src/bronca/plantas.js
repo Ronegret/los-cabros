@@ -92,7 +92,9 @@ export const PIEZAS = { obra: { cima: 330, losas: [['losa', 180, 40], ['losa_cor
   isla: { cima: 330, losas: [], moviles: [['chorro', 46, 20, -10.3], ['chorro', 46, 20, -10.3], ['globo', 78, 640]], mas: [], solas: 1 },
   santiago: { cima: 540, losas: [], moviles: [['balcon', 58, 20, -10.3], ['balcon', 58, 20, -10.3]], mas: [], solas: 1 },
   club: { cima: 410, losas: [], moviles: [['cabina', 92, 200], ['dron', 62, 30], ['dron', 62, 30]], mas: [], pie: 220 },
-  neon: { cima: 350, losas: [], moviles: [['taxi', 84, 40], ['placa', 80, 40]], mas: [], pie: 400 } };
+  neon: { cima: 350, losas: [], moviles: [['taxi', 84, 40], ['placa', 80, 40]], mas: [], pie: 400 },
+  glaciar: { cima: 505, losas: [], moviles: [['cabina', 62, 360], ['pilar', 58, 20, -10.3]], mas: [], solas: 1, cable: [0, 17.5] } };
+export const pintada = esc => !!PIEZAS[esc]; // ya con las láminas de diseño
 export const cima = esc => PIEZAS[esc]?.cima || (entera(esc) ? CIMA : 330);
 export const piezas = esc => { const P = PIEZAS[esc]; return P ? [...new Set([...P.losas, ...P.moviles].map(q => q[0]).concat(P.mas))] : []; };
 const flecha = G => lienzo(G, 'lu_flecha', 60, 60, (c, p) => p('#ffffff', [[30, 6], [54, 34], [38, 34], [38, 54], [22, 54], [22, 34], [6, 34]], 5));
@@ -107,6 +109,8 @@ export class Plantas {
     const M = this.M = MUNDOS[esc]; Object.assign(this, { g, esc, t: 0 }); this.todo = []; const mete = (o, d) => { this.todo.push(o.setDepth(d)); return o; };
     const P = PIEZAS[esc]; if (P?.losas.length) this.fijas(M, P, mete); this.pie = P?.pie;
     this.L = M.moviles.map((m, i) => ({ m, sube: m.y0 !== undefined, im: mete(P ? this.pieza(P.moviles[i], m.w) : g.add.image(0, 0, `lu_${esc}${i}`).setOrigin(0.5, PISO / ALTO).setScale(0.5), P?.moviles[i][3] ?? -9), alza: P ? P.moviles[i][2] / 2 * m.w / P.moviles[i][1] - 4 : 0, cab: (P?.pie || P?.solas || !APOYO[esc] || ['isla', 'glaciar'].includes(esc) && m.y0 === undefined ? [] : P ? [0] : m.y0 !== undefined && APOYO[esc][1] ? [0] : [-1, 1]).map(l => Object.assign(mete(g.add.rectangle(0, 0, 4, 10, APOYO[esc]?.[0], esc === 'isla' ? 0.55 : 1).setOrigin(0.5, APOYO[esc]?.[1] ? 0 : 1), -9.2), { l })), fl: mete(g.add.image(0, 0, 'lu_flecha').setScale(0.62), -8.9) }));
+    // El cable del teleférico cruza la pantalla entera a la altura que trae la cabina
+    if (P?.cable) { const { im } = this.L[P.cable[0]]; this.hilo = [[6.5, 0x17132a], [3.5, 0x504f7a]].map(([h, c]) => mete(g.add.rectangle(0, 0, 4200, h, c), -10.2)); this.hilo.y = im.scaleY * (P.cable[1] - im.displayOriginY); }
     // El chorro de la isla y el mástil de los balcones siguen hacia abajo con otro tramo del mismo dibujo: en un móvil de pie se ve hasta muy hondo
     if (P?.solas) this.L.forEach((o, n) => { if (!o.sube) return; const i = this.pieza(P.moviles[n], o.m.w), H = i.height; o.baja = (H - 340) * i.scaleY; o.cola = mete(i.setCrop(0, 320, i.width, H - 320), -10.31); });
   }
@@ -122,6 +126,7 @@ export class Plantas {
   }
   fin() { for (const o of this.todo) o.destroy(); }
   paso(s, k, dt) {
+    if (this.hilo) for (const h of this.hilo) h.y = this.L[PIEZAS[this.esc].cable[0]].im.y + this.hilo.y;
     this.t += dt; const V = this.g.cameras.main.worldView, A = tablasEn(this.esc, s.ga), Z = tablasEn(this.esc, s.gn), q = s.pausa ? 1 : k, n = this.M.tablas.length;
     this.L.forEach((o, i) => {
       const a = A[n + i], z = Z[n + i], m = o.m, x = (a[0] + a[1] + (z[0] - a[0]) * 2 * q) / 200, y = -(a[2] + (z[2] - a[2]) * q) / 100, d = o.sube ? z[2] - a[2] : z[0] - a[0]; o.im.setPosition(x, y); o.cola?.setPosition(x, y + o.baja); if (this.pie && o.sube) o.im.setCrop(0, 0, o.im.width, Math.max(1, this.pie - y * 2));
