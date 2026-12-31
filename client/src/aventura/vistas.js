@@ -5,7 +5,8 @@ import { assets } from '../assets.js';
 import { ANIM } from '../lucha/anim.js';
 import { Vista } from '../lucha/vista.js';
 import { mueve } from '../lucha/movimiento.js';
-import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K, KP, CICLO, PASOS, MALOS, ORO, FUEGOS } from './hoja.js';
+import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K, KP, CICLO, PASOS, MALOS, ORO, FUEGOS, ANDA, BANDA } from './hoja.js';
+import { FICHAS as DE_BANDA } from '../../../shared/aventura/banda.js';
 
 const t2 = t => t * 22, lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, NADIE = { e: '', x: 1e9 };
 export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt', 'win'], JEFE = ['quieto', 'andar', 'aviso', 'ataque', 'especial', 'golpeado', 'cansado', 'derrotado'];
@@ -86,13 +87,20 @@ Suelto.prototype.salta = function (f) { this.h0 = this.h1 = (f.ho || 0) / 100; V
 // ---------- Enemigos ----------
 // Por dónde va a dar cada golpe de jefe en la calle ancha: [lo que tarda, medio ancho de la franja, hasta dónde llega, a los dos lados]
 const MARCA = { embiste: [40, 26, 900], licua: [44, 26, 900], punetazo: [30, 26, 170], pica: [32, 26, 285], cajonazo: [32, 26, 260], helada: [42, 42, 215], aspira: [36, 50, 420], pez: [44, 20, 900], multas: [34, 20, 900], discos: [36, 20, 700], silbato: [42, 20, 460, 2], grito: [42, 20, 460, 2] }, CAE = { salton: 40, pisoton: 40, sello: 40 };
-const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40, carriles: 30, abanico: 40, corro: 42 }, GOLPE = { rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set([...Object.keys(PASOS), 'paloma', 'patinete', 'jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'barra', 'bombo', 'ladron', 'rico']); // tics en que el jefe prepara el golpe
+const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40, carriles: 30, abanico: 40, corro: 42 }, GOLPE = { rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set([...Object.keys(PASOS), ...Object.keys(ANDA), 'paloma', 'patinete', 'jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'barra', 'bombo', 'ladron', 'rico']); // tics en que el jefe prepara el golpe
 // Cada etapa trae su hoja: la común (cosas) y, si la tiene, la suya
-const HOJAS = [['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2], ['av_cosas9', CRUCES], ['av_oro', ORO], ['av_fuegos', FUEGOS], ...Object.entries(MALOS).map(([k, H]) => [`av_${k}`, H])], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
+const HOJAS = [['av_oro', ORO], ['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2], ['av_cosas9', CRUCES], ['av_fuegos', FUEGOS], ...[...Object.entries(MALOS), ...Object.entries(BANDA)].map(([k, H]) => [`av_${k}`, H])], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
 export function hojas(g) { for (const [t, H] of HOJAS) { if (!g.textures.exists(t)) continue; const T = g.textures.get(t); for (const n in H) if (!T.has(n)) T.add(n, 0, ...H[n].slice(0, 4)); } }
-export const giro = t => `oro${Math.floor(t * 12) % 8}`; // la moneda, dando vueltas
-export const talla = n => (DE[n][0] === 'av_oro' ? 0.23 : DE[n][0] === 'av_fuegos' ? 1.1 : /cosas7|malos/.test(DE[n][0]) ? 1 / KP : 1 / K); // los de la calle vienen pintados a otra resolución
+const VUELTA = [0, 0, 0, 0, 1, 2, 3, 5, 6, 7];
+export const giro = t => `oro${VUELTA[Math.floor(t * 10) % 10]}`; // la moneda, dando vueltas: todas a la vez y nunca de canto
+export const talla = n => (DE[n][0] === 'av_oro' ? 0.23 : DE[n][0] === 'av_fuegos' ? 1.1 : /cosas7|malos|banda/.test(DE[n][0]) ? 1 / KP : 1 / K); // los de la calle vienen pintados a otra resolución
 export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k * talla(n)); }
+// El borde de bordes.js para un trozo de hoja: dorado si se coge, rojo si hace daño. Misma escala que sin él
+export function orla(i, col) {
+  const g = i.scene, n = i.frame.name; if (!DE[n]) return i; const [t, h] = DE[n], k = `${n}|${col}`, M = Math.ceil(2.3 / talla(n));
+  if (!g.textures.exists(k)) { const W = h[2] + M * 2, H = h[3] + M * 2, o = g.textures.get(t).getSourceImage(), s = document.createElement('canvas'); s.width = W; s.height = H; const q = s.getContext('2d'), trozo = (c, x, y) => c.drawImage(o, h[0], h[1], h[2], h[3], M + x, M + y, h[2], h[3]); for (let a = 0; a < 20; a++) trozo(q, Math.cos(a * Math.PI / 10) * M * 0.85, Math.sin(a * Math.PI / 10) * M * 0.85); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, W, H); const T = g.textures.createCanvas(k, W, H), c = T.getContext(); c.drawImage(s, 0, 0); trozo(c, 0, 0); T.refresh(); }
+  return i.setTexture(k).setOrigin((h[4] + M) / (h[2] + M * 2), (h[5] + M) / (h[3] + M * 2));
+}
 export function pon(i, n) { const [t, h] = DE[n]; return i.setTexture(t, n).setOrigin(h[4] / h[2], h[5] / h[3]); }
 export class Bicho {
   constructor(g, e) {
@@ -109,7 +117,7 @@ export class Bicho {
     // En el aire gira sobre su centro
     this.im.setPosition(this.x + T + Math.sin(a) * h, this.y + y - h + Math.cos(a) * h).setRotation(a).setScale(this.esc * f * gx * (1 + q), this.esc * (1 - q)).setAlpha(e.e === 'muere' ? (Math.floor(e.t / 3) % 2 ? 0.2 : 0.9) : 1);
     if (this.jefe && this.luz > 0) { if (this.t < (this.blanco || 0)) this.luz = 0; else if (!this.tin || this.tin !== 1) { this.luz = Math.min(this.luz, 0.05); this.blanco = this.t + 0.4; } } // un jefe recibe tantos golpes seguidos que estaría siempre en blanco
-    if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = (e.e === 'avisa' || (this.jefe && e.t < (AVISO[e.e] || 0))) && Math.floor(this.t * 14) % 2 ? 0xffb0a0 : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
+    if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = (e.e === 'avisa' || e.e === 'carga' || (this.jefe && e.t < (AVISO[e.e] || 0))) && Math.floor(this.t * 14) % 2 ? 0xffb0a0 : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
     const hondo = this.g.E.hondo, S = hondo ? hy : 0; if (hondo) { this.im.setDepth(capa(S * 100) + (e.id % 10) * 0.002); pisa(this.som, s, this.x, this.y, this.D.an / 22, S); } else if (e.y < -500) this.som.setVisible(false); else { const g = debajo(s, e.x, e.y); this.som.setVisible(g !== null); if (g !== null) this.som.setPosition(this.x, -g / 100 - 1).setAlpha(lim(1 - (e.y - g) / 40000, 0.35, 1)); }
     if (this.jefe && hondo && e.hp > 0) this.marca(s, e, this.g.S);
     if (this.k === 'frigotron') { const on = e.e === 'helada' && e.t > 38 && e.t < 104; if (on) { const u = Math.min(1, (e.t - 38) / 12) * Math.min(1, (104 - e.t) / 8), z = 0.46 * (1 + Math.sin(this.t * 40) * 0.03); this.chorro ??= this.g.add.image(0, 0, 'jefe_frigotron_hielo').setOrigin(0.01, 0.5); this.chorro.setPosition(this.x + f * 25, this.y - 106).setScale(f * z * u, z * (0.6 + 0.6 * u)).setRotation(f * 0.1).setDepth(this.im.depth + 0.01); } this.chorro?.setVisible(on); }
@@ -119,7 +127,7 @@ export class Bicho {
     if (this.k === 'dron' || this.k === 'dolorosa') this.efectos(s, e, G);
     mareo(this, e.e === 'mareo' || e.e === 'cansado', this.x, this.y - this.D.al - 6, this.t, this.D.an * 0.9);
     // Aviso de ataque: exclamación clara antes de que llegue el golpe
-    if (e.e === 'avisa') { this.sig ??= this.g.add.image(0, 0, 's_aviso').setOrigin(0.5, 0.92).setDepth(27); const z = Math.min(1, e.t / 5); this.sig.setVisible(true).setPosition(this.x, this.y - this.D.al - 6).setScale(0.3 * z * (1 + 0.35 * Math.max(0, 1 - Math.abs(e.t - 6) / 4))); } else this.sig?.setVisible(false);
+    if (e.e === 'avisa' || e.e === 'carga') { this.sig ??= this.g.add.image(0, 0, 's_aviso').setOrigin(0.5, 0.92).setDepth(27); const z = Math.min(1, e.t / 5); this.sig.setVisible(true).setPosition(this.x, this.y - this.D.al - 6).setScale(0.3 * z * (1 + 0.35 * Math.max(0, 1 - Math.abs(e.t - 6) / 4))); } else this.sig?.setVisible(false);
     if (e.hp !== this.hp) { this.hpv = this.hp === undefined ? 0 : 2; this.hp = e.hp; } this.hpv -= dt; if (!this.jefe && (!this.D.quieto || this.D.poste) && this.hpv > 0 && e.hp > 0) { const w = this.D.an * 1.7, X = this.x - w / 2, Y = this.y - this.D.al - 8; G.fillStyle(0x1c0d10).fillRect(X - 1.6, Y - 1.6, w + 3.2, 6.2); G.fillStyle(0xe8542a).fillRect(X, Y, w * lim(e.hp / e.mx, 0, 1), 3); }
   }
   // Un golpe fuerte, o cualquiera mientras está cansado, se le nota en la cara
@@ -134,8 +142,34 @@ export class Bicho {
     if (e.e === 'corro' && e.t < 44) { redondo(X, 240, 90, e.t / 44); return; }
     if (e.e === 'abanico' && e.t < 42) { const x = X + e.f * 40, L = Math.min(420, Math.abs((e.f > 0 ? Z.x1 : Z.x0) - x)), a = L * 0.45; G.fillStyle(ROJO, p ? 0.32 : 0.18).beginPath().moveTo(x, Math.max(0, H - 24)).lineTo(x + e.f * L, Math.max(0, H - a)).lineTo(x + e.f * L, Math.min(134, H + a)).lineTo(x, Math.min(134, H + 24)).closePath().fillPath(); }
   }
+  // Los flaites y los pijos: cada estado tiene su dibujo. Sin caso aquí, van como los demás
+  poseBanda(e, d) {
+    const k = e.k, t = this.t, a = this.D.avisa, ti = Math.sin(t * 40) * 0.02;
+    switch (e.e) {
+      case 'avisa':
+        if (k === 'petardos') { this.ve(e.u ? 'petardos_bengala' : e.t < a * 0.5 ? 'petardos_enciende' : 'petardos_avisa'); return [e.u ? 0 : -0.04, 0, ti]; }
+        if (k === 'guardaespaldas') { this.ve(e.u ? 'guardaespaldas_avisa' : 'guardaespaldas_cargaaviso'); return [e.u ? -0.04 : 0.03, 0, ti]; }
+        this.ve(`${k}_avisa`); return [k === 'cadena' ? 0 : -0.04, 0, ti];
+      case 'ataca':
+        if (k === 'maton') { const b = e.t > 14; this.ve(b ? 'maton_ataqueb' : 'maton_ataca'); const q = b ? e.t - 15 : e.t; return [0.03, 0, q < 5 ? 0.09 * (1 - q / 5) : 0]; }
+        if (k === 'cadena') { this.ve(e.t < 12 ? 'cadena_ataca' : 'cadena_recoge'); return [0.02, 0, e.t < 4 ? 0.08 : 0]; }
+        if (k === 'guardaespaldas') { this.ve('guardaespaldas_carga'); return [0.06, -Math.abs(Math.sin(e.t * 0.4)) * 4]; }
+        if (k === 'petardos') { this.ve(e.t < 14 ? 'petardos_ataca' : 'petardos_risa'); return [e.t < 14 ? 0.05 : 0, 0, e.t < 14 ? 0 : Math.sin(t * 34) * 0.03]; }
+        break;
+      case 'swing': this.ve(`${k}_ataca`); return [0.03, 0, e.t < 5 ? 0.09 * (1 - e.t / 5) : 0];
+      case 'carga': this.ve('maton_fuerteaviso'); return [-0.05, 0, 0.03 + Math.sin(t * 50) * 0.025];
+      case 'fuerte': this.ve('maton_fuerte'); return [0.05, 0, e.t < 6 ? -0.1 * (1 - e.t / 6) : 0];
+      case 'gira': this.ve(e.t % 10 < 5 ? 'cadena_giroa' : 'cadena_girob'); return [0, 0, 0.02];
+      case 'recoge': if (k === 'petardos' && e.t < 26) { this.ve('petardos_risa'); return [0, 0, Math.sin(t * 34) * 0.03]; } break;
+      case 'tirado': this.ve(`${k}_caido`); return [0, 0, e.t < 8 ? -0.12 * (1 - e.t / 8) : 0];
+      case 'levanta': this.ve(e.t < 7 ? `${k}_caido` : `${k}_cansa`); return [0, 0];
+      case 'anda': if (k === 'guardaespaldas' && this.t < (this.tapa || 0)) { this.ve('guardaespaldas_cubierto'); return [-0.02, 0, 0]; } break;
+      default:
+    }
+    return null;
+  }
   pose(e, d) {
-    const k = e.k, t = this.t; this.paso += d;
+    const k = e.k, t = this.t; this.paso += d; if (DE_BANDA[k]) { const r = this.poseBanda(e, d); if (r) return r; }
     switch (e.e) {
       case 'bajo': this.ve('monton'); return [Math.sin(t * 30) * 0.05, 0, Math.sin(t * 22) * 0.08]; // el cangrejo, por debajo de la arena
       case 'sale': this.ve('monton'); return [Math.sin(t * 60) * 0.08, 0, -0.25 + Math.sin(t * 55) * 0.12];
@@ -160,6 +194,7 @@ export class Bicho {
         if (k === 'patinete') { this.ve(Math.floor(this.paso / 7) % 2 ? 'patinete_anda2' : 'patinete_anda1'); return [0, Math.abs(e.vx) > 20 ? Math.sin(t * 30) * 0.8 : 0, Math.sin(t * 5) * 0.015]; }
         // Pintados: ocho dibujos por ciclo, atados a lo que avanza (hacia atrás si recula). Parado, los dos pies en el suelo
         if (PASOS[k]) { const [n, c, en] = PASOS[k]; this.pie = ((this.pie ?? e.id * 0.37) + (e.vx * e.f < -20 ? -d : d) / c) % 1; if (this.pie < 0) this.pie += 1; this.quedo = d > 0.02 ? 0 : (this.quedo || 0) + 1; this.ve(`${k}_anda${this.quedo > 8 ? (n === 4 ? 2 : 1) : (en ? en.findLastIndex(u => u <= this.pie) : Math.floor(this.pie * n) % n) + 1}`); return [0, 0, Math.sin(t * 4) * 0.012]; }
+        if (ANDA[k]) { const [n, c, en] = ANDA[k]; this.pie = ((this.pie ?? e.id * 0.37) + (e.vx * e.f < -20 ? -d : d) / c) % 1; if (this.pie < 0) this.pie += 1; this.quedo = d > 0.02 ? 0 : (this.quedo || 0) + 1; this.ve(`${k}_anda${this.quedo > 8 ? 2 : en.findLastIndex(u => u <= this.pie) + 1}`); return [0, 0, Math.sin(t * 4) * 0.012]; }
         if (CICLO[k]) { const c = CICLO[k]; this.pie = ((this.pie ?? e.id * 0.37) + (e.vx * e.f < -20 ? -d : d) / c) % 1; if (this.pie < 0) this.pie += 1; this.quedo = d > 0.02 ? 0 : (this.quedo || 0) + 1; this.ve(`${k}_anda${this.quedo > 8 ? 2 : Math.floor(this.pie * 8) % 8 + 1}`); return [k === 'borracho' ? Math.sin(t * 3.1) * 0.05 : 0, 0, Math.sin(t * 4) * 0.012]; }
         { const p = Math.floor(this.paso / (ZANCADA[k] || 11)) % 2; this.ve(`${k}_anda${p + 1}`); const w = this.paso / (ZANCADA[k] || 11) * Math.PI; return [Math.sin(w) * (ZANCADA[k] ? 0.05 : 0.08), -Math.abs(Math.sin(w)) * 2.4, Math.sin(t * 4) * 0.015]; }
     }

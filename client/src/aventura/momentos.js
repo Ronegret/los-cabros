@@ -33,11 +33,11 @@ function sello(g) {
   c.lineJoin = 'round'; c.strokeStyle = '#1c0d10'; forma(180, (i, a) => 54 + Math.sin(a * 18) * 5); c.lineWidth = 12; c.stroke(); const d = c.createRadialGradient(48, 42, 6, 66, 66, 62); d.addColorStop(0, '#fffbe0'); d.addColorStop(0.45, '#ffcd46'); d.addColorStop(1, '#d9820f'); c.fillStyle = d; c.fill();
   c.beginPath(); c.arc(66, 66, 40, 0, 7); c.lineWidth = 4; c.strokeStyle = '#a8590a'; c.stroke(); forma(10, i => (i % 2 ? 13 : 30)); c.lineWidth = 7; c.strokeStyle = '#a8590a'; c.stroke(); c.fillStyle = '#fff6c8'; c.fill(); T.refresh();
 }
-// Las doradas: giran y brillan. La que está dentro de algo suelta un destello de vez en cuando
+// Las doradas: el doble que una moneda, sin girar y con un halo blanco que late, para que no parezcan otra moneda. La que está dentro de algo suelta un destello de vez en cuando
 export class Doradas {
-  constructor(g, E) { sello(g); this.g = g; this.E = E; this.L = E.oros.map(q => ({ q, h: g.add.image(q.x, 0, 'e_luz').setTint(ORO).setBlendMode('ADD').setScale(0.5).setAlpha(0.7).setDepth(capa(q.y * 100) + 0.04), o: g.add.ellipse(q.x, q.y, 34, 9, TINTA, 0.4).setDepth(SUELO), i: g.add.image(q.x, 0, 'av_dorada').setScale(0.3).setDepth(capa(q.y * 100) + 0.05), t: 0 })); }
+  constructor(g, E) { sello(g); this.g = g; this.E = E; this.L = E.oros.map(q => ({ q, h: g.add.image(q.x, 0, 'e_luz').setBlendMode('ADD').setScale(0.9).setAlpha(0.7).setDepth(capa(q.y * 100) + 0.04), o: g.add.ellipse(q.x, q.y, 34, 9, TINTA, 0.4).setDepth(SUELO), i: g.add.image(q.x, 0, 'av_dorada').setScale(0.42).setDepth(capa(q.y * 100) + 0.05), t: 0 })); }
   paso(s, dt, t, x, w) {
-    vistas(s, this.E).forEach((q, i) => { const o = this.L[i], ve = q.ve, y = q.y - (q.alto || 26) + Math.sin(t * 3 + i) * 3; for (const k of ['h', 'o', 'i']) o[k].setVisible(ve); if (ve) { o.i.setY(y).setScale(0.3 * Math.cos(t * 2.6), 0.3); o.h.setY(y); return; }
+    vistas(s, this.E).forEach((q, i) => { const o = this.L[i], ve = q.ve, y = q.y - (q.alto || 34) + Math.sin(t * 3 + i) * 3; for (const k of ['h', 'o', 'i']) o[k].setVisible(ve); if (ve) { const u = Math.sin(t * 5) * 0.5 + 0.5; o.i.setY(y).setScale(0.42 + u * 0.03); o.h.setY(y).setScale(0.8 + u * 0.35).setAlpha(0.55 + u * 0.4); return; }
       if (q.k === 'barril' && !(s.oro & 1 << i) && Math.abs(q.x - x) < w / 2 && (o.t -= dt) < 0) { o.t = 1.7; this.g.X.destello(q.x + 8, q.y - 44, 70, [0xe07a0c, ORO, 0xfff6c8]); this.g.X.estrella(q.x + 8, q.y - 44, 26, [0xe07a0c, ORO, 0xffffff]); } });
   }
 }
