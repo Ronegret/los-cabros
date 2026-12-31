@@ -39,7 +39,7 @@ export class LuchaScene extends Phaser.Scene {
   }
   create() {
     for (const id in ANIM) this.textures.get(`r_${id}`).lucha = 1;
-    this.bar = new Bar(this, this.levelId); this.son = new Sonido();
+    this.quieto = this.tweens.paused = this.time.paused = false; this.anims.resumeAll(); this.bar = new Bar(this, this.levelId); this.son = new Sonido();
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], par: null, tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: new Map(), nube: null, noche: null, tose: false });
     this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play([`duelo_${this.levelId}`, 'duelo_bar', 'duelo']); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
@@ -60,14 +60,16 @@ export class LuchaScene extends Phaser.Scene {
   monta() { this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); const igual = this.ses.s.a[0].c === this.ses.s.a[1].c; if (!this.ses.s.eq && igual) this.v[1].frio = this.v[1].gemelo = 1; this.aros = this.ses.s.eq || igual ? new Aros(this) : null; this.par = this.ses.s.eq ? new Relevos(this, this.ses.s) : null; this.X.colores(this.ses.s.a[0].c); if ([...this.ses.s.a, ...this.ses.s.eq || []].some(f => f.c === 'tono')) this.X.creaNiebla(); this.extra = new Extras(this); if (this.net.escuela && !this.escuela) this.escuela = new Escuela(this); }
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta();
+    const quieto = !!(this.ui.paused && this.net.local); if (quieto !== this.quieto) this.para(quieto); if (quieto) { this.acc = 0; this.son.paso(S.s, dt, this.bar.animo, false, true); return; }
     this.acc = Math.min(0.1, this.acc + ms / 1000);
     while (this.acc >= TIC) {
-      this.acc -= TIC; if (this.ui.paused && this.net.local) continue;
-      this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.tic(b)) { this.par?.toma(S.s); this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
+      this.acc -= TIC; this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.tic(b)) { this.par?.toma(S.s); this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
     }
     const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => v.dibuja(s, s.a[i], s.a[1 - i], k, dt)); this.par?.dibuja(s, k, dt); this.aros?.dibuja(s); if (this.v[0].im.depth) this.capas(s);
     if (s.fase !== 'ko') for (const v of this.v) v.fijo = 0; this.extra?.paso(s); this.remate(s); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); this.son.paso(s, dt, this.bar.animo, this.cine && !this.cine.ya, this.ui.paused); this.escuela?.paso(s); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
   }
+  // La pausa para también lo que lleva el reloj de Phaser: el súper, el CABROTITI y los efectos
+  para(si) { this.quieto = si; this.tweens.paused = this.time.paused = si; if (si) this.anims.pauseAll(); else this.anims.resumeAll(); this.X.para(si); }
   // El que pega va delante
   capas(s) { const q = s.a.findIndex(f => f.e === 'golpe'); if (q >= 0) this.v.forEach((v, i) => v.im.setDepth(i === q ? 20.5 : 20)); }
   // Lo que los controles necesitan saber del muñeco propio para el súper y el trago de un botón
@@ -239,8 +241,9 @@ export class LuchaScene extends Phaser.Scene {
   camara(s, dt) {
     const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena || s.acto ? 60 : Math.max(-a.y, -b.y, 0), suelo = alto ? 0.62 : dedo ? 0.76 : 0.83;
     const vuelo = s.acto && !s.acto.c; // el súper sube por el aire: la cámara va detrás
-    let z = Math.min(W / Math.max(alto ? 390 : 620, d + 230), H / (alto ? 340 : dedo ? 350 : 410) * 410 / (410 + Math.max(0, sube - 60) * 0.75)) * (s.acto && !s.acto.c && !calma ? 1.32 : 1); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
-    let x = (a.x + b.x) / 2, y = -H / z * (suelo - 0.5) - Math.max(0, sube - 150) * 0.45 - (vuelo ? Math.max(0, -Math.min(a.y, b.y) - 20) * 0.95 : 0); const m = 1 - Math.exp(-dt * (vuelo ? 16 : 8)); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
+    let z = Math.min(W / Math.max(alto ? 390 : 620, d + 230), H / (alto ? 340 : dedo ? 350 : 410) * 410 / (410 + Math.max(0, sube - 60) * 0.75)) * (s.acto && !s.acto.c && !calma ? 1.32 : 1); if (vuelo) z = Math.min(z, H * 0.86 / (Math.abs(a.y - b.y) + 130)); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
+    const ab = Math.max(0, -Math.max(a.y, b.y)), ar = Math.max(0, -Math.min(a.y, b.y)), sigue = vuelo ? Math.min(Math.max(0, ar - 20) * 0.95, ab + H / z * (1 - suelo) - 34) : 0; // sube con el más alto, sin dejar fuera al que se queda abajo
+    let x = (a.x + b.x) / 2, y = -H / z * (suelo - 0.5) - Math.max(0, sube - 150) * 0.45 - sigue; const m = 1 - Math.exp(-dt * (vuelo ? 16 : 8)); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
     const C = this.cine, F = this.fin; if (C?.k > 0 && !calma) { z *= 1 + 0.3 * C.k; x = lerp(x, C.v.x + C.v.face * 30, C.k * 0.8); y = lerp(y, C.v.y - 62, C.k * 0.7); }
     if (F) { F.t += dt; F.k = lerp(F.k, F.t < (F.dura || 1.1) ? 1 : 0, 1 - Math.exp(-dt * (F.t < (F.dura || 1.1) ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + (F.z || 0.25) * F.k; x = lerp(x, F.v.x, F.k * (F.z ? 0.95 : 0.3)); y = lerp(y, F.v.y - (F.z ? 74 : 55), F.k * (F.z ? 0.9 : 0.4)); }
     this.golpeZ *= Math.exp(-dt * 10); z *= 1 + this.golpeZ; this.libre = this.X.f && !calma ? lerp(this.libre || 0, 1, 1 - Math.exp(-dt * 8)) : lerp(this.libre || 0, 0, 1 - Math.exp(-dt * 22)); const M = ANCHO - 6 + 150 * this.libre; z = Math.max(z, W / (2 * M)); const vw = W / z, vh = H / z; // con el fondo del súper no se ve el decorado: la cámara puede centrar a los dos aunque estén contra la pared
