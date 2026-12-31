@@ -1,6 +1,7 @@
 // La fiesta en pantalla: cartel de cada prueba, la cuenta que va de mano en mano, los euros que suben y bajan, y el recuento
 import { tablasEn } from '../../../shared/bronca/datos.js';
 import { ANCHO, CALLES, RONDAS, orden, prueba } from '../../../shared/bronca/fiesta.js';
+import { aguas, techo } from './sucesos.js';
 import { sfx } from '../audio.js';
 import { vibra } from '../input.js';
 import { esc } from '../comun.js';
@@ -31,12 +32,7 @@ export class Fiesta {
     });
     hoja('o_salida', 200, 84, (c, pinta) => { pinta('#2f9e4f', () => c.roundRect(5, 5, 190, 74, 10)); c.fillStyle = '#fff6e0'; c.font = '50px Anton, sans-serif'; c.textAlign = 'center'; c.fillText('SALIDA', 100, 61); });
     hoja('o_reserva', 250, 74, (c, pinta) => { pinta('#fff0d8', () => c.roundRect(5, 5, 240, 64, 10)); c.fillStyle = '#c8321c'; c.font = '44px Anton, sans-serif'; c.textAlign = 'center'; c.fillText('RESERVADO', 125, 53); });
-    // El cubo de la vecina: baja atado a una cuerda que llega hasta fuera de la pantalla
-    hoja('o_cubo', 200, 190, (c, pinta) => {
-      pinta('#4f93c8', () => { c.moveTo(34, 52); c.lineTo(166, 52); c.lineTo(148, 172); c.lineTo(52, 172); }); c.fillStyle = '#7fbce6'; c.fillRect(56, 66, 16, 92); pinta('#bfe9ff', () => c.ellipse(100, 52, 66, 17, 0, 0, 7)); c.beginPath(); c.moveTo(46, 122); c.lineTo(154, 122); c.stroke();
-    });
-    // El agua sale estrecha del cubo y cae con la punta redonda: ni arriba ni abajo se ve un corte
-    hoja('o_chorro', 200, 256, (c, pinta) => { pinta('#5ab4ea', () => { c.moveTo(62, 4); c.quadraticCurveTo(20, 20, 18, 56); for (let y = 80; y <= 200; y += 30) c.lineTo((y - 80) / 30 % 2 ? 18 : 8, y); c.quadraticCurveTo(30, 250, 64, 232); c.quadraticCurveTo(100, 268, 138, 232); c.quadraticCurveTo(172, 250, 192, 200); for (let y = 170; y >= 80; y -= 30) c.lineTo((y - 80) / 30 % 2 ? 182 : 192, y); c.quadraticCurveTo(182, 20, 138, 4); }); c.fillStyle = '#a8def8'; for (const [x, w, a, b] of [[44, 20, 46, 214], [92, 10, 14, 236], [136, 26, 46, 214]]) { c.beginPath(); c.roundRect(x, a, w, b - a, 5); c.fill(); } c.fillStyle = '#ffffff'; for (const [x, a, b] of [[52, 60, 150], [148, 110, 205]]) { c.beginPath(); c.roundRect(x, a, 7, b - a, 3); c.fill(); } });
+    aguas(G); // el cubo y el chorro, los mismos que en la azotea
     // La tragaperras: tres rodillos, palanca y bandeja
     for (const n of [0, 1, 2]) hoja(`o_tragaperras${n}`, 230, 270, (c, pinta) => {
       pinta('#8a8f9c', () => c.roundRect(194, 92, 14, 78, 6)); pinta('#ff4a3a', () => c.arc(201, n === 1 ? 152 : 88, 17, 0, 7)); pinta('#c8321c', () => { c.moveTo(20, 262); c.lineTo(20, 62); c.quadraticCurveTo(104, -34, 188, 62); c.lineTo(188, 262); });
@@ -53,7 +49,7 @@ export class Fiesta {
   }
   // Calles rojas mientras avisan, cubo asomado arriba y chorro al caer
   regaderas(s) {
-    const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(this.techo(V) + 6, -500); // siempre por debajo de las cuentas
+    const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(techo(this, V) + 6, -500); // siempre por debajo de las cuentas
     this.calles.forEach((q, i) => {
       const va = on && !!(F.m && F.z >> i & 1), k = F.m === 1 ? Math.max(0, 1 - F.q / 50) : 1, cae = va && F.m === 2, p = cae ? Math.min(1, (20 - F.q) / 7) : 0; q.roja.setVisible(va && !cae).setPosition(q.x, V.y - 10).setSize(ANCHO / 100 - 4, Math.max(10, 10 - V.y)).setAlpha(0.16 + 0.2 * k + (calma ? 0 : 0.07 * Math.sin(this.t * 16))); q.pie.setVisible(va);
       q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 22) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); q.agua.setVisible(cae).setPosition(q.x, alto + 60).setScale(ANCHO / 100 / 200, Math.max(0.05, (-alto - 60) * p / 256)); q.cuerda.setVisible(va).setPosition(q.x, q.cubo.y).setSize(7, Math.max(10, q.cubo.y - V.y + 40)).setOrigin(0.5, 1);
@@ -65,11 +61,6 @@ export class Fiesta {
   }
   // Medio ancho que tiene que verse siempre: las dos salidas del simpa o las seis calles del agua; con el móvil de pie, el escenario entero. 0: sigue a los cabros
   ancho(s, alto) { const k = prueba(s).k; return k === 'simpa' ? 482 : k === 'agua' ? 476 : !alto || k === 'mesa' ? 0 : k === 'barriles' ? 485 : s.esc === 'noria' ? 440 : 476; }
-  // Hasta dónde llega por arriba la franja de las cuentas, en unidades del escenario (0 en ordenador: allí van abajo)
-  techo(V) {
-    if (this.t - (this.mira ?? -9) > 1) { this.mira = this.t; const b = Math.max(0, ...[...this.g.ui.hudEl.querySelectorAll('.cuentas .cuenta')].map(q => q.getBoundingClientRect().bottom)); this.franja = b < innerHeight * 0.5 ? b / innerHeight : 0; }
-    return V.y + this.franja * V.height;
-  }
   // Una flecha junto a tu cabro hacia su destino y otra encima del destino
   flechas(s) {
     const F = s.fi, P = prueba(s).k, f = s.a[this.g.ses.lado], v = this.g.v[this.g.ses.lado], b = calma ? 0 : Math.abs(Math.sin(this.t * 5)) * 10, n = 0.42 * (this.g.leer || 1); let x = null, y = 0;
