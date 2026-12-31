@@ -52,3 +52,5 @@ body.nav { cursor: none; } body.nav button { cursor: none; }
 @media (prefers-reduced-motion: reduce) { .facil.ambar .b-poder { animation: none; } }
 /* Consejos con el móvil tumbado: abajo, entre la palanca y los botones, sin tapar los letreros */
 @media(max-height:480px) and (min-aspect-ratio:9/10){.facil .pista{top:auto;bottom:calc(14px + var(--sa-b,0px))}}
+/* Mientras sale el retrato del súper los botones se apartan: tapaban su nombre. Siguen funcionando */
+.tactil { transition: opacity .12s; } .tactil.cine { opacity: 0; }

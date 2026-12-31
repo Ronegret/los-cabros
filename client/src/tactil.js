@@ -55,12 +55,12 @@ export function setupTactil(capa) {
     const si = capa.classList.contains('si'), m = input.yo, k = poder(m, gestos.d);
     if (si && !jugando) { veces = store.get('dedo-peleas') || 0; store.set('dedo-peleas', veces + 1); if (veces < 2) PISTAS.forEach((t, i) => setTimeout(() => { if (jugando && !input.yo?.guia) pista.textContent = t; /* la aventura ya lleva sus consejos */ }, 1600 + i * 3600)); setTimeout(() => { pista.textContent = ''; }, 12400); } jugando = si;
     if (k !== cara) { cara = k; const [d, n] = CARA[k]; bp.innerHTML = `${DIBU[d]}<span>${n}</span>`; }
-    const c = ['tactil facil', si ? 'si' : '', input.mira ? 'mira' : '', veces < 3 ? 'letras' : '', k === 'poder' ? '' : 'ambar', m?.co > 0 ? 'con-compa' : '', ...(input.solo ? ['golpe', 'salto', 'poder', 'compa'].filter(b => !input.solo.includes(b)).map(b => `sin-${b}`) : []), ajustes.botones].filter(Boolean).join(' '); if (capa.className !== c) capa.className = c;
+    const c = ['tactil facil', si ? 'si' : '', input.mira ? 'mira' : '', m?.cine ? 'cine' : '', veces < 3 ? 'letras' : '', k === 'poder' ? '' : 'ambar', m?.co > 0 ? 'con-compa' : '', ...(input.solo ? ['golpe', 'salto', 'poder', 'compa'].filter(b => !input.solo.includes(b)).map(b => `sin-${b}`) : []), ajustes.botones].filter(Boolean).join(' '); if (capa.className !== c) capa.className = c;
   };
   const col = capa.querySelector('.b-colega'), cuenta = col.querySelector('span'); let ultimo = ''; const ver = () => {
     if (facil()) { verFacil(); return; } if (cara) { cara = ''; bp.innerHTML = `${DIBU.poder}<span>Especial</span>`; }
     const as = input.colega || 0, t = as > 0 ? `${as} s` : 'Colega'; if (cuenta.textContent !== t) { cuenta.textContent = t; col.classList.toggle('gastado', as > 0); }
-    const m = input.yo, c = ['tactil', capa.classList.contains('si') ? 'si' : '', input.modo === 'duelo' ? 'duelo' : '', input.pelea ? 'pelea' : '', input.pelea && superListo(m) ? 'con-super' : '', input.pelea && m?.tn > 0 ? 'con-trago' : '', input.weapons.some(w => w > 1) ? 'con-arma' : '', ajustes.botones].filter(Boolean).join(' ');
+    const m = input.yo, c = ['tactil', capa.classList.contains('si') ? 'si' : '', input.modo === 'duelo' ? 'duelo' : '', input.pelea ? 'pelea' : '', input.pelea && superListo(m) ? 'con-super' : '', input.pelea && m?.tn > 0 ? 'con-trago' : '', m?.cine ? 'cine' : '', input.weapons.some(w => w > 1) ? 'con-arma' : '', ajustes.botones].filter(Boolean).join(' ');
     if (c !== ultimo || capa.className !== c) capa.className = ultimo = c;
   };
   return { ver, suelta: todo };
