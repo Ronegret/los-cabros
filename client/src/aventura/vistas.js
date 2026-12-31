@@ -89,7 +89,7 @@ export class Bicho {
   toma(e, corrige) { const x = e.x / 100, y = (-e.y + (e.ho || 0)) / 100; this.h0 = this.h1; this.h1 = (e.ho || 0) / 100; if (corrige) { this.ox += this.x1 - x; this.oy += this.y1 - y; this.x0 += x - this.x1; this.y0 += y - this.y1; if (Math.hypot(this.ox, this.oy) > 90) this.ox = this.oy = 0; } else { this.x0 = this.x1; this.y0 = this.y1; } this.x1 = x; this.y1 = y; }
   ve(n) { if (this.jefe) { const k = `jefe_${this.k}_${n}`; if (this.im.texture.key !== k) this.im.setTexture(k).setOrigin(0.5, 496 / 512); } else if (this.im.frame.name !== n) pon(this.im, n); }
   dibuja(s, e, k, dt, G) {
-    const m = 1 - Math.exp(-dt * 16), px = this.x || this.x1; this.t += dt; this.ox -= this.ox * m; this.oy -= this.oy * m; this.x = lerp(this.x0, this.x1, k) + this.ox; this.y = lerp(this.y0, this.y1, k) + this.oy; this.sq *= Math.exp(-dt * 11); const d = Math.abs(this.x - px); let r = 0, y = 0, q = this.sq, gx = 1;
+    const m = 1 - Math.exp(-dt * 16), px = this.x || this.x1; this.t += dt; this.ox -= this.ox * m; this.oy -= this.oy * m; this.x = lerp(this.x0, this.x1, k) + this.ox; this.y = lerp(this.y0, this.y1, k) + this.oy; this.sq *= Math.exp(-dt * 11); const hy = lerp(this.h0, this.h1, k), d = Math.hypot(this.x - px, hy - (this.hy ?? hy)); this.hy = hy; let r = 0, y = 0, q = this.sq, gx = 1;
     const o = this.jefe ? this.poseJefe(e, d) : this.D.poste ? this.posePoste(s, e) : this.D.quieto ? null : this.pose(e, d); if (o) { r = o[0] || 0; y = o[1] || 0; q += o[2] || 0; gx = o[3] ?? 1; }
     this.r = e.e === 'vuela' ? this.r + (Math.abs(e.vx) > 300 ? 9 : 3) * dt : r; const T = e.hs > 0 && e.e !== 'muere' ? (Math.floor(this.t * 60) % 2 ? 2 : -2) : 0, f = e.f, rueda = e.k === 'sandia' && e.e === 'ataca'; if (rueda) this.r = (this.rr = (this.rr || 0) + Math.abs(e.vx) / 100 * 60 / 38 * dt); const h = e.e === 'vuela' ? this.D.al * 0.45 : rueda ? 42 : 0, a = e.e === 'vuela' ? -this.r * f : (rueda ? this.rr : r) * f;
     // En el aire gira sobre su centro
@@ -174,7 +174,7 @@ export class Bicho {
       case 'multas': this.ve(e.t > 32 && (e.t - 34) % 20 < 11 ? 'special' : 'idle'); return [e.t < 32 ? -0.14 : 0.05, 0, e.t > 32 && (e.t - 34) % 20 < 4 ? 0.05 : 0];
       case 'pica': this.ve(e.t < 32 ? 'idle' : 'attack'); return e.t < 32 ? [-0.2, 0, 0.05 + Math.sin(t * 50) * 0.02] : [0.14, 0, -0.03];
       case 'silbato': { const q = e.t < 42 ? 9 : (e.t - 42) % 40; this.ve('special'); return [e.t < 42 ? -0.1 : 0.04, 0, e.t < 42 ? e.t / 500 + Math.sin(t * 40) * 0.015 : q < 9 ? -0.09 * (1 - q / 9) : 0]; }
-      case 'cuelga': this.ve(e.t < 30 ? 'idle' : 'attack'); return e.t < 30 ? [0, 0, 0.09] : [e.t < 44 ? 0 : 0.5 + Math.sin(t * 9) * 0.06, 0, -0.05];
+      case 'cuelga': this.ve(e.t < 30 ? 'idle' : 'special'); return e.t < 30 ? [0, 0, 0.09] : [e.t < 44 ? 0 : Math.sin(t * 9) * 0.07, 0, -0.03]; // el brazo en alto llega a la barra
       case 'esquiva': this.ve('special'); return [Math.sin(t * 6) * 0.08, 0, -0.04]; case 'plantilla': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
       // La Dolorosa
       case 'lengua': { const q = e.t % LENGUA.paso; this.ve(q >= LENGUA.sale - 4 && q < LENGUA.sale + 13 ? 'attack' : 'idle'); return q < LENGUA.sale ? [-0.12 * Math.min(1, q / 10), 0, q > LENGUA.sale - 10 ? 0.05 : 0] : [0.08, 0, -0.02]; }

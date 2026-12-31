@@ -84,7 +84,7 @@ def torno(): # el retén del Revisor: torniquete de cuerpo entero
     s=p('M-44 -132 H44 V-118 H-44Z','#ffcd46',2.2)+''.join(p(f'M{x} -132 l12 0 l-10 14 h-12z','#1c1626',0) for x in(-30,-6,18))+p('M-44 -132 H44 V-118 H-44Z',w=2.2)+p('M-44 0 H44 V10 H-44Z','#59687a',2.2)
     for x in(-42,34):s+=p(f'M{x} -118 h8 v118 h-8z','#8f9cb0',2)+p(f'M{x+1.6} -116 v114',w=1.6,c='#dfe6f0')
     for y in range(-104,-4,17):s+=p(f'M-34 {y} H34',w=6.4)+p(f'M-34 {y} H34',w=3.4,c='#b9c8dc')
-    return s+p('M-3.4 -118 h7 v118 h-7z','#59687a',1.8)+p('M-22 -74 H22 V-46 H-22Z','#e23a4a',2)+'<text x="0" y="-54" font-family="Anton" font-size="9.6" text-anchor="middle" fill="#fff">SIN BILLETE</text>'
+    return s+p('M-3.4 -118 h7 v118 h-7z','#59687a',1.8)+p('M-22 -74 H22 V-46 H-22Z','#e23a4a',2)+'<text font-family="Anton" font-size="11" text-anchor="middle" fill="#fff"><tspan x="-2" y="-62">SIN</tspan><tspan x="-2" y="-50.5">BILLETE</tspan></text>'
 Z['torno']=((-50,-138,100,152),torno())
 def averiado(): # 170 de largo: la parte de atrás está en x=0
     d='M4 -14 V-88 Q5 -100 18 -100 H150 Q164 -98 166 -84 L168 -14Z';s=''.join(e(x,-8,10,10,'#2b2632',2)+e(x,-8,4,4,'#b9b4c4',1.4) for x in(26,50,122,146))+p(d,'#e23a4a',2.4)+tapa(d,p('M0 -10 H172 V-32 H0Z','#a81c30',0)+p('M0 -44 H172 V-37 H0Z','#fff0d4',0)+p('M4 -100 V-10 H16 V-100Z','#a81c30',0))+p(d,w=2.4)
