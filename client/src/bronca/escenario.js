@@ -53,7 +53,7 @@ export class Escenario {
     this.t += dt; const k = Math.max(vw / 1920, vh / 1080) * 1.08; this.cielo?.setPosition(x - x * 0.03, y - (y + 120) * 0.03).setScale(k);
     // Lo pintado cubre siempre la vista: se corre como mucho lo que sobra por cada lado
     const capa = (i, r, m) => { if (!i) return; const e = Math.max(vw / i.width, vh / i.height) * m, sx = (i.width * e - vw) / 2, sy = (i.height * e - vh) / 2; i.setScale(e).setPosition(x - lim(x * r, sx), y - lim((y + 120) * r, sy)); }; capa(this.pintado, 0.08, 1.16); capa(this.medio, 0.35, 1.5); capa(this.delante, 1.25, 2.1); this.vida.paso(dt);
-    const q = Math.max(0.78, vw * 1.12 / 2400, (vw / 2 + Math.abs(x) * 0.28) * 1.03 / 1200), ly = y * 0.6 + this.P.y + (q - 0.78) * 300; this.lejos?.setPosition(x * 0.72, ly).setScale(q); this.bajo?.setPosition(x, ly + 450 * q - 2).setSize(vw * 1.3, Math.max(10, vh));
+    const al = this.lejos?.width || 2400, q = Math.max(0.78, vw * 1.12 / al, (vw / 2 + Math.abs(x) * 0.28) * 2.09 / al), ly = y * 0.6 + this.P.y + (q - 0.78) * 300; this.lejos?.setPosition(x * 0.72, ly).setScale(q); this.bajo?.setPosition(x, ly + 450 * q - 2).setSize(vw * 1.3, Math.max(10, vh));
     this.avisa = Math.max(0, this.avisa - dt); const on = this.avisa > 0 ? 0.35 + 0.35 * Math.sin(this.t * 14) : 0; this.brillo?.setAlpha(on * 0.7); this.foco?.setAlpha(on * 1.3).setX(this.lado * (this.B?.x || 0));
   }
 }
