@@ -179,7 +179,7 @@ body:has(.capa .p-menu) .prueba{visibility:hidden}
 /* Consejos del móvil: fuera de la fiesta y, en vertical, por encima de la pelea */
 .facil.sin-poder .pista{display:none}
 @media(max-aspect-ratio:9/10){[data-modo=bronca] .facil .pista{bottom:min(400px,60vh)}.mk.bronca .cuenta .n{top:0}.mk.bronca .cuenta .e{top:calc(var(--u)*.55);line-height:1.05}}
-@media(max-aspect-ratio:9/10){[data-modo=bronca] .facil .pista{bottom:min(340px,51vh)}[data-modo=bronca] .gira{top:calc(max(32vh,215px) + 74px)}[data-modo=bronca]:has(.gira) .pista,[data-modo=bronca] :has(.gira) .pista{display:none}.mk.bronca .cuenta .n{top:calc(var(--u)*-.7)}}
+@media(max-aspect-ratio:9/10){[data-modo=bronca] .facil .pista{bottom:min(340px,51vh)}[data-modo=bronca] .gira{top:calc(max(32vh,215px) + 32px)}[data-modo=bronca]:has(.gira) .pista,[data-modo=bronca] :has(.gira) .pista{display:none}.mk.bronca .cuenta .n{top:calc(var(--u)*-.7)}}
 .capa{z-index:20}
 /* Empate: sin nadie a quien enseñar, el rótulo va centrado */
 .final .gan:not(:has(img)){justify-content:center;gap:calc(var(--u)*2)}.final .gan:not(:has(img)) h1{margin-bottom:0}
