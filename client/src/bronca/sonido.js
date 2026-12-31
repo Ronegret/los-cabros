@@ -1,5 +1,5 @@
 // El sonido de la arena: parte de la base del duelo (golpes por material, público, latido, redoble) y añade lo suyo: el ambiente de cada sitio, la noria, los barriles y las caídas. Sonidos: arte/sonidos-arena.py
-import { sfx, bucle, ambiente, prepara, despierto } from '../audio.js';
+import { sfx, bucle, ambiente, prepara, despierto, hayTema } from '../audio.js';
 import { Sonido, COSA, PESA, PIES } from '../lucha/sonido.js';
 import { LUCHADOR } from '../../../shared/bronca/datos.js';
 
@@ -27,7 +27,7 @@ export class SonidoArena extends Sonido {
     this.sitio.vol(parado ? 0.05 : SITIO[this.esc][2] * (escena ? 0.4 : 1)); this.gente.vol(parado ? 0.03 : 0.07 + this.ruge * 0.2);
     if (this.motor) { const corre = s.gn !== s.ga ? (s.gn - s.ga + 6400) % 6400 : 0; this.motor.vol(parado || !corre ? 0 : corre > 10 ? 0.34 : 0.1); }
     this.lazo('rueda', !parado && s.ob.some(o => o.k === 'barril' && o.on && o.q), 'arena-rodar', 1.6, 0.42); this.lazo('late', !parado && apuro, 'latido', 0.76, 0.4); this.lazo('tambor', !parado && remate, 'redoble', 0, 0.55);
-    ambiente(parado ? 0.35 : escena ? 0.45 : remate ? 0.3 : 1, apuro || final ? 1.06 : 1);
+    ambiente(parado ? 0.35 : escena ? hayTema('cabrotiti') ? 1 : 0.45 : remate ? 0.3 : 1, apuro || final ? 1.06 : 1);
   }
   lazo(k, si, n, d, v) { if (si) this[k] ??= bucle(n, d, v); else if (this[k]) { this[k].fin(); this[k] = null; } }
   fin() { for (const k of LAZOS) { this[k]?.fin(); this[k] = null; } super.fin(); }

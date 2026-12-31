@@ -34,7 +34,7 @@ export class EtapaScene extends Phaser.Scene {
     for (const id in ANIM) if (this.textures.exists(`r_${id}`)) this.textures.get(`r_${id}`).lucha = 1;
     sellos(this); this.mundo = new Mundo(this, this.E); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.pista = null; this.marca?.quita(); this.marca = new Marca(this.ui, this.pid, this.levelId);
     Object.assign(this, { v: new Map(), bs: new Map(), tiros: new Map(), obs: new Map(), cosas: new Map(), cam: { x: 200, y: -90, z: 0, a: null, b: null }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, hudT: 1, foco: null, lema: 0, zonaI: -1 });
-    this.G = this.add.graphics().setDepth(27); input.pelea = true; input.weapon = 1; play(this.E.musica); this.calienta(); this.cameras.main.setVisible(false).setBackgroundColor(MUNDOS[this.E.mundo].fondo);
+    this.G = this.add.graphics().setDepth(27); input.pelea = true; input.weapon = 1; play([this.levelId, this.E.musica]); this.calienta(); this.cameras.main.setVisible(false).setBackgroundColor(MUNDOS[this.E.mundo].fondo);
     this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; this.marca?.quita(); this.marca = null; }); window.__etapa = this; this.cuenta = cuenta; this.lista = true;
   }
   calienta() { const L = this.textures.getTextureKeys().filter(k => /^([ero]_|av_|jefe_|p_|l_)/.test(k)).map(k => this.add.image(200, -100, k).setScale(0.02).setAlpha(0.004).setDepth(40)); this.time.delayedCall(500, () => L.forEach(i => i.destroy())); }
@@ -170,7 +170,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'sobrio': if (yo) this.rotulo(v.x, v.y - 116, 'SOBRIO OTRA VEZ', '#c8e4ff'); break;
       case 'ko': X.ui.blanco(140, 0xff3020, 0.35); this.rotulo(v.x, v.y - 60, `¡${CHARACTERS.find(c => c.id === v.id).name.toUpperCase()} AL SUELO!`, '#ff8a6a'); sfx('down'); this.sacude(8); break;
       case 'todos': this.ui.big('¡TODOS AL SUELO!', 1900); sfx('ko', 0.9); break;
-      case 'otravez': this.ui.big('¡OTRA RONDA!', 1100); this.marca.ve(false); play(this.E.musica); sfx('bell'); this.cam.a = null; break;
+      case 'otravez': this.ui.big('¡OTRA RONDA!', 1100); this.marca.ve(false); play([this.levelId, this.E.musica]); sfx('bell'); this.cam.a = null; break;
       case 'arriba': X.destello(x, y - 50, 170, [0x2fa84f, 0x8dff7a, 0xffffff]); this.rotulo(x, y - 110, '¡ARRIBA!', '#8dff7a'); sfx('seed', 1.1); break;
       case 'vuelve': X.destello(x, y - 50, 170, col); break;
       default:

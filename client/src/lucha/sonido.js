@@ -1,5 +1,5 @@
 // El sonido de la pelea: de qué está hecho cada golpe, el público del bar y la música, que acompaña a lo que pasa. Los sonidos salen de arte/sonidos.py
-import { sfx, bucle, ambiente, prepara, despierto } from '../audio.js';
+import { sfx, bucle, ambiente, prepara, despierto, hayTema } from '../audio.js';
 import { CABROS } from '../../../shared/lucha/golpes.js';
 
 export const PESA = new Set(['pesazo', 'balanceo', 'arranque', 'plomo']), PIES = new Set(['patada', 'patadabaja', 'patadafrontal', 'patadagiro', 'deslizada', 'dospies', 'picado', 'aire2', 'barrido']);
@@ -25,7 +25,7 @@ export class Sonido {
     if (!despierto()) return; if (!this.listo) { this.listo = true; prepara(['puno', 'patada', 'metal', 'lata', 'cristal', 'madera', 'barril', 'blando', 'resbala', 'uh', 'ovacion', 'campana']); this.gente = bucle('murmullo', 4, 0.12); }
     const lucha = s.fase === 'lucha' && !s.acto, apuro = lucha && s.a.some(f => f.hp > 0 && f.hp * 4 < CABROS[f.c].vida), final = s.ronda > 2 || (lucha && s.reloj < 900), remate = s.fase === 'remate' && !s.acto;
     this.ruge += (Math.min(1, animo) - this.ruge) * Math.min(1, dt * 3); this.gente.vol(parado ? 0.04 : 0.12 + this.ruge * 0.3);
-    ambiente(parado ? 0.35 : cine || s.pausa > 0 ? 0.4 : s.acto?.c ? 0.45 : remate ? 0.3 : s.fase === 'ko' ? 0.65 : s.acto ? 1.25 : 1, apuro || final ? 1.06 : 1);
+    ambiente(parado ? 0.35 : cine || s.pausa > 0 ? 0.4 : s.acto?.c ? hayTema('cabrotiti') ? 1 : 0.45 : remate ? 0.3 : s.fase === 'ko' ? 0.65 : s.acto ? 1.25 : 1, apuro || final ? 1.06 : 1);
     if (apuro && !parado) this.late ??= bucle('latido', 0.76, 0.4); else if (this.late) { this.late.fin(); this.late = null; }
     if (remate && !parado) this.tambor ??= bucle('redoble', 0, 0.55); else if (this.tambor) { this.tambor.fin(); this.tambor = null; }
   }
