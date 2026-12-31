@@ -21,7 +21,8 @@ async function partida(et, cortes = [], n = 5, prog = {}, red = null) {
   const H = (i, ev, d) => sala.handle(G[i].id, ev, d); await H(0, 'mode', 'etapas'); for (let i = 1; i < n; i++) await H(i, 'ready', true); assert.ok((await H(0, 'start', et)).ok);
   const pasa = () => { cola.sort((a, b) => a[0] - b[0]); while (cola.length && cola[0][0] <= T) cola.shift()[1](); };
   for (; T < 60 * 400 && sala.state === 'playing'; T++) { for (const [t, i, vuelve] of cortes) if (t === T) { const c = G[i]; if (vuelve) { c.on = true; c.id = `r${T}-${i}`; assert.ok(!sala.rejoin(c.id, `t${i}`).error); } else { c.on = false; sala.drop(c.id); } } pasa(); sala.tick(); if (sala.sim?.s) sala.sim.s.se = 2; for (const c of G) c.tic(); }
-  for (let i = 0; i < 30; i++, T++) pasa(); return { sala, G, H, disco };
+  for (let i = 0; i < 90; i++, T++) pasa(); // lo último que mandó el servidor tarda en llegar
+  return { sala, G, H, disco };
 }
 test('cinco acaban la etapa con retraso y cortes, y solo guarda quien creó la sala', async () => {
   const { sala, G, H, disco } = await partida('barrio', [[900, 2], [1300, 2, 1], [1500, 0], [2300, 0, 1], [2500, 3], [2500, 4], [2900, 3, 1], [3000, 4, 1]]);
