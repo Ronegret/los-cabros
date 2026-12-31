@@ -23,7 +23,7 @@ if D:
       im.resize((round(im.width * H / im.height), H), Image.LANCZOS).save(f'{SALE}/{c}.webp', quality=88, method=6); print(c, im.size)
 # Fotogramas: guardia, su golpe y celebración. Pies en (720, 1258) del lienzo de 1440; escala para que la guardia mida lo mismo que la figura quieta
 V = 'victoria_00 victoria_03 victoria_06 victoria_09'
-G = {c: {'reposo': '00 03 06 09', 'golpe': g, 'gana': V} for c, g in {'rodrigo': 'pesazo_00 pesazo_02 pesazo_03 pesazo_05', 'charles': 'pausa_00 pausa_02 pausa_03', 'tono': 'juguete_01 juguete_02 juguete_04', 'migue': 'guirazo_00 guirazo_01 guirazo_02', 'carreno': 'selfi_00 selfi_01 selfi_02', 'isa': 'sueltagato_00 sueltagato_01 sueltagato_02'}.items()}
+G = {c: {'reposo': '00 03 06 09', 'golpe': g, 'gana': V} for c, g in {'rodrigo': 'pesazo_00 pesazo_02 pesazo_03 pesazo_05', 'charles': 'pausa_00 pausa_02 pausa_03', 'tono': 'juguete_01 juguete_02 juguete_04', 'migue': 'guirazo_00 guirazo_01 guirazo_02', 'luis': 'bofetada_00 bofetada_01 bofetada_02', 'carreno': 'selfi_00 selfi_01 selfi_02', 'isa': 'sueltagato_00 sueltagato_01 sueltagato_02'}.items()}
 K = .8; M = {}
 for c, P in G.items():
     F = []; M[c] = {'k': round(ALTO / 1.1 / (700 * K), 4)}
