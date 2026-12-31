@@ -31,7 +31,7 @@ export const TIRO_E = { papel: { r: 13, d: 75, g: 17, flojo: 1 }, regalo: { r: 1
 
 // ho: en una calle con profundidad, lo cerca que está de la pantalla (0, pegado a las casas); vh, lo que se mueve en ese sentido. En las demás etapas valen siempre 0
 // hu y hd: tics que lleva pulsando arriba y abajo. Recién pulsados cambian el golpe; mantenidos, solo andan
-const jugador = (pid, c, x) => ({ pid, c, x, y: 0, vx: 0, vy: 0, f: 1, e: 'quieto', t: 0, m: '', gr: 1, hp: CABROS[c].vida, ki: 5000, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, co: 0, inv: 60, ar: 0, tn: 1, du: 0, rap: 0, sin: 0, al: 0, alt: 0, cx: 0, cxt: 0, sx: x, sy: 0, rev: 0, baj: 0, tq: [], ob: 0, dt: 0, ba: 0, ko: 0, cp: 0, mc: 0, ho: 0, vh: 0, hu: 0, hd: 0 });
+const jugador = (pid, c, x) => ({ pid, c, x, y: 0, vx: 0, vy: 0, f: 1, e: 'quieto', t: 0, m: '', gr: 1, hp: CABROS[c].vida, ki: 5000, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, co: 0, inv: 60, ar: 0, tn: 1, du: 0, rap: 0, sin: 0, al: 0, alt: 0, cx: 0, cxt: 0, sx: x, sy: 0, rev: 0, baj: 0, tq: [], ob: 0, dt: 0, ba: 0, ko: 0, cp: 0, mc: 0, ho: 0, vh: 0, hu: 0, hd: 0, bz: 0, us: -9999, dd: 0 });
 export function crea(id, semilla = 7, df = PREDETERMINADO) { return { n: 0, et: id, df, fase: 'entra', ft: 0, pausa: 0, cine: 0, zo: -1, ol: 0, ze: 0, zh: 0, cp: -1, ch: 0, cg: [0, 0, 0, 0], ig: 0, ev: 0, ev2: 0, sem: semilla, id: 1, vac: 0, rj: 0, it: 0, prox: 150, rt: 0, rq: 0, se: 0, sp: 0, sr: 0, su: 0, a: [], en: [], pr: [], ob: [], cs: [] }; }
 export function entra(s, pid, c) { const E = etapa(s.et), v = s.a.find(p => p.hp > 0), x = v ? v.x : E.salida * 100 + s.a.length * 5200; s.a.push(jugador(pid, c, x)); const f = s.a.at(-1); if (E.hondo) { f.ho = v ? v.ho : 5000 + s.a.length * 1700 % 6800; if (!v) f.x = f.sx = E.salida * 100 + s.a.length * 3000; } return f; }
 export const copia = s => ({ ...s, cg: [...s.cg], a: s.a.map(p => ({ ...p, tq: [...p.tq] })), en: s.en.map(e => ({ ...e })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })), cs: s.cs.map(o => ({ ...o })) });
@@ -129,7 +129,7 @@ function elige(s, f, or = 0, tras = '') {
   const G = cab(f).golpes, vale = m => G[m] && G[m].or > or && !!G[m].aire === !f.gr;
   if (s.fase === 'entra') return false;
   if (f.bE > 0) {
-    if (f.gr && f.b & BTN.U && f.ki >= MAX && or < 6) { f.bE = 0; f.ki = 0; golpe(s, f, 'super'); f.inv = 80; s.pausa = FOTO; s.cine = f.pid; ev({ t: 'cine', p: f.pid }); return true; }
+    if (f.gr && f.b & BTN.U && f.ki >= MAX && or < 6) { f.bE = 0; f.ki = 0; golpe(s, f, 'super'); f.inv = 80; f.us = s.n; f.dd = 0; { const o = HO && s.a.find(p => p !== f && vivo(p) && s.n - p.us < DUO && !p.dd); if (o) { f.dd = 1; o.us = -9999; f.us = -9999; ev({ t: 'duo', p: f.pid, q: o.pid, x: f.x, y: f.y }); } } s.pausa = FOTO; s.cine = f.pid; ev({ t: 'cine', p: f.pid }); return true; }
     if (f.gr && baja(f) && !or && f.tn > 0) { f.bE = 0; return golpe(s, f, 'trago'); }
     const q = !f.gr ? 'eA' : sube(f) ? 'eb' : dir(f) ? 'ea' : 'e'; let m = q, cu = COSTE[q]; if (m === 'e' && f.sin && G.lata) { m = 'lata'; cu = 500; }
     if (vale(m)) { f.bE = 0; if (f.ki < cu) { ev({ t: 'sinki', p: f.pid }); m = f.gr ? 'g3' : 'a3'; if (!vale(m)) return false; } else f.ki -= cu; return golpe(s, f, m); }
@@ -174,7 +174,7 @@ function mueve(s, f) {
       if (f.bD > 0 && !f.da) { f.bD = 0; f.da = 1; f.f = d || f.f; f.vx = c2(C.corre * 1.05) * f.f; f.vy = 180; f.t = 0; ev({ t: 'dash', p: f.pid, k: 2, x: f.x, y: f.y }); }
       if (dz) f.vh = ent(c2(C.anda * 0.6) * dz * vel / 100); if (d) f.f = d; f.vx += d * 26; if (!d) f.vx = ent(f.vx * 0.96); f.vx = lim(f.vx, -c2(C.corre * 0.86), c2(C.corre * 0.86)); if (f.vy > 0 && !(f.b & BTN.JUMP) && f.t > 4 && !f.da) f.vy = ent(f.vy * 0.86); break; // soltar pronto da un salto corto
     case 'aterriza': f.vx = ent(f.vx * 0.6); if (f.t > f.st) pasa(f, 'quieto'); break;
-    case 'golpe': curso(s, f); break;
+    case 'golpe': curso(s, f); if (f.dd && f.m === 'super' && f.t === 52) { f.dd = 0; duo(s, f); } break;
     case 'dano': f.vx = ent(f.vx * 0.86); if (f.t >= f.st) pasa(f, f.gr ? 'quieto' : 'salto'); break;
     case 'guarda': f.vx = ent(f.vx * 0.8); if (f.t >= f.st) pasa(f, 'quieto'); break;
     case 'vuela': break;
@@ -205,6 +205,7 @@ const LIGERO = new Set(['g1', 'g2', 'p1', 'p2', 'b1']), ATADO = new Set(['super'
 const debajoSuelo = (s, f) => etapa(s.et).pisos.some(q => q.k === 'suelo' && f.x >= q.x0 * 100 && f.x <= q.x1 * 100 && Math.abs(q.y * 100 - f.y) < 100);
 function cae(s, f, h) {
   const v = f.vy, x = f.x; f.y = h; f.vy = 0; f.gr = 1; f.sa = f.da = 0;
+  if (f.bz) { if (['vuela', 'dano'].includes(f.e) || f.hp <= 0) f.bz = 0; else bomba(s, f); }
   if (f.e === 'vuela') { pasa(f, 'tirado'); f.inv = 2; ev({ t: 'cae', p: f.pid, x, y: h, v: -v }); return; }
   if (f.hp <= 0) return; // tumbado sin vida y resbalando de un bordillo: sigue tumbado. Si se levantara, ni jugaría ni se le podría ayudar
   if (f.e === 'golpe') { const g = gol(f); if (g.fin || g.cae) { f.t = Math.max(f.t, g.i + g.a); f.vx = 0; ev({ t: 'planta', p: f.pid, x, y: h, g: 1 }); return; } pasa(f, 'aterriza'); f.st = f.co ? 1 : 3; return; }
@@ -394,7 +395,12 @@ function coge(s, p, k, x, y) {
 
 // ---------- Cuerpos, caídos y vuelta al último punto ----------
 // ¡Aúpa!: caer encima de un compañero agachado te lanza muy arriba, para llegar a lo que solo no se alcanza
-function aupa(s) { if (s.a.length < 2) return; for (const p of s.a) { if (p.gr || p.vy >= 0 || !['salto', 'golpe'].includes(p.e)) continue; const q = s.a.find(o => o !== p && vivo(o) && o.gr && o.e === 'cubre' && Math.abs(o.x - p.x) < 3400 && p.y - o.y > 3600 && p.y - o.y < 7600); if (!q) continue; pasa(p, 'salto'); p.vy = c2(19.5); p.sa = p.da = 0; p.inv = Math.max(p.inv, 20); ev({ t: 'aupa', p: p.pid, q: q.pid, x: q.x, y: q.y + 6000 }); } }
+// Dos súper casi a la vez, en la calle ancha: el segundo remata a todos los que haya en pantalla
+const DUO = 170, BOMBA = 11500;
+function duo(s, f) { ev({ t: 'duopum', p: f.pid, x: f.x, y: f.y }); s.pr = s.pr.filter(p => p.p); for (const e of s.en) if (e.hp > 0 && e.inv <= 0 && !ENEMIGOS[e.k].quieto && Math.abs(e.x - f.x) < 46000) da(s, f, e, { d: 240, p: 12, at: 40, em: 8, vy: 9, peso: 3 }, e.x, e.y + ENEMIGOS[e.k].al * 50, Math.sign(e.x - f.x) || 1, 1); }
+// Quien sale impulsado por un compañero cae como una bomba: tira a todos los de alrededor
+function bomba(s, f) { f.bz = 0; ev({ t: 'bombazo', p: f.pid, x: f.x, y: f.y }); f.inv = Math.max(f.inv, 24); for (const e of s.en) if (e.hp > 0 && e.y - f.y < 6000 && ((e.x - f.x) / BOMBA) ** 2 + ((e.ho - f.ho) / (BOMBA * 0.55)) ** 2 < 1) da(s, f, e, { d: 170, p: 11, at: 34, em: 6, vy: 8, peso: 3 }, e.x, e.y + 3000, Math.sign(e.x - f.x) || 1, 1); f.ki = Math.min(MAX, f.ki + 600); }
+function aupa(s) { if (s.a.length < 2) return; for (const p of s.a) { if (p.gr || p.vy >= 0 || !['salto', 'golpe'].includes(p.e)) continue; const q = s.a.find(o => o !== p && vivo(o) && o.gr && (HO ? p.b & BTN.JUMP && !p.bz && ['quieto', 'anda'].includes(o.e) && junto(o, p, 1900) : o.e === 'cubre') && Math.abs(o.x - p.x) < (HO ? 4600 : 3400) && p.y - o.y > 3600 && p.y - o.y < 7600); if (!q) continue; pasa(p, 'salto'); p.vy = c2(HO ? 17 : 19.5); p.sa = p.da = 0; if (HO) p.bz = 1; p.inv = Math.max(p.inv, 20); ev({ t: 'aupa', p: p.pid, q: q.pid, x: q.x, y: q.y + 6000 }); } }
 function separa(s) { for (let i = 0; i < s.en.length; i++) for (let j = i + 1; j < s.en.length; j++) { const a = s.en[i], b = s.en[j]; if (a.e !== 'anda' || b.e !== 'anda' || Math.abs(a.y - b.y) > 3000 || !junto(a, b, 1500)) continue; const w = (ENEMIGOS[a.k].an + ENEMIGOS[b.k].an) * 90, d = b.x - a.x; if (Math.abs(d) < w) { const m = d < 0 || (d === 0 && a.id > b.id) ? -1 : 1; a.x -= 60 * m; b.x += 60 * m; if (HO) { const n = a.ho < b.ho || a.ho === b.ho && a.id < b.id ? 1 : -1; a.ho = lim(a.ho - 50 * n, 0, HO); b.ho = lim(b.ho + 50 * n, 0, HO); } } } }
 function revive(s, p, x) { const v = HO && s.a.find(o => o !== p && vivo(o)); if (v) p.ho = v.ho; p.hp = ent(cab(p).vida * 0.6); p.x = x; p.y = (debajo(s, x, 60000) ?? 0) + 16000; p.gr = 0; p.vx = p.vy = 0; p.hs = 0; p.rev = 0; p.sa = p.da = 0; p.al = 0; pasa(p, 'salto'); p.inv = 110; ev({ t: 'vuelve', p: p.pid, x, y: p.y }); }
 function caidos(s) {

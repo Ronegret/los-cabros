@@ -119,7 +119,7 @@ export const NUEVOS = {
 
   // Gordzilla: alioli que se queda en el suelo, coletazo por abajo (salta), pisotón y una aspiración que se traga lo que pille. Si le tiras algo mientras aspira, se atraganta
   gordzilla(s, e, p, D, M, N) {
-    if (jefe(s, e, p, D, M, N, 'ronda', (ad, r) => (ad < 10500 ? ['coletazo', 'aspira', 'pisoton', 'alioli'] : r ? ['aspira', 'alioli', 'pisoton'] : ['alioli', 'aspira', 'pisoton']))) return;
+    if (jefe(s, e, p, D, M, N, 'ronda', (ad, r) => [...(ad < 10500 ? ['coletazo', 'aspira', 'pisoton', 'alioli'] : r ? ['aspira', 'alioli', 'pisoton'] : ['alioli', 'aspira', 'pisoton']), ...(M.hondo() ? ['carriles', 'carriles'] : [])])) return;
     const Z = M.zona(s), dx = p.x - e.x, d = sg(dx) || 1, rabia = e.hp < e.mx / 2;
     switch (e.e) {
       case 'alioli': { e.vx = 0; const n = rabia ? 5 : 3; if (e.t > 34 && (e.t - 35) % 18 === 0 && e.n < n) { e.f = d; const t = 48, x = e.f * 5600, y = 11400; M.tira(s, e, 'alioli', x, y, lim(ent((dx - x) / t) + (e.n - (n >> 1)) * 70, -900, 900), ent((p.y + 2000 - e.y - y) / t + 17 * t / 2)); e.n++; } if (e.t > 52 + n * 18) cansa(e, M, 60); break; }
@@ -137,7 +137,7 @@ export const NUEVOS = {
   },
   // DJ Batidora: discos que van y vuelven, graves que entran por los dos lados, la pista encendida y el modo turbo, que lo deja mareado
   batidora(s, e, p, D, M, N) {
-    if (jefe(s, e, p, D, M, N, 'publico', ad => (ad < 10000 ? ['licua', 'graves', 'pista', 'discos'] : ['discos', 'pista', 'graves', 'licua']))) return;
+    if (jefe(s, e, p, D, M, N, 'publico', ad => [...(ad < 10000 ? ['licua', 'graves', 'pista', 'discos'] : ['discos', 'pista', 'graves', 'licua']), ...(M.hondo() ? ['corro', 'corro'] : [])])) return;
     const Z = M.zona(s), dx = p.x - e.x, d = sg(dx) || 1, rabia = e.hp < e.mx / 2;
     switch (e.e) {
       case 'discos': { e.vx = 0; const n = rabia ? 4 : 3; if (e.t < 34) e.f = d; if (e.t >= 36 && (e.t - 36) % 34 === 0 && e.n < n) { M.tira(s, e, 'disco', e.f * 5000, (e.n + e.u) % 2 ? 2200 : 8400, (rabia ? 860 : 760) * e.f, 0); s.pr.at(-1).m = e.f; e.n++; M.ev({ t: 'scratch', e: e.id, x: e.x, y: e.y + 9000, k: e.n }); } if (e.t > 80 + n * 34) cansa(e, M, 72); break; }
