@@ -66,7 +66,7 @@
 @media (max-aspect-ratio: 1/1) { .vi-hoja { width: 100%; max-width: 560px; height: auto; grid-auto-rows: 30vh; } .vinetas .vi:is(.vi, .cuatro, .dos) { grid-column: span 6; } .vi-ya { position: sticky; bottom: 0; } .vi:has(.alto) figcaption { max-width: 46%; } .vi-b.alto { left: auto !important; right: 2%; translate: none; max-width: 48%; } .n5 .vi-hoja, .n6 .vi-hoja { grid-auto-rows: 27vh; } }
 @media (prefers-reduced-motion: reduce) { .vinetas, .vi, .vi.on { transition: none; transform: none; } .vi.on .vi-b { animation: none; } }
 /* Móvil en vertical con cuatro o cinco: los compañeros ocupan dos filas y lo de debajo baja */
-@media (max-aspect-ratio: 9/10) { .etapa:has(.et-p:nth-child(4)) .et-reto { top: calc(19% + var(--sa-t, 0px)); } [data-control=tactil] .etapa:has(.et-p:nth-child(4)) .et-jefe { top: calc(19.5% + var(--sa-t, 0px)); } }
+@media (max-aspect-ratio: 9/10) { .etapa:has(.et-p:nth-child(4)) .et-p:not(.et-yo) > div { width: 8.6em; } .etapa:has(.et-p:nth-child(4)) .et-reto { top: calc(19% + var(--sa-t, 0px)); } [data-control=tactil] .etapa:has(.et-p:nth-child(4)) .et-jefe { top: calc(19.5% + var(--sa-t, 0px)); } }
 @media (min-aspect-ratio: 9/10) { .etapa:has(.et-p:nth-child(3)) .et-reto { top: calc(var(--e) * 5.6 + var(--sa-t, 0px)); } }
 /* Móvil tumbado: no caben tres viñetas legibles a la vez; se pasa de una en una, a lo grande */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .vi-hoja { grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: min(94vw, 150vh); height: calc(100vh - 92px); height: calc(100dvh - 92px); } .vinetas .vi:is(.vi, .cuatro, .dos) { grid-area: 1 / 1; } }
