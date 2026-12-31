@@ -75,12 +75,12 @@ const mejor = (x, y) => x.deu - y.deu || y.vi - x.vi || x.pc - y.pc;
 // Antes de cobrar: el último en caer vuelve al suelo, mareado, y el que ha ganado tiene unos segundos para hacerle un CABROTITI
 function alremate(s, ev) {
   s.hecho = 1; const f = s.a[s.gana], L = s.a.filter(r => !gana(s, r) && !r.ido), r = L.filter(q => q.vi > 0).sort((x, y) => mejor(y, x))[0] || L.sort((x, y) => y.sal - x.sal)[0]; if (!r || !f.g || !vivo(f)) return;
-  s.fase = 'remate'; s.ft = 0; s.lenta = 0; s.pr = []; s.ob = []; s.reo = r.i; for (const q of s.a) { q.lo = 0; q.hs = 0; q.bA = q.bE = q.bK = q.bD = q.bJ = q.bB = 0; } if (f.e === 'golpe') entra(f, 'quieto');
+  s.fase = 'remate'; s.ft = 0; s.lenta = 0; s.pr = []; s.ob = []; s.reo = r.i; for (const q of s.a) { q.lo = 0; q.hs = 0; q.bA = q.bE = q.bK = q.bD = q.bJ = q.bB = 0; } if (f.e === 'golpe') entra(f, 'quieto'); if (f.g > 1) { f.y = 0; f.vy = 0; f.g = 1; entra(f, 'aterriza'); } // en el suelo: el rótulo no le tapa
   entra(r, 'salto'); const d = f.x > 0 ? -1 : 1; Object.assign(r, { ...campos(), x: lim(f.x + d * 13000, -28000, 28000), y: 36000, vx: 0, vy: -900, g: 0, f: -d, sal: r.sal, st: 0, ba: 150, inv: 40, pc: Math.max(r.pc, 1400), ar: 0, rap: 0, fue: 0 }); ev.push({ t: 'remate', p: f.i, q: r.i });
 }
 function cabrotiti(s, f, ev) {
   const r = s.a[s.reo]; s.gana = f.i; s.acto = { p: f.i, q: r.i, t: 0, n: 0, c: 1 }; f.f = r.x === f.x ? f.f : r.x > f.x ? 1 : -1; r.f = -f.f; const x = lim(r.x, -15000, 15000);
-  Object.assign(r, { x, y: 0, g: 1, vx: 0, vy: 0, hs: 0, inv: 0 }); Object.assign(f, { x: x - f.f * 9000, y: 0, g: 1, vx: 0, vy: 0, hs: 0, sa: 0, da: 0, re: 0, li: 0, di: 0 }); let j = 0; for (const q of s.a) if (amigo(q, f) && vivo(q)) { Object.assign(q, { x: f.x - f.f * (7500 + 6000 * j++), y: 0, g: 1, vx: 0, vy: 0, hs: 0, f: f.f }); entra(q, 'quieto'); } // los compañeros miran desde atrás
+  Object.assign(r, { x, y: 0, g: 1, vx: 0, vy: 0, hs: 0, inv: 0 }); Object.assign(f, { x: x - f.f * 9000, y: 0, g: 1, vx: 0, vy: 0, hs: 0, sa: 0, da: 0, re: 0, li: 0, di: 0 }); let j = 0; for (const q of s.a) if (q !== f && q !== r && vivo(q)) { Object.assign(q, { x: f.x - f.f * (7500 + 4500 * j++), y: 0, g: 1, vx: 0, vy: 0, hs: 0, f: f.f }); entra(q, 'quieto'); } // los demás miran desde atrás
   entra(f, 'quieto'); entra(r, 'preso'); ev.push({ t: 'cabrotiti', p: f.i, q: r.i });
 }
 export function acaba(s, g, ev) { s.fase = 'ko'; s.ft = 0; s.gana = g; s.lenta = 45; ev.push({ t: 'final', p: g }); }

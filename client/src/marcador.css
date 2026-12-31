@@ -190,3 +190,6 @@ body:has(.capa .p-menu) .prueba{visibility:hidden}
 @media(max-aspect-ratio:9/10){.cuadro .fases{grid-template-columns:minmax(0,360px)}}
 @media(prefers-reduced-motion:reduce){.cuadro,.cuadro.sale{animation:none}}
 .acabado>:is(.marcador,.ronda-t,.combo){visibility:hidden}.final .campeon{color:var(--ambar);font-size:max(20px,calc(var(--u)*3))!important}
+
+/* El fondo del resultado ya lleva el color del equipo: el título, en papel */
+.eqt{color:#FFF0D8}
