@@ -20,7 +20,7 @@ const BAILE = {
 export class VistaBronca extends Vista {
   constructor(g, i, c, ropa = 0) {
     super(g, i, cuerpo(c)); this.ropa = ropa; if (ropa) this.im.setPipeline('ropa').setTint(ropa); this.cu = this.id; this.id = c; this.prov = provisional(c); this.col = num(COLOR[c]); this.sil = this.prov ? oscuro(this.col, 0.62) : 0; this.som.setScale(1); this.gira = 0; this.face = 1;
-    if (this.prov) this.borde = [[-1.6, 0], [1.6, 0], [0, -1.8], [0, 1.2]].map(([x, y]) => Object.assign(g.add.image(0, 0, this.im.texture.key, 'reposo0').setTintFill(0x1c0d10).setDepth(19.9 + i * 0.1), { x0: x, y0: y }));
+    const negro = c === 'tono'; if (this.prov || negro) this.borde = [[-1.6, 0], [1.6, 0], [0, -1.8], [0, 1.2]].map(([x, y]) => Object.assign(g.add.image(0, 0, this.im.texture.key, 'reposo0').setTintFill(negro && !this.prov ? 0xc4d2e2 : 0x1c0d10).setDepth(19.9 + i * 0.1), { x0: x, y0: y }));
     this.pre = g.add.image(0, 0, this.im.texture.key, 'reposo0').setVisible(false); if (ropa) this.pre.setPipeline('ropa').setTint(ropa); this.mez = 0; this.vuelta = 0;
     this.K = this.A.clips.aire3.f[0]; this.manos = -this.K[7] * 100 / this.A.alto; // alto de las manos al colgarse
   }

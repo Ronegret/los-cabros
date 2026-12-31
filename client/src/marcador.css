@@ -224,4 +224,4 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 .combo.i{transform-origin:left center}.combo.d{transform-origin:right center}
 /* Con cinco también sobra sitio desde que los botones van en una fila: el ganador, grande */
 @media(max-aspect-ratio:9/10) and (max-width:560px){.final.n5 .gan .pj{height:calc(var(--u)*29)}}
-@media(min-aspect-ratio:9/10){[data-modo=bronca] .chuleta{top:calc(min(1vw,1.78vh)*10.6 + var(--sa-t))}}
+@media(min-aspect-ratio:9/10){[data-modo=bronca] .chuleta:not(.ya){animation:none;opacity:0}[data-modo=bronca] .chuleta{animation-duration:4.5s;top:calc(min(1vw,1.78vh)*10.6 + var(--sa-t))}}
