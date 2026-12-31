@@ -5,7 +5,7 @@ export default {
   // Saque, revés, bote de piernas y a señalar dónde ha entrado
   baile: [['dosmanos', 0, 0, 1], ['dosmanos', 1, 0, 0], ['dosmanos', 0, 1, 1], ['dosmanos', 1, 1, 0], ['agachado', 1, 0, 0], ['agachado', 1, 1, 0], ['lanza', 1, 0, 1], ['directo', 1, 0, 0]],
   async remate(C, X, a, b) {
-    const o = C.o, g = C.g, d = a.face, nx = lim(a.x + d * 92, 420), ax = nx - d * 92, bx = nx + d * 96, by = -45;
+    const o = C.o, g = C.g, d = a.face, nx = lim(a.x + d * 92, 500), ax = nx - d * 92, bx = nx + d * 96, by = -45;
     const linea = g.add.rectangle(bx, 5, 120, 6, 0xffffff).setStrokeStyle(2, 0x240f08).setDepth(16.4).setScale(0, 1), red = X.obj('jano_red', nx, 80, 64).setDepth(20.6), raq = X.obj('jano_raqueta', ax, -40, 64).setOrigin(0.5, 0.92).setDepth(21), pel = X.obj('jano_pelota', ax, -70, 20).setDepth(22).setVisible(false), fue = X.obj('jano_pelota_fuego', ax, -70, 40).setDepth(22).setFlipX(d < 0).setVisible(false); C.cosas.push(linea); red.scaleX *= 0.68; const r0 = raq.scale;
     // La raqueta en la mano: dónde y con qué giro (0 = hacia arriba)
     const mano = (dx, y, an) => raq.setPosition(a.x + d * dx, y).setAngle(d * an);

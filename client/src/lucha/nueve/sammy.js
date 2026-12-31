@@ -5,7 +5,7 @@ export default {
   // Paso, paso, vuelta y parada en seco
   baile: [['patada', 0, 0, 0], ['patada', 1, 0, 1], ['patada', 0, 1, 0], ['patada', 1, 1, 1], ['patadagiro', 0, 0, 0], ['patadagiro', 0, 1, 1], ['aterriza', 0, 0, 0], ['lanza', 1, 0, 0]],
   async remate(C, X, a, b) {
-    const o = C.o, d = a.face, x0 = lim(a.x, 440), cx = x0 + d * 46, nada = () => {};
+    const o = C.o, d = a.face, x0 = lim(a.x, 500), cx = x0 + d * 46, nada = () => {};
     const jar = X.obj('sammy_jarra', a.x + d * 26, -92, 36).setDepth(22), bol = X.obj('sammy_bola', cx, -330, 54).setDepth(15), mar = X.obj('sammy_maracas', cx, -90, 46).setDepth(23).setVisible(false), N = [0, 1, 2, 3, 4, 5].map(() => X.obj('migue_notas', cx, -60, 28).setDepth(24).setVisible(false)), j0 = jar.scale, b0 = bol.scale;
     const nota = i => { const n = N[i % N.length], s = i % 2 ? 1 : -1; n.setVisible(true).setAlpha(1).setPosition(cx + s * 40, -70); X.a(n, { x: cx + s * 96, y: -140, alpha: 0, angle: s * 30 }, 420, 'Quad.out').catch(nada); };
     this.gira(C, bol, b0);

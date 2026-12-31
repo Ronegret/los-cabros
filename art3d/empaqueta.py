@@ -37,6 +37,8 @@ def zancada(c, vuelo):
     return round(2 * m * vuelo)
 for c, vuelo in (('anda', 1), ('dash', 1.25)):
     if c in clips: clips[c]['z'] = zancada(c, vuelo)
+for c, q in Q.get('clips', Q).items():  # andar medido dibujo a dibujo (pasos, en dibujados.py)
+    if isinstance(q, dict) and 'ph' in q: clips[c].update(z=q['z'], ph=q['ph'])
 d = f'{raiz}/client/assets/lucha'; os.makedirs(d, exist_ok=True); import cv2; [os.remove(f) for f in glob.glob(f'{d}/{id_}*.webp')]
 for n, out in enumerate(hojas):
     Image.fromarray(out).save(f'{d}/{id_}-hd-{n}.webp', quality=86, method=5); pre = out.astype('f4'); pre[..., :3] *= pre[..., 3:] / 255
