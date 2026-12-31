@@ -16,6 +16,8 @@ const EN_GRUPO = {
   tono: C => { const G = C.golpes, A = G.eA.tiro.varios[0]; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro.varios[0], en: G.e.tiro.en, y: 52, vy: 2.6, d: 84, r: 18 } }, eA: { ...G.eA, tiro: { ...A, en: G.eA.tiro.en, x: G.eA.tiro.x, y: 40, vx: 3.4, d: 110, r: 26 } } } }; },
   // Tres notas y una onda de tacón que atraviesan a la fila entera. A compás pega más (golpe() y da() en motor.js); con el tequila, siempre a compás
   migue: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro, k: 'notas', en: 9, mas: [17, 25], y: 44, r: 19, d: 30 } }, ea: { ...G.ea, tiro: { ...G.ea.tiro, k: 'zapa', en: 11, pasa: 1, gr: 0, d: 50 } } } }; },
+  // Invita a la ronda: el chupito lo prueban también los compañeros que tenga cerca (ronda() en motor.js). Su contra aguanta más tiempo puesta y barre a los dos lados
+  luis: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, ea: { ...G.ea, para: [2, 32] }, vuelta: { ...G.vuelta, gs: G.vuelta.gs.map(h => ({ ...h, caja: [-80, 112, 4, 120] })) } } }; },
   // De los tres gatos, aquí siempre sale el negro: deja aturdido. Va más bajo, que hay enemigos pequeños
   isa: C => { const T = C.golpes.e.tiro, n = T.varios.find(v => v.k === 'negro'); return { ...C, golpes: { ...C.golpes, e: { ...C.golpes.e, tiro: { ...n, en: T.en, y: 46, vy: 2, d: 62, ef: { para: 60 } } } } }; },
 };
