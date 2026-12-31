@@ -11,7 +11,7 @@ const PLANO = 1.07, H1 = .25, H2 = .784, PARA = .075; // cada calle: cuánto dur
 // calle, quién abre [corre, carga, pega], a quién; quién remata [cae, pega], a qué jefe
 const PLANOS = [
   ['barrio', 'rodrigo', ['dash3', 'arranque2', 'pesazo1'], 'jamon', 'charles', ['panzazo1', 'barrigazo2'], 'promesas'],
-  ['poligono', 'carreno', ['dash3', 'pistola0', 'pistola1'], 'bombona', 'peter', ['salto2', 'anestesia1'], 'frigotron'],
+  ['poligono', 'carreno', ['dash3', 'pistola0', 'pistola1'], 'bombona', 'peter', ['anestesia0', 'anestesia1'], 'frigotron'],
   ['paseo', 'vegano', ['dash3', 'berenjenazo0', 'berenjenazo1'], 'gamba', 'jano', ['remateaire1', 'remate1'], 'gordzilla'],
   ['feria', 'sammy', ['dash0', 'vueltaymedia0', 'girosalsa1'], 'churro', 'polonio', ['portatilazo0', 'portatilazo1'], 'batidora'],
   ['metro', 'migue', ['dash3', 'rasguea0', 'guirazo1'], 'maleta', 'luis', ['aire12', 'bofetada1'], 'revisor'],
@@ -34,7 +34,7 @@ export async function intro(c, url, { alFin, alBoton, desde = 0, quieto = false,
   const trae = async L => { for (const n of L) await Promise.all(PARTES[n][1].map(f => pide(f))); };
   // --- piezas de dibujo ---
   const silueta = (n, col) => tinte[n + col] ??= (() => { const [h, x, y, w, a] = J[n], l = document.createElement('canvas'); l.width = w; l.height = a; const q = l.getContext('2d'); q.drawImage(I[h], x, y, w, a, 0, 0, w, a); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, w, a); return l; })();
-  const pon = (n, x, y, { s = 1, f = 1, r = 0, a = 1, col, sx = 1, sy = 1, sombra } = {}) => { const b = J[n]; if (!b) return; const [h, X, Y, w, al, px, py, e = 1] = b, z = s / e;
+  const pon = (n, x, y, { s = 1, f = 1, r = 0, a = 1, col, sx = 1, sy = 1, sombra } = {}) => { const b = J[n]; if (!b || !I[b[0]]) return; const [h, X, Y, w, al, px, py, e = 1] = b, z = s / e;
     if (sombra) { g.globalAlpha = .38 * a; g.fillStyle = TINTA; g.beginPath(); g.ellipse(x, sombra === true ? y : sombra, 95 * s, 17 * s, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
     g.save(); g.globalAlpha = a; g.translate(x, y); if (r) { g.translate(0, -al * z / 2); g.rotate(r); g.translate(0, al * z / 2); } g.scale(f * z * sx, z * sy); col ? g.drawImage(silueta(n, col), -px, -py) : g.drawImage(I[h], X, Y, w, al, -px, -py, w, al); g.restore(); };
   const poli = (L, col, b = 0) => { g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); if (b) { g.lineWidth = b * 2; g.lineJoin = 'round'; g.strokeStyle = TINTA; g.stroke(); } if (col) { g.fillStyle = col; g.fill(); } };

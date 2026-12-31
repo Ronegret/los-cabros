@@ -16,7 +16,7 @@ import { elige, celebra, toque, refresca, hueco as eligiendo } from './elige.js'
 const CARTEL = {
   bronca: { who: [['rodrigo', '-golpe'], ['jano', ''], ['charles', '-golpe']], tag: 'Todos contra todos', mas: 'Hasta cinco. Quien más debe, más lejos vuela' },
   lucha: { who: [['rodrigo', ''], ['charles', '']], tag: 'Uno contra uno', mas: 'Poderes, combos y remate final. Al mejor de tres' },
-  etapas: { who: [['migue', ''], ['rodrigo', ''], ['polonio', ''], ['charles', ''], ['vegano', '']], tag: 'Todos juntos', mas: 'Seis etapas, un jefe en cada una y cabros por encontrar' },
+  etapas: { who: [['migue', ''], ['rodrigo', ''], ['polonio', ''], ['charles', ''], ['vegano', '']], tag: 'Todos juntos', mas: 'Un barrio tras otro, con sus jefes y cabros por encontrar' },
 };
 const TITULO = { bronca: 'arena', lucha: 'duelo', etapas: 'aventura' };
 const retrato = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
