@@ -199,6 +199,8 @@ body:has(:is(.sala, .cubre)) #juego canvas { visibility: hidden; }
 .lugares { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(clamp(136px, 22vw, 180px), 1fr)); gap: 12px; overflow-y: auto; padding: 5px; touch-action: pan-y; }
 .lugares button { display: flex; flex-direction: column; padding: 0 0 6px; border: var(--linea); border-radius: 8px; background: #fff8ea; color: var(--tinta); font: inherit; overflow: hidden; cursor: pointer; text-align: center; }
 .lugares img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: var(--linea); } .lugares b { font-size: clamp(17px, 2.1vw, 21px); line-height: 1.1; padding: 6px 6px 0; } .lugares span { font-size: 15px; padding: 0 6px; }
+/* Con el móvil de pie no caben todos: la fila que sigue asoma y se funde, para que se vea que hay más */
+@media (orientation: portrait) and (max-width: 600px) { .lugares { padding-bottom: 30px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), transparent); } .lugares img { aspect-ratio: 2 / 1; } }
 @media (max-height: 480px) and (orientation: landscape) { .lugares { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; } .capa.ancha .panel { gap: 6px; } .capa.ancha .acc .btn { min-height: 44px; padding-block: 4px; } }
 .lugares button[aria-pressed=true] { background: var(--ambar); } .lugares button:hover, .lugares button:focus-visible { outline: 4px solid var(--ambar); outline-offset: 0; }
 

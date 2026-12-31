@@ -68,6 +68,8 @@ export function bucle(n, dura = 0, vol = 0) {
   return { vol(k) { if (Math.abs(k - v) < 0.01) return; v = k; x?.g.gain.setTargetAtTime(k, ac.currentTime, 0.12); }, fin() { if (fin) return; fin = true; if (!x) return; const q = x; x = null; q.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); setTimeout(() => q.s.stop(), 350); } };
 }
 export const prepara = L => { if (ac) for (const n of L) if (has(`sfx/${n}.mp3`)) buffer(`sfx/${n}.mp3`); };
+// Lo descodificado ocupa sitio: se suelta lo que ya no hace falta
+export const olvida = (re, menos) => { for (const k of bufs.keys()) if (re.test(k) && k !== `sfx/${menos}.mp3`) bufs.delete(k); };
 export const despierto = () => ac?.state === 'running';
 // La música acompaña a la pelea: vol 1 es lo normal y tono 1.06 la acelera un poco
 let amb = []; export function ambiente(vol = 1, tono = 1) { if (!ac || (amb[0] === vol && amb[1] === tono && amb[2] === track)) return; amb = [vol, tono, track]; music.gain.setTargetAtTime(0.34 * vol, ac.currentTime, 0.12); track?.s.playbackRate.setTargetAtTime(tono, ac.currentTime, 0.4); }
