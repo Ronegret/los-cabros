@@ -11,6 +11,7 @@ export const POR_ETAPA = { barrio: { vida: 1, dano: 1 }, poligono: { vida: 1.05,
 export const AYUDA = { jugador: 0.4, jugadorJefe: 0.7, jugadorPoste: 0.9 }; // vida que gana un enemigo por cada cabro de más
 // Lo que duelen los golpes según cuántos sois: solo no hay quien te levante; en grupo os repartís los malos y además os levantáis
 export const GRUPO = [0, 0.8, 1.05, 1.25, 1.5, 1.7];
-export const grupo = s => GRUPO[Math.max(1, Math.min(5, s.a.length))];
+const ANCHO = [0, 0.8, 1.1, 1.4, 1.7, 1.95]; // en las etapas a lo ancho hay más sitio para esquivar y más manos para levantar: en grupo pegan más
+export const grupo = s => (s.et.endsWith('2') || s.et === 'calle' ? ANCHO : GRUPO)[Math.max(1, Math.min(5, s.a.length))];
 export const nivel = s => NIVELES[s.df] || NIVELES[PREDETERMINADO];
 export const ajuste = (s, k) => nivel(s)[k] * (POR_ETAPA[s.et]?.[k] ?? 1) * (k === 'dano' ? grupo(s) : 1);
