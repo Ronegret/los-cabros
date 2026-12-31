@@ -1,12 +1,12 @@
 import sys; sys.path.insert(0,'/home/user/b3'); from lib3 import *
 from mathutils import noise
 pct=int(sys.argv[1]); smp=int(sys.argv[2]); random.seed(3); limpia(); A=Mallas()
-V=lambda x,y,z=0:Vector((x,y,z)); VX,VY,VH=190,1350,560
+V=lambda x,y,z=0:Vector((x,y,z)); VX,VY,VH=190,1350,370
 def alto(x,y):
     n=noise.fractal(V(x/260,y/260,1.7),1,2.1,6)*.5; d=math.hypot((x-60)/900,(y-1250)/640)*(1+.16*noise.noise(V(x/330,y/330,4))); base=(1-d)*150
     if y<900: base-=max(0,130-abs(x+20)*.33)*max(0,(900-y)/260)*.9   # bahía delante
     h=base+n*46*max(0,min(1,(1-d)*3))
-    r=math.hypot(x-VX,y-VY); a=math.atan2(y-VY,x-VX); c=VH*max(0,1-r/760)**1.75; c*=1+.10*math.sin(a*9+noise.noise(V(x/90,y/90,2))*3)*min(1,r/200); c+=noise.ridged_multi_fractal(V(x/170,y/170,9),1,2.1,6,1,2)*30*min(1,c/160)
+    r=math.hypot(x-VX,y-VY); a=math.atan2(y-VY,x-VX); c=VH*max(0,1-r/700)**1.75; c*=1+.10*math.sin(a*9+noise.noise(V(x/90,y/90,2))*3)*min(1,r/200); c+=noise.ridged_multi_fractal(V(x/170,y/170,9),1,2.1,6,1,2)*30*min(1,c/160)
     if r<62: c=min(c,VH*.80-(62-r)*1.6)
     for q,w,k in((-470,1500,330),(-250,1720,300),(640,1560,270),(-640,1120,170)): c=max(c,k*max(0,1-math.hypot(x-q,y-w)/(330+k*.4))**1.2*(1+.3*n))
     return h+c
@@ -17,13 +17,13 @@ me=bpy.data.meshes.new('t'); me.from_pydata(P,[],[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,
 gy,gx=np.gradient(H,(Y1-Y0)/(ny-1),(X1-X0)/(nx-1)); pe=np.hypot(gx,gy); xs,ys=np.meshgrid(np.linspace(X0,X1,nx),np.linspace(Y0,Y1,ny)); R=np.hypot(xs-VX,ys-VY)
 def mez(a,b,t): return a*(1-t[...,None])+np.array(b)*t[...,None]
 s=lambda v,a,b:np.clip((v-a)/(b-a),0,1); rn=np.array([noise.fractal(V(p[0]/38,p[1]/38,0),1,2,4) for p in P]).reshape(ny,nx)
-C=np.ones((ny,nx,3))*np.array([.70,.50,.27]); C=mez(C,(.10,.24,.035),s(H,5,10)); C=mez(C,(.045,.15,.03),s(rn,-.1,.4)*s(H,8,12)); C=mez(C,(.24,.17,.12),s(pe+rn*.3,.85,1.25)*s(H,9,14)); C=mez(C,(.13,.085,.075),s(H+rn*60,235,330)*(R<700)); C=mez(C,(.07,.045,.05),s(H+rn*40,360,440)*(R<500))
+C=np.ones((ny,nx,3))*np.array([.70,.50,.27]); C=mez(C,(.10,.24,.035),s(H,5,10)); C=mez(C,(.045,.15,.03),s(rn,-.1,.4)*s(H,8,12)); C=mez(C,(.27,.15,.085),s(pe+rn*.3,1.0,1.4)*s(H,9,14)); C=mez(C,(.17,.075,.055),s(H+rn*70,250,330)*(R<700)); C=mez(C,(.07,.045,.05),s(H+rn*40,340,410)*(R<500))
 ang=np.arctan2(ys-VY,xs-VX); lava=np.zeros_like(H)
 for a0,l,w in((-1.75,330,9),(-1.35,230,7),(-2.35,250,7)):
     a=a0+np.sin(R/42+a0*5)*.10+np.sin(R/17)*.03; da=np.abs((ang-a+np.pi)%(2*np.pi)-np.pi)*R; lava=np.maximum(lava,s(w*(1.15-R/l*.55)-da,0,3)*(R<l)*(R>40))
 lava=np.maximum(lava,(R<58)*1.)
 c=me.color_attributes.new('col','FLOAT_COLOR','POINT'); c.data.foreach_set('color',np.dstack([C,lava]).astype('f4').ravel())
-m=bpy.data.materials.new('t'); m.use_nodes=True; t=m.node_tree; b=t.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.9; q=t.nodes.new('ShaderNodeVertexColor'); q.layer_name='col'; t.links.new(q.outputs[0],b.inputs['Base Color']); mu=t.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=7; t.links.new(q.outputs[1],mu.inputs[0]); t.links.new(mu.outputs[0],b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value=(1,.17,.02,1); me.materials.append(m); bpy.context.collection.objects.link(bpy.data.objects.new('t',me))
+m=bpy.data.materials.new('t'); m.use_nodes=True; t=m.node_tree; b=t.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.9; q=t.nodes.new('ShaderNodeVertexColor'); q.layer_name='col'; t.links.new(q.outputs[0],b.inputs['Base Color']); mu=t.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=2.2; t.links.new(q.outputs[1],mu.inputs[0]); t.links.new(mu.outputs[0],b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value=(1,.085,.0,1); me.materials.append(m); bpy.context.collection.objects.link(bpy.data.objects.new('t',me))
 M={'mar':None,'tro':mat('tro',(.23,.13,.07),.85,ruido=.4,esc=2),'hoj':mat('hoj',(.10,.30,.045),.6,ruido=.4,esc=.4),'hoj2':mat('hoj2',(.05,.20,.05),.8,ruido=.6,esc=.5,relieve=.5),'hoj3':mat('hoj3',(.16,.33,.05),.8,ruido=.5,esc=.5,relieve=.5),'roc':mat('roc',(.24,.19,.17),.9,ruido=.5,esc=.12,relieve=.9),'mad':mat('mad',(.36,.2,.1),.8,ruido=.4,esc=1),'paj':mat('paj',(.55,.38,.16),.9,ruido=.5,esc=2),'bla':mat('bla',(.85,.82,.76),.6),'roj':mat('roj',(.7,.08,.05),.6),'esp':mat('esp',(.95,.97,1),.6,luz=(.8,.9,1),fl=.25)}
 # mar: color por distancia a la orilla
 w=bpy.data.materials.new('mar'); M['mar']=w; w.use_nodes=True; t=w.node_tree; b=t.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.12; b.inputs['Specular IOR Level'].default_value=.6; g=t.nodes.new('ShaderNodeNewGeometry'); k=t.nodes.new('ShaderNodeMapping'); k.inputs['Scale'].default_value=(.05,.12,1); t.links.new(g.outputs['Position'],k.inputs[0]); z=t.nodes.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=1; z.inputs['Detail'].default_value=6; t.links.new(k.outputs[0],z.inputs['Vector']); bu=t.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.55; bu.inputs['Distance'].default_value=2.2; t.links.new(z.outputs[0],bu.inputs['Height']); t.links.new(bu.outputs[0],b.inputs['Normal'])
@@ -59,9 +59,9 @@ def planta(c,x,y,h,e): o=bpy.data.objects.new('i',None); o.instance_type='COLLEC
 n=0
 while n<9500:
     y=500+random.random()**1.5*1250; x=random.uniform(-1,1)*min(1100,y*.8+60); j=int((y-Y0)/(Y1-Y0)*(ny-1)); i=int((x-X0)/(X1-X0)*(nx-1)); h=H[j,i]
-    if h<3 or h>300 or pe[j,i]>1.15 or lava[j,i]>0 or (R[j,i]<230): n+=.2; continue
+    if h<3 or h>265 or pe[j,i]>1.35 or lava[j,i]>0 or (R[j,i]<230): n+=.2; continue
     if h<12: 
-        if random.random()<.35: planta(random.choice(PA),x,y,h,random.uniform(1,1.7))
+        if random.random()<.9: planta(random.choice(PA),x,y,h,random.uniform(1.3,2.3))
     else: planta(random.choice(AR if random.random()<.86 else PA),x,y,h,random.uniform(1.1,2.1))
     n+=1
 # peñascos en el agua y un poblado de cabañas en la orilla
@@ -77,7 +77,8 @@ for i in range(11):
     for _ in range(300):
         x=random.uniform(-230,230); y=random.uniform(620,1000); h=alto(x,y)
         if 2<h<7: break
-    A.caja('mad',x,y,h-1,9,8,4.2,.1); A.prisma('paj',[(x-7,y-6),(x+7,y-6),(x+7,y+6),(x-7,y+6)],h+3.1,h+3.6); [A.cara('paj',P) for P in ([(x-7,y-6,h+3.6),(x+7,y-6,h+3.6),(x+2,y,h+8),(x-2,y,h+8)],[(x+7,y+6,h+3.6),(x-7,y+6,h+3.6),(x-2,y,h+8),(x+2,y,h+8)],[(x-7,y+6,h+3.6),(x-7,y-6,h+3.6),(x-2,y,h+8)],[(x+7,y-6,h+3.6),(x+7,y+6,h+3.6),(x+2,y,h+8)])]
+    h+=1.2; A.caja('mad',x,y,h-3,9,8,6.2,.1); A.prisma('paj',[(x-7,y-6),(x+7,y-6),(x+7,y+6),(x-7,y+6)],h+3.1,h+3.6); [A.cara('paj',P) for P in ([(x-7,y-6,h+3.6),(x+7,y-6,h+3.6),(x+2,y,h+8),(x-2,y,h+8)],[(x+7,y+6,h+3.6),(x-7,y+6,h+3.6),(x-2,y,h+8),(x+2,y,h+8)],[(x-7,y+6,h+3.6),(x-7,y-6,h+3.6),(x-2,y,h+8)],[(x+7,y-6,h+3.6),(x+7,y+6,h+3.6),(x+2,y,h+8)])]
 for x,y,e in((-60,430,1),(120,540,1),(20,330,.8)): A.prisma('mad',[(x-9*e,y),(x-6*e,y-2.5*e),(x+7*e,y-2.5*e),(x+11*e,y),(x+7*e,y+2.5*e),(x-6*e,y+2.5*e)],-.5,2.4*e); A.barra('mad',(x,y,1),(x,y,17*e),.25*e,6); A.cara('bla',[(x+.4,y,4*e),(x+10*e,y+.5,4.5*e),(x+.4,y,16.5*e)]); A.cara('roj',[(x-.4,y,16*e),(x-7*e,y,5*e),(x-.4,y,5*e)])
 A.fin(M); W=bpy.data.worlds.new('w'); bpy.context.scene.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(.33,.58,1,1); b.inputs[1].default_value=.8; sol(42,-52,4.6,(1,.86,.66),1)
+q=np.where((R<80)&(R>50),H,0); top=float(np.percentile(q[q>0],70)); import json; cv=lambda x,y,z:(.5+x/y/1.3333,.5-((z-58)/y-60/900)/.75); json.dump(cv(VX,VY-55,top),open('crater.json','w'))
 camara((0,0,58),(0,900,118),lente=27); saca('/home/user/b3/isla.exr',smp,pct)
