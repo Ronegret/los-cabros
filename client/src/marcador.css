@@ -228,3 +228,6 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 @media(min-aspect-ratio:9/10){[data-modo=bronca] .chuleta:not(.ya){animation:none;opacity:0}[data-modo=bronca] .chuleta{animation-duration:4.5s;top:calc(min(1vw,1.78vh)*10.6 + var(--sa-t))}}
 /* De pie, el consejo va en el hueco que queda encima de la palanca: en medio tapaba a los que pelean */
 @media(max-aspect-ratio:9/10){[data-modo=bronca] .facil .pista{left:calc(10px + var(--sa-l));top:auto;bottom:calc(114px*var(--b,1) + 46px + var(--sa-b));translate:none;max-width:min(180px,46vw);white-space:normal;font-size:15px;line-height:1.2;text-align:left}}
+/* Al subir la cuenta, el número salta hacia la derecha: hacia arriba tapaba el nombre y hacia abajo lo corta la barra */
+.mk.bronca .cuenta .e{transform-origin:0 62%}@keyframes salta-euros{40%{transform:scale(1.22,1.08);filter:brightness(1.5)}}
+.mk.bronca .cuenta.sube .e{animation-name:salta-euros}
