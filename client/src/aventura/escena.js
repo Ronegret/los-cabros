@@ -137,7 +137,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'silba': if (e.i === 'coche') sfx('rocket', 0.55, 0.9); else if (cerca) sfx('rocket', e.i === 'agua' || e.i === 'lejia' ? 1.9 : 1.5, 0.35); break;
       // La calle ancha
       case 'claxon': this.rotulo(lim(x + e.f * 300, this.cam.x - 230, this.cam.x + 230), y - 60, '¡COCHE!', '#ff5a4a'); for (const m of [0, 190]) this.time.delayedCall(m, () => sfx('block', 0.45, 0.7)); break;
-      case 'atropello': X.golpe(x, y, 1, 3, ORO); X.explota(x, y, 60, ORO); if (e.e) this.rotulo(x, y - 60, '¡ATROPELLADO!', '#8dff7a'); sfx('crash'); this.sacude(10); break;
+      case 'atropello': X.estrella(x, y, 90, ORO); X.humo(x, y, 40, 0xe8d8cc); if (e.e && this.now - (this.ultimoA || -9) > 1.2) { this.ultimoA = this.now; this.rotulo(x, y - 60, '¡ATROPELLADO!', '#8dff7a'); } sfx('crash', 1, 0.7); this.sacude(8); break;
       case 'abuelo': { const a = this.mundo.abuelos[e.k]; if (a && Math.abs(x - this.cam.x) < 420) { if (e.n < 2) this.bocadillo({ x: a.q.x, y: a.by + 86 }, FRASES.abuelos[(e.n + e.k * 2) % FRASES.abuelos.length]); sfx('down', 1.7, 0.4); } break; }
       case 'roba': X.estrella(x, y, 70, ORO); if (e.k) this.rotulo(x, y - 40, e.k === 'chapas' ? '¡TUS CHAPAS!' : '¡QUE SE LO LLEVA!', '#ff8a6a'); sfx('dash', 1.3); sfx('down', 1.4, 0.5); break;
       case 'recupera': X.destello(x, y, 110, ORO); this.rotulo(x, y - 50, '¡RECUPERADO!', '#8dff7a'); sfx('chapa', 0.8, 0.8); break;
@@ -265,7 +265,7 @@ export class EtapaScene extends Phaser.Scene {
     const L = s.a.filter(p => p.e !== 'ko' || s.a.length < 2).map(p => this.v.get(p.pid)).filter(Boolean); if (!L.length) L.push(v); const xs = L.map(o => o.x), x0 = Math.min(...xs), x1 = Math.max(...xs), solo = L.length < 2;
     const an = Math.max((alto ? [430, 480, 530, 580, 620] : [640, 700, 770, 840, 900])[n], x1 - x0 + 170), al = Math.max([400, 440, 480, 520, 560][n], Z?.jefe ? 440 : 0) + (pie - 160); let z = Math.min(W / an, H / al); C.z = C.z ? lerp(C.z, z, 1 - Math.exp(-dt * 2.4)) : z; z = C.z; const vw = W / z, vh = H / z;
     let tx = solo ? L[0].x + (Z ? 0 : (s.a.find(p => this.v.get(p.pid) === L[0])?.f || 1) * Math.min(60, vw * 0.1)) : (x0 + x1) / 2; if (Z?.jefe && solo) { const b = [...this.bs.values()].find(q => q.jefe); if (b) tx = (tx * 1.3 + b.x) / 2.3; }
-    const ini = C.a === null, m = 1 - Math.exp(-dt * 3.5); let a = Z ? Z.x0 - 24 : -20, b = Z ? Z.x1 + 24 : E.largo + 60; if (ini) { C.a = a; C.b = b; } if (!Z) { C.a = a; C.b = b; } else { C.a = lerp(Math.max(C.a, C.x - vw / 2 - 80), a, m); C.b = lerp(Math.min(C.b, C.x + vw / 2 + 80), b, m); }
+    const ini = C.a === null, m = 1 - Math.exp(-dt * 3.5); let a = Z ? Z.x0 - 24 : -20, b = Z ? Z.x1 + 24 : E.largo + 60; if (dedo && !alto) { tx += vw * 0.08; b += vw * 0.24; if (Z) a -= vw * 0.12; } if (ini) { C.a = a; C.b = b; } if (!Z) { C.a = a; C.b = b; } else { C.a = lerp(Math.max(C.a, C.x - vw / 2 - 80), a, m); C.b = lerp(Math.min(C.b, C.x + vw / 2 + 80), b, m); }
     tx = C.b - C.a > vw ? lim(tx, C.a + vw / 2, C.b - vw / 2) : (C.a + C.b) / 2; if (ini) C.x = tx; C.x = lerp(C.x, tx, 1 - Math.exp(-dt * 5)); if (!solo) C.x = x1 - x0 + 90 < vw ? lim(C.x, x1 + 45 - vw / 2, x0 - 45 + vw / 2) : (x0 + x1) / 2; // nadie se sale
     const ty = alto ? 60 - vh * 0.1 : pie - vh / 2; C.y = ini ? ty : lerp(C.y, ty, 1 - Math.exp(-dt * 5)); this.encuadra(s, dt, C.x, C.y, z, vw, vh);
   }

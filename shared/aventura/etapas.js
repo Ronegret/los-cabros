@@ -182,7 +182,7 @@ export const ANCHAS = [
     .cartel(1860, 'balcon').abuelo('agua', 2060, 300, 40).ch(1960, 60, 8, 40).abuelo('agua', 2370, 340, 190).e('ladron', [2180, 90]).i('cerveza', 2300, 110).punto(2540).e('barril', [2620, 8], [2660, 12])
     .zona(2760, 3500, [['ladron', 1], ['barra', 0], ['barra', 1]], [['rico', 1], ['borracho', 0], ['ladron', 0.5]]).abuelo('lejia', 3170, 420, 100).cartel(2680, 'ladron')
     // La avenida: coches, bombo y más balcones
-    .cartel(3580, 'coches').e('rico', [3960, 40]).ch(3640, 100, 6).ch(3900, 24, 6).abuelo('agua', 3800, 320, 0).e('barra', [3880, 90], [3980, 110]).i('chupito', 4060, 16).abuelo('lejia', 4210, 380, 210).e('borracho', [4260, 70]).e('barril', [4300, 10]).punto(4420).i('burger', 4460, 60)
+    .cartel(3580, 'coches').e('rico', [3960, 40]).ch(3640, 100, 6).ch(3900, 24, 6).abuelo('agua', 3430, 320, 0).e('barra', [3880, 90], [3980, 110]).i('chupito', 4060, 16).abuelo('lejia', 4700, 380, 210).e('borracho', [4260, 70]).e('barril', [4300, 10]).punto(4420).i('burger', 4460, 60)
     .zona(4560, 5320, [['barra', 1], ['barra', 0], ['barra', 0.3]], [['bombo', 1], ['borracho', 0], ['ladron', 0.6]], [['rico', 0], ['bombo', 1], ['barra', 0], ['barra', 1]]).abuelo('agua', 4990, 400, 60)
     .punto(5500).i('semilla', 5560, 40).i('burger', 5600, 90).cartel(5500, 'super').jefe('promesas', 5700, 6440)
     .casa(['portal', 40], ['bar', 520], ['azul', 1000], ['carnes', 1470], ['portal', 2010], ['kebab', 2480], ['azul', 3090], ['carnes', 3560], ['bar', 4110], ['portal', 4590], ['azul', 4900], ['kebab', 5370], ['plaza', 6090], ['bar', 6900])
