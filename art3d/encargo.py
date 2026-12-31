@@ -18,6 +18,8 @@ COM = json.load(open(f'{ENC}/comunes.json')); L, SUELO, ALTO = 1440, 1258, 700
 CLAVES = {'dosmanos': [1, 3, 4], 'dospies': [0, 1, 3, 4], 'cabezazo': [0, 2, 3], 'trago': [0, 2, 4, 7], 'victoria': [0, 3, 6, 9], 'burla': [0, 4, 9, 13, 17]}  # los que ya existían conservan su número
 SELLO = ['dosmanos', 'dospies', 'cabezazo']; GESTO = ['trago', 'burla', 'victoria', 'baile']
 AIRE = {'taconazo', 'portatilazo', 'zanahoria', 'panzazo', 'remateaire', 'siesta', 'girosalsa', 'crujido'}  # golpes que se dan saltando
+MEZCLA = {'gancho': 'gancho_00|gancho_02|agarre_05 gancho_05', 'lanza': 'lanza_00|lanza_02|agarre_05 lanza_05', 'agarre': 'agarre_00|agarre_02 agarre_03|agarre_05', 'patada': 'patada_00|patada_02|patadafrontal_04 patada_03',
+          'deslizada': 'deslizada_00|deslizada_02|deslizada_04 agachado_01', 'picado': 'picado_00|picado_02|picado_03 aterriza_02', 'suelta': 'suelta_00|suelta_02|agarre_05 suelta_05', 'barrido': 'barrido_00|barrido_02|barrido_05 agachado_01'}
 dato = lambda i: json.load(open(f'{ENC}/{i}.json'))
 
 def suple():  # qué dibujo de Charles da la altura de cada golpe propio: está en el navegador, en nueve/clips.js
@@ -118,6 +120,12 @@ def hoja(i, dib, sale):
         for j, k in enumerate(F):
             encaja(Image.open(f'{dib}/{k}.png')).save(f'{sale}/{c}_{j:02d}.png'); m = q['f'][min(j, len(q['f']) - 1)]; meta[f'{c}_{j:02d}'] = [m[6] + fx, m[7] + fy]
         clips[c] = dict(n=len(F), p=p, d=1.6 if c == 'baile' else q['d'], l=1 if c == 'baile' else q['l'])
+    # Golpes comunes con más dibujos, juntando los que ya hay (como EXTRA en dibujados.py, sin tocar los golpes propios)
+    for c, q in MEZCLA.items():
+        if c in dato(i)['clips'] or c not in clips: continue
+        P = [t.split() for t in q.split('|')]; q0 = C.get(c) or C['directo']; m = q0['f'][-1]
+        for j, k in enumerate(sum(P, [])): encaja(Image.open(f'{dib}/{k}.png')).save(f'{sale}/{c}_{j:02d}.png'); m = q0['f'][min(j, len(q0['f']) - 1)]; meta[f'{c}_{j:02d}'] = [m[6] + fx, m[7] + fy]
+        clips[c].update(n=sum(map(len, P)), p=tuple(map(len, P)))
     if mal: sys.exit('Faltan fotogramas: ' + ' '.join(mal))
     json.dump(meta, open(f'{sale}/meta0.json', 'w')); json.dump(dict(solo=True, clips=clips), open(f'{sale}/clips.json', 'w')); print(len(meta), 'fotogramas,', len(clips), 'clips')
 

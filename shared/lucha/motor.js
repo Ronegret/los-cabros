@@ -32,6 +32,8 @@ export const entra = (f, e) => { f.e = e; f.t = 0; f.m = null; };
 const enSuelo = f => f.y === 0;
 const lado = (f, r) => (r.x === f.x ? f.f : r.x > f.x ? 1 : -1);
 
+// Quién se resuelve primero va alternando: si los dos golpean en el mismo tic, no gana siempre el de la izquierda
+const turno = s => (s.n & 1 ? s.a : [s.a[1], s.a[0]]);
 export function paso(s, b0, b1, ev = []) {
   s.n++; let [p, q] = s.a; lee(p, mando(p, b0)); lee(q, mando(q, b1));
   if (s.fase === 'fin') { s.ft++; return ev; }
@@ -41,9 +43,9 @@ export function paso(s, b0, b1, ev = []) {
   s.ft++;
   if (s.fase === 'intro') { if (s.ft === 1) ev.push({ t: 'ronda', n: s.ronda, x: s.ronda > 2 ? 1 : 0 }); if (s.ft >= (s.ronda === 1 ? 108 : 64)) { s.fase = 'lucha'; s.ft = 0; ev.push({ t: 'ya' }); } }
   if (s.eq) { turnos(s, ev); [p, q] = s.a; }
-  for (const f of s.a) { if (f.hs > 0) { f.hs--; continue; } mueve(s, f, s.a[1 - f.i], ev); }
+  for (const f of turno(s)) { if (f.hs > 0) { f.hs--; continue; } mueve(s, f, s.a[1 - f.i], ev); }
   tiros(s, ev); cosas(s, ev); separa(s, ev);
-  for (const f of s.a) if (f.e === 'golpe' && f.hs <= 0) pega(s, f, s.a[1 - f.i], ev);
+  for (const f of turno(s)) if (f.e === 'golpe' && f.hs <= 0) pega(s, f, s.a[1 - f.i], ev);
   if (s.eq) ayudas(s, ev);
   if (s.fase === 'lucha') for (const f of s.a) if (f.hp <= 0 && !['vuela', 'tirado', 'preso'].includes(f.e)) desploma(f); // aguantó el golpe sin moverse, pero ya no le queda vida
   if (s.fase === 'lucha') {
@@ -325,7 +327,7 @@ function tiros(s, ev) {
     if (!p.q) { p.vy -= c2(T.gr); p.x += p.vx; p.y += p.vy; if (p.y <= T.r * 100 && T.gr) { p.y = T.r * 100; if (T.queda) { p.vy = p.on && p.vy < -300 ? ent(-p.vy * 0.3) : 0; p.vx = ent(p.vx * 0.55); if (p.on !== 0) ev.push({ t: 'clava', p: p.p, x: p.x, y: 0 }); p.on = 0; if (!p.vy) { p.q = 1; p.t = 0; } } else if (T.bota && p.u < T.bota) { p.u++; p.vy = c2(6.6 - p.u * 0.7); ev.push({ t: 'bota', k: p.k, x: p.x, y: 0 }); } else if (T.rueda) p.vy = 0; else if (T.trampa) { p.q = 1; p.on = 0; p.t = 0; p.vx = p.vy = 0; ev.push({ t: 'bota', k: p.k, x: p.x, y: 0 }); } else p.fin = 1; } }
     if (Math.abs(p.x) > MURO + (T.queda ? 0 : 6000)) { if (T.queda) { p.x = lim(p.x, -MURO, MURO); p.vx = ent(-p.vx * 0.4); } else p.fin = 1; }
     if (p.on && s.fase === 'lucha' && f.hs >= 0) { const R = T.r * 100, B = cuerpo(r), A = [p.x - R, p.x + R, p.y - R, p.y + R]; if (cruza(A, B)) { const z = golpea(s, f, r, { ...T, vy: T.vyg }, ...punto(A, B), ev, p.vx > 0 ? 1 : -1); if (z) { if (f.m === p.m && f.e === 'golpe') f.co = z; if (T.queda) { p.on = 0; p.vx = ent(-p.vx * 0.22); p.vy = 380; p.hs = 6; } else p.fin = 1; } } }
-    if (T.trampa && p.q && s.fase === 'lucha') for (const z of s.a) { // el primero que la pisa; a su dueño, pasado un segundo y a mitad de daño
+    if (T.trampa && p.q && s.fase === 'lucha') for (const z of turno(s)) { // el primero que la pisa; a su dueño, pasado un segundo y a mitad de daño
       if (z.y > 0 || Math.abs(z.x - p.x) > 3000 || (z === f && p.t < 60) || ['tirado', 'levanta', 'vuela', 'dano', 'preso', 'mareo', 'guarda'].includes(z.e)) continue;
       if (golpea(s, s.a[1 - z.i], z, { ...T, d: z === f ? T.d / 2 : T.d, vy: T.vyg, trampa: 1 }, p.x, 1200, ev, z.vx > 0 ? 1 : -1)) { p.fin = 1; ev.push({ t: 'pisa', p: z.i, x: p.x, y: 0 }); break; }
     }
@@ -380,7 +382,7 @@ function cosas(s, ev) {
 function separa(s, ev) {
   const [p, q] = s.a, w = (cab(p).ancho + cab(q).ancho) * 100, dx = q.x - p.x, libre = f => !['tirado', 'levanta', 'preso', 'rueda'].includes(f.e) && !(f.e === 'atras' && f.t < 7);
   if (Math.abs(dx) < w && Math.abs(p.y - q.y) < 7000 && libre(p) && libre(q)) { const m = (w - Math.abs(dx)) / 2, d = dx === 0 ? p.f : dx > 0 ? 1 : -1, k = Math.min(ent(m) + 1, 420); p.x -= k * d; q.x += k * d; }
-  for (const f of s.a) {
+  for (const f of turno(s)) {
     if (f.e === 'vuela' && f.mu === 1 && Math.abs(f.x) >= MURO && f.hs <= 0) { f.mu = 2; f.x = Math.sign(f.x) * MURO; f.vx = -ent(f.vx * 0.42); f.vy = c2(7.6); f.hs = 7; ev.push({ t: 'muro', p: f.i, x: f.x, y: f.y + 4500 }); }
     f.x = lim(f.x, -MURO, MURO);
   }

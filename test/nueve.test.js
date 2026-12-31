@@ -12,7 +12,8 @@ const run = (s, n, b0 = 0, b1 = 0) => { for (let i = 0; i < n; i++) paso(s, type
 const son = (s, t) => s.log.filter(e => e.t === t), pulsa = (b, n = 3) => i => (i < n ? b : 0), falta = s => CABROS[s.a[1].c].vida - s.a[1].hp;
 const TRAGO = pulsa(BTN.D | BTN.SPEC), E = pulsa(BTN.SPEC), EA = pulsa(BTN.R | BTN.SPEC);
 
-test('los nueve están, ocultos hasta tener dibujos', () => { for (const c of NUEVE) { assert.ok(CABROS[c], c); assert.ok(!LISTOS[c], c); } });
+const DIBUJADOS = ['carreno'];
+test('los nueve están, y solo se ofrecen los que ya tienen dibujos', () => { for (const c of NUEVE) { assert.ok(CABROS[c], c); assert.equal(!!LISTOS[c], DIBUJADOS.includes(c), c); } });
 test('su cadena de puños entra entera y todos sus golpes gastan lo mismo a los dos lados', () => {
   for (const c of NUEVE) { const H = [1, -1].map(m => { const s = lista(c); if (m < 0) { s.a.forEach(f => { f.x = -f.x; f.f = -f.f; }); } run(s, 70, i => (i % 8 < 4 ? BTN.ATK : 0)); assert.ok(son(s, 'da').length >= 3, `${c} ${son(s, 'da').length}`); assert.equal(['vuela', 'tirado', 'levanta'].includes(s.a[1].e), true, c); return s.a[1].hp; }); assert.equal(H[0], H[1], c); }
 });
@@ -76,4 +77,8 @@ test('todo proyectil acaba y copiar y repetir da lo mismo', () => {
 test('contra la máquina: todos los combates acaban y nadie gana ni pierde siempre', () => {
   const N = +process.env.N || 2, T = {}; for (const c of NUEVE) { let g = 0, n = 0, tics = 0; for (const r of ['rodrigo', 'charles', 'tono', ...NUEVE]) if (r !== c) for (let j = 0; j < N; j++) { const s = crea(c, r, j * 97 + 5), m = [mente(j * 7 + 1), mente(j * 13 + 5)]; while (s.fase !== 'fin' && s.n < 36000) paso(s, piensa(s, 0, m[0], 3), piensa(s, 1, m[1], 3)); assert.equal(s.fase, 'fin', `${c} ${r}`); g += s.gana === 0; n++; tics += s.n; } T[c] = [Math.round(g / n * 100), Math.round(tics / n / 60)]; }
   console.log('% que gana y s por combate', JSON.stringify(T)); for (const c in T) assert.ok(T[c][0] > 15 && T[c][0] < 85, `${c} ${T[c][0]}`);
+});
+test('si los dos golpean en el mismo instante, ningún lado sale siempre ganando', () => {
+  const g = [0, 0]; for (let q = 0; q < 8; q++) { const s = lista('rodrigo', 'rodrigo', 22); run(s, q); const hp = s.a.map(f => f.hp); run(s, 9, pulsa(BTN.ATK), pulsa(BTN.ATK)); s.a.forEach((f, i) => { if (f.hp < hp[i]) g[1 - i]++; }); }
+  assert.ok(g[0] > 0 && g[0] === g[1], g.join());
 });
