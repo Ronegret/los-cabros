@@ -73,7 +73,7 @@ const CALMA = { empuja: 170, baile: 130, ...CALMA_ANCHA };
 export function encargo(s, z, M) {
   const R = RETO[z.reto.k], n = s.a.length;
   if (s.ze > 0) { if (--s.ze === 0) { s.ze = -1; s.rt = 0; s.rq = 0; R.empieza(s, z, M); } return false; }
-  if (s.a.some(p => p.e === 'ko')) s.mal = 1; R.paso(s, z, M); if (s.rt >= pide(s, z)) return true;
+  if (s.a.some(p => p.e === 'ko' && p.vi > 0)) s.mal = 1; R.paso(s, z, M); if (s.rt >= pide(s, z)) return true;
   // Donde hay que estarse a otra cosa (empujar, bailar) los refuerzos llegan más despacio, y las maletas, de una en una
   const M1 = s.en.some(e => e.k === 'maleta' && e.hp > 0), T = z.olas.flat(), O = M1 ? T.filter(([k]) => k !== 'maleta') : T; if (s.rj % (CALMA[z.reto.k] || 80) === 0 && s.en.filter(e => e.z && e.hp > 0 && !M.poste(e)).length < 1 + Math.min(4, n) + (z.reto.k === 'peso' ? 1 : 0)) { M.refuerzo(s, z, O[s.ol % O.length], 0); s.ol++; } return false;
 }

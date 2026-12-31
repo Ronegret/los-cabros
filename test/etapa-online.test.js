@@ -15,12 +15,12 @@ async function partida(et, cortes = [], n = 5, prog = {}, red = null) {
   Object.assign(sala.progress.etapas, prog);
   for (let i = 0; i < n; i++) {
     const c = { i, id: `s${i}`, on: true, m: mente(11 + i), ses: null }; G.push(c); c.pid = sala.join(c.id, `J${i}`, `t${i}`).pid;
-    c.llega = (ev, d) => { if (ev === 'level') { c.ses = new SesionEtapa({ manda: m => { const id = c.id, j = JSON.stringify(m); pon(`a${id}`, () => sala.handle(id, 'in', JSON.parse(j))); }, suceso() {} }); sala.handle(c.id, 'cargado'); } if (ev === 'result') c.fin = d; if (ev === 'room') c.sala = d; if (ev === 'l') c.ses?.llega(d, c.pid); };
+    c.llega = (ev, d) => { if (ev === 'level') { c.ses = new SesionEtapa({ manda: m => { const id = c.id, j = JSON.stringify(m); pon(`a${id}`, () => sala.handle(id, 'in', JSON.parse(j))); }, suceso(e) { (c.ve ??= {})[e.t] = (c.ve[e.t] || 0) + 1; } }); sala.handle(c.id, 'cargado'); } if (ev === 'result') c.fin = d; if (ev === 'room') c.sala = d; if (ev === 'l') c.ses?.llega(d, c.pid); };
     c.tic = () => { const s = c.on && c.ses?.s; if (!s) return; const l = G.find(q => q.on && s.a.some(p => p.pid === q.pid)); c.m.gente = [l.pid]; c.tics = (c.tics || 0) + 1; c.quieto = (c.quieto || 0) + (c.ses.tic(piensaCabro(s, c.pid, c.m, c === l)) ? 0 : 1); };
   }
   const H = (i, ev, d) => sala.handle(G[i].id, ev, d); await H(0, 'mode', 'etapas'); for (let i = 1; i < n; i++) await H(i, 'ready', true); assert.ok((await H(0, 'start', et)).ok);
   const pasa = () => { cola.sort((a, b) => a[0] - b[0]); while (cola.length && cola[0][0] <= T) cola.shift()[1](); };
-  for (; T < 60 * 400 && sala.state === 'playing'; T++) { for (const [t, i, vuelve] of cortes) if (t === T) { const c = G[i]; if (vuelve) { c.on = true; c.id = `r${T}-${i}`; assert.ok(!sala.rejoin(c.id, `t${i}`).error); } else { c.on = false; sala.drop(c.id); } } pasa(); sala.tick(); if (sala.sim?.s) sala.sim.s.se = 2; for (const c of G) c.tic(); }
+  for (; T < 60 * 400 && sala.state === 'playing'; T++) { for (const [t, i, vuelve] of cortes) if (t === T) { const c = G[i]; if (vuelve === 'cae') Object.assign(sala.sim.s.a.find(p => p.pid === c.pid), { hp: 0, e: 'ko', t: 0, rev: 2, vi: 1, x: sala.sim.s.a.find(p => p.pid === c.pid).x - 20000 }); else if (vuelve) { c.on = true; c.id = `r${T}-${i}`; assert.ok(!sala.rejoin(c.id, `t${i}`).error); } else { c.on = false; sala.drop(c.id); } } pasa(); sala.tick(); if (sala.sim?.s) sala.sim.s.se = 2; for (const c of G) c.tic(); }
   for (let i = 0; i < 90; i++, T++) pasa(); // lo último que mandó el servidor tarda en llegar
   return { sala, G, H, disco };
 }
@@ -48,4 +48,8 @@ test('lo conseguido en las calles anchas se guarda y se recupera entero', () => 
 test('con mala conexión nadie se queda parado y los cinco ven las mismas chapas y el mismo final', async () => {
   const { sala, G } = await partida('calle', [[2600, 0], [3300, 0, 1], [5200, 3], [5700, 3, 1]], 5, {}, { lat: 9, jit: 7, tarde: 0.03 }), s = sala.sim.s;
   assert.equal(sala.state, 'result'); for (const c of G) { assert.ok(c.fin, 've el final'); assert.equal(c.ses.s.oro, s.oro); assert.equal(c.ses.s.fase, s.fase); assert.ok(c.quieto < c.tics * 0.15, `parado ${c.quieto} de ${c.tics}`); }
+});
+test('las vidas llegan iguales a los cinco, con cortes y mala conexión', async () => {
+  const { sala, G } = await partida('calle', [[900, 1, 'cae'], [1500, 4], [1700, 4, 'cae'], [2300, 4, 1], [3300, 2, 'cae']], 5, {}, { lat: 9, jit: 7, tarde: 0.03 }), s = sala.sim.s; assert.equal(sala.state, 'result');
+  for (const c of G.slice(0, 4)) { assert.ok(c.ve.sinvidas >= 2, 'ven quién se queda sin vidas'); assert.ok(c.ve.vuelve >= 2, 'y que vuelve'); } for (const c of G) assert.deepEqual(c.ses.s.a.map(p => p.vi), s.a.map(p => p.vi));
 });

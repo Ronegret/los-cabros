@@ -167,7 +167,7 @@ export function piensaCalle(s, f, m, solo, M) {
 }
 function piensa(s, f, m, solo, M) {
   let b = 0; const { BICHOS, vivo, zona, az } = M, Z = zona(s), pulsa = k => { if (s.n % 5 < 3) b |= k; }, va = (dx, dh, mx = 700, mh = 500) => { if (Math.abs(dx) > mx) b |= dx > 0 ? BTN.R : BTN.L; if (Math.abs(dh) > mh) b |= dh > 0 ? BTN.D : BTN.U; };
-  const otros = s.a.filter(p => p !== f && vivo(p)), gente = otros.filter(p => (m.gente || [s.a[0].pid]).includes(p.pid)), guia = solo ? null : (gente.length ? gente : otros)[0], caido = s.a.find(p => p !== f && p.e === 'ko');
+  const otros = s.a.filter(p => p !== f && vivo(p)), gente = otros.filter(p => (m.gente || [s.a[0].pid]).includes(p.pid)), guia = solo ? null : (gente.length ? gente : otros)[0], caido = s.a.find(p => p !== f && p.e === 'ko' && p.vi > 0);
   const huye = h => (h > HONDO / 2 ? h - f.ho > 0 || f.ho > HONDO - 1200 ? -1 : 1 : f.ho - h >= 0 || f.ho < 1200 ? 1 : -1);
   // Peligros: el coche de mi línea, el cubo que me va a caer, el bombazo y los charcos
   const car = s.pr.find(p => TIROS_CALLE[p.k]?.coche && p.w < 44 && Math.abs(p.ho - f.ho) < TIROS_CALLE[p.k].wh + 1100 && (p.w > 0 || (f.x - p.x) * sg(p.vx) > -6000)); if (car && f.gr) { const L = s.pr.filter(p => p.k === car.k && Math.abs(p.t - car.t) < 2 && Math.abs(p.w - car.w) < 2); if (L.length > 1) { const h = FRANJAS.find(h => L.every(p => Math.abs(p.ho - h) > 2000)); if (h !== undefined) { va(0, h - f.ho); return b; } } b |= huye(car.ho) > 0 ? BTN.D : BTN.U; if (car.w < 14 && s.n % 9 < 2) b |= BTN.DASH; return b; }
