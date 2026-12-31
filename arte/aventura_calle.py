@@ -1,6 +1,11 @@
 # Calle, fachadas, plataformas y mobiliario de la aventura, con las mismas herramientas de tinta que el bar. 3 px por unidad del mundo.
 import pathlib
 _s=(pathlib.Path(__file__).resolve().parent/'bar.py').read_text();exec(_s[:_s.index("BOT=[")])
+_lin=lin
+def lin(x0,y0,x1,y1,w=2.4,col=INK,op=1,cu=0): # lo grueso (patas, barras, tubos) va de grosor entero: afinado en las puntas parecía cortado
+    if w<7 or op<1 or cu:return _lin(x0,y0,x1,y1,w,col,op,cu)
+    R.normal(0,1,2);R.uniform(0,1,2) # gasta el mismo azar que la otra, para que lo demás salga igual
+    return f'<path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}" stroke="{col}" stroke-width="{w}" stroke-linecap="round" fill="none"/>'
 K=3;C={};R=np.random.default_rng(5);RV=np.random.default_rng(8)
 def svg(n,w,h,s):C[n]=(int(w),int(h),f'<svg xmlns="http://www.w3.org/2000/svg" style="display:block" width="{int(w)}" height="{int(h)}">{s}</svg>')
 def txt(x,y,s,t,c,b=INK,g=0,bw=0,an='middle'):return f'<text x="{x}" y="{y}" font-family="Anton" font-size="{t}" text-anchor="{an}" fill="{c}" stroke="{b}" stroke-width="{bw or t*.13}" stroke-linejoin="round" paint-order="stroke" transform="rotate({g} {x} {y})">{s}</text>'
@@ -84,7 +89,7 @@ def carnes():
     w=1470;s=muro(w,H,'#8a5a62','#744a54')+tejas(0,8,w)
     for i,x in enumerate((130,440,900,1210)):s+=ventana(x,130,140,200,i in(1,),cort='#d8cbb4')+balcon(x-26,340,192,i%2==0)
     s+=caja(70,430,1330,120,'#7c2028',4.4)+txt(735,522,'JAMONES EL PATA NEGRA',78,'#fff0d4')
-    s+=caja(80,640,860,300,'#5a2a26',4)+caja(104,662,812,256,'#f0dcae',3,clip(rec(104,662,812,256),pol(rec(104,850,812,90),'#d9c08a')+''.join(lin(x,662,x,690,3)+forma([(x-14,690),(x+12,690),(x+34,770),(x+20,826),(x-22,826),(x-34,768)],'#8a3f26',3.2,True)+forma(elipse(x,800,20,20),'#d8505a',2.4) for x in range(170,900,104))))+lin(510,662,510,918,6,'#5a2a26')
+    s+=caja(80,640,860,300,'#5a2a26',4)+caja(104,662,812,256,'#f0dcae',3,clip(rec(104,662,812,256),pol(rec(104,850,812,90),'#d9c08a')+''.join(lin(x,662,x,690,3)+forma([(x-14,690),(x+12,690),(x+34,770),(x+20,826),(x-22,826),(x-34,768)],'#8a3f26',3.2,True)+forma(elipse(x,800,20,20),'#d8505a',2.4) for x in range(170,880,104))))+lin(510,662,510,918,6,'#5a2a26')
     s+=puerta(1010,660,190,350,'#4a3a34')+toldo(60,560,900,60,'#f0e4cc','#b3223a')+pegado(1250,760,1.3)+farolillo(990,650);return w,s
 def obra():
     w=1770;s=caja(6,230,w-12,H-230,'#8f7c70',4.4,ladrillo(0,250,w,H-330,26,op=.6)+pol(rec(w*.88,230,w*.12,H),'#7a685e'))

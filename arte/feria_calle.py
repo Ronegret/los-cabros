@@ -21,13 +21,13 @@ def taquilla():
     for x,t,c in((40,'NO HAY','#2ab8b0'),(1060,'DEVOLUCIONES','#8a5ad0')):s+=caja(x,560,260,450,c,4,pol(rec(x,560,60,450),INK,.18))+volante(x-14,540,288,34,'#fff0d4',c,6)+txt(x+130,700,t,min(54,260/len(t)*2.0),'#fff')+''.join(oso(x+50+i*80,990,1,COL[(i+(x>500)*2)%5]) for i in range(3))
     s+=rotulo(330,150,700,130,'FERIA DE LOS CABROS',74,'#fff','#b8246a');return w,s+zoc(w)
 def tombola():
-    w=1500;s=rayas(40,300,1420,710,'#5a2a7a','#6a3a90',110)+caja(110,430,1280,330,'#ffcf7a',4.6,clip(rec(110,430,1280,330),pol(rec(110,430,1280,330),'#ff9a5a',.35)+''.join(oso(170+i*92,560,1.05,COL[i%5])+oso(210+i*92,745,1.25,COL[(i+2)%5]) for i in range(14))+pol(rec(110,560,1280,14),'#7a3a4a')+pol(rec(110,746,1280,14),'#7a3a4a')))
+    w=1500;s=rayas(40,300,1420,710,'#5a2a7a','#6a3a90',110)+caja(110,430,1280,330,'#ffcf7a',4.6,clip(rec(110,430,1280,330),pol(rec(110,430,1280,330),'#ff9a5a',.35)+''.join(oso(170+i*92,560,1.05,COL[i%5])+oso(210+i*92,745,1.25,COL[(i+2)%5]) for i in range(13))+pol(rec(110,560,1280,14),'#7a3a4a')+pol(rec(110,746,1280,14),'#7a3a4a')))
     s+=volante(20,372,1460,54,AM,RS,20)+caja(80,770,1340,34,'#fff0d4',4)+rayas(110,804,1280,206,RS,'#d81c7a',80)+txt(750,920,'SIEMPRE TOCA. OTRO DÍA',78,'#fff')
     s+=forma([(20,300),(120,120),(1380,120),(1480,300)],MO,4.8)+rotulo(260,80,980,200,'TÓMBOLA LA CABRA',128,AM,'#d81c4a','UN PELUCHE Y A CASA. O NO')
     s+=halo(750,600,560,a=.28);return w,s+zoc(w)
 def churreria():
     w=1470;s=caja(60,330,1350,600,'#ffcd46',4.8,pol(rec(60,330,1350,600),'#ff9a3a',.18)+pol(rec(60,820,1350,110),'#e8542a'))+forma([(30,330),(110,200),(1360,200),(1440,330)],'#e8542a',4.8)
-    s+=halo(560,600,460,a=.4)+caja(150,460,820,270,'#3a2030',4.4,clip(rec(150,460,820,270),pol(rec(150,460,820,270),'#ffcf7a',.6)+''.join(caja(190+i*110,480,8,70,'#8f97a4',2)+''.join(_f(elipse(194+i*110,570+j*26,34,14,14),'#d8943c',3)+_f(elipse(194+i*110,570+j*26,20,5,12),'#3a2030',2) for j in range(4)) for i in range(8))))+caja(120,730,880,34,'#fff0d4',4)+volante(130,420,860,40,'#fff','#e8542a',14)
+    s+=halo(560,600,460,a=.4)+caja(150,460,820,270,'#3a2030',4.4,clip(rec(150,460,820,270),pol(rec(150,460,820,270),'#ffcf7a',.6)+''.join(caja(190+i*110,480,8,70,'#8f97a4',2)+''.join(_f(elipse(194+i*110,570+j*26,34,14,14),'#d8943c',3)+_f(elipse(194+i*110,570+j*26,20,5,12),'#3a2030',2) for j in range(4)) for i in range(7))))+caja(120,730,880,34,'#fff0d4',4)+volante(130,420,860,40,'#fff','#e8542a',14)
     s+=caja(1040,440,310,360,'#1c0d10',4.4)+''.join(txt(1066,500+i*62,a,34,'#fff',an='start')+txt(1334,500+i*62,b,34,AM,an='end') for i,(a,b) in enumerate((('CHURRO','2 €'),('PORRA','3 €'),('PORRAZO','GRATIS'),('CHOCOLATE','ESPESO'),('SERVILLETA','5 €'))))
     s+=rotulo(330,120,800,190,'EL CHURRO CHULO',112,'#fff','#8f2a1a','NO LE MIRES A LAS GAFAS')+_f([(250,180),(280,160),(300,20),(276,0),(250,14),(236,150)],'#d8943c',4)+_f([(1200,170),(1230,180),(1262,30),(1238,6),(1212,20)],'#d8943c',4)
     s+=''.join(forma(elipse(x,960,58,58,24),'#2b2830',5)+forma(elipse(x,960,26,26,16),'#b9c4cf',3.4) for x in(270,1190))+lin(1410,900,1470,940,12,'#59607a');return w,s+zoc(w)

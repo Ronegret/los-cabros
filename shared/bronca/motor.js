@@ -154,9 +154,9 @@ function mueve(s, f, ev) {
       if (f.bJ > 0) { salta(s, f, ev); break; }
       if (f.bD > 0 && (d || f.b & BTN.D)) { f.bD = 0; rueda(f, d, ev); break; }
       if (f.b & (BTN.DASH | BTN.D)) { if (f.e !== 'cubre') entra(f, 'cubre'); f.vx = ent(f.vx * 0.7); if (d && f.t > 3 && f.bD <= 0) f.f = d; break; }
-      if (!d) { f.vx = ent(f.vx * 0.72); if (f.e !== 'quieto') entra(f, 'quieto'); break; }
-      if (d !== f.f) { f.f = d; if (f.e === 'corre') entra(f, 'anda'); }
-      const top = c2(C.corre) * vel / 100; f.vx = ent(lim(f.vx + d * 90, -top, top)); if (f.vx * d < 0) f.vx = ent(f.vx * 0.5);
+      if (!d) { if (f.e === 'corre' && Math.abs(f.vx) > 380) ev.push({ t: 'frena', p: f.i, x: f.x, y: f.y, k: Math.sign(f.vx) }); f.vx = ent(f.vx * 0.78); if (f.e !== 'quieto') entra(f, 'quieto'); break; }
+      if (d !== f.f) { f.f = d; if (f.e === 'corre') { entra(f, 'anda'); if (Math.abs(f.vx) > 380) ev.push({ t: 'frena', p: f.i, x: f.x, y: f.y, k: -d }); } }
+      const top = c2(C.corre) * vel / 100; f.vx = ent(lim(f.vx + d * 90, -top, top)); if (f.vx * d < 0) f.vx = ent(f.vx * 0.74); // al dar la vuelta derrapa un par de pasos
       if (f.e !== 'corre') { if (f.e !== 'anda') entra(f, 'anda'); if (f.t > 9) { entra(f, 'corre'); ev.push({ t: 'dash', p: f.i, k: 0, x: f.x, y: f.y }); } } break;
     }
     case 'rueda': if (f.t > 2 && f.t < 17) f.inv = Math.max(f.inv, 2); f.vx = f.t < 19 ? ent(c2(8) * f.f * vel / 100) : ent(f.vx * 0.68); if (f.t > 26) entra(f, 'quieto'); break;
