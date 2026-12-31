@@ -20,6 +20,8 @@ SELLO = ['dosmanos', 'dospies', 'cabezazo']; GESTO = ['trago', 'burla', 'victori
 AIRE = {'taconazo', 'portatilazo', 'zanahoria', 'panzazo', 'remateaire', 'siesta', 'girosalsa', 'crujido'}  # golpes que se dan saltando
 MEZCLA = {'gancho': 'gancho_00|gancho_02|agarre_05 gancho_05', 'lanza': 'lanza_00|lanza_02|agarre_05 lanza_05', 'agarre': 'agarre_00|agarre_02 agarre_03|agarre_05', 'patada': 'patada_00|patada_02|patadafrontal_04 patada_03',
           'deslizada': 'deslizada_00|deslizada_02|deslizada_04 agachado_01', 'picado': 'picado_00|picado_02|picado_03 aterriza_02', 'suelta': 'suelta_00|suelta_02|agarre_05 suelta_05', 'barrido': 'barrido_00|barrido_02|barrido_05 agachado_01'}
+NUEVOS = {'lleva': ('agarre_02', 1), 'tira': ('agarre_02|agarre_03|agarre_05', .4)}  # coger y tirar cosas, con los dibujos de su agarre
+SUYO = {'isa': {'escudazo': 'escudazo_00|dosmanos_03|escudazo_02'}}  # golpes propios con otro reparto de sus dibujos
 dato = lambda i: json.load(open(f'{ENC}/{i}.json'))
 
 def suple():  # qué dibujo de Charles da la altura de cada golpe propio: está en el navegador, en nueve/clips.js
@@ -126,6 +128,10 @@ def hoja(i, dib, sale):
         P = [t.split() for t in q.split('|')]; q0 = C.get(c) or C['directo']; m = q0['f'][-1]
         for j, k in enumerate(sum(P, [])): encaja(Image.open(f'{dib}/{k}.png')).save(f'{sale}/{c}_{j:02d}.png'); m = q0['f'][min(j, len(q0['f']) - 1)]; meta[f'{c}_{j:02d}'] = [m[6] + fx, m[7] + fy]
         clips[c].update(n=sum(map(len, P)), p=tuple(map(len, P)))
+    pone = lambda c, j, k: (encaja(Image.open(f'{dib}/{k}.png')).save(f'{sale}/{c}_{j:02d}.png'), meta.__setitem__(f'{c}_{j:02d}', [fx, fy]))
+    for c, q in SUYO.get(i, {}).items(): [pone(c, j, k) for j, k in enumerate(q.split('|'))]
+    for c, (q, d) in NUEVOS.items():
+        if c not in clips: L = q.split('|'); [pone(c, j, k) for j, k in enumerate(L)]; clips[c] = dict(n=len(L), p=(1, 1, 1) if len(L) == 3 else None, d=d, l=0)
     if mal: sys.exit('Faltan fotogramas: ' + ' '.join(mal))
     json.dump(meta, open(f'{sale}/meta0.json', 'w')); json.dump(dict(solo=True, clips=clips), open(f'{sale}/clips.json', 'w')); print(len(meta), 'fotogramas,', len(clips), 'clips')
 

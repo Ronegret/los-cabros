@@ -107,7 +107,8 @@ export function elige(ui, r, me, local, host, { sitio, OK, titulo }) {
       <footer class="bajo"><button class="btn pri gor" data-a="hecho" data-foco="hecho">Me lo quedo</button></footer>`;
     S = s.S = { s, mira: null, ring: new Ring(s.querySelector('.ring'), s.querySelector('.reja')), t: 0 }; document.fonts?.load('40px Anton').then(() => S.ring.nombres.clear()).catch(() => {});
     const pon = i => { if (S.fin || S.mira === i) return; S.mira = i; if (i !== null) sfx('ui', 1.25 + (i % 4) * .08, .3); S.pinta(); };
-    s.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.cab'); pon(b ? +b.dataset.ch : null); }); s.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pon(null); });
+    // El ratón solo cuenta cuando se mueve: si la pantalla se abre debajo de él, no elige a nadie
+    s.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const z = `${e.screenX},${e.screenY}`; S.p0 ??= z; if (!S.raton && z === S.p0) return; S.raton = 1; const b = e.target.closest('.cab'); pon(b ? +b.dataset.ch : null); }); s.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pon(null); });
     s.addEventListener('focusin', e => { if (!document.body.classList.contains('nav')) return; const b = e.target.closest('.cab'); pon(b ? +b.dataset.ch : null); });
     prepara(['ui', 'puno', 'slam', 'block', ...new Set(Object.values(SUENA))]); CHARACTERS.forEach((q, i) => setTimeout(() => s.isConnected && figura(q.id), 200 + i * 60)); // los demás se preparan de uno en uno mientras miras
   }

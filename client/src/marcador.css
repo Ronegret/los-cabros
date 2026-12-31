@@ -130,8 +130,8 @@
 /* La pausa baja bajo el retrato derecho y el aviso de cerveza espera a que se vaya la chuleta */
 @media(min-aspect-ratio:9/10){.marcador:has(.mk.duelo)~.dcha{top:calc(min(1vw,1.78vh)*10.5)}}
 body:has(.chuleta) .mk.duelo .mio{opacity:0}
-/* En el móvil tumbado la chuleta tapaba a los luchadores: sube delante del público */
-@media(min-aspect-ratio:9/10){body:has(.mk.duelo) .chuleta{top:37%;bottom:auto;max-width:calc(100vw - 150px)}}
+/* La chuleta va abajo, entre las barras de súper: nunca delante de los luchadores */
+@media(min-aspect-ratio:9/10){body:has(.mk.duelo) .chuleta{top:auto;bottom:calc(6px + var(--sa-b));padding:5px 1.2vw;gap:4px 1vw;font-size:clamp(10px,1.4vw,14.5px);max-width:none;flex-wrap:nowrap}body:has(.mk.duelo) .chuleta kbd{font-size:.9em;padding:0 5px;margin-right:4px}}
 /* Con la cuenta final delante, el marcador de la pelea se esconde */
 #ui:has(.final) .mk:not(.final){visibility:hidden}
 /* Móvil en vertical: las cuentas en dos filas, con los euros legibles */
