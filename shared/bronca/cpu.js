@@ -96,7 +96,7 @@ export function piensa(s, i, m, nivel = 2) {
   if (L.respira && m.pego) { m.pego = 0; m.esp = 12 + Math.floor(azar(m) * L.respira); m.anda = azar(m) < 0.5 && Math.abs(f.x + (dx > 0 ? -6000 : 6000)) < X - 6000 ? fuera : 0; }
   if (--m.esp > 0) return sal(m.anda); m.esp = 3 + Math.floor(azar(m) * L.ritmo); m.anda = 0; const q = azar(m), va = azar(m) < L.ataca, [a, b] = borde(s, f.g);
   // Algo de beber a mano
-  const o = !f.lo && s.ob.find(c => c.p < 0 && !c.on && Math.abs(c.x - f.x) < 22000 && Math.abs(c.y - f.y) < 14000); if (o && d > 90 && q < 0.6 * E.cosas) { const h = o.x > f.x ? BTN.R : BTN.L; if (o.q && o.y > f.y + 6000) return toca(h | BTN.JUMP, 8); if (COSAS[o.k].usa && o.q && Math.abs(o.x - f.x) < 4000) return toca(BTN.ATK); m.anda = Math.abs(o.x - f.x) > 1500 ? h : 0; return sal(m.anda); }
+  const o = !f.lo && s.ob.find(c => c.p < 0 && !c.on && Math.abs(c.x) < X && Math.abs(c.x - f.x) < 22000 && Math.abs(c.y - f.y) < 14000); if (o && d > 90 && q < 0.6 * E.cosas) { const h = o.x > f.x ? BTN.R : BTN.L; if (o.q && o.y > f.y + 6000) return toca(h | BTN.JUMP, 8); if (COSAS[o.k].usa && o.q && Math.abs(o.x - f.x) < 4000) return toca(BTN.ATK); m.anda = Math.abs(o.x - f.x) > 1500 ? h : 0; return sal(m.anda); }
   if (f.lo && d < 330 && Math.abs(dy) < 90 && q < 0.35) return toca(hacia | BTN.ATK);
   { const z = s.ob.find(c => c.on && c.q && c.d !== i && Math.abs(c.x - f.x) < 9000 && Math.abs(c.y - f.y) < 2000); if (z && azar(m) < L.cubre) return toca(hacia | BTN.JUMP, 5); }
   const T = LUCHADOR[f.c].trago, util = T && (T.chupito || T.compas && !f.tq || T.largo && !f.lar || T.empuja && !f.ej || T.vuelven && !f.vv || T.fuerza && !f.fu || T.doble && !f.dob);

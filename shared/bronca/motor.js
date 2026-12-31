@@ -68,7 +68,9 @@ export function paso(s, B, ev = []) {
 function sitio(s, ev) {
   const { noria: N, barriles: B, funi: C } = E(s); if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c);
   if (N || C) { // la noria y el funicular se llevan a quien esté encima
-    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 }); }
+    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 });
+      // La cabina que acaba de llegar abajo carga algo, y lo sube: motivo para montarse o para esperarla
+      if (s.fase === 'lucha' && !s.fi && s.gn % (C.va + C.para) === C.va && s.ob.filter(o => o.p < 0).length < 4) { const g = s.gn > C.va ? 3 : 4, z = T(s)[g - 2], o = pone(s, sortea(s, 'barril'), (z[0] + z[1]) / 2, z[2]); Object.assign(o, { q: 1, g, h: z[2] }); ev.push({ t: 'carga', k: o.k, x: o.x, y: o.y }); } }
     if (N && q === N.cada - N.dura - 70) ev.push({ t: 'aviso', k: 'noria' }); if (N) s.gn = (s.gn + (q >= N.cada - N.dura ? N.corre : N.va)) % 6400; const Z = T(s);
     const lleva = o => { const a = A[o.g - 2], z = Z[o.g - 2]; o.x += z[0] - a[0]; o.y += z[2] - a[2]; }; for (const f of s.a) if (f.g > 1 && vivo(f)) lleva(f); for (const o of [...s.ob, ...s.pr]) if (o.q && o.g > 1) lleva(o);
   }

@@ -7,7 +7,7 @@ import { input, vibra } from '../input.js';
 import { Vino } from './vino.js';
 
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, T = '#240f08', ROTULOS = [['¡REMOJÓN!', '#9fdcff'], ['¡ATROPELLO!', '#ff8a6a'], ['¡A BOTAR!', '#ffe08a'], ['¡AGUANTA!', '#8fdcff'], ['¡SACUDÓN!', '#ffc46a']];
-const GRITO = { azotea: '¡AGUA VA!', bodega: '¡REVIENTA LA CUBA!', mirador: '¡TEMBLOR! ¡SALTA!' };
+const GRITO = { azotea: '¡AGUA VA!', bodega: '¡REVIENTA LA CUBA!', mirador: '¡TEMBLOR!' };
 export const hoja = (G, k, w, h, f) => { if (G.textures.exists(k)) return; const t = G.textures.createCanvas(k, w, h), c = t.getContext(); c.lineJoin = c.lineCap = 'round'; c.lineWidth = 6; c.strokeStyle = T; f(c, (col, q) => { c.beginPath(); q(); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); }); t.refresh(); };
 // El cubo de la vecina baja atado a una cuerda que llega hasta fuera de la pantalla. El agua es la misma que en la aventura (agua.js)
 // Lo que cae del cubo: se estira al coger velocidad y al llegar abajo es una masa con su cola, no una columna de lado a lado. p: de 0 a 1 cae; de ahí a 2, la cola se mete en el salpicón
@@ -59,6 +59,7 @@ export class Sucesos {
     }
     if (this.franja2) {
       const i = Math.max(0, Math.ceil(n / TEMBLOR.cada)), falta = i * TEMBLOR.cada - n, p = Math.max(0, 1 - falta / (i ? TEMBLOR.cada : AVISA)); for (const r of this.franja2) r.setVisible(i < TEMBLOR.n && p > 0.02).setSize(Math.max(1, X * p), 13).setOrigin(r.l < 0 ? 0 : 1, 0).setFillStyle(falta < 13 ? 0xffe08a : 0xff3a1e, 0.95);
+      if (i < TEMBLOR.n && falta < 33 && this.manda !== s.vv.o * 9 + i) { this.manda = s.vv.o * 9 + i; g.ui.big('¡SALTA!', 520); sfx('ui', 1.3, 0.5); } // justo cuando hay que hacerlo: antes, quien obedece ya ha caído al suelo
       if (!calma && falta < 26 && i < TEMBLOR.n) g.sacude(1.5);
     }
     if (this.coche) {
@@ -85,6 +86,7 @@ export class Sucesos {
       case 'tiembla': sfx('boom', 0.55, 0.8); sfx('arena-cascotes', 0.8, 0.5); g.sacude(9); vibra(70, 0.7); if (!calma) for (let i = -4; i <= 4; i++) X.humo(i * 95, -5, 17, 0xe0cdb0); return true;
       case 'sacudon': g.rotulo(x, y - 60, e.c ? '¡AGUANTA!' : '¡SACUDÓN!', e.c ? '#8fdcff' : '#ffc46a'); if (mio) vibra(100, 0.8); return true;
       case 'funi': sfx('campana', 1.5, 0.16); return true;
+      case 'carga': sfx('madera', 1.2, 0.2); return true;
       case 'riada': this.vino.rompe(x + e.n * 78, 0, 74); sfx('crash', 0.7, 0.6); sfx('water', 0.7, 0.8); g.sacude(6); return true;
       case 'empapa': this.vino.golpe(x, y - 24, 26); if (mio) { sfx('water', 1.2, 0.4); vibra(30, 0.4); } return true;
       default: return false;
