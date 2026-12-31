@@ -5,7 +5,7 @@ import { etapa } from './etapas.js';
 
 export const FICHAS = {
   // El metro. caja: hasta dónde llega el golpe
-  maleta: { nombre: 'Maleta sin dueño', vida: 105, an: 21, al: 46, peso: 0.9, vel: 2.2, d: 65, avisa: 26, ataca: 96, recoge: 44, chapas: 2, flojo: 1, caja: [-14, 28, 0, 42] },
+  maleta: { nombre: 'Maleta sin dueño', vida: 105, an: 21, al: 46, peso: 0.9, vel: 2.2, d: 52, avisa: 26, ataca: 96, recoge: 44, chapas: 2, flojo: 1, caja: [-14, 28, 0, 42] },
   senora: { nombre: 'Señora del asiento', vida: 175, an: 21, al: 76, peso: 1.1, vel: 1.6, d: 85, avisa: 30, ataca: 90, recoge: 50, chapas: 3, caja: [-18, 44, 4, 70], pega: [['ataca', 6, 99], ['bolsazo', 5, 14]] },
   musico: { nombre: 'Músico de vagón', vida: 150, an: 20, al: 82, peso: 1, vel: 1.6, d: 0, avisa: 34, ataca: 150, recoge: 60, chapas: 4 },
   mochila: { nombre: 'Mochilero', vida: 500, an: 30, al: 100, peso: 1.7, vel: 1.15, d: 120, avisa: 40, ataca: 64, recoge: 84, dura: 200, guardia: 1, espalda: 1, chapas: 6, grande: 1, caja: [-52, 52, 8, 86] },

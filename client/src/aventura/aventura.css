@@ -63,3 +63,5 @@
 /* Móvil en vertical con cuatro o cinco: los compañeros ocupan dos filas y lo de debajo baja */
 @media (max-aspect-ratio: 9/10) { .etapa:has(.et-p:nth-child(4)) .et-reto { top: calc(19% + var(--sa-t, 0px)); } [data-control=tactil] .etapa:has(.et-p:nth-child(4)) .et-jefe { top: calc(19.5% + var(--sa-t, 0px)); } }
 @media (min-aspect-ratio: 9/10) { .etapa:has(.et-p:nth-child(3)) .et-reto { top: calc(var(--e) * 5.6 + var(--sa-t, 0px)); } }
+/* Móvil tumbado: no caben tres viñetas legibles a la vez; se pasa de una en una, a lo grande */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .vi-hoja { grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: min(94vw, 150vh); height: calc(100vh - 92px); height: calc(100dvh - 92px); } .vinetas .vi:is(.vi, .cuatro, .dos) { grid-area: 1 / 1; } }

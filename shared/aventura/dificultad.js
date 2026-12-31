@@ -3,11 +3,14 @@
 export const NIVELES = {
   facil: { nombre: 'Fácil', vida: 0.75, dano: 0.65, aviso: 1.35, respiro: 1.35, juntos: 1 },
   normal: { nombre: 'Normal', vida: 1, dano: 1, aviso: 1, respiro: 1, juntos: 2 },
-  dificil: { nombre: 'Difícil', vida: 1.3, dano: 1.35, aviso: 0.8, respiro: 0.75, juntos: 3 },
+  dificil: { nombre: 'Difícil', vida: 1.25, dano: 1.3, aviso: 0.85, respiro: 0.8, juntos: 3 },
 };
 export const PREDETERMINADO = 'normal';
 // Retoque propio de cada etapa, encima del nivel elegido
-export const POR_ETAPA = { barrio: { vida: 1, dano: 1 }, poligono: { vida: 1, dano: 1 }, paseo: { vida: 1, dano: 1 }, feria: { vida: 1.05, dano: 1.05 }, metro: { vida: 1.05, dano: 1.05 }, torre: { vida: 1.1, dano: 1.1 } };
+export const POR_ETAPA = { barrio: { vida: 1, dano: 1 }, poligono: { vida: 1.05, dano: 1.15 }, paseo: { vida: 1.05, dano: 1.1 }, feria: { vida: 1, dano: 0.95 }, metro: { vida: 0.95, dano: 0.85 }, torre: { vida: 1.05, dano: 1 } };
 export const AYUDA = { jugador: 0.4, jugadorJefe: 0.7, jugadorPoste: 0.9 }; // vida que gana un enemigo por cada cabro de más
+// Lo que duelen los golpes según cuántos sois: solo no hay quien te levante; en grupo os repartís los malos y además os levantáis
+export const GRUPO = [0, 0.8, 1.05, 1.25, 1.5, 1.7];
+export const grupo = s => GRUPO[Math.max(1, Math.min(5, s.a.length))];
 export const nivel = s => NIVELES[s.df] || NIVELES[PREDETERMINADO];
-export const ajuste = (s, k) => nivel(s)[k] * (POR_ETAPA[s.et]?.[k] ?? 1);
+export const ajuste = (s, k) => nivel(s)[k] * (POR_ETAPA[s.et]?.[k] ?? 1) * (k === 'dano' ? grupo(s) : 1);

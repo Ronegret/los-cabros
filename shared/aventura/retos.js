@@ -67,12 +67,14 @@ const RETO = {
     },
   },
 };
+const CALMA = { empuja: 170, baile: 130 };
 // Lleva el encargo de la zona. Devuelve verdadero cuando está cumplido
 export function encargo(s, z, M) {
   const R = RETO[z.reto.k], n = s.a.length;
   if (s.ze > 0) { if (--s.ze === 0) { s.ze = -1; s.rt = 0; s.rq = 0; R.empieza(s, z, M); } return false; }
   R.paso(s, z, M); if (s.rt >= pide(s, z)) return true;
-  const O = z.olas.flat(); if (s.rj % 80 === 0 && s.en.filter(e => e.z && e.hp > 0 && !M.poste(e)).length < 1 + Math.min(4, n) + (z.reto.k === 'peso' ? 1 : 0)) { M.refuerzo(s, z, O[s.ol % O.length], 0); s.ol++; } return false;
+  // Donde hay que estarse a otra cosa (empujar, bailar) los refuerzos llegan más despacio, y las maletas, de una en una
+  const M1 = s.en.some(e => e.k === 'maleta' && e.hp > 0), T = z.olas.flat(), O = M1 ? T.filter(([k]) => k !== 'maleta') : T; if (s.rj % (CALMA[z.reto.k] || 80) === 0 && s.en.filter(e => e.z && e.hp > 0 && !M.poste(e)).length < 1 + Math.min(4, n) + (z.reto.k === 'peso' ? 1 : 0)) { M.refuerzo(s, z, O[s.ol % O.length], 0); s.ol++; } return false;
 }
 // Adónde tiene que ir un cabro de la máquina para ayudar con el encargo
 export function ayuda(s, z, f) {
