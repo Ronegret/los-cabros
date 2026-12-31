@@ -24,17 +24,13 @@ import { Salidas } from './salidas.js';
 import { SonidoArena } from './sonido.js';
 import { medidor } from '../medidor.js';
 import { cargaAgua } from '../agua.js';
+import { COGE, PICA, borde } from '../bordes.js';
 import { Escenario, preload as cargaEscenario } from './escenario.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
 const LIBRES = new Set(['quieto', 'anda', 'corre', 'cubre']), AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], NARANJA = [0xff9a2e, 0xffe08a, 0xffffff], VINO = [0x5a0a20, 0xa81c3c, 0xffb0b8], BIRRA = [0xc87a10, 0xffc43a, 0xfff6d8];
 // Objetos: textura, alto y dónde se llevan (en la mano o sobre la cabeza)
-// Lo que se puede coger lleva un borde dorado, y lo que hace daño, uno rojo: el decorado no lleva ninguno
-const COGE = '#ffd23a', PICA = '#ff3b1e', borde = (g, k, col) => {
-  const n = `${k}|${col}`, M = 20; if (g.textures.exists(n) || !g.textures.exists(k)) return n; const o = g.textures.get(k).getSourceImage(), W = o.width + M * 2, H = o.height + M * 2, s = document.createElement('canvas'); s.width = W; s.height = H; const q = s.getContext('2d'); for (let i = 0; i < 20; i++) q.drawImage(o, M + Math.cos(i * Math.PI / 10) * M * 0.9, M + Math.sin(i * Math.PI / 10) * M * 0.9); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, W, H);
-  const t = g.textures.createCanvas(n, W, H), c = t.getContext(); c.drawImage(s, 0, 0); c.drawImage(o, M, M); t.refresh(); return n;
-};
 const COSA = { jarra: ['sammy_jarra', 34], chupito: ['luis_chupito', 26], petaca: ['rodrigo_petaca', 32], platano: ['cosa_platano', 28, 1], barril: ['cosa_barril', 50], vino: ['cosa_vino', 44], sorpresa: ['cosa_sorpresa', 46], botella: ['cosa_botella', 38, 1], taburete: ['cosa_taburete', 50], jamon: ['cosa_jamon', 40, 1], bocata: ['cosa_bocata', 24] };
 const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPER LISTO!', '#8dff7a'], bocata: ['¡LA CUENTA BAJA 20 €!', '#8dff7a'], chupito: ['¡ACELERADO!', '#c8e4ff', '¡MÁS FUERTE!', '#ffb27a', '¡MÁS FUERTE!', '#ffb27a', '¡QUÉ MAREO!', '#d8a8ff'] };
 
