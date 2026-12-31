@@ -6,7 +6,7 @@ import { store } from '../net.js';
 import { COLOR } from '../comun.js';
 import { ESCENARIOS } from '../../../shared/bronca/datos.js';
 
-const FRASE = { rodrigo: 'Pesa, puño y petaca', charles: 'Panzazo, trucos y energética', carreno: 'Masaje, corriente y selfi', isa: 'Gatos, escudo y carácter', tono: 'Humo, juguetes y sombras', migue: 'Güiro, rancheras y tacón', luis: 'Chupitos, poses y bofetón', vegano: 'Lechugas, berenjenas y conejo', sammy: 'Salsa, azúcar y cerveza', jano: 'Raqueta, pelotas y red', polonio: 'Portátil, código y salsa', peter: 'Muelas, torno y siesta' }, NIVEL = ['Fácil', 'Normal', 'Difícil'], RIVALES = ['tono', 'vegano', 'jano', 'sammy'], num = id => CHARACTERS.findIndex(c => c.id === id);
+const FRASE = { rodrigo: 'Pesa, puño y petaca', charles: 'Panzazo, trucos y energética', carreno: 'Masaje, corriente y selfi', isa: 'Gatos, escudo y carácter', tono: 'Humo, juguetes y sombras', migue: 'Güiro, rancheras y tacón', luis: 'Chupitos, poses y bofetón', vegano: 'Lechugas, berenjenas y conejo', sammy: 'Salsa, azúcar y cerveza', jano: 'Raqueta, pelotas y red', polonio: 'Portátil, código y salsa', peter: 'Muelas, torno y siesta' }, NIVEL = ['Fácil', 'Normal', 'Difícil', 'Imposible'], RIVALES = ['tono', 'vegano', 'jano', 'sammy'], num = id => CHARACTERS.findIndex(c => c.id === id);
 const LUGAR = { azotea: 'La azotea', noria: 'La noria', bodega: 'La bodega' };
 // Por equipos: cuántos sois y equipo de cada uno (tú, el primero)
 const EQUIPO = [['2 contra 2', [0, 0, 1, 1]], ['3 contra 2', [0, 0, 0, 1, 1]], ['2 contra 3', [0, 0, 1, 1, 1]]];
@@ -22,7 +22,7 @@ export function entradaArena(ui, act) {
   ui.scr.innerHTML = `<main class="eligeduelo eligearena p${paso}" style="--bar:url(${assets.url('lucha/azotea/cielo.webp')})"><h1><img src="${window.__ARCHIVOS__?.['portada/logo.webp'] ?? 'portada/logo.webp'}" alt="Los Cabros"></h1>${dentro}</main>`;
   const al = (s, f) => ui.scr.querySelectorAll(s).forEach(b => b.addEventListener('click', () => f(b.dataset)));
   al('[data-g]', () => { E.juego = 'pelea'; guiar = true; pinta(2); }); al('[data-j]', d => { E.juego = d.j; guiar = false; pinta(2); }); al('[data-v]', () => pinta(paso - 1)); al('[data-o]', () => pinta(3));
-  al('[data-a]', d => { if (d.a === 'nivel') E.nivel = E.nivel % 3 + 1; else if (d.a === 'lugar') E.lugar = sigue(Object.keys(ESCENARIOS), E.lugar); else if (Q) E.eq = (E.eq + 1) % 3; else E.rivales = E.rivales % 4 + 1; pinta(3); ui.scr.querySelector(`[data-a="${d.a}"]`).focus({ preventScroll: true }); });
+  al('[data-a]', d => { if (d.a === 'nivel') E.nivel = E.nivel % NIVEL.length + 1; else if (d.a === 'lugar') E.lugar = sigue(Object.keys(ESCENARIOS), E.lugar); else if (Q) E.eq = (E.eq + 1) % 3; else E.rivales = E.rivales % 4 + 1; pinta(3); ui.scr.querySelector(`[data-a="${d.a}"]`).focus({ preventScroll: true }); });
   // Primero los que ya tienen dibujos; el resto sale repetido con otra ropa
   al('[data-c]', d => { if (performance.now() - resto < 600) return; resto = performance.now(); const eq = Q ? EQUIPO[E.eq][1] : null, n = eq ? eq.length - 1 : E.rivales, L = [...Object.keys(CABROS), ...RIVALES].filter((c, i, T) => c !== d.c && T.indexOf(c) === i).slice(0, n), va = () => act(num(d.c), L.map(num), E.nivel, F ? 'azotea' : E.lugar, eq, F ? 1 : 0);
     // La primera pelea de cada navegador es la guiada; «Saltar» lleva a la que se había elegido. Si el navegador no guarda nada, solo cuando se pide

@@ -53,7 +53,7 @@ export class Fiesta {
     const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(techo(this, V) + 6, -500); // siempre por debajo de las cuentas
     this.calles.forEach((q, i) => {
       const va = on && !!(F.m && F.z >> i & 1), k = F.m === 1 ? Math.max(0, 1 - F.q / 50) : 1, cae = va && F.m === 2, p = cae ? (20 - F.q) / 7 : 0; q.roja.setVisible(va && !cae).setPosition(q.x, V.y - 10).setSize(ANCHO / 100 - 4, Math.max(10, 10 - V.y)).setAlpha(0.16 + 0.2 * k + (calma ? 0 : 0.07 * Math.sin(this.t * 16))); q.pie.setVisible(va);
-      q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 22) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); if (q.agua.setVisible(cae).visible) cayendo(q.agua, q.x, alto + 60, p, ANCHO / 100, this.t); q.cuerda.setVisible(va).setPosition(q.x, q.cubo.y).setSize(7, Math.max(10, q.cubo.y - V.y + 40)).setOrigin(0.5, 1);
+      q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 34) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); if (q.agua.setVisible(cae).visible) cayendo(q.agua, q.x, alto + 60, p, ANCHO / 100, this.t); q.cuerda.setVisible(va).setPosition(q.x, q.cubo.y).setSize(7, Math.max(10, q.cubo.y - V.y + 40)).setOrigin(0.5, 1);
     });
   }
   maquina(s, dt) {
@@ -93,7 +93,7 @@ export class Fiesta {
     const g = this.g, X = g.X, mio = e.p === yo;
     switch (e.t) {
       case 'ya': g.ui.big('¡YA!', 700); sfx('campana', 1, 0.6); return true;
-      case 'euros': g.rotulo(x, y - 30, `${e.n > 0 ? '+' : '-'}${Math.abs(e.n)} €`, e.n > 0 ? '#ff8a6a' : '#8dff7a'); if (e.n < 0) { X.destello(x, y + 50, 90, [0xc87a10, 0xffc43a, 0xfff6d8]); sfx('drink', e.n < -5 ? 1.3 : 1, mio ? 0.7 : 0.3); } else { if (e.k === 'agua' && mio) g.rotulo(x, y - 66, '¡REMOJÓN!', '#9fdcff'); if (e.k === 'onda' && mio) g.rotulo(x, y - 66, '¡POR ESTAR CERCA!', '#ffb08a'); if (e.k === 'pillado') g.rotulo(x, y - 66, '¡TE HE VISTO!', '#ff8a6a'); sfx('arena-cobra', 1, mio ? 0.7 : 0.35); if (mio) vibra(60, 0.6); } return true;
+      case 'euros': g.rotulo(x, y - 30, `${e.n > 0 ? '+' : '-'}${Math.abs(e.n)} €`, e.n > 0 ? '#ff8a6a' : '#8dff7a'); if (e.n < 0) { X.destello(x, y + 50, 90, [0xc87a10, 0xffc43a, 0xfff6d8]); sfx('drink', e.n < -5 ? 1.3 : 1, mio ? 0.7 : 0.3); } else { if (e.k === 'agua' && mio) g.rotulo(x, y - 62 - 62 * (g.leer || 1), '¡REMOJÓN!', '#9fdcff'); if (e.k === 'onda' && mio) g.rotulo(x, y - 62 - 62 * (g.leer || 1), '¡POR ESTAR CERCA!', '#ffb08a'); if (e.k === 'pillado') g.rotulo(x, y - 62 - 62 * (g.leer || 1), '¡TE HE VISTO!', '#ff8a6a'); sfx('arena-cobra', 1, mio ? 0.7 : 0.35); if (mio) vibra(60, 0.6); } return true;
       case 'mesa': X.onda(x, y, 110, 320, 0.5, [0xffd23a, 0xfff6d8, 0xffffff]); sfx('campana', 1.5, 0.35); return true;
       case 'camarero': if (e.n === 1) { g.ui.big('¡OJO!', 450); sfx('resbala', 1.2, 0.5); } else if (e.n === 2) { g.ui.big('¡QUIETOS!', 700); sfx('campana', 0.7, 0.6); vibra(60, 0.5); } else { g.ui.big('¡CORRE!', 500); sfx('jump2', 1.2, 0.5); } return true;
       case 'ojoagua': sfx('resbala', 1.3, 0.35); return true;

@@ -11,7 +11,7 @@ const GRITO = { azotea: '¡AGUA VA!', bodega: '¡REVIENTA LA CUBA!' };
 export const hoja = (G, k, w, h, f) => { if (G.textures.exists(k)) return; const t = G.textures.createCanvas(k, w, h), c = t.getContext(); c.lineJoin = c.lineCap = 'round'; c.lineWidth = 6; c.strokeStyle = T; f(c, (col, q) => { c.beginPath(); q(); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); }); t.refresh(); };
 // El cubo de la vecina baja atado a una cuerda que llega hasta fuera de la pantalla. El agua es la misma que en la aventura (agua.js)
 // Lo que cae del cubo: se estira al coger velocidad y al llegar abajo es una masa con su cola, no una columna de lado a lado. p: de 0 a 1 cae; de ahí a 2, la cola se mete en el salpicón
-export const cayendo = (i, x, y0, p, ancho, t) => { const q = Math.min(1, p), sale = Math.max(0, p - 1), cae = -y0 * q * (0.4 + 0.6 * q), largo = Math.max(24, Math.min(cae + 10, 120 + 170 * q)) * (1 - sale); if (largo < 12) return i.setVisible(false); chorro(i.setPosition(x, y0 + cae), 'agua', t, largo, ancho * (0.62 + 0.2 * q)); };
+export const cayendo = (i, x, y0, p, ancho, t) => { const q = Math.min(1, p), sale = Math.max(0, p - 1), cae = -y0 * q * (0.4 + 0.6 * q), largo = Math.max(24, Math.min(cae + 10, 120 + 170 * q)) * (1 - sale); if (largo < 12) return i.setVisible(false); chorro(i.setAlpha(0.86).setPosition(x, y0 + cae), 'agua', t, largo, ancho * (0.62 + 0.2 * q)); };
 export function aguas(G) {
   hoja(G, 'o_cubo', 200, 190, (c, pinta) => {
     pinta('#4f93c8', () => { c.moveTo(34, 52); c.lineTo(166, 52); c.lineTo(148, 172); c.lineTo(52, 172); }); c.fillStyle = '#7fbce6'; c.fillRect(56, 66, 16, 92); pinta('#bfe9ff', () => c.ellipse(100, 52, 66, 17, 0, 0, 7)); c.beginPath(); c.moveTo(46, 122); c.lineTo(154, 122); c.stroke();
@@ -71,8 +71,8 @@ export class Sucesos {
     switch (e.t) {
       case 'suceso': g.ui.big(e.k === 'noria' ? `¡COCHE POR LA ${e.n < 0 ? 'DERECHA' : 'IZQUIERDA'}!` : GRITO[e.k], 1000); sfx(e.k === 'azotea' ? 'resbala' : e.k === 'noria' ? 'arena-sirena' : 'madera', e.k === 'bodega' ? 0.6 : 1.2, 0.6); return true;
       case 'cubo': sfx('resbala', 1.3, 0.25); return true;
-      case 'chorro': sfx('water', 0.9, 0.6); g.sacude(3); g.time.delayedCall(110, () => { if (g.dead || g.aparte) return; rompe(g, x, 0, 'agua', 24); }); return true;
-      case 'mojado': g.rotulo(x, y - 50, e.c ? '¡AGUANTA!' : '¡REMOJÓN!', e.c ? '#8fdcff' : '#9fdcff'); X.pixeles(x, y - 6, 14, [0x5ab4ea, 0xa8def8, 0xffffff]); if (mio) vibra(60, 0.6); return true;
+      case 'chorro': sfx('water', 0.9, 0.6); g.sacude(3); g.time.delayedCall(110, () => { if (g.dead || g.aparte) return; rompe(g, x, 0, 'agua', 24).setAlpha(0.9); X.pixeles(x, -30, 16, [0x5ab4ea, 0xa8def8, 0xffffff]); }); return true;
+      case 'mojado': g.rotulo(x, y - 60 - 62 * (g.leer || 1), e.c ? '¡AGUANTA!' : '¡REMOJÓN!', e.c ? '#8fdcff' : '#9fdcff'); X.pixeles(x, y - 6, 14, [0x5ab4ea, 0xa8def8, 0xffffff]); if (mio) vibra(60, 0.6); return true;
       case 'coche': sfx('arena-motor', 1.5, 0.6); sfx('campana', 1.4, 0.4); return true;
       case 'atropello': X.golpe(x, y, e.n, 2); g.rotulo(x, y - 60, e.c ? '¡AGUANTA!' : '¡ATROPELLO!', e.c ? '#8fdcff' : '#ff8a6a'); sfx('crash', 1, mio ? 0.8 : 0.5); g.sacude(6); if (mio) vibra(100, 0.8); return true;
       case 'bote': X.onda(x, y, 60, 220, 0.6, [0xffd23a, 0xfff6d8, 0xffffff]); g.rotulo(x, y - 110, '¡A BOTAR!', '#ffe08a'); sfx('bounce', 1.1, 0.7); if (mio) vibra(40, 0.5); return true;

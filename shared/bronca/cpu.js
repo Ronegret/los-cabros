@@ -8,8 +8,9 @@ import { vivo, borde, cubierto, enActo, amigo } from './motor.js';
 // ve: tics que tarda en ver algo; vuelve: veces que sabe volver al tejado; remata: ganas de echarte cuando ya debes mucho y de gastar el súper; respira: tics de descanso tras pegar
 const N = {
   1: { ve: 34, cubre: 0.08, combo: 0.12, ataca: 0.26, ritmo: 34, vuelve: 0.55, remata: 0.15, respira: 60 },
-  2: { ve: 24, cubre: 0.18, combo: 0.28, ataca: 0.36, ritmo: 26, vuelve: 0.85, remata: 0.5, respira: 26 },
-  3: { ve: 7, cubre: 0.75, combo: 0.95, ataca: 0.9, ritmo: 5, vuelve: 1, remata: 1, respira: 0 },
+  2: { ve: 30, cubre: 0.12, combo: 0.18, ataca: 0.29, ritmo: 32, vuelve: 0.7, remata: 0.3, respira: 50 },
+  3: { ve: 20, cubre: 0.28, combo: 0.42, ataca: 0.45, ritmo: 20, vuelve: 0.95, remata: 0.6, respira: 22 },
+  4: { ve: 7, cubre: 0.75, combo: 0.95, ataca: 0.9, ritmo: 5, vuelve: 1, remata: 1, respira: 0 },
 };
 // Cómo juega cada uno. pega: ganas de ir a por ti; lejos: distancia que busca (px); esp: veces que tira del especial; pie: patadas frente a puños; salta: entradas por el aire;
 // agarra: llaves; cubre: guardia; burla: celebra al echar a alguien; cosas: ganas de recoger lo que cae
@@ -37,7 +38,7 @@ export function piensa(s, i, m, nivel = 2) {
   const f = s.a[i], E = ESTILO[f.c] || NORMAL, L = { ...(N[nivel] || N[2]) }, S = ESCENARIOS[s.esc], X = S.x * 100, sal = b => { m.ult = b; return b; };
   L.ataca = Math.min(0.97, L.ataca * E.pega); L.cubre = Math.min(0.85, L.cubre * E.cubre);
   // Con el rival a su merced, casi siempre hace el CABROTITI; en equipo deja que se adelante una persona
-  if (s.fase === 'remate' && !s.acto && s.gana === i) { if (s.ft < 3) m.rem = azar(m) < [0, 0.5, 0.75, 0.9][nivel] ? (s.eqs ? 210 : s.a.length > 2 ? 60 : 90) + Math.floor(azar(m) * 80) : 0; return sal(m.rem && s.ft > m.rem && !(m.ult & BTN.SPEC) ? BTN.SPEC : 0); }
+  if (s.fase === 'remate' && !s.acto && s.gana === i) { if (s.ft < 3) m.rem = azar(m) < [0, 0.5, 0.65, 0.8, 0.95][nivel] ? (s.eqs ? 210 : s.a.length > 2 ? 60 : 90) + Math.floor(azar(m) * 80) : 0; return sal(m.rem && s.ft > m.rem && !(m.ult & BTN.SPEC) ? BTN.SPEC : 0); }
   if (s.hecho && (s.fase === 'remate' || s.fase === 'ko') && s.a.length > 2 && s.a[s.gana].eq !== f.eq) return sal(!m.ult && azar(m) < 0.022 ? [BTN.ATK, BTN.JUMP, BTN.JUMP, BTN.SPEC][Math.floor(azar(m) * 4)] : 0); // de mirón, jalea
   if (s.fase !== 'lucha' || (s.acto && (s.a.length < 3 || enActo(s, f))) || !vivo(f)) { m.cola.length = 0; return sal(0); }
   if (m.cola.length) { if (['dano', 'vuela', 'mareo', 'cuelga'].includes(f.e)) m.cola.length = 0; else return sal(m.cola.shift()); }
@@ -53,7 +54,7 @@ export function piensa(s, i, m, nivel = 2) {
     if (f.vy < 100 && f.y < (lejos > 9000 ? 9000 : 1500) && !(m.ult & (BTN.JUMP | BTN.SPEC))) { if (!f.sa) return toca(casa | BTN.JUMP, 3); if (f.y < -5500 && !(f.re & 1) && !(lejos < 5000 && f.y > -12000)) return toca(casa | BTN.U | BTN.SPEC, 3); if (lejos > 14000 && !f.da) return toca(casa | BTN.DASH, 2); }
     return sal(casa);
   }
-  if (s.fi && f.e !== 'golpe') return pensar(s, f, m, nivel, toca, sal, () => azar(m)); if (s.fi) return sal(0);
+  if (s.fi && f.e !== 'golpe') return pensar(s, f, m, Math.min(3, nivel), toca, sal, () => azar(m)); if (s.fi) return sal(0);
   // Como una persona: celebra cuando echa a alguien y, tras un buen golpe, a veces coge aire antes de volver
   if (f.kos > (m.kos || 0)) { m.kos = f.kos; m.ole = azar(m) < E.burla ? 1 : 0; } if (f.e === 'tirado' || f.e === 'vuela') m.susto = 1;
   if (f.g && QUIETO.includes(f.e)) {
