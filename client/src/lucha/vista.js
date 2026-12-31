@@ -23,7 +23,12 @@ export class Vista {
   }
   pon(c, q) { const C = this.A.clips[c], n = C.f.length; this.foto(c, C.l ? Math.floor((((q % 1) + 1) % 1) * n) : lim(Math.floor(q * n), 0, n - 1)); }
   // Clips de golpe: tienen contados los fotogramas de preparar, dar y recoger, y cada tramo dura lo que diga el motor
-  fase(c, t, i, a, r) { const C = this.A.clips[c]; if (!C.p) { this.pon(c, t / (i + a + r)); return; } const [p, d, z] = C.p; this.foto(c, t < i ? Math.min(p - 1, Math.floor(t / i * p)) : t < i + a ? p + Math.min(d - 1, Math.floor((t - i) / a * d)) : p + d + Math.min(z - 1, Math.floor((t - i - a) / r * z))); }
+  // Un golpe por tramos: coger impulso, dar y recoger. Al recoger, el dibujo del golpe aguanta un momento (se nota el peso) y, con sitio, se acaba ya en guardia
+  fase(c, t, i, a, r, suelo) {
+    const C = this.A.clips[c]; if (!C.p) { this.pon(c, t / (i + a + r)); return; } const [p, d, z] = C.p;
+    if (t < i) { this.foto(c, Math.min(p - 1, Math.floor(t / i * p))); return; } t -= i; if (t < a) { this.foto(c, p + Math.min(d - 1, Math.floor(t / a * d))); return; } t -= a;
+    const queda = Math.min(5, Math.floor(r * 0.22)), alto = suelo && r > 13 ? Math.round(r * 0.18) : 0; if (t < queda) this.foto(c, p + d - 1); else if (t >= r - alto) this.foto('reposo', 0); else this.foto(c, p + d + Math.min(z - 1, Math.floor((t - queda) / Math.max(1, r - queda - alto) * z)));
+  }
   // El espectáculo del súper manda sobre el motor mientras dura
   clip(c, ms) { if (c && !this.suelto) return; this.orden = c && this.A.clips[c] ? { c, t: 0, d: ms ? ms / 1000 : this.A.clips[c].d } : null; }
   tumba(on) { this.ang = on ? -1.3 * this.face : 0; }
@@ -58,6 +63,7 @@ export class Vista {
     if (s.fase === 'intro' && s.ronda === 1 && f.e === 'quieto' && s.ft < 104) { this.pon('burla', s.ft / 104); return; }
     if (f.e === 'quieto' && (this.ex === 'corre' || this.ex === 'dash')) this.gesto('frenazo', 0.11); this.ex = f.e;
     if (this.gt > this.t && f.e === 'quieto') { this.pon(this.gc, 1 - (this.gt - this.t) / this.gd); return; } this.gt = 0;
+    if (f.ob && D.lleva && f.e === 'quieto') { this.foto('lleva', 0); return; }
     switch (f.e) {
       case 'anda': this.paso += d * (f.vx * f.f < 0 ? -1 : 1) / 74; this.libre(this.suave(f.vx * f.f < 0 && this.alerta(s, f, r) ? 'cubre' : 'anda')); break;
       case 'cubre': if (this.viene(s, f, r)) this.pon('cubrebajo', 0); else this.pon('agachado', f.t / 5); break;
@@ -66,7 +72,7 @@ export class Vista {
       case 'atras': this.pon('atras', f.t / 18); break;
       case 'salto': if (f.sa && f.t < 20) this.pon('doble', f.t / 20); else if (f.da && f.t < 11) this.pon('impulso', f.t / 11); else this.pon('salto', 0.5 - f.vy / 2700); break;
       case 'aterriza': this.pon('aterriza', f.t / Math.max(4, f.st)); break;
-      case 'golpe': { const g = CABROS[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r); break; }
+      case 'golpe': { const g = CABROS[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : f.m === 'tira' && D.tira ? 'tira' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r, f.y === 0 && !g.echa); break; }
       case 'dano': this.pon(this.bajo ? 'danobajo' : D[this.donde] ? this.donde : 'dano', f.hs > 0 ? 0.2 : 0.3 + 0.7 * f.t / Math.max(1, f.st)); break;
       case 'mareo': this.pon('mareo', this.t / D.mareo.d); break;
       case 'guarda': if (f.b & 8 && f.y === 0) this.pon('cubrebajo', 0); else this.pon('cubregolpe', f.hs > 0 ? 0 : 0.4 + 0.6 * f.t / Math.max(1, f.st)); break;
