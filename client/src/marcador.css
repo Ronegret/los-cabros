@@ -230,3 +230,11 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 @media(min-aspect-ratio:9/10){[data-modo=bronca] .chuleta{top:calc(min(1vw,1.78vh)*10.6 + var(--sa-t))}}
 /* En vertical el aviso del trago va debajo de todas las barras: encima tapaba el nombre */
 @media(max-aspect-ratio:9/10){.mk.duelo .duelista .trg{position:fixed;top:calc(134px + var(--sa-t,0px))}.mk.duelo.par .duelista .trg{top:calc(164px + var(--sa-t,0px))}.mk.duelo .duelista.i .trg{left:12px}.mk.duelo .duelista.d .trg{right:12px}}
+
+/* CABROTITI: franjas de cine, y el marcador, las teclas y los botones se apartan hasta que acaba */
+.hud::before,.hud::after{content:'';position:absolute;left:0;right:0;height:7.5vh;background:#0b0508;transform:scaleY(0);transform-origin:50% 0;transition:transform .22s cubic-bezier(.2,.8,.3,1);z-index:1}
+.hud::before{top:0}.hud::after{bottom:0;transform-origin:50% 100%}
+.cabrotiti .hud::before,.cabrotiti .hud::after{transform:none}
+.hud .mk,.hud .chuleta,.tactil{transition:opacity .18s}
+.cabrotiti .hud .mk,.cabrotiti .hud .chuleta,.cabrotiti .tactil{opacity:0!important;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.hud::before,.hud::after{transition:none}}
