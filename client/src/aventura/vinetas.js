@@ -31,7 +31,7 @@ export function paneles(id, pr, sec) {
   return L;
 }
 // Rodrigo y Charles, con sus dibujos buenos
-const SALA = { rodrigo: { hurt: 'rodrigo-golpe' }, charles: { win: 'charles-gana' } }, bueno = f => SALA[f.split('/')[1]] && f.split('/')[1];
+const SALA = { rodrigo: { hurt: 'rodrigo-golpe' }, charles: {} }, bueno = f => SALA[f.split('/')[1]] && f.split('/')[1];
 const ruta = (f, p) => { const b = bueno(f); if (b) return assets.url(`sala/${SALA[b][p] || b}.webp`); for (const q of [p, 'win', 'idle']) if (has(`${f}/${q}.webp`)) return assets.url(`${f}/${q}.webp`); return assets.url(`${f}/idle.webp`); };
 const html = ([m, casa, voz, F, B, clase = '', sello], i) => `<figure class="vi ${clase}" style="--i:${i};background-image:url(${assets.url(MUNDOS[m].cielo)})"><img class="vi-casa" src="${assets.url(`aventura/casa_${casa}.webp`)}" alt=""><i class="vi-suelo" style="background:#${MUNDOS[m].calle.toString(16).padStart(6, '0')}"></i>${F.map(([f, p, x, h, g, s = '', y = 0]) => `<img class="vi-f ${s}" src="${ruta(f, p)}" alt="" style="left:${x}%;height:${bueno(f) ? h * 0.86 : h}%;bottom:${(bueno(f) ? 5 : 3) + y}%;--g:${g ? -1 : 1}">`).join('')}${voz ? `<figcaption>${esc(voz)}</figcaption>` : ''}${B ? `<p class="vi-b${B[2] ? ' alto' : ''}" style="left:${B[1]}%${B[2] ? `;top:${B[2]}%` : ''}">${esc(B[0])}</p>` : ''}${sello ? `<b class="vi-s cx">${sello}</b>` : ''}</figure>`;
 let abierta = null;
