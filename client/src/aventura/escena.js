@@ -15,7 +15,8 @@ import { Cabro, Suelto, capa, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon, t
 import { Mundo, preload as cargaMundo } from './mundo.js';
 import { Marca } from './marca.js';
 import { MUNDOS } from './mundos.js';
-import { apuntaPrueba, deprueba } from './mapa.js';
+import { apuntaPrueba, apuntaDoradas, deprueba } from './mapa.js';
+import { cuantas } from '../../../shared/aventura/momentos.js';
 import { cierra, cuenta } from './vinetas.js';
 const CRUZA = { toro: 2, ola: 2, auto: 6, monedaza: 1, coche: 6 }, dibujaCruce = (p, n) => (p.k === 'monedaza' ? 'monedaza' : CRUZA[p.k] === 6 ? `${p.k}${p.m}${n}` : `${p.k === 'ola' ? 'olon' : p.k}${n}`), AVISA = { coche: '¡COCHE!', toro: '¡CARRETILLA!', ola: '¡OLA!', auto: '¡COCHE DE CHOQUE!', convoy: '¡EL EXPRESO!', expreso: '¡QUE VIENE EL TREN!', monedaza: '¡MONEDÓN!' };
 
@@ -92,7 +93,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'ola': if (e.k > 1) { this.ui.big('¡VIENEN MÁS!', 700); sfx('weapon'); } break;
       case 'sigue': this.ui.big(this.E.limpia, 900); this.time.delayedCall(950, () => { if (this.ses?.s.zo < 0) this.marca?.ve(true); }); this.time.delayedCall(4200, () => this.marca?.ve(false)); sfx('win', 1.2, 0.5); break;
       case 'punto': this.mundo.punto(e.k); this.rotulo(x, -80, '¡A SALVO!', '#ffcd46'); X.destello(x + 12, -90, 150, ORO); sfx('check'); break;
-      case 'gana': if (window.__ETAPA__ && !this.E.de) apuntaPrueba(this.levelId, s.n / 60, s.se === 2); this.gana(); break;
+      case 'gana': if (window.__ETAPA__ && !this.E.de) apuntaPrueba(this.levelId, s.n / 60, s.se === 2); if (window.__ETAPA__ && this.E.oros) apuntaDoradas(this.levelId, cuantas(s)); this.gana(); break;
       case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs?.length && cerca && Math.abs(v.x - this.cam.x) < 400) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, yo ? 0.45 : 0.22); if (v.id === 'carreno' && cerca) this.corriente(e.k, v); break; }
       case 'da': this.impacto(e, x, y, v, b, yo); break;
       case 'dale': this.recibe(e, x, y, v, yo); break;
@@ -109,6 +110,12 @@ export class EtapaScene extends Phaser.Scene {
       case 'planta': if (v) v.sq = 0.12; if (!cerca) break; X.grieta(x, y, e.g === 2 ? 190 : 120, v ? col : ORO); X.humo(x - 24, y - 4, 40, 0xe8d8cc); X.humo(x + 24, y - 4, 40, 0xe8d8cc); sfx('slam', e.g === 2 ? 0.85 : 1.05); this.sacude(e.g === 2 ? 10 : 6); break;
       case 'cae': v.sq = 0.1; X.humo(x - 18, y - 4, 34, 0xe8d8cc); X.humo(x + 18, y - 4, 34, 0xe8d8cc); sfx('slam', 1.25, 0.6); this.sacude(3); break;
       case 'caeE': if (cerca) { X.humo(x, y - 4, 30 + e.g * 14, 0xe8d8cc); sfx('slam', 1.35 - e.g * 0.25, 0.4 + e.g * 0.15); if (e.g) this.sacude(5); } break;
+      case 'masmegas': this.ui.big('¡TRAEN MÁS!', 800); sfx('beam', 1.3, 0.6); break;
+      case 'orosale': X.destello(x, y - 26, 190, ORO); X.estrella(x, y - 26, 80, ORO); this.rotulo(x, y - 74, e.n ? '¡SIN CAÍDAS!' : '¡UNA DORADA!', '#ffcd46'); sfx('chapa', 0.7, 0.8); break;
+      case 'dorada': X.destello(x, y, 230, ORO); X.onda(x, y, 90, 340, 1, ORO); if (e.n === 3) { this.ui.big('¡LAS TRES DORADAS!', 1500); X.ui.blanco(160, 0xffffff, 0.5); sfx('win'); } else this.rotulo(x, y - 46, `DORADA ${e.n} DE 3`, '#ffcd46'); sfx('chapa', 0.8, 0.9); sfx('seed', 1.2, 0.6); if (yo) vibra(90, 0.6); break;
+      case 'cerrojo': sfx('check', 0.9 + e.k * 0.12, 0.45); break;
+      case 'abre': X.onda(x, y, 80, 300, 0.4, ORO); X.humo(x, y, 28, 0xe8d8cc); if (!(this.now - this.abreT < 0.2)) { this.abreT = this.now; this.rotulo(this.cam.x, -120, e.k < 5 ? '¡CLAC! OTRO CERROJO' : '¡ABIERTA!', '#8dff7a'); sfx('slam', 0.9 + e.k * 0.06, 0.7); this.sacude(5); } break;
+      case 'dineral': this.ui.big('¡LLUEVE DINERO!', 1200); sfx('chapa', 0.8, 0.9); break;
       case 'cumplido': X.ui.blanco(180, 0xffffff, 0.5); this.ui.big('¡CUMPLIDO!', 1000); sfx('win'); this.sacude(6); break;
       case 'ados': X.golpe(x, y + 30, 1, 2, ORO); if (!(this.now - this.dosT < 1.6)) { this.dosT = this.now; this.rotulo(x, y - 14, '¡A DOS!', '#ffcd46'); } sfx('parry', 1.25, 0.6); this.golpeZ = Math.max(this.golpeZ, 0.03); break;
       case 'tose': this.rotulo(x, y - 12, '¡COF, COF!', '#dfe5e4'); break;
