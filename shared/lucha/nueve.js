@@ -134,7 +134,7 @@ export function nueve(G, cuerpo) {
     },
     // Borracho imprevisible. Un golpe fuerte le baja la cremallera; la segunda copa le duerme
     peter: {
-      prov: 1, vida: 1050, anda: 3.4, atras: 2.8, corre: 8, salto: 11.2, avance: 3.9, peso: 1, ancho: 23, alto: 92, torpe: 'cremallera',
+      vida: 1110, anda: 3.4, atras: 2.8, corre: 8, salto: 11.2, avance: 3.9, peso: 1, ancho: 23, alto: 92, torpe: 'cremallera',
       trago: { nombre: 'Copa', ki: 25, rojo: 1, fuerza: 300 }, tragos: 2,
       golpes: {
         ...cuerpo({ d: 108 }), ...manos({ d: 108, l: 2 }, {
