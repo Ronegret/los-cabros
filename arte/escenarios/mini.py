@@ -2,7 +2,8 @@
 import sys,os;from PIL import Image
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../client/assets/lucha/');S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'out/sala/');os.makedirs(S,exist_ok=True)
 for n in sys.argv[1:] or ['bar','playa','feria','club','santiago','playanoche','terraza','neones','rio','isla']:
-    P=lambda k:Image.open(f'{R}{n}/{k}.webp').convert('RGBA');F=P('fondo')
+    P=lambda k:Image.open(f'{R}{n}/{k}.webp').convert('RGBA');F=Image.new('RGBA',(3280,1845));CA={'terraza':(('cielo',0),('monte',700),('fondo',780),('cerca',880))}.get(n,(('fondo',0),)) # las mismas alturas que capas en bar.js
+    for k,y in CA:i=P(k);F.alpha_composite(i.resize((3280,i.height*3280//i.width),1),(0,y))
     for i,x in enumerate((60,460,860,1160,1560,1960,2360,2660,3060)):
         if x=={'playa':1560,'bar':1960,'club':1560,'playanoche':1560,'neones':1560}.get(n):continue
         j=P('jamon-'+'abc'[i%3]);F.alpha_composite(j,(max(0,x-j.width//2),962))
