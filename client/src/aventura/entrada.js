@@ -10,7 +10,7 @@ import { mapa, ficha, pandilla, centra, deprueba } from './mapa.js';
 // Las etapas a lo ancho solo están en la página de prueba hasta que gusten
 for (const e of ANCHAS) if (!MODES.etapas.stages.some(q => q.id === e.id)) MODES.etapas.stages.push({ id: e.id, name: e.nombre });
 const CORTO = { calle: 'Barrio', poligono2: 'Polígono', paseo2: 'Paseo', feria2: 'Feria', metro2: 'Metro', torre2: 'Torre' };
-const FRASE = { rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], carreno: ['Masaje, corriente y selfi', '#7d2ab0'], isa: ['Escudo y gatos', '#e02080'] }, E = { etapa: ANCHAS[0].id, dif: 'normal', con: 1 };
+const FRASE = { rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], carreno: ['Masaje, corriente y selfi', '#7d2ab0'], isa: ['Escudo y gatos', '#e02080'], tono: ['Humo y juguetes', '#12A5A0'] }, E = { etapa: ANCHAS[0].id, dif: 'normal', con: 1 };
 const fila = (k, n, L) => `<div class="nivel" role="radiogroup" aria-label="${n}">${L.map(([v, t]) => `<button class="btn${String(E[k]) === String(v) ? ' pri' : ''}" role="radio" aria-checked="${String(E[k]) === String(v)}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
 export function entrada(ui, act) {
   ui.game(false); ui.layer(); ui.view = 'title'; const pr = deprueba(); if (!ANCHAS.some(e => e.id === E.etapa)) E.etapa = (ETAPAS.find(e => !pr.etapas[e.id]) || ETAPAS.find(e => e.id === E.etapa) || ETAPAS[0]).id;

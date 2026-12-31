@@ -62,3 +62,11 @@ test('el cubo cae donde avisa y el coche cruza la pantalla entera', () => {
       if (p.k === 'coche') { const o = donde.get(p.id) || donde.set(p.id, { x: p.x, l: 0 }).get(p.id); o.l = Math.abs(p.x - o.x); if (o.l > 88000 + 45000) coches++; } } }
   assert.ok(cubos, 'sin cubos'); assert.ok(coches, 'el coche no llega al otro lado');
 });
+test('el humo de Toño frena a los malos y los hace toser, sin quitarles vida ni desajustarse', () => {
+  const [s, e] = con('barra'), f = s.a[0]; f.c = 'tono'; f.x = e.x - 6000; f.f = 1; f.y = 0; f.gr = 1; f.ho = e.ho; f.e = 'golpe'; f.m = 'ea'; f.t = 0; const L = []; let tose = 0, humo = 0;
+  for (let i = 0; i < 150; i++) { L.length = 0; paso(s, s.a.map(() => 0), L); const p = s.pr.find(q => q.k === 'humo'); if (p) { if (!humo) { e.x = p.x; e.ho = p.ho; e.e = 'anda'; e.t = 0; e.hp = 400; } humo++; } tose += L.filter(q => q.t === 'tose').length; assert.ok(Number.isInteger(e.x) && Number.isInteger(e.ho) && Number.isInteger(e.hp)); }
+  assert.ok(humo > 60); assert.ok(tose > 0); assert.equal(e.hp, 400);
+});
+test('el patito y la caja de Toño vuelan, pegan y desaparecen', () => {
+  for (const m of ['e', 'eA']) { const [s, e] = con('barra'), f = s.a[0]; f.c = 'tono'; f.x = e.x - (m === 'e' ? 22000 : 9500); f.f = 1; f.gr = m === 'e' ? 1 : 0; f.y = m === 'e' ? 0 : 6000; f.ho = e.ho; f.e = 'golpe'; f.m = m; f.t = 0; e.e = 'mareo'; e.t = 0; e.st = 200; e.hp = 400; let vio = 0; for (let i = 0; i < 400; i++) { paso(s, s.a.map(() => 0), []); vio += s.pr.some(p => p.p === f.i || ['patito', 'bloques'].includes(p.k)); for (const p of s.pr) assert.ok(Number.isInteger(p.x) && Number.isInteger(p.y)); } assert.ok(vio > 2, m); assert.ok(e.hp < 400, `${m}: ${e.hp}`); assert.ok(!s.pr.some(p => ['patito', 'bloques'].includes(p.k)), m); }
+});

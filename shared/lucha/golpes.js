@@ -78,19 +78,18 @@ export const CABROS = {
   },
   // El tranquilo: pega lento y largo, y llena el sitio de humo y juguetes. El humo frena a quien lo pisa; los bloques también le duelen a él
   tono: {
-    prov: 1, // figura provisional: solo se juega en pruebas hasta tener sus dibujos
     vida: 1040, anda: 3.2, atras: 2.9, corre: 7.6, salto: 11.2, avance: 3.7, peso: 0.96, ancho: 22, alto: 92,
     trago: { nombre: 'Botellín', ki: 30, rojo: 1, doble: 300 },
     golpes: {
-      ...cuerpo({ i: 1, d: 116, l: 8 }),
-      g1: G(5, 3, 9, [8, 72, 48, 86], { clip: 'guantazo', d: 42, p: 8, at: 20, cu: 12, em: 2.8, g: 5, peso: 0 }),
-      g2: G(8, 4, 12, [6, 72, 30, 80], { clip: 'gancho', or: 2, d: 62, p: 10, at: 24, cu: 15, em: 3.2, g: 9, peso: 1, mov: [[3, 3.2], [9, 0]] }),
-      g3: G(12, 4, 20, [0, 92, 30, 92], { clip: 'directo', or: 3, d: 100, p: 13, at: 27, cu: 18, em: 9.4, vy: 5, pared: 1, g: 17, peso: 2, mov: [[5, 4], [14, 0]] }),
-      abajo: G(8, 4, 18, [4, 84, 0, 28], { clip: 'barrido', or: 2.5, bajo: 1, d: 54, p: 9, at: 25, cu: 15, em: 2.4, vy: 3.6, tumba: 1, g: 9, peso: 1 }),
-      lanza: G(8, 5, 24, [2, 62, 30, 134], { clip: 'lanza', or: 4, d: 68, p: 13, at: 60, cu: 17, em: 1.1, vy: 15.2, lanza: 1, g: 14, peso: 2 }),
+      ...cuerpo({ i: 1, d: 116, l: 3 }),
+      g1: G(5, 3, 9, [8, 64, 48, 86], { clip: 'guantazo', d: 42, p: 8, at: 20, cu: 12, em: 2.8, g: 5, peso: 0 }),
+      g2: G(8, 4, 12, [6, 64, 30, 88], { clip: 'gancho', or: 2, d: 62, p: 10, at: 24, cu: 15, em: 3.2, g: 9, peso: 1, mov: [[3, 3.2], [9, 0]] }),
+      g3: G(12, 4, 20, [0, 82, 30, 92], { clip: 'directo', or: 3, d: 100, p: 13, at: 27, cu: 18, em: 9.4, vy: 5, pared: 1, g: 17, peso: 2, mov: [[5, 4], [14, 0]] }),
+      abajo: G(8, 4, 18, [4, 80, 0, 28], { clip: 'barrido', or: 2.5, bajo: 1, d: 54, p: 9, at: 25, cu: 15, em: 2.4, vy: 3.6, tumba: 1, g: 9, peso: 1 }),
+      lanza: G(8, 5, 24, [2, 58, 30, 134], { clip: 'lanza', or: 4, d: 68, p: 13, at: 60, cu: 17, em: 1.1, vy: 15.2, lanza: 1, g: 14, peso: 2 }),
       a1: G(5, 4, 9, [6, 62, 36, 84], { clip: 'airepuno', aire: 1, d: 34, p: 7, at: 25, cu: 11, em: 2.2, vy: 3.6, g: 4, peso: 0 }),
-      a2: G(6, 5, 12, [4, 68, 14, 72], { clip: 'aire1', aire: 1, or: 2, d: 46, p: 9, at: 27, cu: 14, em: 2.4, vy: 4.2, g: 7, peso: 1 }),
-      a3: G(8, 5, 18, [2, 72, 2, 104], { clip: 'aire3', aire: 1, or: 3, alto: 1, d: 72, p: 13, at: 34, cu: 16, em: 5, vy: -13, suelo: 1, g: 12, peso: 2 }),
+      a2: G(6, 5, 12, [4, 62, 14, 72], { clip: 'aire1', aire: 1, or: 2, d: 46, p: 9, at: 27, cu: 14, em: 2.4, vy: 4.2, g: 7, peso: 1 }),
+      a3: G(8, 5, 18, [2, 66, 2, 104], { clip: 'aire3', aire: 1, or: 3, alto: 1, d: 72, p: 13, at: 34, cu: 16, em: 5, vy: -13, suelo: 1, g: 12, peso: 2 }),
       agarre: G(5, 3, 21, [0, 46, 20, 90], { clip: 'agarre', or: 1, agarre: 1, d: 124, p: 12, em: 8, vy: 8, tumba: 1, peso: 2 }),
       // Especiales: un juguete al azar, la calada (golpea y deja el humo), escapar envuelto en humo y vaciar la caja de bloques desde el aire
       e: G(9, 1, 15, null, { clip: 'juguete', or: 5, tiro: { en: 9, varios: [PATITO, COCHE, BLOQUES] } }),
