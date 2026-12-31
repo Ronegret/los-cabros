@@ -46,7 +46,17 @@ function ruta(s, f, r) {
   let mejor = 1e9, h = null; Z.forEach((q, i) => { const sal = q[2] - f.y; if (i === aqui || sal < 2500 || sal > 19000 || q[2] > r.y + 9000) return; const x = Math.max(q[0] + 1800, Math.min(q[1] - 1800, f.x)), va = q[2] - A[i][2], c = Math.abs(x - f.x) + Math.abs(Math.max(q[0], Math.min(q[1], r.x)) - r.x) * 0.7 + Math.abs(r.y - q[2]) * 0.6 + (va < 0 ? 9000 : va > 0 ? -5000 : 0); if (c < mejor) { mejor = c; h = [x, i]; } });
   if (!h) return null; const d = h[0] - f.x, l = Math.abs(d) < 600 ? 0 : d > 0 ? BTN.R : BTN.L; return Math.abs(d) < 9500 ? [l, BTN.JUMP, h[1]] : [l, 0];
 }
+// ¿Cae en firme si ahora se tira en picado? Mira la vertical y hacia donde va: el picado adelanta un paso por cada tres que baja
+function enFirme(s, f) {
+  const S = ESCENARIOS[s.esc], X = S.x * 100, F = (S.foso || 0) * 100, L = [...(F ? [[-X, -F, 0], [F, X, 0]] : [[-X, X, 0]]), ...tablasEn(s.esc, s.gn)];
+  return L.some(([a, b, y]) => { const h = f.y - y, x = f.x + Math.round(h * 2 / 5) * f.f; return h > 0 && Math.min(f.x, x) > a + 1000 && Math.max(f.x, x) < b - 1000; });
+}
 export function piensa(s, i, m, nivel = 2) {
+  const b = decide(s, i, m, nivel), f = s.a[i];
+  if (ESCENARIOS[s.esc].grande && !f.g && b & BTN.D && b & (BTN.ATK | BTN.PATADA | BTN.SPEC) && !enFirme(s, f)) return m.ult = b & ~(BTN.D | BTN.ATK | BTN.PATADA | BTN.SPEC);
+  return b;
+}
+function decide(s, i, m, nivel) {
   const f = s.a[i], E = ESTILO[f.c] || NORMAL, L = { ...(N[nivel] || N[2]) }, S = ESCENARIOS[s.esc], X = S.x * 100, agacha = m.listo && s.vv && m.suc === s.vv.o && f.g === 1 && bajoTunel(s), sal = b => { if (agacha) b &= ~BTN.JUMP; m.ult = b; return b; };
   L.ataca = Math.min(0.97, L.ataca * E.pega); L.cubre = Math.min(0.85, L.cubre * E.cubre);
   // Con el rival a su merced, casi siempre hace el CABROTITI; en equipo deja que se adelante una persona
