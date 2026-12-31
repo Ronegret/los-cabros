@@ -5,7 +5,7 @@ import { assets } from '../assets.js';
 import { ANIM } from '../lucha/anim.js';
 import { Vista } from '../lucha/vista.js';
 import { mueve } from '../lucha/movimiento.js';
-import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, K } from './hoja.js';
+import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K } from './hoja.js';
 
 const t2 = t => t * 22, lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, NADIE = { e: '', x: 1e9 };
 export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt', 'win'], JEFE = ['idle', 'attack', 'special', 'hurt'];
@@ -48,7 +48,8 @@ export class Cabro extends Vista {
   pose(s, f, d) {
     if (f.e === 'ko') { this.pon('tirado', 1); return; }
     if (f.e === 'golpe') { const g = CABROS[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / this.A.clips.carga.d * 1.6); return; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : f.m === 'tira' && this.A.clips.tira ? 'tira' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r, f.gr && !g.echa); return; }
-    this.estado(s, f, NADIE, d);
+    this.par = f.e === 'anda' && d < 0.05 ? (this.par || 0) + 1 : 0; // andando contra el borde de la calle o una pared: se queda en guardia, no a medio paso
+    this.estado(s, this.par > 9 ? { ...f, e: 'quieto' } : f, NADIE, d);
   }
   color(f, dt) {
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; return; }
@@ -73,9 +74,9 @@ export class Suelto {
 Suelto.prototype.salta = function (f) { this.h0 = this.h1 = (f.ho || 0) / 100; Vista.prototype.salta.call(this, alto(f)); }; Suelto.prototype.toma = function (f, c) { this.h0 = this.h1; this.h1 = (f.ho || 0) / 100; Vista.prototype.toma.call(this, alto(f), c); }; for (const m of ['color', 'quita', 'suaviza']) Suelto.prototype[m] = Cabro.prototype[m];
 
 // ---------- Enemigos ----------
-const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40 }, GOLPE = { rata: 'rata_anda1', patinete: 'patinete_anda', gamba: 'gamba_anda1', peluche: 'peluche_anda1', maleta: 'maleta_anda1', senora: 'senora_anda1', moneda: 'moneda_anda1', rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set(['jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'bombo', 'rico']); // tics en que el jefe prepara el golpe
+const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40, carriles: 30, abanico: 40, corro: 42 }, GOLPE = { rata: 'rata_anda1', patinete: 'patinete_anda', gamba: 'gamba_anda1', peluche: 'peluche_anda1', maleta: 'maleta_anda1', senora: 'senora_anda1', moneda: 'moneda_anda1', rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set(['jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'bombo', 'rico']); // tics en que el jefe prepara el golpe
 // Cada etapa trae su hoja: la común (cosas) y, si la tiene, la suya
-const HOJAS = [['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2]], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
+const HOJAS = [['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2], ['av_cosas9', CRUCES]], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
 export function hojas(g) { for (const [t, H] of HOJAS) { if (!g.textures.exists(t)) continue; const T = g.textures.get(t); for (const n in H) if (!T.has(n)) T.add(n, 0, ...H[n].slice(0, 4)); } }
 export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k / K); }
 export function pon(i, n) { const [t, h] = DE[n]; return i.setTexture(t, n).setOrigin(h[4] / h[2], h[5] / h[3]); }
@@ -133,10 +134,11 @@ export class Bicho {
   // Lo que se ve de los ataques del dron y de La Dolorosa: por dónde va a dar, y el golpe
   efectos(s, e, G) {
     const X = this.x, Y = this.y, p = Math.floor(this.t * 12) % 2;
-    if (this.k === 'dron') { if (e.e !== 'avisa' && e.e !== 'ataca') return; const h = debajo(s, e.x, e.y), y = h === null ? 60 : -h / 100, pega = e.e === 'ataca'; if (pega && e.t > 11) return; const w = pega ? 46 * (1 - e.t / 14) : e.t > this.D.avisa - 18 ? 5 : 2; if (pega) G.fillStyle(0xff9a2e, 0.55).fillRect(X - w / 2, Y, w, y - Y); G.fillStyle(pega ? 0xfff6c8 : 0xff3a2a, pega ? 1 : p ? 0.85 : 0.4).fillRect(X - w * (pega ? 0.28 : 0.5), Y, w * (pega ? 0.56 : 1), y - Y); G.fillStyle(0xff3a2a, pega ? 0.8 : p ? 0.6 : 0.3).fillEllipse(X, y - 1, 56, 11); return; }
-    const q = e.t % LENGUA.paso, on = e.e === 'lengua' && q >= LENGUA.sale - 2 && q < LENGUA.sale + 14; if (on) { const alta = lenguaAlta(e); this.papel ??= cosa(this.g, 'lengua', 0, 0, 21.8); pon(this.papel, e.f > 0 ? 'lengua' : 'lengua2'); const u = q < LENGUA.sale + 9 ? Math.min(1, (q - LENGUA.sale + 3) / 4) : 1 - (q - LENGUA.sale - 8) / 7; this.papel.setPosition(X + e.f * 16, Y - (alta ? 78 : 12)).setScale(e.f * u * (LENGUA.largo - 16) / 470 / K, 1.15 / K); } this.papel?.setVisible(on);
+    if (this.k === 'dron') { if (e.e !== 'avisa' && e.e !== 'ataca') return; const h = debajo(s, e.x, e.y), y = this.g.E.hondo ? e.ho / 100 : h === null ? 60 : -h / 100, pega = e.e === 'ataca'; if (pega && e.t > 11) return; const w = pega ? 46 * (1 - e.t / 14) : e.t > this.D.avisa - 18 ? 5 : 2; if (pega) G.fillStyle(0xff9a2e, 0.55).fillRect(X - w / 2, Y, w, y - Y); G.fillStyle(pega ? 0xfff6c8 : 0xff3a2a, pega ? 1 : p ? 0.85 : 0.4).fillRect(X - w * (pega ? 0.28 : 0.5), Y, w * (pega ? 0.56 : 1), y - Y); G.fillStyle(0xff3a2a, pega ? 0.8 : p ? 0.6 : 0.3).fillEllipse(X, y - 1, 56, 11); return; }
+    if (this.g.E.hondo) G = this.g.S; // en la calle ancha se pinta en el suelo, debajo de la gente
+    const q = e.t % LENGUA.paso, on = e.e === 'lengua' && q >= LENGUA.sale - 2 && q < LENGUA.sale + 14; if (on) { const alta = lenguaAlta(e); this.papel ??= cosa(this.g, 'lengua', 0, 0, 21.8); pon(this.papel, e.f > 0 ? 'lengua' : 'lengua2'); const u = q < LENGUA.sale + 9 ? Math.min(1, (q - LENGUA.sale + 3) / 4) : 1 - (q - LENGUA.sale - 8) / 7; if (this.g.E.hondo) this.papel.setDepth(this.im.depth + 0.01); this.papel.setPosition(X + e.f * 16, Y - (alta ? 78 : 12)).setScale(e.f * u * (LENGUA.largo - 16) / 470 / K, 1.15 / K); } this.papel?.setVisible(on);
     if (e.e === 'lengua' && q < LENGUA.sale - 2) { const a = lenguaAlta(e); G.fillStyle(0xff3a2a, p ? 0.34 : 0.16).fillRect(e.f > 0 ? X : X - LENGUA.largo, Y - (a ? 88 : 21), LENGUA.largo, 18); }
-    if (e.e === 'escote' && e.st) { const x = e.st / 100, u = Math.min(1, e.t / ESCOTE.dura), r = ESCOTE.radio * 2; G.fillStyle(0xffcd46, p ? 0.34 : 0.24).fillEllipse(x, Y + 1, r, 30); G.fillStyle(0xff7a2a, 0.55).fillEllipse(x, Y + 1, r * u, 30 * u); G.lineStyle(4, 0x1c0d10).strokeEllipse(x, Y + 1, r + 3, 32); G.lineStyle(2.6, 0xfff6c8).strokeEllipse(x, Y + 1, r, 30); for (const d of [-1, 1]) G.fillStyle(0xffcd46, 0.22 * (1 - u) + 0.08).fillRect(x + d * ESCOTE.radio - 3, Y - 150, 6, 150); }
+    if (e.e === 'escote' && e.st) { const x = e.st / 100, u = Math.min(1, e.t / ESCOTE.dura), r = ESCOTE.radio * 2, H = this.g.E.hondo ? 92 : 30; G.fillStyle(0xffcd46, p ? 0.34 : 0.24).fillEllipse(x, Y + 1, r, H); G.fillStyle(0xff7a2a, 0.55).fillEllipse(x, Y + 1, r * u, H * u); G.lineStyle(4, 0x1c0d10).strokeEllipse(x, Y + 1, r + 3, H + 2); G.lineStyle(2.6, 0xfff6c8).strokeEllipse(x, Y + 1, r, H); for (const d of [-1, 1]) G.fillStyle(0xffcd46, 0.22 * (1 - u) + 0.08).fillRect(x + d * ESCOTE.radio - 3, Y - 150, 6, 150); }
   }
   posePoste(s, e) { const t = (s.rj + e.id * 70) % 210; this.ve(t < 26 ? 'megafono2' : 'megafono'); return [t > 165 ? Math.sin(this.t * 50) * 0.05 : 0, 0, t > 165 ? (t - 165) / 380 : t < 12 ? -0.12 : 0]; }
   ala() { return Math.floor(this.t * 9) % 2 ? 'paloma_anda1' : 'paloma_anda2'; }
@@ -153,6 +155,10 @@ export class Bicho {
       case 'salton': this.ve(e.t < 40 ? 'hurt' : 'attack'); return e.t < 40 ? [0, 0, 0.1 + Math.sin(t * 50) * 0.02] : [lim(-e.vy / 9000, -0.15, 0.15), 0, -0.06];
       case 'helada': this.ve(e.t < 36 ? 'idle' : 'special'); return [e.t < 36 ? -0.14 : 0.08, 0, Math.sin(t * 45) * 0.025];
       case 'pedido': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
+      // Los de la calle ancha
+      case 'carriles': this.ve('special'); return [0, -Math.abs(Math.sin(t * 7)) * 4, (e.t - 30) % 118 < 12 && e.t > 29 ? 0.06 : 0];
+      case 'abanico': this.ve(e.t > 40 && (e.t - 42) % 44 < 20 ? 'special' : 'idle'); return [e.t < 40 ? -0.14 : 0.05, 0, e.t < 40 ? Math.sin(t * 40) * 0.02 : 0];
+      case 'corro': { const q = e.t < 44 ? 9 : (e.t - 44) % 40; this.ve('special'); return [Math.sin(t * 8) * 0.05, 0, q < 9 ? 0.1 * (1 - q / 9) : 0]; }
       // Gordzilla
       case 'alioli': this.ve(e.t > 30 && (e.t - 31) % 18 < 11 ? 'special' : 'idle'); return [e.t < 30 ? -0.14 : 0.04, 0, e.t > 30 && (e.t - 35) % 18 < 4 ? 0.05 : 0];
       case 'coletazo': { const q = [44, 78].map(n => (e.t - n + 9) / 16).find(v => v > 0 && v < 1); this.ve(q ? 'attack' : 'idle'); return q ? [0, 0, 0.04, Math.cos(q * 6.283)] : [e.t < 36 ? -0.16 : 0, 0, e.t < 36 ? 0.09 : 0]; }

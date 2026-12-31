@@ -54,7 +54,8 @@ export class BroncaScene extends LuchaScene {
   // Los letreros se dibujan una vez y se reutilizan: crear texto en mitad de un golpe para la imagen un instante
   letra(x, y, s, c, px = 22) { const k = `${s}|${c}`, L = this.letras.get(k) || this.letras.set(k, []).get(k); let t = L.find(q => !q.visible); if (!t) { t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: px, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 2 }).setOrigin(0.5).setDepth(36); L.push(t); } this.tweens.killTweensOf(t); return t.setVisible(true).setAlpha(1).setPosition(x, y); }
   letrero(s, c) { return this.letra(0, 0, s, c).setVisible(false); }
-  rotulo(x, y, s, c) { const n = this.leer || 1, t = this.letra(x, y, s, c).setScale(1.4 * n); t.x = this.X.dentro(x, t.width * n); this.tweens.add({ targets: t, scale: n, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 520, duration: 260, onComplete: () => t.setVisible(false) }); }
+  rotulo(x, y, s, c) { const n = this.leer || 1, t = this.letra(x, y, s, c).setScale(1.4 * n), cabe = () => { t.x = this.X.dentro(x, t.width * t.scaleX); }; cabe(); this.tweens.add({ targets: t, scale: n, duration: 780, ease: q => Math.min(1, q * 7), onUpdate: cabe }); // la cámara se mueve: que no se corte por un lado
+    this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 520, duration: 260, onComplete: () => t.setVisible(false) }); }
   cuentaGolpes(n, col) {
     const U = this.X.ui, W = U.scale.width, H = U.scale.height, u = W > H ? U.u * 0.55 : W / 80, C = this.golpes; if (C.u !== u) { C.m.forEach(t => t.destroy()); C.m.clear(); C.u = u; }
     const da = (s, px, c1, c2) => C.m.get(s + c2) || C.m.set(s + c2, U.txt(0, 0, s, px, c1, c2)).get(s + c2); if (!n) { for (let i = 2; i < 10; i++) da(String(i), u * 11, '#fff8d0', '#ffb21e').setVisible(false); for (const s of ['GOLPES', 'GOLPE']) da(s, u * 3.6, '#fff', '#ffe0b0').setVisible(false); return; }

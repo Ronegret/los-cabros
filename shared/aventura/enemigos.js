@@ -3,7 +3,7 @@
 import { nivel } from './dificultad.js';
 import { NUEVOS as DOS, FICHAS, FRASES } from './costa-feria.js';
 import { NUEVOS as TRES, FICHAS as F3, FRASES as L3 } from './metro-torre.js';
-import { NUEVOS as CALLE, FICHAS as F4, FRASES as L4, HONDO, pideCoche } from './calle.js';
+import { NUEVOS as CALLE, FICHAS as F4, FRASES as L4, HONDO, pideCoche, DE_CALLE, jefeCalle } from './calle.js';
 const NUEVOS = { ...DOS, ...TRES, ...CALLE };
 
 export const ENEMIGOS = {
@@ -28,6 +28,8 @@ const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign;
 export function piensa(s, e, M) {
   const D = ENEMIGOS[e.k], N = nivel(s), aviso = ent(D.avisa * N.aviso); if (D.quieto) return; let p = s.a.find(q => q.pid === e.o && q.hp > 0 && q.e !== 'ko'); if (!p || (e.e === 'anda' && s.n % 60 === e.id % 60)) { p = M.cerca(s, e.x); e.o = p ? p.pid : 0; }
   if (!p) { e.vx = 0; if (!['anda', 'entra'].includes(e.e)) M.pasa(e, 'anda'); return; }
+  if (M.hondo() && !D.calle && !D.jefe && e.e === 'anda' && Math.abs(p.ho - e.ho) > 1700) e.t = Math.min(e.t, 24); // en la calle ancha, primero a tu línea y luego el golpe
+  if (D.jefe && DE_CALLE.has(e.e)) { jefeCalle(s, e, p, M); return; } // los que usan la calle entera
   if (NUEVOS[e.k]) { NUEVOS[e.k](s, e, p, D, M, N, aviso); return; }
   if (D.jefe) { (e.k === 'frigotron' ? frigotron : promesas)(s, e, p, D, M, N); return; }
   const dx = p.x - e.x, ad = Math.abs(dx), dy = p.y - e.y, d = sg(dx) || 1, libre = () => s.en.filter(q => q !== e && q.o === e.o && (q.e === 'avisa' || q.e === 'ataca')).length < N.juntos && !['tirado', 'levanta', 'ko', 'vuela'].includes(p.e);
@@ -82,7 +84,7 @@ function frigotron(s, e, p, D, M, N) {
   if (e.e === 'anda' && (!e.u && e.hp < e.mx * 0.66 || e.u === 1 && e.hp < e.mx * 0.33)) { e.u++; va('pedido'); }
   switch (e.e) {
     case 'entra': e.vx = 0; e.f = -1; e.inv = 2; if (e.t > 130) M.pasa(e, 'anda'); break;
-    case 'anda': e.f = d; e.vx = ad > 14000 ? c2(D.vel) * d : ad < 6000 ? -c2(D.vel * 0.7) * d : 0; if (e.t > (rabia ? 32 : 58)) { const L = ad < 9500 ? ['punetazo', 'helada', 'pez', 'salton', 'cubitos'] : ['pez', 'cubitos', 'salton', 'helada']; let k = L[M.azar(s, L.length)]; if (k === e.ul) k = L[(L.indexOf(k) + 1) % L.length]; e.ul = k; e.vx = 0; va(k); } break;
+    case 'anda': e.f = d; e.vx = ad > 14000 ? c2(D.vel) * d : ad < 6000 ? -c2(D.vel * 0.7) * d : 0; if (e.t > (rabia ? 32 : 58)) { const L = ad < 9500 ? ['punetazo', 'helada', 'pez', 'salton', 'cubitos'] : ['pez', 'cubitos', 'salton', 'helada']; if (M.hondo()) L.push('abanico', 'abanico'); let k = L[M.azar(s, L.length)]; if (k === e.ul) k = L[(L.indexOf(k) + 1) % L.length]; e.ul = k; e.vx = 0; va(k); } break;
     case 'cubitos': { e.vx = 0; const n = rabia ? 6 : 4; if (e.t > 30 && (e.t - 31) % 13 === 0 && e.n < n) { e.f = d; const t = 46; M.tira(s, e, 'cubito', e.f * 5000, 10800, Math.max(-900, Math.min(900, ent((dx - e.f * 5000) / t) + (e.n - n / 2) * 55)), ent((p.y + 4000 - e.y - 10800) / t + 17 * t / 2)); e.n++; } if (e.t > 48 + n * 13) cansa(46); break; }
     case 'pez': e.vx = 0; if (e.t < 40) e.f = d; if (e.t >= 44 && (e.t - 44) % 30 === 0 && e.n < (rabia ? 3 : 2)) { M.tira(s, e, 'pez', e.f * 5000, 8600, e.f * (rabia ? 900 : 760), 0); e.n++; } if (e.t > (rabia ? 140 : 108)) cansa(60); break;
     case 'punetazo': if (e.t < 30) { e.f = d; e.vx = -50 * e.f; } else e.vx = e.t < 46 ? 560 * e.f : ent(e.vx * 0.8); if (e.t > 62) { if (rabia && !e.n) { M.pasa(e, 'punetazo'); e.n = 1; e.t = 12; } else cansa(64); } break;

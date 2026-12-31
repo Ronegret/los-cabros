@@ -26,7 +26,7 @@ export class Room {
   member(id) { return this.members.find(m => m.id === id); }
   get humans() { return this.members.filter(m => !m.bot); }
   // Personajes disponibles: todos en pelea y mientras se reúne el grupo; en la aventura, los iniciales y los ganados
-  chars() { if (this.step !== 'grupo' && MODES[this.mode].etapas) return jugables(this.progress, this.members.length); const P = this.step !== 'grupo' && MODES[this.mode].pelean; if (P) return CHARACTERS.map((_, i) => i).filter(i => P[CHARACTERS[i].id]); return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
+  chars() { if (this.step !== 'grupo' && MODES[this.mode].etapas) { const L = jugables(this.progress, this.members.length); return this.libre ? CHARACTERS.map((_, i) => i).filter(i => L.includes(i) || LISTOS[CHARACTERS[i].id]) : L; } /* en la página de prueba se puede jugar con todos los que ya tienen dibujos */ const P = this.step !== 'grupo' && MODES[this.mode].pelean; if (P) return CHARACTERS.map((_, i) => i).filter(i => P[CHARACTERS[i].id]); return CHARACTERS.map((_, i) => i).filter(i => this.step === 'grupo' || this.mode !== 'aventura' || i < STARTERS || Object.entries(UNLOCKS).some(([l, c]) => c === i && this.progress.clears[l])); }
   freeChar() { const used = this.members.map(m => m.ch); return this.mejores(this.chars().filter(i => !used.includes(i)))[0] ?? CHARACTERS.findIndex((_, i) => !used.includes(i)); }
   // Cada persona conserva el personaje que pidió (want); si el modo no lo permite, juega con otro libre y lo recupera después
   fit() {

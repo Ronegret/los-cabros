@@ -1,6 +1,7 @@
 // Enemigos y jefes de la quinta y la sexta etapa: el metro y la torre. Mismas medidas y mismos estados que en enemigos.js.
 import { anda, cansa, cerco, grita, jefe, libre, llama } from './costa-feria.js';
 import { tren } from './decorado.js';
+import { pideCoche } from './calle.js';
 import { etapa } from './etapas.js';
 
 export const FICHAS = {
@@ -65,13 +66,15 @@ export const NUEVOS = {
   revisor(s, e, p, D, M, N) {
     const Z = M.zona(s), dx = p.x - e.x, d = sg(dx) || 1, rabia = e.hp < e.mx / 2, i = Z ? etapa(s.et).pisos.findIndex(q => q.k === 'tren' && q.mv.a === Z.x0) : -1, T = i >= 0 ? tren(s, etapa(s.et).pisos[i]) : null;
     if (T && e.e === 'anda' && (T.t > T.sale - 50 && T.t < T.sale || T.on)) { M.pasa(e, 'esquiva'); e.vx = 0; M.ev({ t: 'jefe', e: e.id, k: 'esquiva' }); }
-    if (jefe(s, e, p, D, M, N, 'plantilla', ad => (ad < 11000 ? ['pica', 'multas', 'silbato', 'cuelga'] : ['multas', 'cuelga', 'pica', 'silbato']))) return;
+    if (jefe(s, e, p, D, M, N, 'plantilla', ad => { const L = ad < 11000 ? ['pica', 'multas', 'silbato', 'cuelga'] : ['multas', 'cuelga', 'pica', 'silbato']; return M.hondo() ? L.map(k => (k === 'cuelga' ? 'expreso' : k)) : L; })) return;
     const alza = y => { e.gr = 0; e.vy = 56; e.y += ent((y - e.y) / 5); };
     switch (e.e) {
       case 'multas': { e.vx = 0; const n = rabia ? 6 : 4; if (e.t < 32) e.f = d; if (e.t >= 34 && (e.t - 34) % 20 === 0 && e.n < n) { M.tira(s, e, 'multa', e.f * 4600, (e.n + e.u) % 2 ? 2300 : 8200, (rabia ? 760 : 640) * e.f, 0); e.n++; M.ev({ t: 'scratch', e: e.id, x: e.x, y: e.y + 6000, k: e.n }); } if (e.t > 60 + n * 20) cansa(e, M, 72); break; }
       case 'pica': if (e.t < 32) { e.f = d; e.vx = -50 * e.f; } else if (e.t < 48) e.vx = 1050 * e.f; else e.vx = ent(e.vx * 0.8); if (e.t === 38) M.ev({ t: 'clac', e: e.id, x: e.x + e.f * 6000, y: e.y + 6000 }); if (e.t > 62) { if (rabia && e.n < 1) { M.pasa(e, 'pica'); e.n = 1; e.t = 16; } else cansa(e, M, 86); } cerco(e, Z); break;
       case 'silbato': { e.vx = 0; e.f = d; const n = rabia ? 3 : 2; if (e.t >= 42 && (e.t - 42) % 40 === 0 && e.n < n) { e.n++; for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 3400, 1400, q * (rabia ? 580 : 480), 0); M.ev({ t: 'pita', e: e.id, x: e.x, y: e.y + 11000, k: e.n }); } if (e.t > 50 + n * 40) cansa(e, M, 78); break; }
       case 'cuelga': if (e.t < 30) { e.vx = 0; e.f = d; } else if (e.t < 44) { e.vx = 0; alza(8300); } else { e.gr = 0; e.vy = 56; e.y = 8300; e.vx = (rabia ? 820 : 690) * e.f; if (e.f > 0 ? e.x > (Z.x1 - 60) * 100 : e.x < (Z.x0 + 60) * 100) { if (rabia && !e.n) { e.n = 1; e.f = -e.f; } else { e.vy = 0; cansa(e, M, 90); } } } cerco(e, Z); break;
+      // En el andén ancho pita y pasa el expreso por la línea de cada uno, y si se queda en medio también se lo lleva
+      case 'expreso': { e.vx = 0; e.f = d; const n = rabia ? 3 : 2, G = s.a.filter(M.vivo); if (e.t >= 30 && (e.t - 30) % 58 === 0 && e.n < n && G.length) { const q = G[e.n % G.length]; pideCoche(s, e, M, q.x, q.ho, e.n % 2 ? 1 : -1, undefined, 'convoy'); e.n++; M.ev({ t: 'pita', e: e.id, x: e.x, y: e.y + 11000, k: e.n }); } if (e.t > 40 + n * 58) cansa(e, M, 96); break; }
       case 'esquiva': e.inv = 3; e.vx = 0; if (T && (T.on || T.t > T.sale - 60) && e.t < 260) alza(21000); else if (e.gr) { for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 4200, 1400, q * 480, 0); M.ev({ t: 'planta', x: e.x, y: e.y, g: 2 }); cansa(e, M, 64); } break;
       case 'plantilla': llama(s, e, M, e.u === 1 ? ['maleta', 'senora'] : ['mochila', 'maleta', 'musico']); break;
       default: M.pasa(e, 'anda');
@@ -114,7 +117,7 @@ export const NUEVOS = {
     switch (e.e) {
       case 'anda': va(p.x + (e.id % 2 ? 7000 : -7000), alto, c2(D.vel)); if (e.t > 50 && Math.abs(dx) < 11000 && libre(s, e, p, N)) { M.pasa(e, 'avisa'); M.ev({ t: 'avisa', e: e.id, k: e.k }); } break;
       case 'avisa': if (e.t < aviso - 18) va(p.x, alto, 420); else { e.vx = ent(e.vx * 0.5); e.vy = 0; } if (e.t >= aviso) { M.pasa(e, 'ataca'); M.ev({ t: 'rayo', e: e.id, x: e.x, y: e.y }); } break;
-      case 'ataca': e.vx = e.vy = 0; if (e.t < 10) for (const q of s.a) if (M.vivo(q) && q.inv <= 0 && q.e !== 'tirado' && q.y < e.y && Math.abs(q.x - e.x) < 2600) M.recibe(s, q, { d: D.d }, sg(q.x - e.x) || 1, q.x, q.y + 6000); if (e.t >= D.ataca) M.pasa(e, 'recoge'); break;
+      case 'ataca': e.vx = e.vy = 0; if (e.t < 10) for (const q of s.a) if (M.vivo(q) && q.inv <= 0 && q.e !== 'tirado' && q.y < e.y && Math.abs(q.x - e.x) < 2600 && M.junto(q, e, 2200)) M.recibe(s, q, { d: D.d }, sg(q.x - e.x) || 1, q.x, q.y + 6000); if (e.t >= D.ataca) M.pasa(e, 'recoge'); break;
       case 'recoge': va(p.x + (dx > 0 ? -5200 : 5200), p.y + 4600, 200); if (e.t >= D.recoge) M.pasa(e, 'anda'); break;
       default: M.pasa(e, 'anda');
     }
@@ -122,16 +125,16 @@ export const NUEVOS = {
 
   // La Dolorosa: lengua de papel alta o baja, cajón a la cara, monedas del techo y sellazo. Y su «¡a escote!»: o entráis todos en el círculo y la dejáis tonta, o cada uno paga lo suyo
   dolorosa(s, e, p, D, M, N) {
-    if (jefe(s, e, p, D, M, N, 'cobradores', ad => ((e.vz || 0) % 4 === 1 ? ['escote'] : ad < 10500 ? ['cajonazo', 'lengua', 'sello', 'monedas'] : ['lengua', 'monedas', 'sello', 'lengua']))) { if (e.e !== 'anda' && e.t === 0 && !['entra', 'cansado', 'cobradores'].includes(e.e)) e.vz = (e.vz || 0) + 1; return; }
+    if (jefe(s, e, p, D, M, N, 'cobradores', ad => ((e.vz || 0) % 4 === 1 ? ['escote'] : ad < 10500 ? ['cajonazo', 'lengua', 'sello', 'monedas'] : ['lengua', 'monedas', 'sello', 'lengua']).concat(M.hondo() && (e.vz || 0) % 4 !== 1 ? ['carriles', 'carriles'] : []))) { if (e.e !== 'anda' && e.t === 0 && !['entra', 'cansado', 'cobradores'].includes(e.e)) e.vz = (e.vz || 0) + 1; return; }
     const Z = M.zona(s), dx = p.x - e.x, d = sg(dx) || 1, rabia = e.hp < e.mx / 2;
     switch (e.e) {
       case 'lengua': { e.vx = 0; const n = rabia ? 4 : 3, q = e.t % LENGUA.paso; if (q < LENGUA.sale - 8) e.f = d; if (q === 1 && e.t < n * LENGUA.paso) M.ev({ t: 'afila', e: e.id, x: e.x, y: e.y, k: ent(e.t / LENGUA.paso), n: lenguaAlta(e) }); if (q === LENGUA.sale) M.ev({ t: 'lengua', e: e.id, x: e.x, y: e.y, k: ent(e.t / LENGUA.paso), n: lenguaAlta(e) });
-        if (q >= LENGUA.sale && q < LENGUA.sale + 9) { const [a, b] = lenguaAlta(e) ? [6900, 8800] : [300, 2100]; for (const o of s.a) { const r = (o.x - e.x) * e.f; if (!M.vivo(o) || o.inv > 0 || o.e === 'tirado' || r < 1500 || r > LENGUA.largo * 100) continue; const B = M.cuerpo(o); if (B[3] > e.y + a && B[2] < e.y + b) M.recibe(s, o, { d: 100, sale: 1 }, e.f, o.x, o.y + 5000); } } if (e.t >= n * LENGUA.paso) cansa(e, M, 74); break; }
+        if (q >= LENGUA.sale && q < LENGUA.sale + 9) { const [a, b] = lenguaAlta(e) ? [6900, 8800] : [300, 2100]; for (const o of s.a) { const r = (o.x - e.x) * e.f; if (!M.vivo(o) || o.inv > 0 || o.e === 'tirado' || r < 1500 || r > LENGUA.largo * 100 || !M.junto(o, e, 1900)) continue; const B = M.cuerpo(o); if (B[3] > e.y + a && B[2] < e.y + b) M.recibe(s, o, { d: 100, sale: 1 }, e.f, o.x, o.y + 5000); } } if (e.t >= n * LENGUA.paso) cansa(e, M, 74); break; }
       case 'cajonazo': if (e.t < 32) { e.f = d; e.vx = -50 * e.f; } else if (e.t < 46) e.vx = 960 * e.f; else e.vx = ent(e.vx * 0.8); if (e.t === 35) M.ev({ t: 'clac', e: e.id, x: e.x + e.f * 6000, y: e.y + 6000 }); if (e.t > 62) { if (rabia && e.n < 1) { M.pasa(e, 'cajonazo'); e.n = 1; e.t = 14; } else cansa(e, M, 84); } cerco(e, Z); break;
       case 'monedas': e.vx = 0; e.f = d; if (e.t === 34) { const n = rabia ? 9 : 6, a = (Z.x1 - Z.x0) / n; for (let i = 0; i < n; i++) { const x = i ? Z.x0 + a * (i + 0.2 + M.azar(s, 60) / 100) : p.x / 100; M.tira(s, e, 'monedon', ent(x * 100) - e.x, 34000 - e.y, 0, 0, 34 + i * 8); } } if (e.t > 124) cansa(e, M, 72); break;
       case 'sello': if (e.t < 40) { e.vx = 0; e.f = d; } else if (e.t === 40) { e.gr = 0; e.vy = 1300; e.vx = lim(ent(dx / 45), -690, 690); } else if (e.gr) { e.vx = 0; for (const q of [-1, 1]) M.tira(s, e, 'onda', q * 4200, 1400, q * (rabia ? 600 : 490), 0); M.ev({ t: 'sella', x: e.x, y: e.y, k: e.id }); if (rabia && e.n < 1) { M.pasa(e, 'sello'); e.n = 1; e.t = 14; } else cansa(e, M, 90); } cerco(e, Z); break;
       case 'escote': { e.vx = 0; e.inv = 2; e.f = d; if (e.t === 1) { e.o2 = 0; e.q = 0; e.st = lim(e.x + (e.x > (Z.x0 + Z.x1) * 50 ? -1 : 1) * 21000, Z.x0 * 100 + 9000, Z.x1 * 100 - 9000); M.ev({ t: 'escote', e: e.id, x: e.st, y: e.y }); }
-        if (e.t < ESCOTE.dura) break; const V = s.a.filter(M.vivo), dentro = V.filter(o => Math.abs(o.x - e.st) < ESCOTE.radio * 100 && o.y < 26000), bien = dentro.length === V.length; M.ev({ t: 'paga', e: e.id, x: e.st, y: e.y, k: bien ? 1 : 0 }); e.inv = 0;
+        if (e.t < ESCOTE.dura) break; const V = s.a.filter(M.vivo), dentro = V.filter(o => Math.abs(o.x - e.st) < ESCOTE.radio * 100 && o.y < 26000 && M.junto(o, e, 4600)), bien = dentro.length === V.length; M.ev({ t: 'paga', e: e.id, x: e.st, y: e.y, k: bien ? 1 : 0 }); e.inv = 0;
         if (bien) { for (const o of V) o.ki = Math.min(10000, o.ki + 2000); M.pasa(e, 'mareo'); e.st = 180 - 15 * (s.a.length - 1); } else { for (const o of V) if (o.inv <= 0 && o.e !== 'tirado') M.recibe(s, o, { d: dentro.includes(o) ? 60 : 170, sale: 1, fijo: 1 }, sg(o.x - e.x) || 1, o.x, o.y + 5000); cansa(e, M, 50); } break; }
       case 'cobradores': e.vz = 1; llama(s, e, M, e.u === 1 ? ['moneda', 'datafono'] : ['corbata', 'moneda', 'dron']); break;
       default: M.pasa(e, 'anda');

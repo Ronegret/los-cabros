@@ -1,6 +1,7 @@
 // La calle ancha: subir y bajar, pegar solo en la misma línea, malos nuevos y grupo siempre junto
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ANCHAS } from '../shared/aventura/etapas.js';
 import { crea, entra, paso, empaca, desempaca } from '../shared/aventura/motor.js';
 import { HONDO } from '../shared/aventura/calle.js';
 import { mente, piensaCabro } from '../shared/aventura/colega.js';
@@ -25,3 +26,30 @@ test('la máquina la termina con uno, tres y cinco, y nadie se separa más de lo
   for (const n of [1, 3, 5]) { const s = lista(n), m = s.a.map((_, i) => mente(i + 4)), V = new Set(); let lejos = 0, i = 0; for (; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map(p => piensaCabro(s, p.pid, m[p.pid - 1], p.pid === 1)), L); L.forEach(e => V.add(e.t)); const xs = s.a.filter(p => p.e !== 'ko').map(p => p.x); if (xs.length && s.fase === 'juega') lejos = Math.max(lejos, Math.max(...xs) - Math.min(...xs)); } assert.equal(s.fase, 'fin', `con ${n}`); assert.ok(lejos < 82000, `con ${n}: ${lejos / 100} px`); for (const t of ['claxon', 'abuelo', 'jefeko']) assert.ok(V.has(t), t); }
 });
 test('es una etapa suelta: no abre ninguna otra', () => { assert.equal(siguiente('calle'), null); assert.equal(siguiente('barrio'), 'poligono'); assert.equal(siguiente('torre'), null); });
+
+test('las otras cinco etapas anchas: enteros, se terminan con uno y con cinco y nadie se queda atrás', () => {
+  assert.equal(ANCHAS.length, 6);
+  for (const { id } of ANCHAS.slice(1)) for (const n of [1, 5]) {
+    const s = crea(id, 9 + n); ['rodrigo', 'charles', 'carreno', 'isa', 'migue'].slice(0, n).forEach((c, i) => entra(s, i + 1, c));
+    const m = s.a.map((_, i) => mente(i + 4)); let lejos = 0, bajo = 0, jefe = 0;
+    for (let i = 0; i < 60 * 500 && s.fase !== 'fin'; i++) {
+      const L = []; paso(s, s.a.map(p => piensaCabro(s, p.pid, m[p.pid - 1], p.pid === 1)), L); if (L.some(e => e.t === 'jefeko')) jefe = 1;
+      for (const p of [...s.a, ...s.en, ...s.pr]) if (!Number.isInteger(p.ho) || !Number.isInteger(p.x) || !Number.isInteger(p.y)) assert.fail(`${id}: ${p.k} con decimales`);
+      const xs = s.a.filter(p => p.e !== 'ko').map(p => p.x); if (xs.length && s.fase === 'juega') lejos = Math.max(lejos, Math.max(...xs) - Math.min(...xs)); bajo = Math.max(bajo, ...s.a.map(p => p.ho));
+      if (i % 600 === 0) { const c = desempaca(JSON.parse(JSON.stringify(empaca(s)))); for (const k of ['a', 'en', 'pr', 'cs', 'ob']) assert.deepEqual(c[k], JSON.parse(JSON.stringify(s[k])), `${id} ${k}`); }
+    }
+    assert.equal(s.fase, 'fin', `${id} con ${n}`); assert.ok(jefe, `${id}: falta el jefe`); assert.ok(lejos < 82000, `${id} con ${n}: ${lejos / 100} px`); assert.ok(bajo > 3000, `${id}: no se usa la calle`);
+  }
+});
+
+test('¡aúpa!: caer sobre un compañero con Salto apretado lanza, y al caer tumba al corro', () => {
+  const [s, e] = con('barra', 2), [f, o] = s.a; anda(s, 0, 40); for (const p of s.a) { p.hp = 900; p.inv = 0; } e.hp = e.mx = 900; o.e = 'quieto'; o.gr = 1; o.y = 0; o.vx = 0; o.ho = f.ho = 5000; f.x = o.x; f.y = 7000; f.vy = -300; f.gr = 0; f.e = 'salto'; f.t = 9; f.sa = f.da = 1; e.x = f.x + 5000; e.ho = 5000; e.e = 'mareo'; e.st = 900; e.t = 0;
+  const L = anda(s, BTN.JUMP, 140).map(q => q.t); assert.ok(L.includes('aupa')); assert.ok(L.includes('bombazo')); assert.ok(e.hp < 900); assert.equal(f.bz, 0);
+});
+test('súper a dos: solo si el segundo llega a tiempo, y una sola vez', () => {
+  for (const [espera, sale] of [[20, true], [400, false]]) { const [s, e] = con('bombo', 2), [f, o] = s.a; for (let i = 0; i < 60; i++) { e.e = 'mareo'; e.t = 0; e.st = 900; e.hp = 9000; s.pr = []; anda(s, 0, 1); } e.hp = e.mx = 9000; for (const p of s.a) { p.us = -9999; p.dd = 0; p.ki = 10000; p.e = 'quieto'; p.gr = 1; p.y = 0; p.hp = 1000; p.vy = 0; } const L = [], ve = (a, b, n) => { for (let i = 0; i < n; i++) { s.a.forEach(p => { p.hp = 1000; p.inv = 9; }); e.hp = 9000; paso(s, [a, b], L); } };
+    ve(BTN.U, 0, 1); ve(BTN.U | BTN.SPEC, 0, 4); ve(0, 0, espera); ve(0, BTN.U, 1); ve(0, BTN.U | BTN.SPEC, 4); ve(0, 0, 240); assert.equal(L.filter(q => q.t === 'cine').length, 2); assert.equal(L.filter(q => q.t === 'duopum').length, sale ? 1 : 0, `espera ${espera}`); }
+});
+test('los jefes usan la calle entera y siempre dejan una franja libre', () => {
+  for (const [et, k] of [['poligono2', 'abanico'], ['paseo2', 'carriles'], ['feria2', 'corro'], ['torre2', 'carriles']]) { let v = 0; for (let q = 1; q < 6 && !v; q++) { const s = crea(et, q); entra(s, 1, 'rodrigo'); entra(s, 2, 'charles'); const m = [mente(q), mente(q + 9)]; for (let i = 0; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map((p, j) => piensaCabro(s, p.pid, m[j], !j)), L); if (L.some(e => e.t === 'jefe' && e.k === k)) v++; const C = s.pr.filter(p => (p.k === 'ola' || p.k === 'monedaza') && p.w === 70 && !p.t); if (k === 'carriles' && C.length > 1) assert.ok([2600, 7200, 11800].some(h => C.every(p => p.ho !== h))); } } assert.ok(v, `${et}: ${k}`); }
+});

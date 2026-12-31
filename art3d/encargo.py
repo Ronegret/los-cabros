@@ -111,7 +111,7 @@ def monta(i, orig, sale):
 
 # ---------- De fotogramas a hoja ----------
 def hoja(i, dib, sale):
-    from dibujados import encaja, entre, N, claves, CLAVES as CD
+    from dibujados import encaja, entre, pasos, carrera, N, claves, CLAVES as CD
     from estudio_medidas import PIE
     os.makedirs(sale, exist_ok=True); [os.remove(f'{sale}/{f}') for f in os.listdir(sale)]; S = suple(); t = open(f'{RAIZ}/client/src/lucha/anim-charles.js').read(); C = json.loads(t[t.index('{'):t.rindex('}') + 1])['clips']; T = tabla(i)
     fx, fy = N / 2, PIE * N / 480; meta = {}; clips = {}; mal = []
@@ -133,7 +133,7 @@ def hoja(i, dib, sale):
     for c, (q, d) in NUEVOS.items():
         if c not in clips: L = q.split('|'); [pone(c, j, k) for j, k in enumerate(L)]; clips[c] = dict(n=len(L), p=(1, 1, 1) if len(L) == 3 else None, d=d, l=0)
     if mal: sys.exit('Faltan fotogramas: ' + ' '.join(mal))
-    entre(dib, sale, clips, meta); json.dump(meta, open(f'{sale}/meta0.json', 'w')); json.dump(dict(solo=True, clips=clips), open(f'{sale}/clips.json', 'w')); print(len(meta), 'fotogramas,', len(clips), 'clips')
+    entre(dib, sale, clips, meta); pasos(dib, sale, clips, meta, meta['reposo_00']); carrera(dib, sale, clips, meta, meta['reposo_00']); json.dump(meta, open(f'{sale}/meta0.json', 'w')); json.dump(dict(solo=True, clips=clips), open(f'{sale}/clips.json', 'w')); print(len(meta), 'fotogramas,', len(clips), 'clips')
 
 if __name__ == '__main__':
     que, i, *r = sys.argv[1:]
