@@ -3,8 +3,9 @@ import { ESCENARIOS } from '../../../shared/bronca/datos.js';
 import { AVISA, COCHE, CUBOS, coche, riada } from '../../../shared/bronca/sucesos.js';
 import { sfx } from '../audio.js';
 import { input, vibra } from '../input.js';
+import { Vino } from './vino.js';
 
-const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, AGUA = [0x3a9ade, 0xa8def8, 0xffffff], TINTO = [0x7a1230, 0xc43058, 0xffc8d4], T = '#240f08', ROTULOS = [['¡REMOJÓN!', '#9fdcff'], ['¡ATROPELLO!', '#ff8a6a'], ['¡A BOTAR!', '#ffe08a'], ['¡AGUANTA!', '#8fdcff']];
+const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, AGUA = [0x3a9ade, 0xa8def8, 0xffffff], T = '#240f08', ROTULOS = [['¡REMOJÓN!', '#9fdcff'], ['¡ATROPELLO!', '#ff8a6a'], ['¡A BOTAR!', '#ffe08a'], ['¡AGUANTA!', '#8fdcff']];
 const GRITO = { azotea: '¡AGUA VA!', bodega: '¡REVIENTA LA CUBA!' };
 export const hoja = (G, k, w, h, f) => { if (G.textures.exists(k)) return; const t = G.textures.createCanvas(k, w, h), c = t.getContext(); c.lineJoin = c.lineCap = 'round'; c.lineWidth = 6; c.strokeStyle = T; f(c, (col, q) => { c.beginPath(); q(); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); }); t.refresh(); };
 // El cubo de la vecina baja atado a una cuerda que llega hasta fuera de la pantalla. El chorro sale estrecho y cae con la punta redonda: ni arriba ni abajo se ve un corte
@@ -12,7 +13,7 @@ export function aguas(G) {
   hoja(G, 'o_cubo', 200, 190, (c, pinta) => {
     pinta('#4f93c8', () => { c.moveTo(34, 52); c.lineTo(166, 52); c.lineTo(148, 172); c.lineTo(52, 172); }); c.fillStyle = '#7fbce6'; c.fillRect(56, 66, 16, 92); pinta('#bfe9ff', () => c.ellipse(100, 52, 66, 17, 0, 0, 7)); c.beginPath(); c.moveTo(46, 122); c.lineTo(154, 122); c.stroke();
   });
-  for (const [k, a, b, d] of [['o_chorro', '#5ab4ea', '#a8def8', '#ffffff'], ['o_vino', '#8e1a3c', '#c43058', '#ff9ab4']]) hoja(G, k, 200, 256, (c, pinta) => { pinta(a, () => { c.moveTo(62, 4); c.quadraticCurveTo(20, 20, 18, 56); for (let y = 80; y <= 200; y += 30) c.lineTo((y - 80) / 30 % 2 ? 18 : 8, y); c.quadraticCurveTo(30, 250, 64, 232); c.quadraticCurveTo(100, 268, 138, 232); c.quadraticCurveTo(172, 250, 192, 200); for (let y = 170; y >= 80; y -= 30) c.lineTo((y - 80) / 30 % 2 ? 182 : 192, y); c.quadraticCurveTo(182, 20, 138, 4); }); c.fillStyle = b; for (const [x, w, p, q] of [[44, 20, 46, 214], [92, 10, 14, 236], [136, 26, 46, 214]]) { c.beginPath(); c.roundRect(x, p, w, q - p, 5); c.fill(); } c.fillStyle = d; for (const [x, p, q] of [[52, 60, 150], [148, 110, 205]]) { c.beginPath(); c.roundRect(x, p, 7, q - p, 3); c.fill(); } });
+  for (const [k, a, b, d] of [['o_chorro', '#5ab4ea', '#a8def8', '#ffffff']]) hoja(G, k, 200, 256, (c, pinta) => { pinta(a, () => { c.moveTo(62, 4); c.quadraticCurveTo(20, 20, 18, 56); for (let y = 80; y <= 200; y += 30) c.lineTo((y - 80) / 30 % 2 ? 18 : 8, y); c.quadraticCurveTo(30, 250, 64, 232); c.quadraticCurveTo(100, 268, 138, 232); c.quadraticCurveTo(172, 250, 192, 200); for (let y = 170; y >= 80; y -= 30) c.lineTo((y - 80) / 30 % 2 ? 182 : 192, y); c.quadraticCurveTo(182, 20, 138, 4); }); c.fillStyle = b; for (const [x, w, p, q] of [[44, 20, 46, 214], [92, 10, 14, 236], [136, 26, 46, 214]]) { c.beginPath(); c.roundRect(x, p, w, q - p, 5); c.fill(); } c.fillStyle = d; for (const [x, p, q] of [[52, 60, 150], [148, 110, 205]]) { c.beginPath(); c.roundRect(x, p, 7, q - p, 3); c.fill(); } });
 }
 // Hasta dónde llega por arriba la franja de las cuentas, en unidades del escenario (0 en ordenador: allí van abajo). o: quien pregunta, con su reloj t
 export function techo(o, V) {
@@ -35,14 +36,15 @@ export class Sucesos {
       }); L.push(this.coche = im('o_choque0', 20.9, 0.48).setOrigin(0.5, 244 / 260));
     }
     if (esc === 'bodega') {
-      aguas(g); hoja(g, 'o_ola', 256, 64, c => { const ola = (y, a, col, raya) => { c.beginPath(); c.moveTo(-8, 80); c.lineTo(-8, y); for (let x = -8; x <= 264; x += 4) c.lineTo(x, y + Math.sin(x / 256 * Math.PI * 8) * a); c.lineTo(264, 80); c.fillStyle = col; c.fill(); if (raya) c.stroke(); }; ola(17, 7, '#8e1a3c', 1); ola(34, 5, '#b02850'); c.fillStyle = '#ff9ab4'; for (const x of [24, 88, 152, 216]) { c.beginPath(); c.roundRect(x, 19, 24, 5, 3); c.fill(); } });
-      hoja(g, 'o_cresta', 120, 110, (c, pinta) => { pinta('#8e1a3c', () => { c.moveTo(4, 104); c.lineTo(4, 62); c.quadraticCurveTo(30, 10, 78, 14); c.quadraticCurveTo(108, 18, 110, 46); c.quadraticCurveTo(88, 34, 76, 54); c.quadraticCurveTo(76, 88, 114, 104); }); c.fillStyle = '#ff9ab4'; c.beginPath(); c.ellipse(66, 28, 22, 6, 0.05, 0, 7); c.fill(); });
-      L.push(this.chorro = im('o_vino', 16.4, 1).setOrigin(0.5, 0), this.ola = g.add.tileSprite(0, 0, 100, 64, 'o_ola').setOrigin(0, 1).setDepth(21.2).setVisible(false), this.cresta = im('o_cresta', 21.25, 0.5).setOrigin(0.5, 1));
+      // El caño por el que sale, colgado de la viga: el chorro no puede nacer del aire
+      hoja(g, 'o_cano', 140, 120, (c, pinta) => { pinta('#5b2f1c', () => c.roundRect(8, 4, 124, 22, 5)); pinta('#c98a2a', () => { c.moveTo(38, 26); c.lineTo(102, 26); c.lineTo(102, 66); c.lineTo(116, 108); c.lineTo(24, 108); c.lineTo(38, 66); }); c.fillStyle = '#ffd98a'; c.fillRect(48, 32, 9, 68); pinta('#a86a1c', () => c.roundRect(18, 88, 104, 24, 7)); });
+      L.push(this.cano = im('o_cano', 21.3, 0.62).setOrigin(0.5, 0)); this.vino = new Vino(g, { delante: 21.2, detras: 16.8 }); this.vino.topes = [-ESCENARIOS.bodega.x, ESCENARIOS.bodega.x];
     }
   }
-  fin() { for (const o of this.todo) o.destroy(); }
+  esconde() { for (const o of this.todo) o.setVisible(false); this.vino?.limpia(); }
+  fin() { for (const o of this.todo) o.destroy(); this.vino?.fin(); }
   paso(s, k, dt) {
-    this.t += dt; const V = s.fase === 'lucha' && s.vv; if (!V) { if (this.hay) { this.hay = false; for (const o of this.todo) o.setVisible(false); } return; } this.hay = true;
+    this.t += dt; const V = s.fase === 'lucha' && s.vv; if (!V) { if (this.hay) { this.hay = false; this.esconde(); } return; } this.hay = true;
     const g = this.g, W = g.cameras.main.worldView, X = ESCENARIOS[s.esc].x, n = V.t - AVISA + (s.pausa ? 0 : k), tic = !calma && Math.sin(this.t * 16);
     if (this.cubos) {
       const alto = Math.max(techo(this, W) + 6, W.y + W.height * 0.12, -500); this.cubos.forEach((q, i) => {
@@ -55,12 +57,11 @@ export class Sucesos {
       const [x0, y0] = coche(s), x = x0 + (s.pausa ? 0 : V.d * COCHE.v * k); this.coche.setVisible(n > -2 && y0 > -60000).setTexture(`o_choque${Math.floor(this.t * 16) % 2}`).setFlipX(V.d < 0).setPosition(x / 100, -y0 / 100).setAngle(y0 > 0 ? -V.d * 8 : y0 < 0 ? V.d * Math.min(50, -y0 / 260) : calma ? 0 : Math.sin(this.t * 40) * 1.2);
       if (y0 === 0 && !calma && (this.humea = (this.humea || 0) - dt) <= 0) { this.humea = 0.09; g.X.humo(x / 100 - V.d * 60, -6, 15, 0xe8d8cc); }
     }
-    if (this.ola) {
-      const R = riada(s), dentro = n >= 0 && n < 210, boca = -V.d * (X - 20), crece = Math.min(1, Math.max(0, n) / 8); this.chorro.setVisible(dentro).setPosition(boca, -178).setScale(0.34 + 0.03 * tic, 178 / 256 * crece); this.ola.setVisible(!!R); this.cresta.setVisible(!!R && (V.d > 0 ? R[1] : -R[0]) < X * 100 - 100);
-      if (R) { const a = R[0] / 100, b = R[1] / 100, h = 0.5; this.ola.setPosition(a, 3).setSize((b - a) / h, 64).setScale(h); if (!calma) this.ola.tilePositionX -= V.d * dt * 420; this.cresta.setPosition(V.d > 0 ? b + 12 : a - 12, 3).setFlipX(V.d < 0); }
+    if (this.vino) {
+      const R = riada(s), d = V.d; const boca = -d * (X - 34), sale = n >= 0 && n < 210; this.cano.setVisible(n < 226).setPosition(boca + (n < 0 && !calma ? Math.sin(this.t * 50) * 2 : 0), -292); if (sale) this.vino.cortina(boca, -228, 0, 60, Math.min(1, n / 8)); if (R) this.vino.rio(R[0] / 100, R[1] / 100, 3, 30, d); this.vino.paso(dt);
     }
     // El triángulo de aviso, en el lado por el que viene; si ese borde no se ve, pegado al de la pantalla
-    const av = !this.cubos && n < 0; this.ojo.setVisible(av && (calma || Math.floor(this.t * 7) % 3 !== 2)); if (av) { const e = 0.5 * Math.max(1, g.leer || 1), m = 40 * e / 0.5; this.ojo.setScale(e).setPosition(Math.max(W.x + m, Math.min(W.right - m, -V.d * (X - 16))), Math.min(this.ola ? -196 : -96, input.control === 'tactil' && W.width > W.height ? W.y + W.height * 0.45 : 0)); } // en el móvil, por encima de los botones
+    const av = !this.cubos && n < 0; this.ojo.setVisible(av && (calma || Math.floor(this.t * 7) % 3 !== 2)); if (av) { const e = 0.5 * Math.max(1, g.leer || 1), m = 40 * e / 0.5; this.ojo.setScale(e).setPosition(Math.max(W.x + m, Math.min(W.right - m, -V.d * (X - 16))), Math.min(this.vino ? -196 : -96, input.control === 'tactil' && W.width > W.height ? W.y + W.height * 0.45 : 0)); } // en el móvil, por encima de los botones
   }
   // true si el suceso era de aquí
   suceso(e, x, y, yo) {
@@ -73,8 +74,8 @@ export class Sucesos {
       case 'coche': sfx('arena-motor', 1.5, 0.6); sfx('campana', 1.4, 0.4); return true;
       case 'atropello': X.golpe(x, y, e.n, 2); g.rotulo(x, y - 60, e.c ? '¡AGUANTA!' : '¡ATROPELLO!', e.c ? '#8fdcff' : '#ff8a6a'); sfx('crash', 1, mio ? 0.8 : 0.5); g.sacude(6); if (mio) vibra(100, 0.8); return true;
       case 'bote': X.onda(x, y, 60, 220, 0.6, [0xffd23a, 0xfff6d8, 0xffffff]); g.rotulo(x, y - 110, '¡A BOTAR!', '#ffe08a'); sfx('bounce', 1.1, 0.7); if (mio) vibra(40, 0.5); return true;
-      case 'riada': X.salpica(x, -20, e.n, 90, TINTO); sfx('crash', 0.7, 0.6); sfx('water', 0.7, 0.8); g.sacude(6); return true;
-      case 'empapa': X.salpica(x, -10, 1, 34, TINTO); if (mio) { sfx('water', 1.2, 0.4); vibra(30, 0.4); } return true;
+      case 'riada': this.vino.rompe(x + e.n * 78, 0, 74); sfx('crash', 0.7, 0.6); sfx('water', 0.7, 0.8); g.sacude(6); return true;
+      case 'empapa': this.vino.golpe(x, y - 24, 26); if (mio) { sfx('water', 1.2, 0.4); vibra(30, 0.4); } return true;
       default: return false;
     }
   }
