@@ -2,6 +2,7 @@
 // Diseño del hilo de arte; aquí van las capas (setDepth) y las rutas de este juego. Los instantes de cada golpe de los actos están copiados en shared/super.js.
 // yo y rival: { x, y (pies), face, im (imagen de Phaser para los ecos), clip?(nombre, ms) }
 import { assets, has } from './assets.js';
+import { ACTOS } from '../../shared/super.js';
 const Phaser = window.Phaser, ADD = 1, az = (a, b) => a + Math.random() * (b - a), PI = Math.PI;
 const FUEGO = [0xff3a10, 0xff9a2e, 0xfff0a0], calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const parte = s => { const p = s.split(' '); if (p.length < 2 || s.length < 9) return s; let m = 1, d = 99; for (let i = 1; i < p.length; i++) { const e = Math.abs(p.slice(0, i).join(' ').length - p.slice(i).join(' ').length); if (e < d) { d = e; m = i; } } return p.slice(0, m).join(' ') + '\n' + p.slice(m).join(' '); };
@@ -13,14 +14,26 @@ const HOJAS = [['expl', 256, 256, 4, 4, 3], ['llama', 160, 224, 6, 2, 3], ['humo
 const FORMAS = { haz: 'tabc', arco: 'tabc', estrella: 'tabc', onda: 'tab', destello: 'tab', grieta: 'tab', chispa: 'a' }, TINTA = 0x240f08;
 export const PODERES = {
   rodrigo: { n: 'LA PETACA GUARDADA', c: [0x0f8a3c, 0x3fe06a, 0xe6ffd0], s: FUEGO, tiro: 'rodrigo_pesa', mot: 'rodrigo_pesa_rojo', async acto(X, a, b, da) {
-    const p = X.obj('rodrigo_petaca', a.x + a.face * 16, a.y - 92, 34); a.clip?.('burla'); await X.a(p, { angle: -a.face * 70, y: a.y - 98 }, 260); X.explota(a.x, a.y - 80, 60); p.destroy(); X.aura(a, X.s, 2600, 1.5); await X.junto(a, b, 58);
-    for (let i = 0; i < 3; i++) { a.clip?.(i % 2 ? 'golpeup' : 'golpe'); X.arco(b.x - a.face * 14, b.y - 52, i % 2 ? -1.9 : .5, 130, a.face); const k = X.obj('rodrigo_pesa_rojo', a.x + a.face * 20, a.y - 110, 44); X.a(k, { x: b.x, y: b.y - 40, angle: 160 * a.face }, 110).then(() => k.destroy()); await X.t(110); X.grieta(b.x, b.y, 170); da(1); await X.t(210); }
-    a.clip?.('golpeup'); await X.t(90); X.columna(b.x, b.y, 330, 110, 900); X.columna(b.x - 78, b.y, 190, 40, 700); X.columna(b.x + 78, b.y, 190, 40, 700); X.grieta(b.x, b.y, 300); da(3); await X.t(700); } },
+    // Trago, tres golpes a ras de suelo, la pesa lo manda arriba, y Rodrigo sube detrás y baja con una pesa enorme
+    const M = X.empieza('rodrigo'), d = a.face, y0 = a.y, y1 = b.y, junto = () => { a.x = b.x - d * 62; }; X.posa(a, 'trago', 1, 'burla'); const p = X.obj('rodrigo_petaca', a.x + d * 25, a.y - 84, 26).setAngle(-d * 105); X.aura(a, X.s, 2100, .85); await X.t(300);
+    p.destroy(); X.posa(a, 'carga', 1); X.explota(a.x, a.y - 60, 80); X.onda(a.x, a.y - 50, 150, 300); X.grieta(a.x, a.y, 200); X.tiembla(6, 160); await X.hasta(M[0] - 160); a.clip?.('embiste'); X.ecos(a, 140, 5); await X.a(a, { x: b.x - d * 62 }, X.queda(M[0]), 'Quad.out'); let i = 0;
+    for (const [c, n, alt, rot, alto] of [['directo', 2, 'golpe', 0, 62], ['patadagiro', 2, 'golpe', -.6, 74], ['cabezazo', 1, 'embiste', .5, 66]]) { X.posa(a, c, n, alt); junto(); X.arco(b.x - d * 20, b.y - alto, rot, 86, d); da(1); await X.hasta(M[i] + 75); X.eco(a, X.s[1]); await X.hasta(i < 2 ? M[i + 1] : M[3] - 100); i++; }
+    X.posa(a, 'arranque', 0, 'carga'); await X.hasta(M[3]); X.posa(a, 'arranque', 1, 'golpeup'); junto(); X.arco(b.x - d * 6, b.y - 80, -1.35, 170, d); X.columna(b.x, b.y, 180, 46, 460); X.grieta(b.x, b.y, 170); X.tiembla(9, 160); da(1); X.posa(b, 'vuela', 1, 'dano');
+    X.a(b, { y: y1 - 130 }, 330, 'Quad.out'); X.ecos(b, 260, 4); await X.hasta(M[3] + 130); X.humo(a.x, a.y - 4, 40, 0xe8d8cc); X.posa(a, 'plomo', 0, 'golpeup'); X.ecos(a, 220, 6); await X.a(a, { x: b.x - d * 34, y: y0 - 185 }, X.queda(M[3] + 370), 'Quad.out');
+    X.gris(true); const k = X.obj('rodrigo_pesa_rojo', a.x, a.y - 118, 34), l = X.sigueLuz(k, X.s, 1.5); X.destello(k.x, k.y, 330); X.a(k, { y: k.y - 34, displayWidth: 118 * k.width / k.height, displayHeight: 118 }, 170, 'Back.out'); await X.hasta(M[4] - 140); X.gris(false); const cae = X.queda(M[4]);
+    X.posa(a, 'plomo', 1, 'golpe'); X.ecos(a, 130, 6); X.sombra(b.x, y1, 190, 130); await Promise.all([X.a(a, { x: b.x - d * 48, y: y0 }, cae, 'Quad.in'), X.a(b, { y: y1 }, cae, 'Quad.in'), X.a(k, { x: b.x, y: y1 - 52, angle: 40 * d }, cae, 'Quad.in')]); l(); k.destroy();
+    X.explota(b.x, y1 - 40, 130); X.columna(b.x, y1, 330, 120, 900); X.columna(b.x - 84, y1, 190, 44, 700); X.columna(b.x + 84, y1, 190, 44, 700); X.grieta(b.x, y1, 380); X.blanco(130); da(3); for (let i = 0; i < 4; i++) X.humo(b.x + (i - 1.5) * 60, y1 - 8, 60, 0xd8b8a0); await X.t(700); a.clip?.('victoria', 500); } },
   charles: { n: 'MODO TRUCOS', c: [0x1c4bff, 0x5b9dff, 0xe2f4ff], s: [0x1238ff, 0x38b6ff, 0xf0ffff], tiro: 'charles_lata', mot: 'charles_mando', async acto(X, a, b, da) {
-    const L = [0, 1, 2].map(() => X.obj('charles_lata', a.x, a.y - 60, 36)); await X.cuenta(420, q => L.forEach((l, i) => l.setPosition(a.x + Math.cos(q * 9 + i * 2.1) * 50 * (1 - q), a.y - 62 + Math.sin(q * 9 + i * 2.1) * 34 * (1 - q)))); L.forEach(l => l.destroy()); X.explota(a.x, a.y - 60, 70); X.aura(a, X.s, 3000, 1.4);
-    const x0 = a.x; for (let i = 0; i < 8; i++) { const lado = i % 2 ? -1 : 1; a.clip?.('embiste'); X.ecos(a, 130, 5); await X.a(a, { x: b.x + lado * a.face * 70 }, 95); X.rayo(b.x + az(-90, 90), b.y - az(150, 260), b.x, b.y - 50); X.arco(b.x, b.y - 54, az(-1, 1), 120, lado); da(1); await X.t(35); }
-    await X.a(a, { x: b.x - a.face * 66 }, 70); const p = X.obj('charles_pausa', b.x, b.y - 60, 20); X.gris(true); await X.a(p, { displayWidth: 120, displayHeight: 150 }, 130, 'Back.out'); await X.t(420); p.destroy(); X.gris(false);
-    a.clip?.('puno'); for (let i = 0; i < 5; i++) X.rayo(b.x + az(-60, 60), b.y - 330, b.x + az(-10, 10), b.y - 30, 5); X.columna(b.x, b.y, 330, 90, 600); X.grieta(b.x, b.y, 280); da(3); await X.t(650); } },
+    // Mete el truco en el mando, ocho golpes por los dos lados subiendo por el aire, pausa el juego y cae encima en plancha
+    const M = X.empieza('charles'), d = a.face, y0 = a.y, y1 = b.y, gira = f => { a.face = f; b.face = -f; }; X.posa(a, 'pausa', 0, 'carga'); X.aura(a, X.s, 2500, .8); const L = [0, 1, 2].map(() => X.obj('charles_lata', a.x, a.y - 60, 34));
+    ['↑', '→', '↓', 'OK'].forEach((s, i) => X.t(i * 85).then(() => { if (X.el > M[0] - 110) return; X.posa(a, 'pausa', i % 2 ? 0 : 1, 'carga'); X.rotuloMundo(s, a.x + d * (i * 26 - 24), a.y - 118, 0xffffff); X.onda(a.x + d * 30, a.y - 66, 34, 170); }));
+    await X.cuenta(400, q => L.forEach((l, i) => l.setPosition(a.x + Math.cos(q * 9 + i * 2.1) * 54 * (1 - q), a.y - 62 + Math.sin(q * 9 + i * 2.1) * 36 * (1 - q)))); L.forEach(l => l.destroy()); X.explota(a.x, a.y - 60, 80); X.destello(a.x, a.y - 62, 300); X.tiembla(5, 140);
+    const T = [['directo', 2], ['patadagiro', 2], ['gancho', 1], ['barrigazo', 2], ['airepuno', 1], ['aire2', 1], ['airepuno', 1], ['aire3', 1]];
+    for (let i = 0; i < 8; i++) { const lado = i % 2 ? 1 : -1, sube = i > 2 ? (i - 2) * 26 : 0; X.posa(a, i > 3 ? 'impulso' : 'embiste', 0, 'embiste'); X.ecos(a, 95, 4); if (sube) X.a(b, { y: y1 - sube }, X.queda(M[i])); await X.a(a, { x: b.x + lado * d * 62, y: y0 - sube }, X.queda(M[i])); gira(-lado * d); X.posa(a, T[i][0], T[i][1], 'golpe');
+      X.rayo(b.x + az(-90, 90), b.y - az(150, 260), b.x, b.y - 50); if (i % 2) X.arco(b.x, b.y - 54, az(-1, 1), 90, -lado * d); da(1); if (sube) X.posa(b, 'vuela', i % 2 ? 1 : 2, 'dano'); await X.hasta(M[i] + 42); }
+    X.posa(a, 'salto', 1, 'embiste'); X.ecos(a, 110, 4); await X.a(a, { x: b.x - d * 58, y: y0 - 200 }, X.queda(M[7] + 170), 'Quad.out'); gira(d); X.posa(a, 'pausa', 2, 'puno'); X.gris(true); X.blanco(90); const p = X.obj('charles_pausa', b.x, b.y - 50, 20).setDepth(17.6); await X.a(p, { displayWidth: 140, displayHeight: 170 }, 120, 'Back.out'); await X.hasta(M[8] - 140); p.destroy(); X.gris(false); const cae = X.queda(M[8]);
+    X.posa(a, 'panzazo', 2, 'embiste'); X.ecos(a, 130, 6); X.sombra(b.x, y1, 190, 130); await Promise.all([X.a(a, { x: b.x - d * 30, y: y0 - 16 }, cae, 'Quad.in'), X.a(b, { y: y1 }, cae, 'Quad.in')]);
+    a.y = y0; for (let i = 0; i < 5; i++) X.rayo(b.x + az(-60, 60), y1 - 330, b.x + az(-10, 10), y1 - 30, 5); X.explota(b.x, y1 - 40, 120); X.columna(b.x, y1, 330, 110, 700); X.grieta(b.x, y1, 360); X.blanco(130); da(3); await X.t(650); a.clip?.('victoria', 500); } },
   migue: { n: 'ÚLTIMA CANCIÓN', c: [0xff4a00, 0xff9a3a, 0xfff2c0], s: [0xff2a6a, 0xff9020, 0xfff2c0], tiro: 'migue_notas', mot: 'migue_sombrero', async acto(X, a, b, da) {
     X.aura(a, X.s, 2600, 1.2); for (let i = 0; i < 3; i++) { a.clip?.('golpe'); X.onda(a.x + a.face * 20, a.y - 55, 90 + i * 40, 300); await X.t(170); }
     a.clip?.('suelta'); X.haz(a.x + a.face * 34, a.y - 56, a.face, 420, 74, 1150); for (let i = 0; i < 9; i++) { const n = X.obj('migue_notas', a.x + a.face * 40, a.y - 56, 50); X.a(n, { x: a.x + a.face * 430, y: a.y - 56 + Math.sin(i * 1.7) * 46, angle: az(-40, 40) }, 420).then(() => n.destroy()); if (i % 2) da(1); await X.t(115); }
@@ -92,7 +105,7 @@ export function preload(scene, ids = TODOS, cosas = false) {
 // Capa de pantalla: retrato, combos y rótulos. No se mueve con la cámara
 class Capa extends Phaser.Scene {
   constructor() { super('espectaculo'); }
-  limpia() { this.tcb?.remove(); this.cb = null; this.letras = new Map(); this.children.removeAll(true); }
+  limpia() { this.tcb?.remove(); this.cb = this.cbv = null; this.letras = new Map(); this.children.removeAll(true); }
   get u() { return Math.min(this.scale.width / 100, this.scale.height / 56); }
   txt(x, y, s, px, c1 = '#fff8d0', c2 = '#ffb21e') { const t = this.add.text(x, y, s, { fontFamily: 'Anton, Impact, sans-serif', fontSize: Math.round(px), color: '#fff', stroke: '#1a0508', strokeThickness: px * .16, align: 'center', lineSpacing: -px * .22, padding: { x: px * .15, y: px * .12 } }).setOrigin(.5); const g = t.context.createLinearGradient(0, 0, 0, t.height); g.addColorStop(.2, c1); g.addColorStop(.75, c2); return t.setFill(g); }
   // Textos de los combos: se crean una vez y se enseñan o esconden
@@ -111,9 +124,9 @@ class Capa extends Phaser.Scene {
     return new Promise(ok => this.time.delayedCall(dura, () => { T.add({ targets: q, v: 0, duration: 120, onUpdate: () => b.forEach(z => z.setY(y + z.getData('m') * h / 2 * q.v)), onComplete: () => { mueve.remove(); C.clearMask(true); C.destroy(); b.forEach(z => z.destroy()); ok(); } }); }));
   }
   combo(n, col, lado) {
-    const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? .3 : .24); this.cb?.forEach(o => { this.tweens.killTweensOf(o); o.setVisible(false); }); const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
+    const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? .3 : .24); [...this.cb || [], ...this.cbv || []].forEach(o => { this.tweens.killTweensOf(o); o.setVisible(false); }); this.cbv = null; const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
     const a = this.letra(String(n), u * 11, '#fff8d0', '#ffb21e').setPosition(x, y).setVisible(true), b = this.letra(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4).setVisible(true); this.cb = [a, b]; if (pal) this.cb.push(this.letra(pal, u * 3.4, '#ffffff', '#' + col[1].toString(16).padStart(6, '0')).setPosition(x, y + u * 11.6).setVisible(true));
-    a.setScale(1.7).setAngle(-6); this.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
+    a.setScale(1.7).setAngle(-6); this.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cbv = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
   }
   blanco(ms, c = 0xffffff, a = .9) { const r = this.add.rectangle(0, 0, this.scale.width, this.scale.height, c, a).setOrigin(0); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }
 }
@@ -128,10 +141,17 @@ export class Espectaculo {
     this.colores('rodrigo'); g.events.on('update', this.paso, this); g.events.once('shutdown', () => g.events.off('update', this.paso, this));
   }
   colores(id) { this.id = id; this.c = PODERES[id].c; this.s = PODERES[id].s; this.e = this.c; }
+  // Reloj del acto: con el ordenador apurado, cada golpe cae en su sitio y el remate no llega tarde a lo que ya ha decidido la pelea
+  empieza(id) { this.el = 0; this.ult = performance.now(); return ACTOS[id].map((t, i, T) => t - (i === T.length - 1 ? 60 : 20)); }
+  tic() { const n = performance.now(); this.el += (n - this.ult) * this.g.time.timeScale; this.ult = n; }
+  queda(ms) { this.tic(); return Math.max(1, ms - this.el - 8); }
+  hasta(ms) { const q = this.queda(ms); return q < 9 ? Promise.resolve() : this.t(q); }
   t(ms) { return new Promise(r => this.g.time.delayedCall(ms, r)); }
   a(o, p, ms, ease = 'Linear') { return new Promise(r => this.g.tweens.add({ targets: o, ...p, duration: ms, ease, onComplete: r })); }
   cuenta(ms, f) { return new Promise(r => this.g.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: t => f(t.getValue()), onComplete: r })); }
   im(k, x, y, c, p = 30, add = true) { const i = this.g.add.image(x, y, 'e_' + k).setDepth(p); if (c !== undefined) i.setTint(c); if (add) i.setBlendMode(ADD); return i; }
+  // Un dibujo suelto de un movimiento, quieto hasta el siguiente. alt: qué clip usar si ese muñeco no lo tiene
+  posa(v, c, n, alt) { if (v.suelto === false) return; const C = v.A?.clips?.[c]; if (!C) { v.clip?.(alt || c); return; } v.clip(c, 1e6); if (v.orden) v.orden.t = (Math.min(n, C.f.length - 1) + .5) / C.f.length * v.orden.d; }
   // Una forma entera: contenedor con sus planchas ya coloreadas
   forma(k, x, y, col, p = 30) { return this.g.add.container(x, y, [...FORMAS[k]].map(z => this.g.add.image(0, 0, `e_${k}_${z}`).setTint(z === 't' ? TINTA : col['abc'.indexOf(z)]))).setDepth(p); }
   dibujo(k, x, y, col, p = 31, ini = 0, oy = .5) { const n = HOJAS.find(h => h[0] === k)[5]; return this.g.add.container(x, y, [...'tabc'].slice(0, n + 1).map(z => this.g.add.sprite(0, 0, `e_${k}_${z}`).setOrigin(.5, oy).setTint(z === 't' ? TINTA : col['abc'.indexOf(z)]).play({ key: `e_${k}_${z}`, startFrame: ini }))).setDepth(p); }

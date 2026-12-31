@@ -17,8 +17,10 @@ for c, (n, dur, bucle, _) in A.CLIPS.items():
 from estudio_medidas import PIE
 N = fr[0][4]; q = N / 480; fx, fy = N / 2, PIE * q; T3 = lambda n: -(-n // 3) * 3  # todo en múltiplos de 3: la hoja ligera es exactamente 2/3 de la nítida
 LADO = 3072  # nítida de 3072 (cabe en cualquier ordenador) y ligera de 2048 (cabe en cualquier móvil); lo que no entra pasa a otra hoja
+igual = {}; copia = {}  # el mismo dibujo en dos movimientos ocupa un solo hueco
+for f in fr: copia[f[0]] = igual.setdefault((f[1].shape, f[1].tobytes()), f[0])
 sitio = {}; hoja = 0; x = y = 3; alto = 0; altos = []
-for k, a, x0, y0, _ in sorted(fr, key=lambda f: -f[1].shape[0]):
+for k, a, x0, y0, _ in sorted((f for f in fr if copia[f[0]] == f[0]), key=lambda f: -f[1].shape[0]):
     h, w = map(T3, a.shape[:2])
     if x + w + 3 > LADO: x = 3; y += alto + 3; alto = 0
     if y + h + 3 > LADO: altos.append(y); hoja += 1; x = y = 3; alto = 0
@@ -26,10 +28,10 @@ for k, a, x0, y0, _ in sorted(fr, key=lambda f: -f[1].shape[0]):
 altos.append(y + alto + 3); hojas = [np.zeros((H, LADO, 4), 'u1') for H in altos]
 clips = {c: dict(d=d, l=b, f=[], **({'p': A.FASES[c]} if c in A.FASES else {})) for c, (n, d, b, _) in A.CLIPS.items()}
 for k, a, x0, y0, _ in fr:
-    h, w = a.shape[:2]; X, Y, P = sitio[k]; hojas[P][Y:Y + h, X:X + w] = a; m = meta[k]; clips[k[:-3]]['f'].append([X, Y, T3(w), T3(h), int(fx - x0), int(round(fy - y0)), round(m[0] - fx), round(m[1] - fy), P])
+    h, w = a.shape[:2]; X, Y, P = sitio[copia[k]]; hojas[P][Y:Y + h, X:X + w] = a; m = meta[k]; clips[k[:-3]]['f'].append([X, Y, T3(w), T3(h), int(fx - x0), int(round(fy - y0)), round(m[0] - fx), round(m[1] - fy), P])
 d = f'{raiz}/client/assets/lucha'; os.makedirs(d, exist_ok=True); import cv2; [os.remove(f) for f in glob.glob(f'{d}/{id_}*.webp')]
 for n, out in enumerate(hojas):
     Image.fromarray(out).save(f'{d}/{id_}-hd-{n}.webp', quality=86, method=5); pre = out.astype('f4'); pre[..., :3] *= pre[..., 3:] / 255
     r = cv2.resize(pre, (LADO * 2 // 3, out.shape[0] * 2 // 3), interpolation=cv2.INTER_AREA); r[..., :3] *= 255 / np.maximum(r[..., 3:], 1); Image.fromarray(r.clip(0, 255).astype('u1')).save(f'{d}/{id_}-{n}.webp', quality=86, method=5)
 paso = round(2 * A.PASO / A.APOYO * N / 6); js = f"// Generado por art3d/empaqueta.py. Medidas de la hoja nítida (ancho w). Cada fotograma: x, y, ancho, alto, pie x, pie y, mano x, mano y, hoja.\nexport default {json.dumps(dict(paso=paso, alto=N // 2, w=LADO, hojas=len(hojas), clips=clips), separators=(',', ':'))};\n"
-open(f'{raiz}/client/src/lucha/anim-{id_}.js', 'w').write(js); print(len(fr), 'fotogramas', altos, paso)
+open(f'{raiz}/client/src/lucha/anim-{id_}.js', 'w').write(js); print(len(fr), 'fotogramas,', len(sitio), 'distintos', altos, paso)
