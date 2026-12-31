@@ -303,6 +303,45 @@ const LUGARES = [
     .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['esquiador', 1], ['borracho', 0], ['esquiador', 0]], [['guardaespaldas', 1], ['esquiador', 0], ['pituca', 1]], [['esquiador', 1], ['esquiador', 0], ['heredero', 1], ['guardaespaldas', 0]])
     .es({ mundo: 'nieve2', tras: 'metro2', musica: 'w1', hielo: 1, fin: '¡Pista cerrada!', limpia: '¡PISTA LIMPIA!', hoyo: '¡A LA GRIETA!' })
     .cosa('m_valla', 260, 1920, 3500, 5340).cosa('m_troncos', 720, 2500, 4400).cosa('m_trineo', 1020, 3640, 5560),
+  // El estadio: un balón gigante suelto y cinco goles que meter entre la barra brava
+  new Obra('estadio2', 'El estadio, a lo ancho', 'La barra ha saltado al campo. Aquí se gana a goles y a golpes.', 6640).ancha()
+    .calle([-1600, 8400])
+    .tira(['botella', 520, 90], ['taburete', 960, 20], ['barril', 1540, 70], ['botella', 2060, 100], ['platano', 2600, 30], ['sorpresa', 3640, 60], ['barril', 4120, 20], ['botella', 4680, 80], ['taburete', 5040, 40], ['bocata', 5500, 20], ['barril', 5620, 100])
+    .ch(420, 40, 5).ch(560, 104, 4).e('barra', [800, 60], [880, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'balonazo').cartel(1080, 'doradas').cruza('balonazo', 880, 380, 200)
+    .zona(1080, 1820, [['barra', 1], ['barra', 0], ['petardos', 1]], [['bombo', 1], ['barra', 0]])
+    .ch(1960, 60, 8, 40).cruza('balonazo', 2260, 290, 60).e('barra', [2240, 60]).e('ladron', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['barra', 1], ['barra', 0]], [['maton', 1], ['barra', 0]]).reto('gol', { x: 3040 }).cartel(2700, 'gol').tapas(['aire', 1950, 60, 190], ['barril', 4240, 10], ['reto', 3040, 80])
+    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('balonazo', 3820, 260, 0).e('petardos', [3780, 70]).e('barra', [3960, 30], [4060, 96]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
+    .zona(4480, 5260, [['bombo', 1], ['barra', 0], ['barra', 1]], [['jefa', 1], ['petardos', 0], ['barra', 1]]).cruza('balonazo', 4870, 420, 200)
+    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['barra', 1], ['barra', 0], ['petardos', 1]], [['jefa', 1], ['maton', 0], ['barra', 1]], [['bombo', 1], ['bombo', 0], ['barra', 1], ['petardos', 0]])
+    .es({ mundo: 'estadio2', tras: 'mercado2', musica: 'arena', fin: '¡Pitido final!', limpia: '¡CAMPO LIMPIO!', hoyo: '¡AL FOSO!' })
+    .cosa('m_conos', 260, 1960, 3560, 5360).cosa('m_banquillo', 700, 2340, 4060, 5600),
+  // El puerto: contenedores colgados de la grúa y cajas con mecha que hay que tirar al agua
+  new Obra('puerto2', 'El puerto, a lo ancho', 'Contrabando de petardos en el muelle. El Capitán vigila desde el yate.', 6640).ancha()
+    .calle([-1600, 8400])
+    .tira(['barril', 520, 90], ['botella', 960, 20], ['vino', 1540, 70], ['barril', 2060, 100], ['vino', 2600, 30], ['sorpresa', 3640, 60], ['jamon', 4120, 20], ['barril', 4680, 80], ['vino', 5040, 40], ['botella', 5500, 20], ['barril', 5620, 100])
+    .ch(420, 40, 5).ch(560, 104, 4).e('ladron', [800, 60]).e('maton', [900, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'contenedor').cartel(1080, 'doradas').cruza('contenedor', 880, 420, 200)
+    .zona(1080, 1820, [['cadena', 1], ['ladron', 0], ['borracho', 1]], [['guardaespaldas', 1], ['ladron', 0], ['cadena', 1]])
+    .ch(1960, 60, 8, 40).cruza('contenedor', 2260, 330, 60).e('petardos', [2240, 60]).e('borracho', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['ladron', 1], ['borracho', 0]], [['cadena', 1], ['ladron', 0]]).reto('agua').cartel(2700, 'agua').tapas(['aire', 4180, 60, 190], ['barril', 2590, 14], ['reto', 3040, 80])
+    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('contenedor', 3820, 300, 0).e('heredero', [3780, 70]).e('ladron', [3960, 30]).e('borracho', [4060, 96]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
+    .zona(4480, 5260, [['guardaespaldas', 1], ['petardos', 0], ['maton', 1]], [['capitan', 1], ['cadena', 0], ['ladron', 1]]).cruza('contenedor', 4870, 460, 200)
+    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['maton', 1], ['cadena', 0], ['petardos', 1]], [['guardaespaldas', 1], ['guardaespaldas', 0], ['ladron', 1]], [['capitan', 1], ['maton', 0], ['cadena', 1], ['guardaespaldas', 0]])
+    .es({ mundo: 'puerto2', tras: 'poligono2', musica: 'w2', fin: '¡Muelle despejado!', limpia: '¡MUELLE LIMPIO!', hoyo: '¡AL AGUA!' })
+    .cosa('m_bidones', 260, 1020, 1960, 3560, 4420, 5360).cosa('m_cuerda', 640, 2300, 4040, 5620),
+  // El cerro: el funicular baja sin freno por la calle y otro que hay que subir a golpe de manivela
+  new Obra('cerro2', 'El cerro, a lo ancho', 'Casas de colores, cuestas y vecinos que riegan las macetas por la ventana, con maceta.', 6640).ancha()
+    .calle([-1600, 8400])
+    .tira(['platano', 520, 90], ['vino', 960, 20], ['taburete', 1540, 70], ['botella', 2060, 100], ['barril', 2600, 30], ['sorpresa', 3640, 60], ['vino', 4120, 20], ['platano', 4680, 80], ['jamon', 5040, 40], ['taburete', 5500, 20], ['botella', 5620, 100])
+    .ch(420, 40, 5).ch(560, 104, 4).e('cogotero', [800, 60]).e('senora', [900, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'cabina').cartel(1080, 'doradas').cruza('cabina', 880, 400, 200)
+    .zona(1080, 1820, [['cogotero', 1], ['senora', 0], ['ladron', 1]], [['cadena', 1], ['cogotero', 0], ['senora', 1]])
+    .ch(1960, 60, 8, 40).cruza('cabina', 2260, 310, 60).e('ladron', [2240, 60]).e('cogotero', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['cogotero', 1], ['ladron', 0]], [['senora', 1], ['cogotero', 0]], [['cadena', 1], ['ladron', 0]]).reto('manivela', { x: 3040 }).cartel(2700, 'manivela').tapas(['aire', 1950, 60, 190], ['barril', 4240, 10], ['reto', 3040, 80])
+    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('cabina', 3820, 280, 0).e('senora', [3780, 70]).e('petardos', [3960, 30]).e('cogotero', [4060, 96]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
+    .zona(4480, 5260, [['cogotero', 1], ['cadena', 0], ['ladron', 1]], [['maton', 1], ['senora', 0], ['cogotero', 1]]).cruza('cabina', 4870, 440, 200)
+    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['cogotero', 1], ['cogotero', 0], ['ladron', 1]], [['cadena', 1], ['maton', 0], ['petardos', 1]], [['maton', 1], ['cogotero', 0], ['cadena', 0], ['cogotero', 1]])
+    .es({ mundo: 'cerro2', tras: 'paseo2', musica: 'w1', fin: '¡Cerro conquistado!', limpia: '¡CUESTA LIMPIA!', hoyo: '¡CUESTA ABAJO!' })
+    .cosa('m_macetas', 260, 1000, 1960, 3560, 4420, 5360).cosa('m_banco', 640, 2300, 4040).cosa('m_catalejo', 780, 2480, 4200, 5600),
 ];
 for (const E of LUGARES) ANCHAS.splice(ANCHAS.findIndex(q => q.id === E.tras) + 1, 0, E);
 export const etapa = id => ETAPAS.find(e => e.id === id) || ANCHAS.find(e => e.id === id);
