@@ -10,7 +10,7 @@ import { BTN } from '../shared/config.js';
 
 const nueva = (et, df, ...c) => { const s = crea(et, 5, df); c.forEach((k, i) => entra(s, i + 1, k)); s.fase = 'juega'; s.log = []; return s; };
 const run = (s, n, b = 0) => { for (let i = 0; i < n; i++) paso(s, s.a.map(() => (typeof b === 'function' ? b(i) : b)), s.log); }, son = (s, t) => s.log.filter(e => e.t === t);
-const pon = (s, k, x, o = {}) => { const D = ENEMIGOS[k], e = { id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'anda', t: 0, gr: 1, hp: D.vida, mx: D.vida, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z: 0, ...o }; s.en.push(e); return e; };
+const pon = (s, k, x, o = {}) => { const D = ENEMIGOS[k], e = { id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'anda', t: 0, gr: 1, hp: D.vida, mx: D.vida, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z: 0, ho: 0, vh: 0, ...o }; s.en.push(e); return e; };
 const limpia = (s, x, y = 0) => { s.en = []; s.cs = []; s.zh = 1023; s.eg = -1; Object.assign(s.a[0], { x: x * 100, y: y * 100, inv: 0 }); };
 const jefe = (et, k, o, x = -200) => { const s = nueva(et, 'normal', 'rodrigo'), J = etapa(et).zonas.findIndex(z => z.jefe), Z = etapa(et).zonas[J]; s.zh = (1 << J) - 1; s.a[0].x = (Z.x0 + 200) * 100; run(s, 200); const e = s.en.find(q => q.k === k); Object.assign(e, { t: 0, n: 0, x: (Z.x0 + 450) * 100, y: 0, vx: 0, f: -1, ...o }); Object.assign(s.a[0], { x: e.x + x * 100, y: 0, hp: 1000, inv: 0, e: 'quieto', gr: 1 }); s.pr = []; s.log = []; return [s, e]; };
 const via = (s, i = 0) => { const L = etapa('metro').pisos.filter(q => q.k === 'tren')[i]; s.rj = L.mv.per * 3 - L.mv.fase + L.mv.sale - TREN.avisa - 1; return L; };
