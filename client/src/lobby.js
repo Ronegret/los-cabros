@@ -23,8 +23,9 @@ const retrato = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.w
 // Cabro de cuerpo entero en cómic (arte/sala.py). p: '', '-golpe' o '-gana', si existe
 const cuerpo = (id, p = '') => { const f = [`sala/${id}${p}.webp`, `sala/${id}.webp`].find(has); return f ? assets.url(f) : pose(id, 'idle'); };
 // El cartel enseña el escenario elegido si tiene dibujo propio (sala/lugar-<id>.webp)
-const vista = (modo, id) => assets.url([modo === 'bronca' ? id !== 'azotea' && `lucha/${id}/mini.webp` : modo === 'etapas' ? `sala/lugar-etapa-${id}.webp` : `sala/lugar-${id}.webp`].find(q => q && has(q)) || `sala/cartel-${modo === 'parejas' ? 'lucha' : modo}.webp`);
-const chica = (modo, id) => { const f = `lucha/${id}/mini.webp`; return modo !== 'etapas' && has(f) ? assets.url(f) : vista(modo, id); };
+const foto = id => [`lucha/${id}/arena.webp`, `lucha/${id}/mini.webp`].find(has); // arena.webp: la foto de la arena donde el duelo ya usa ese nombre de sitio
+const vista = (modo, id) => assets.url([modo === 'bronca' ? id !== 'azotea' && foto(id) : modo === 'etapas' ? `sala/lugar-etapa-${id}.webp` : `sala/lugar-${id}.webp`].find(q => q && has(q)) || `sala/cartel-${modo === 'parejas' ? 'lucha' : modo}.webp`);
+const chica = (modo, id) => { const f = modo === 'bronca' ? foto(id) : `lucha/${id}/mini.webp`; return modo !== 'etapas' && f && has(f) ? assets.url(f) : vista(modo, id); };
 const liso = (modo, id) => { const f = `sala/lugar-etapa-${id}-liso.webp`; return modo === 'etapas' && has(f) ? assets.url(f) : vista(modo, id); };
 const MAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>';
 const FLE = d => `<svg viewBox="0 0 20 30" aria-hidden="true"><path d="${d < 0 ? 'M15 4 5 15l10 11' : 'M5 4l10 11L5 26'}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
