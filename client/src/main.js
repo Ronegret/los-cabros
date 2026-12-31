@@ -91,6 +91,7 @@ function wire(n) {
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('mira', d => ui.mira(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
 }
 async function enter(Kind, ev, data) {
+  if (Kind === Online && !(await amigos.despierto())) return false;
   net?.close(); amigos?.enSala(null); const n = new Kind(); pid = 0; wire(n); const r = await n.ask(ev, data);
   if (r.error) { n.close(); net = null; ui.note(r.error); return false; }
   pid = r.pid; if (!n.local) { amigos?.enSala(n.seat); history.replaceState(null, '', `?sala=${r.code}`); }
@@ -144,6 +145,6 @@ async function act(a, d) {
 // Recarga de página a mitad de partida: se intenta volver al mismo sitio
 const seat = store.get('sitio');
 if (!window.__DEMO__ && seat && seat.code === params.get('sala')) {
-  home(); const n = new Online(); wire(n); const r = await n.ask('rejoin', seat);
-  if (r.error) { n.close(); net = null; store.set('sitio', null); } else { pid = r.pid; amigos?.enSala(n.seat); if (room?.state === 'lobby') ui.lobby(room, pid, false); else await n.ask('rejoin', seat); }
+  home(); if (await amigos.despierto()) { const n = new Online(); wire(n); const r = await n.ask('rejoin', seat);
+  if (r.error) { n.close(); net = null; store.set('sitio', null); } else { pid = r.pid; amigos?.enSala(n.seat); if (room?.state === 'lobby') ui.lobby(room, pid, false); else await n.ask('rejoin', seat); } }
 } else home();

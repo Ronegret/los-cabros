@@ -26,6 +26,12 @@ export class UI {
   }
   note(s, ok) { this.top.querySelector('.aviso')?.remove(); const d = document.createElement('div'); d.className = `aviso${ok ? ' ok' : ''}`; d.setAttribute('role', 'status'); d.textContent = s; this.top.append(d); setTimeout(() => d.remove(), 4000); }
 
+  // Pantalla de carga propia mientras se abre la sala; sin nada, se quita
+  cargando(vuelve) {
+    this.root.querySelector('.arranca')?.remove(); if (!vuelve) return; const d = document.createElement('div'); d.className = 'arranca capa'; d.setAttribute('role', 'status');
+    d.innerHTML = `<img src="${window.__ARCHIVOS__?.['portada/logo.webp'] ?? 'portada/logo.webp'}" alt=""><i></i><b class="an">Abriendo la sala</b><span>La primera vez puede tardar un minuto</span><button class="btn" data-k="no">Volver</button>`; this.top.append(d); d.querySelector('button').onclick = vuelve;
+  }
+
   // ---------- Portada ----------
   title(d) { this.view = 'title'; this.elegido = false; this.rivales = false; this.hoja = null; this.eligiendo = false; this.game(false); this.layer(); portada(this, d, this.act); }
   askLoad(name, last) {

@@ -2,21 +2,28 @@
 import { store } from './net.js';
 import { esc } from './comun.js';
 
-const OCULTA = 5 * 60e3, X = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>';
+// En la web pública la lista no sale hasta que se dé por buena; lo demás (saber si el servidor responde) funciona igual
+const SIN = !!window.__SIN_AMIGOS__ || location.hostname === 'los-cabros.onrender.com', OCULTA = 5 * 60e3, X = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>';
 const azar = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 export class Amigos {
   // act: unirse, invitar o mandar el enlace. sala: código de la sala en la que estoy, o nada
   constructor(ui, act, sala) {
-    Object.assign(this, { ui, act, sala, L: store.get('amigos') || {}, on: {}, sitio: null, fuera: {}, dichos: {} }); ui.amigos = this;
+    Object.assign(this, { ui, act, sala, L: (!SIN && store.get('amigos')) || {}, on: {}, sitio: null, fuera: {}, dichos: {} }); ui.amigos = this;
     let yo = store.get('yo'); if (!/^[0-9a-f]{32}$/.test(yo || '')) { yo = azar(); store.set('yo', yo); }
-    const s = this.s = window.io('/amigos', { transports: ['websocket', 'polling'] });
+    const s = this.s = window.io(`${window.__SERVIDOR__ || ''}/amigos`, { transports: ['websocket', 'polling'] });
     s.on('connect', () => s.emit('yo', { secreto: yo, lista: Object.keys(this.L), sitio: this.sitio }));
     s.on('disconnect', () => { this.on = {}; this.pinta(); }); s.on('amigos', d => { this.on = d; this.pinta(); });
-    s.on('conoce', d => this.conoce(d)); s.on('invita', d => this.llega(d));
+    if (!SIN) { s.on('conoce', d => this.conoce(d)); s.on('invita', d => this.llega(d)); }
     // Una pestaña olvidada no cuenta como conectada, salvo que tenga una sala
     document.addEventListener('visibilitychange', () => { clearTimeout(this.t); if (document.hidden) this.t = setTimeout(() => { if (!this.sitio) s.disconnect(); }, OCULTA); else if (!s.connected) s.connect(); });
-    addEventListener('storage', e => { if (e.key === 'cabros.amigos') { this.L = store.get('amigos') || {}; this.manda(); this.pinta(); } }); // otra pestaña del mismo navegador
+    addEventListener('storage', e => { if (!SIN && e.key === 'cabros.amigos') { this.L = store.get('amigos') || {}; this.manda(); this.pinta(); } }); // otra pestaña del mismo navegador
+  }
+  // El servidor gratis se duerme: la portada no lo espera, pero para jugar con amigos hay que darle hasta un minuto y medio
+  async despierto() {
+    const s = this.s; if (s.connected) return true; if (!s.active) s.connect(); if (window.__SERVIDOR__) fetch(`${window.__SERVIDOR__}/salud`, { mode: 'no-cors' }).catch(() => {});
+    let quita; const ok = await new Promise(si => { const va = () => si(true), T = [setTimeout(() => this.ui.cargando(() => si(false)), 500), setTimeout(() => { this.ui.note('El servidor no responde. Comprueba tu conexión.'); si(false); }, 95000)]; s.once('connect', va); quita = () => { s.off('connect', va); T.forEach(clearTimeout); }; });
+    quita(); this.ui.cargando(); return ok;
   }
   get ids() { return Object.keys(this.L).sort((a, b) => !!this.on[b] - !!this.on[a] || this.L[b].t - this.L[a].t); }
   get conectados() { return this.ids.filter(id => this.on[id]).length; }

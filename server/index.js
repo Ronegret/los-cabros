@@ -11,10 +11,12 @@ import { amigos } from './amigos.js';
 import { SaveStore, randomCode } from './saves.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+// La web puede servirse desde otro sitio que no se duerme (scripts/web.mjs)
+const WEBS = [/^https:\/\/loscabros\.rodd\.es$/, /^https:\/\/los-cabros[a-z0-9-]*\.onrender\.com$/, /^http:\/\/localhost(:\d+)?$/];
 const MAX_ROOMS = Number(process.env.MAX_ROOMS || 200);
 
 export function startServer({ port = 3000, savesDir = path.join(ROOT, 'saves'), secret } = {}) {
-  const app = express(), http = createServer(app), io = new Server(http, { maxHttpBufferSize: 16e3, pingInterval: 8000, pingTimeout: 8000 });
+  const app = express(), http = createServer(app), io = new Server(http, { maxHttpBufferSize: 16e3, pingInterval: 8000, pingTimeout: 8000, cors: { origin: WEBS } });
   const rooms = new Map(), store = new SaveStore(savesDir, secret), cierraAmigos = amigos(io, rooms);
 
   app.disable('x-powered-by');
