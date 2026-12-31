@@ -11,9 +11,12 @@ export const MOMENTOS = {
   puesto: { titulo: '¡DEFIENDE EL PUESTO!', txt: 'Puesto a salvo', corto: 'Defender el puesto de fruta', pide: () => 8 },
   altavoces: { titulo: '¡APAGA LA MÚSICA!', txt: 'Altavoces', corto: 'Desenchufar los altavoces', pide: () => 6 },
   avalancha: { titulo: '¡AVALANCHA!', txt: 'Bolas esquivadas', corto: 'Aguantar la avalancha', pide: () => 5 },
+  gol: { titulo: '¡A POR LOS GOLES!', txt: 'Goles', corto: 'Meter goles', pide: (z, n) => 3 + Math.min(3, n) },
+  agua: { titulo: '¡LAS CAJAS, AL AGUA!', txt: 'Cajas al agua', corto: 'Tirar las cajas al agua', pide: (z, n) => 3 + n },
+  manivela: { titulo: '¡DALE A LA MANIVELA!', txt: 'Funicular', corto: 'Subir el funicular', pide: () => 10 },
   placas: { titulo: '¡ABRID LA CAJA FUERTE!', txt: 'Cerrojos', corto: 'Abrir la caja fuerte', pide: () => 5 },
 };
-export const CALMA_ANCHA = { remolca: 170, tablero: 130, placas: 130, puesto: 110, altavoces: 150, avalancha: 190 };
+export const CALMA_ANCHA = { remolca: 170, tablero: 130, placas: 130, puesto: 110, altavoces: 150, avalancha: 190, gol: 170, agua: 150, manivela: 130 };
 
 // La marea: avisa, sube, se queda y baja
 export const MAREA = { ciclo: 330, avisa: 90, sube: 190, tope: 210, baja: 290, alto: 46, seco: 4200 }; // seco: a lo ancho, hasta dónde no llega el agua
@@ -44,7 +47,51 @@ export const CABLE = { x: 4200, ho: 2300, tira: 150 }, BAFLES = [[0.22, 2600], [
 export const altavoz = (s, z) => { const [u, ho] = BAFLES[s.rt % BAFLES.length], x = ent((z.x0 + (z.x1 - z.x0) * u) * 100); return { x, ho, tiran: s.a.filter(p => vale(p) && p.gr && !['dano', 'tirado', 'vuela'].includes(p.e) && Math.abs(p.x - x) < CABLE.x && Math.abs(p.ho - ho) < CABLE.ho) }; };
 export const AVALANCHA = { cada: 230, antes: 50 };
 
+// El balón va en la lista de tiros, siempre en espera (w) para que nada más lo mueva. q: lo que falta para poder tocarlo otra vez; vy: lo que le queda de chut
+export const GOL = { boca: 6800, chut: 1150, fondo: 1500 };
+export const balon = s => s.pr.find(p => p.k === 'balon');
+const saca = (s, z, B, M) => Object.assign(B, { x: z.reto.x * 100 + (M.azar(s, 2) ? 1 : -1) * (17000 + M.azar(s, 90) * 100), y: 0, ho: 6000 + M.azar(s, 50) * 100, vx: 0, vh: 0, vy: 0, q: 20, w: 99 });
+// Las cajas con mecha: MECHA, tics hasta que revientan; ORILLA, desde dónde caen al agua
+export const MECHA = 720, ORILLA = 2300;
+export const MANIVELA = { x: 6500, ho: 4800, golpe: [34, 22, 17, 14, 12] };
+
 export const RETO_ANCHO = {
+  gol: { // andando se conduce; un golpe la manda a la portería si vas hacia ella. Los malos la despejan
+    empieza() {},
+    paso(s, z, M) {
+      const X = z.reto.x * 100, lim = (v, a, b) => (v < a ? a : v > b ? b : v); let B = balon(s); if (!B) { B = M.tira(s, { x: X, y: 0, ho: 0, o: 0 }, 'balon', 0, 0, 0, 0, 99); saca(s, z, B, M); M.ev({ t: 'saque', x: B.x, y: 0, ho: B.ho }); }
+      B.w = 99; if (B.q > 0) B.q--;
+      if (!B.q) for (const p of s.a) {
+        const dx = B.x - p.x, ax = Math.abs(dx), dh = Math.abs(B.ho - p.ho); if (!vale(p) || p.y > 5000 || ax > 7500 || dh > 2800) continue;
+        if (p.e === 'golpe' && p.m !== 'burla' && p.t > 1 && p.t < 18 && dx * p.f > -1800) { const tx = X - B.x, t = Math.max(9, Math.ceil(Math.abs(tx) / GOL.chut)), va = tx * p.f > 0 || Math.abs(tx) < 4000; Object.assign(B, va && t < 42 ? { vx: ent(tx / t), vh: ent((500 - B.ho) / t), vy: t + 2 } : { vx: GOL.chut * p.f, vh: 0, vy: 16 }); B.q = 14; M.ev({ t: 'chuta', p: p.pid, x: B.x, y: 1500, ho: B.ho }); break; }
+        if (ax < 2800 && dh < 1500 && ['anda', 'corre', 'dash'].includes(p.e)) Object.assign(B, { vx: ent(p.vx * 1.25), vh: ent(p.vh * 1.25), vy: 0 });
+      }
+      if (!B.q) for (const e of s.en) if (e.z && e.hp > 0 && e.y < 3000 && !quieto(e) && e.e !== 'dano' && Math.abs(e.x - B.x) < 2600 && Math.abs(e.ho - B.ho) < 1400) { Object.assign(B, { vx: B.x < X ? -650 : 650, vh: ent((7000 - B.ho) / 30), vy: 8, q: 22 }); M.ev({ t: 'despeja', x: B.x, y: 1500, ho: B.ho }); break; }
+      B.x += B.vx; B.ho += B.vh; if (B.vy > 0) B.vy--; else { B.vx = ent(B.vx * 0.94); B.vh = ent(B.vh * 0.94); }
+      if (B.ho < GOL.fondo && Math.abs(B.x - X) < GOL.boca) { s.rt++; M.ev({ t: 'gol', x: X, y: 0, ho: 600, n: s.rt }); if (s.rt >= MOMENTOS.gol.pide(z, s.a.length)) B.fin = 1; else saca(s, z, B, M); return; }
+      const a = z.x0 * 100 + 3000, b = z.x1 * 100 - 3000; if (B.x < a || B.x > b) { B.x = lim(B.x, a, b); B.vx = ent(-B.vx * 0.6); } if (B.ho < 1000 || B.ho > 12400) { B.ho = lim(B.ho, 1000, 12400); B.vh = ent(-B.vh * 0.6); }
+    },
+  },
+  agua: { // se cogen y se llevan al borde del muelle, junto a la pared. Si se acaba la mecha revientan; tiradas a un malo, también
+    empieza() {},
+    paso(s, z, M) {
+      for (const c of s.cs) { if (c.k !== 'caja' || c.fin) continue;
+        if (c.ho < ORILLA && c.e > 1) { const p = s.a.find(q => q.pid === c.p); c.fin = 1; if (p) { if (p.ob === c.id) p.ob = 0; p.ki = Math.min(10000, p.ki + 700); } s.rt++; M.ev({ t: 'alagua', p: c.p, x: c.x, y: 0, ho: 0, n: s.rt }); continue; }
+        if (c.e && ++c.u >= MECHA) { c.fin = 1; for (const p of s.a) { if (p.ob === c.id) p.ob = 0; if (vale(p) && p.inv <= 0 && p.e !== 'tirado' && Math.abs(p.x - c.x) < 9000 && Math.abs(p.ho - c.ho) < 4600) M.recibe(s, p, { d: 95, sale: 1 }, p.x < c.x ? -1 : 1, p.x, p.y + 4000); } for (const e of s.en) if (e.hp > 0 && e.inv <= 0 && !quieto(e) && Math.abs(e.x - c.x) < 9000 && Math.abs(e.ho - c.ho) < 4600) M.sacude(s, e, 180, e.x < c.x ? -1 : 1, 0); M.ev({ t: 'revienta', x: c.x, y: c.y, ho: c.ho }); } }
+      if (s.cs.some(c => c.fin)) s.cs = s.cs.filter(c => !c.fin);
+      if (s.rj % 90 === 0 && s.cs.filter(c => c.k === 'caja').length < 1 + Math.min(3, s.a.length)) M.cae(s, 'caja', z.x0 * 100 + 6000 + M.azar(s, z.x1 - z.x0 - 120) * 100, 34000, 0, 6500 + M.azar(s, 55) * 100);
+    },
+  },
+  manivela: { // cada golpe a la manivela sube el funicular; los malos que lleguen a ella lo bajan. Y desde los balcones caen macetas
+    empieza() {},
+    paso(s, z, M) {
+      const X = z.reto.x * 100, N = s.a.filter(vale).length || 1, k = MANIVELA.golpe[Math.min(4, N - 1)]; let da = 0;
+      for (const p of s.a) if (vale(p) && p.gr && p.e === 'golpe' && p.m !== 'burla' && p.t === 3 && !p.hs && Math.abs(p.x - X) < MANIVELA.x && p.ho < MANIVELA.ho) { da += k; M.ev({ t: 'manivela', p: p.pid, x: X, y: 4000, ho: 900 }); }
+      for (const e of s.en) if (e.z && e.id % 2 && e.hp > 0 && e.e === 'anda' && e.y < 3000 && Math.abs(e.x - X) < 60000) { e.x += Math.max(-80, Math.min(80, X - e.x)); e.ho = Math.max(0, Math.min(13200, e.ho + Math.max(-45, Math.min(45, 2600 - e.ho)))); }
+      s.rq = Math.max(s.rt * 100, Math.min(1000, s.rq + da - (da ? 0 : metemano(s, z).length + (s.rj % 4 ? 0 : 1)))); const u = ent(s.rq / 100); if (u > s.rt) { s.rt = u; M.ev({ t: 'sube', n: u, x: X, y: 0, ho: 900 }); }
+      if (s.rj % 170 === 60) { const L = s.a.filter(vale); if (L.length) { const p = L[M.azar(s, L.length)]; M.tira(s, { x: p.x, y: 0, ho: p.ho, o: 0 }, 'maceta', 0, 34000, 0, 0, 44); } }
+    },
+  },
   puesto: { // la mitad de los malos va a por la fruta y no a por vosotros. Con diez piezas perdidas se escapa la chapa dorada
     empieza() {},
     paso(s, z, M) {
@@ -127,6 +174,9 @@ export function ayudaAncha(s, z, f) {
     case 'placas': { const L = placas(s, z), en = (p, q) => Math.abs(p.x - q.x) < PLACAS.x && Math.abs(p.ho - q.ho) < PLACAS.ho, q = L.find(q => en(f, q)) || L.filter(q => !q.on && !V.some(p => p !== f && ['anda', 'corre'].includes(p.e) && !L.some(o => en(p, o)) && dist(p, q) < dist(f, q))).sort((a, b) => dist(a, f) - dist(b, f))[0]; return q ? { x: q.x, ho: q.ho, ya: 1, planta: 1 } : null; }
     case 'puesto': { const e = metemano(s, z).sort((a, b) => dist(a, f) - dist(b, f))[0]; return e ? { x: e.x, ho: e.ho, pega: 1, ya: i % 2 === 0 } : { x: z.reto.x * 100 + (i % 2 ? 5000 : -5000), ho: 4200 }; }
     case 'altavoces': { const A = altavoz(s, z); return V.length > 2 && i > 1 ? null : { x: A.x, ho: A.ho, ya: i === 0, planta: 1 }; }
+    case 'gol': { const B = balon(s); if (!B) return null; const L = [...V].sort((a, b) => dist(a, B) - dist(b, B)); if (L.indexOf(f) > (V.length > 3 ? 1 : 0)) return null; const X = z.reto.x * 100, l = Math.abs(X - B.x) < 4000 ? (f.x < B.x ? 1 : -1) : X > B.x ? 1 : -1; if ((B.x - f.x) * l > 1200) return { x: B.x, ho: B.ho, pega: 1, ya: 1 }; return { x: B.x - l * 5200, ho: B.ho + (Math.abs(f.x - B.x) < 3000 ? (B.ho > 6600 ? -2600 : 2600) : 0), ya: 1 }; }
+    case 'agua': { const c0 = f.ob && s.cs.find(c => c.id === f.ob); if (c0) return c0.k === 'caja' ? { x: f.x, ho: 900, ya: 1 } : null; const c = s.cs.filter(c => c.k === 'caja' && c.e === 1 && !V.some(p => p !== f && !p.ob && dist(p, c) < dist(f, c))).sort((a, b) => dist(a, f) - dist(b, f))[0]; return c ? { x: c.x, ho: c.ho, coge: 1, ya: i % 2 === 0 } : null; }
+    case 'manivela': { const e = metemano(s, z).sort((a, b) => dist(a, f) - dist(b, f))[0]; if (e && i % 2) return { x: e.x, ho: e.ho, pega: 1, ya: 1 }; if (V.length > 2 && i > 1) return null; const X = z.reto.x * 100; return { x: X + (i % 2 ? 2600 : -2600), ho: 2600, pega: 1, ya: solo ? !e : i === 0 }; }
     default: return null;
   }
 }

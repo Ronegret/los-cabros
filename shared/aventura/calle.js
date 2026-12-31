@@ -31,6 +31,10 @@ export const TIROS_CALLE = {
   carro: { r: 30, an: 74, al: 80, d: 125, g: 0, vida: 200, vel: 900, suelo: 1, queda: 1, wh: 2200, coche: 1 },
   bafle: { r: 30, an: 54, al: 110, d: 105, g: 0, vida: 240, vel: 760, suelo: 1, queda: 1, wh: 2400, coche: 1 },
   bolanieve: { r: 30, an: 54, al: 104, d: 125, g: 0, vida: 170, vel: 1080, suelo: 1, queda: 1, wh: 2100, coche: 1 },
+  balonazo: { r: 30, an: 62, al: 125, d: 115, g: 0, vida: 180, vel: 1000, suelo: 1, queda: 1, wh: 2300, coche: 1 },
+  contenedor: { r: 30, an: 86, al: 80, d: 135, g: 0, vida: 240, vel: 760, suelo: 1, queda: 1, wh: 2400, coche: 1 },
+  cabina: { r: 30, an: 84, al: 110, d: 130, g: 0, vida: 190, vel: 940, suelo: 1, queda: 1, wh: 2300, coche: 1 },
+  balon: { r: 14, d: 0, g: 0, flojo: 1 }, maceta: { r: 18, d: 60, g: 46, flojo: 1 }, // balon: el de meter goles, lo mueve momentos.js
   agua: { r: 14, d: 45, g: 40, moja: 4000, frio: 110 }, lejia: { r: 14, d: 85, g: 40, moja: 3800, deja: 'charcolejia' }, charcolejia: { r: 24, d: 45, g: 0, vida: 240, suelo: 1, flojo: 1, queda: 1, wh: 1600 },
 };
 export const COCHE = { avisa: 74, lejos: 88000, vel: 1500 }, AZOTEA = { alto: 21400, espera: 40, vuela: 36 };
@@ -147,7 +151,7 @@ function apuro(s, f, m, M, b, huye, va, pulsa) {
     if (q.k === 'medusa' && q.e === 'ataca' && ad < 6500 && dh < 2800) return fuera(q.ho);
   }
   const t = s.pr.find(p => !p.p && ['onda', 'plato', 'lazo', 'disco', 'multa', 'tarjeta', 'pez', 'bengala', 'bola', 'corcho'].includes(p.k) && Math.abs(p.x - f.x) < 12000 && sg(f.x - p.x) === sg(p.vx) && Math.abs(p.ho - f.ho) < 2700); if (t) return t.k === 'onda' && Math.abs(t.x - f.x) < 5000 ? salta() : fuera(t.ho);
-  const cae = s.pr.find(p => (p.k === 'cartel' || p.k === 'monedon') && Math.abs(p.x - f.x) < 4200 && Math.abs(p.ho - f.ho) < 2800 && p.w < 30); if (cae) return fuera(cae.ho);
+  const cae = s.pr.find(p => (p.k === 'cartel' || p.k === 'monedon' || p.k === 'maceta') && Math.abs(p.x - f.x) < 4200 && Math.abs(p.ho - f.ho) < 2800 && p.w < 30); if (cae) return fuera(cae.ho);
   const J = s.en.find(q => q.e === 'pista' && q.t > 40), Z = M.zona(s); if (J && Z) { const w = (Z.x1 - Z.x0) / 7, u = (f.x / 100 - Z.x0) / w, i = Math.floor(u), v = baldosa(J.t - 40, i); if (v) { b |= (u - i > 0.5 && i < 6) || i <= 0 ? BTN.R : BTN.L; if ((J.t - 40) % LUZ.turno > LUZ.pega - 12) return salta(); return b; } }
   return null;
 }

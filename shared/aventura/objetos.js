@@ -1,7 +1,9 @@
 // Objetos que se cogen y se tiran en la aventura. Los datos son los mismos del duelo y la arena (shared/cosas.js); aquí, cómo se mueven entre pisos y muchos enemigos.
 // Estados (e): 0 cae, 1 espera en el suelo, 2 en la mano, 3 lanzado, 4 trampa en el suelo.
 import { BTN } from '../config.js';
-import { COSAS, PREMIOS, dado, cualCae } from '../cosas.js';
+import { COSAS as BASE, PREMIOS, dado, cualCae } from '../cosas.js';
+// La caja con mecha del puerto solo existe en la aventura (momentos.js, agua)
+export const COSAS = { ...BASE, caja: { n: 'Caja con mecha', que: 'revienta', peso: 0, r: 20, h: 50, vx: 7.6, vy: 4.4, alta: 10, gr: 0.44, vida: 200, golpe: { d: 90, p: 14, at: 30, cu: 20, em: 8, vyg: 7, g: 22, ch: 1, tumba: 1, peso: 3 } } };
 
 const ent = Math.trunc, c2 = v => Math.round(v * 100), FUERZA = 1.9, CADA = 540; // FUERZA: lo que se multiplica el daño, porque aquí hay más enemigos y con menos vida
 export const aMano = (s, f) => s.cs.find(p => p.e === 1 && Math.abs(p.x - f.x) < 4200 && Math.abs(p.y - f.y) < 5000 && Math.abs(p.ho - f.ho) < 2600);
