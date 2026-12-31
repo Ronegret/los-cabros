@@ -5,11 +5,14 @@
 // s.vv: { t: tics desde el aviso, d: hacia qué lado va, b: a quién ha dado (un bit por cubo y cabro), o: cuándo empezó, x0 x1 x2: dónde caen los cubos }
 import { ESCENARIOS } from './datos.js';
 import { azar, vivo, suelta, cubierto, enActo } from './motor.js';
+import { MUNDOS } from './mundos.js';
+import { esquivaMundo, sucedeMundo } from './sucesos-mundos.js';
 
 export const CADA = 1500, PRIMERO = 560, AVISA = 95;
 export const CUBOS = { n: 3, cada: 48, cae: 14, w: 5600 }, COCHE = { v: 640, w: 6000, h: 6000, sale: 60000 }, VINO = { v: 1300, dura: 210, tira: 190 }, TEMBLOR = { n: 3, cada: 78 };
 export const FIN = { azotea: AVISA + CUBOS.cada * 2 + 30, noria: AVISA + 215, bodega: AVISA + VINO.dura + 85, mirador: AVISA + TEMBLOR.cada * 2 + 24 };
-const NO = ['baja', 'preso', 'cuelga', 'trepa', 'tirado', 'vuela', 'fuera', 'ko', 'victoria'], lim = (v, m) => (v < -m ? -m : v > m ? m : v);
+for (const id in MUNDOS) FIN[id] = AVISA + MUNDOS[id].dura;
+export const NO = ['baja', 'preso', 'cuelga', 'trepa', 'tirado', 'vuela', 'fuera', 'ko', 'victoria'], lim = (v, m) => (v < -m ? -m : v > m ? m : v);
 // Dónde está el coche: cae desde fuera sobre el borde, cruza y se despeña por el otro lado
 export function coche(s) {
   const V = s.vv, n = V.t - AVISA, L = ESCENARIOS[s.esc].x * 100, x = -V.d * COCHE.sale + V.d * COCHE.v * n, k = (-V.d * x - L + 3000) / (COCHE.sale - L + 3000), a = V.d * x - L - 2000; // k: lo que falta para tocar suelo; a: lo que ya se ha pasado
@@ -19,12 +22,13 @@ export function coche(s) {
 export function riada(s) {
   const V = s.vv, n = V.t - AVISA; if (n < 0) return null; const L = ESCENARIOS[s.esc].x * 100, p = -V.d * L, a = p + V.d * Math.max(0, n - VINO.dura) * VINO.v, b = lim(p + V.d * n * VINO.v, L); return (b - a) * V.d <= 0 ? null : [Math.min(a, b), Math.max(a, b)];
 }
-function tumba(s, r, d, vx, vy, st) { r.pc = Math.min(9990, r.pc + d); suelta(s, r); Object.assign(r, { e: 'vuela', t: 0, m: null, g: 0, y: r.y + 1, vx, vy, st, hs: 5, su: 0, inv: 0 }); }
+export function tumba(s, r, d, vx, vy, st) { r.pc = Math.min(9990, r.pc + d); suelta(s, r); Object.assign(r, { e: 'vuela', t: 0, m: null, g: 0, y: r.y + 1, vx, vy, st, hs: 5, su: 0, inv: 0 }); }
 export function sucede(s, ev, c) {
   if (s.fase !== 'lucha') { s.vv = null; return; } const E = s.esc, q = c % CADA;
   if (!s.vv) { if (q !== PRIMERO) return; s.vv = { t: 0, d: azar(s, 2) ? 1 : -1, b: 0, o: c, x0: 0, x1: 0, x2: 0 }; ev.push({ t: 'suceso', k: E, n: s.vv.d, x: -s.vv.d * ESCENARIOS[E].x * 100, y: 8000 }); }
   else if (++s.vv.t > FIN[E]) { s.vv = null; return; }
   const V = s.vv, t = V.t, toca = f => vivo(f) && !NO.includes(f.e) && !enActo(s, f) && f.inv <= 0;
+  if (MUNDOS[E]) return sucedeMundo(s, ev);
   if (E === 'azotea') {
     for (let i = 0; i < CUBOS.n; i++) {
       const n = t - i * CUBOS.cada; if (n === 0) { const L = s.a.filter(f => vivo(f) && f.e !== 'baja' && f.vi > 0), f = L[(azar(s, 97) + i) % Math.max(1, L.length)]; let x = lim(f ? f.x : 0, 40000); for (let j = 0; j < i; j++) if (Math.abs(x - V[`x${j}`]) < 11000) x = lim(V[`x${j}`] + (V[`x${j}`] > 0 ? -12500 : 12500), 40000); V[`x${i}`] = x; ev.push({ t: 'cubo', n: i, x, y: 0 }); }
@@ -51,6 +55,7 @@ export function sucede(s, ev, c) {
 // Para la máquina: qué hacer ahora mismo. [hacia dónde (-1, 0, 1), salta] o null si no le afecta
 export function esquiva(s, f) {
   const V = s.vv, E = s.esc; if (!V || !f.g) return null; const X = ESCENARIOS[E].x * 100;
+  if (MUNDOS[E]) return esquivaMundo(s, f);
   if (E === 'azotea') { for (let i = 0; i < CUBOS.n; i++) { const n = V.t - i * CUBOS.cada, x = V[`x${i}`]; if (n < 25 || n > AVISA + CUBOS.cae || Math.abs(f.x - x) > CUBOS.w + 1200) continue; const l = f.x >= x ? 1 : -1; return [Math.abs(x + l * 9000) > X - 2500 ? -l : l, 0]; } return null; }
   if (f.g !== 1) return null;
   if (E === 'mirador') { const n = V.t - AVISA + 12; return n >= 0 && n % TEMBLOR.cada < 11 && n < TEMBLOR.cada * 2 + 11 ? [0, 1] : null; }

@@ -2,7 +2,7 @@
 // La cordillera y el mar en la misma vista, el cenador del mirador y las dos vías del funicular, una a cada lado.
 import { ESCENARIOS } from '../../../shared/bronca/datos.js';
 const T = '#1c1018', C = ESCENARIOS.mirador.funi, X = ESCENARIOS.mirador.x, ALTO = ESCENARIOS.mirador.tablas[0][2];
-function lienzo(G, k, w, h, f) {
+export function lienzo(G, k, w, h, f) {
   if (G.textures.exists(k)) return; const t = G.textures.createCanvas(k, w, h), c = t.getContext(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = T; c.lineWidth = 6;
   const p = (col, P, linea = 6) => { c.beginPath(); P.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); c.fillStyle = col; c.fill(); if (linea) { c.lineWidth = linea; c.stroke(); } };
   f(c, p, (col, x, y, a, b, l = 6) => p(col, [[x, y], [x + a, y], [x + a, y + b], [x, y + b]], l)); t.refresh();

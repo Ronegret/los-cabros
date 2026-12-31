@@ -5,6 +5,8 @@ import { chorro, rompe } from '../agua.js';
 import { sfx } from '../audio.js';
 import { input, vibra } from '../input.js';
 import { Vino } from './vino.js';
+import { Mundo, ROTULOS_MUNDO } from './mundos.js';
+import { MUNDOS } from '../../../shared/bronca/mundos.js';
 
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, T = '#240f08', ROTULOS = [['¡REMOJÓN!', '#9fdcff'], ['¡ATROPELLO!', '#ff8a6a'], ['¡A BOTAR!', '#ffe08a'], ['¡AGUANTA!', '#8fdcff'], ['¡SACUDÓN!', '#ffc46a']];
 const GRITO = { azotea: '¡AGUA VA!', bodega: '¡REVIENTA LA CUBA!', mirador: '¡TEMBLOR!' };
@@ -24,7 +26,7 @@ export function techo(o, V) {
 }
 export class Sucesos {
   constructor(g, esc) {
-    Object.assign(this, { g, esc, t: 0, hay: false }); for (const [s, c] of ROTULOS) g.letrero(s, c); const im = (k, d, s) => g.add.image(0, 0, k).setDepth(d).setScale(s).setVisible(false), L = this.todo = [];
+    Object.assign(this, { g, esc, t: 0, hay: false }); for (const [s, c] of ROTULOS) g.letrero(s, c); const im = (k, d, s) => g.add.image(0, 0, k).setDepth(d).setScale(s).setVisible(false), L = this.todo = []; if (MUNDOS[esc]) { for (const [s, c] of ROTULOS_MUNDO) g.letrero(s, c); this.mundo = new Mundo(g, esc); return; }
     hoja(g, 'o_ojo', 120, 110, (c, pinta) => { pinta('#ffd23a', () => { c.moveTo(60, 8); c.lineTo(112, 100); c.lineTo(8, 100); }); c.fillStyle = T; c.beginPath(); c.roundRect(54, 38, 12, 32, 5); c.fill(); c.beginPath(); c.arc(60, 84, 7, 0, 7); c.fill(); }); L.push(this.ojo = im('o_ojo', 35, 0.5));
     if (esc === 'azotea') { aguas(g); const W = CUBOS.w / 50; this.cubos = Array.from({ length: CUBOS.n }, () => { const q = { roja: g.add.rectangle(0, 0, W, 10, 0xff3a1e).setOrigin(0.5, 0).setDepth(-7).setVisible(false), pie: g.add.rectangle(0, 1, W, 11, 0xff3a1e).setStrokeStyle(3, 0x240f08).setDepth(16.7).setVisible(false), agua: im('av_agua', 24, 1), cuerda: g.add.rectangle(0, 0, 7, 10, 0xd9b27c).setStrokeStyle(3, 0x240f08).setOrigin(0.5, 1).setDepth(24.9).setVisible(false), cubo: im('o_cubo', 25, 0.56) }; L.push(...Object.values(q)); return q; }); }
     // El suelo se va poniendo rojo desde los dos bordes: cuando se junta en el centro, sacudón
@@ -45,10 +47,10 @@ export class Sucesos {
       L.push(this.cano = im('o_cano', 21.3, 0.62).setOrigin(0.5, 0)); this.vino = new Vino(g, { delante: 21.2, detras: 16.8 }); this.vino.topes = [-ESCENARIOS.bodega.x, ESCENARIOS.bodega.x];
     }
   }
-  esconde() { for (const o of this.todo) o.setVisible(false); this.vino?.limpia(); }
-  fin() { for (const o of this.todo) o.destroy(); this.vino?.fin(); }
+  esconde() { this.mundo?.esconde(); for (const o of this.todo) o.setVisible(false); this.vino?.limpia(); }
+  fin() { this.mundo?.fin(); for (const o of this.todo) o.destroy(); this.vino?.fin(); }
   paso(s, k, dt) {
-    this.t += dt; const V = s.fase === 'lucha' && s.vv; if (!V) { if (this.hay) { this.hay = false; this.esconde(); } return; } this.hay = true;
+    if (this.mundo) return this.mundo.paso(s, k, dt); this.t += dt; const V = s.fase === 'lucha' && s.vv; if (!V) { if (this.hay) { this.hay = false; this.esconde(); } return; } this.hay = true;
     const g = this.g, W = g.cameras.main.worldView, X = ESCENARIOS[s.esc].x, n = V.t - AVISA + (s.pausa ? 0 : k), tic = !calma && Math.sin(this.t * 16);
     if (this.cubos) {
       const alto = Math.max(techo(this, W) + 6, W.y + W.height * 0.12, -500); this.cubos.forEach((q, i) => {
@@ -74,7 +76,7 @@ export class Sucesos {
   }
   // true si el suceso era de aquí
   suceso(e, x, y, yo) {
-    const g = this.g, X = g.X, mio = e.p === yo;
+    if (this.mundo) return this.mundo.suceso(e, x, y, yo); const g = this.g, X = g.X, mio = e.p === yo;
     switch (e.t) {
       case 'suceso': g.ui.big(e.k === 'noria' ? `¡COCHE POR LA ${e.n < 0 ? 'DERECHA' : 'IZQUIERDA'}!` : GRITO[e.k], 1000); sfx(e.k === 'azotea' ? 'resbala' : e.k === 'noria' ? 'arena-sirena' : e.k === 'mirador' ? 'arena-cascotes' : 'madera', e.k === 'bodega' ? 0.6 : 1.2, 0.6); return true;
       case 'cubo': sfx('resbala', 1.3, 0.25); return true;

@@ -3,6 +3,7 @@ import { BTN } from '../config.js';
 import { ESCENARIOS, LUCHADOR, COSAS, tablasEn } from './datos.js';
 import { pensar } from './fiesta.js';
 import { esquiva } from './sucesos.js';
+import { bajoTunel } from './sucesos-mundos.js';
 import { enCompas } from './propios.js';
 import { vivo, borde, cubierto, enActo, amigo } from './motor.js';
 // ve: tics que tarda en ver algo; vuelve: veces que sabe volver al tejado; remata: ganas de echarte cuando ya debes mucho y de gastar el súper; respira: tics de descanso tras pegar
@@ -35,7 +36,7 @@ export const mente = (sem = 1, gente = 0) => ({ gente, sem: (sem | 0) || 1, cola
 const QUIETO = ['quieto', 'anda', 'corre'];
 const azar = m => { m.sem = (Math.imul(m.sem, 1103515245) + 12345) & 0x7fffffff; return m.sem / 0x7fffffff; };
 export function piensa(s, i, m, nivel = 2) {
-  const f = s.a[i], E = ESTILO[f.c] || NORMAL, L = { ...(N[nivel] || N[2]) }, S = ESCENARIOS[s.esc], X = S.x * 100, sal = b => { m.ult = b; return b; };
+  const f = s.a[i], E = ESTILO[f.c] || NORMAL, L = { ...(N[nivel] || N[2]) }, S = ESCENARIOS[s.esc], X = S.x * 100, agacha = m.listo && s.vv && m.suc === s.vv.o && f.g === 1 && bajoTunel(s), sal = b => { if (agacha) b &= ~BTN.JUMP; m.ult = b; return b; };
   L.ataca = Math.min(0.97, L.ataca * E.pega); L.cubre = Math.min(0.85, L.cubre * E.cubre);
   // Con el rival a su merced, casi siempre hace el CABROTITI; en equipo deja que se adelante una persona
   if (s.fase === 'remate' && !s.acto && s.gana === i) { if (s.ft < 3) m.rem = azar(m) < [0, 0.5, 0.65, 0.8, 0.95][nivel] ? (s.eqs ? 210 : s.a.length > 2 ? 60 : 90) + Math.floor(azar(m) * 80) : 0; return sal(m.rem && s.ft > m.rem && !(m.ult & BTN.SPEC) ? BTN.SPEC : 0); }
@@ -90,7 +91,7 @@ export function piensa(s, i, m, nivel = 2) {
   // En una cabina que cuelga fuera del suelo: si baja o ya está abajo, salta a casa cuando llega de sobra; si no, espera a que suba. Con el rival encima, pelea
   if (f.g > 1 && Math.abs(f.x) > X - 1500 && QUIETO.includes(f.e) && !(d < 110 && Math.abs(dy) < 40)) { const v = tablasEn(s.esc, s.gn)[f.g - 2][2] - tablasEn(s.esc, s.ga)[f.g - 2][2]; if (v < 0 && f.y > -5000 && Math.abs(f.x) < X + 9000) return toca(casa | BTN.JUMP, 8); return sal(0); }
   // Lo que pasa en el escenario: casi todos lo ven venir
-  if (s.vv && QUIETO.includes(f.e)) { if (m.suc !== s.vv.o) { m.suc = s.vv.o; m.listo = azar(m) < L.cubre + 0.4; m.tarda = 6 + Math.floor(azar(m) * 24); } const h = m.listo && s.vv.t > m.tarda && esquiva(s, f); if (h) { const l = h[0] > 0 ? BTN.R : h[0] < 0 ? BTN.L : 0; return h[1] && azar(m) < 0.5 ? toca(l | BTN.JUMP, 9) : sal(l); } }
+  if (s.vv && QUIETO.includes(f.e)) { if (m.suc !== s.vv.o) { m.suc = s.vv.o; m.listo = azar(m) < L.cubre + 0.4; m.tarda = 6 + Math.floor(azar(m) * 24); } const h = m.listo && s.vv.t > m.tarda && esquiva(s, f); if (h) { const l = h[0] > 0 ? BTN.R : h[0] < 0 ? BTN.L : 0; if (h[2]) return toca(BTN.D, 6); return h[1] && azar(m) < 0.5 ? toca(l | BTN.JUMP, 9) : sal(l); } }
   // Barriles que ruedan: los salta o los devuelve
   { const z = s.ob.find(c => c.bo && c.on && c.q && c.d !== i && Math.abs(c.y - f.y) < 3000 && (f.x - c.x) * c.vx > 0 && Math.abs(c.x - f.x) < 13000); if (z) { if (m.bar !== z.id) { m.bar = z.id; m.sab = azar(m) < L.cubre + 0.1 ? 1 + (azar(m) < 0.4) : 0; } const l = Math.abs(z.x - f.x); if (m.sab === 1 && l < 7500) return toca(BTN.JUMP, 8); if (m.sab === 2 && l < 10500) return toca((z.x > f.x ? BTN.R : BTN.L) | BTN.ATK); } }
   if (L.respira && m.pego) { m.pego = 0; m.esp = 12 + Math.floor(azar(m) * L.respira); m.anda = azar(m) < 0.5 && Math.abs(f.x + (dx > 0 ? -6000 : 6000)) < X - 6000 ? fuera : 0; }
