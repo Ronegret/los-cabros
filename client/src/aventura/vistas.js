@@ -5,10 +5,12 @@ import { assets } from '../assets.js';
 import { ANIM } from '../lucha/anim.js';
 import { Vista } from '../lucha/vista.js';
 import { mueve } from '../lucha/movimiento.js';
-import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K, KP, CICLO } from './hoja.js';
+import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K, KP, CICLO, PASOS, MALOS } from './hoja.js';
 
 const t2 = t => t * 22, lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, NADIE = { e: '', x: 1e9 };
-export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt', 'win'], JEFE = ['idle', 'attack', 'special', 'hurt'];
+export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt', 'win'], JEFE = ['quieto', 'andar', 'aviso', 'ataque', 'especial', 'golpeado', 'cansado', 'derrotado'];
+// Dónde cae el cuerpo de cada jefe en su dibujo (de 700), en el orden de JEFE: así no salta de lado al cambiar de postura
+const EJE = { promesas: [340, 343, 340, 315, 332, 360, 350, 350], frigotron: [360, 343, 350, 305, 287, 385, 332, 350], gordzilla: [395, 385, 420, 332, 350, 367, 385, 350], batidora: [315, 343, 315, 315, 350, 350, 350, 350], revisor: [395, 385, 402, 367, 367, 350, 385, 350], dolorosa: [367, 350, 367, 298, 325, 350, 360, 330] };
 export const dibujado = id => !!ANIM[id];
 export function sombra(g) { return g.add.ellipse(0, 0, 60, 12, 0x120a10, 0.42).setDepth(16); }
 // En la calle ancha todo lo que pisa el suelo se ordena por su línea: quien está más cerca de la pantalla tapa a los de atrás
@@ -52,6 +54,7 @@ export class Cabro extends Vista {
     this.estado(s, this.par > 9 ? { ...f, e: 'quieto' } : f, NADIE, d);
   }
   color(f, dt) {
+    if (this.jefe && this.luz > 0) { if (this.t < (this.blanco || 0)) this.luz = 0; else if (!this.tin || this.tin !== 1) { this.luz = Math.min(this.luz, 0.05); this.blanco = this.t + 0.4; } } // un jefe recibe tantos golpes seguidos que estaría siempre en blanco
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; return; }
     const c = f.al === 5 ? (Math.floor(this.t * 8) % 2 ? 0x9fdcff : 0xc8ecff) : f.al === 4 && Math.floor(this.t * 6) % 2 ? 0xffa0a0 : f.al && Math.floor(this.t * 5) % 2 ? 0xd8ffc0 : f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); }
     this.im.setAlpha(f.e === 'ko' ? 0.75 : f.inv > 12 && !['golpe', 'rueda', 'victoria'].includes(f.e) && Math.floor(this.t * 14) % 2 ? 0.45 : 1);
@@ -74,27 +77,28 @@ export class Suelto {
 Suelto.prototype.salta = function (f) { this.h0 = this.h1 = (f.ho || 0) / 100; Vista.prototype.salta.call(this, alto(f)); }; Suelto.prototype.toma = function (f, c) { this.h0 = this.h1; this.h1 = (f.ho || 0) / 100; Vista.prototype.toma.call(this, alto(f), c); }; for (const m of ['color', 'quita', 'suaviza']) Suelto.prototype[m] = Cabro.prototype[m];
 
 // ---------- Enemigos ----------
-const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40, carriles: 30, abanico: 40, corro: 42 }, GOLPE = { rata: 'rata_anda1', patinete: 'patinete_anda', gamba: 'gamba_anda1', peluche: 'peluche_anda1', maleta: 'maleta_anda1', senora: 'senora_anda1', moneda: 'moneda_anda1', rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set(['jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'barra', 'bombo', 'ladron', 'rico']); // tics en que el jefe prepara el golpe
+const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40, carriles: 30, abanico: 40, corro: 42 }, GOLPE = { patinete: 'patinete_anda', senora: 'senora_anda1', rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set([...Object.keys(PASOS), 'paloma', 'jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'barra', 'bombo', 'ladron', 'rico']); // tics en que el jefe prepara el golpe
 // Cada etapa trae su hoja: la común (cosas) y, si la tiene, la suya
-const HOJAS = [['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2], ['av_cosas9', CRUCES]], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
+const HOJAS = [['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2], ['av_cosas9', CRUCES], ...Object.entries(MALOS).map(([k, H]) => [`av_${k}`, H])], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
 export function hojas(g) { for (const [t, H] of HOJAS) { if (!g.textures.exists(t)) continue; const T = g.textures.get(t); for (const n in H) if (!T.has(n)) T.add(n, 0, ...H[n].slice(0, 4)); } }
-export const talla = n => (DE[n][0] === 'av_cosas7' ? 1 / KP : 1 / K); // los de la calle vienen pintados a otra resolución
+export const talla = n => (/cosas7|malos/.test(DE[n][0]) ? 1 / KP : 1 / K); // los de la calle vienen pintados a otra resolución
 export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k * talla(n)); }
 export function pon(i, n) { const [t, h] = DE[n]; return i.setTexture(t, n).setOrigin(h[4] / h[2], h[5] / h[3]); }
 export class Bicho {
   constructor(g, e) {
     this.g = g; this.id = e.id; this.k = e.k; this.D = ENEMIGOS[e.k]; this.jefe = !!this.D.jefe; this.t = e.id * 0.37; this.som = sombra(g).setScale(this.D.an / 26); this.luz = this.sq = 0; this.fr = 0; this.paso = 0; this.hpv = 0; this.r = 0;
-    this.im = this.jefe ? g.add.image(0, 0, `jefe_${e.k}_idle`).setOrigin(0.5, 496 / 512) : cosa(g, this.D.poste ? 'megafono' : this.D.quieto ? g.barril : e.k + (e.k === 'patinete' ? '_anda' : '_anda1'), 0, 0); this.esc = this.jefe ? this.D.al / 440 : talla(this.im.frame.name); this.im.setDepth(this.D.quieto ? 14 : 18 + (e.id % 10) * 0.05); this.salta(e);
+    this.im = this.jefe ? g.add.image(0, 0, `jefe_${e.k}_quieto`).setOrigin(0.5, 0.9) : cosa(g, this.D.poste ? 'megafono' : this.D.quieto ? g.barril : e.k + (e.k === 'patinete' ? '_anda' : '_anda1'), 0, 0); this.esc = this.jefe ? this.D.al / 560 : talla(this.im.frame.name); this.im.setDepth(this.D.quieto ? 14 : 18 + (e.id % 10) * 0.05); this.salta(e);
   }
   salta(e) { this.x0 = this.x1 = e.x / 100; this.y0 = this.y1 = (-e.y + (e.ho || 0)) / 100; this.h0 = this.h1 = (e.ho || 0) / 100; this.ox = this.oy = 0; }
   toma(e, corrige) { const x = e.x / 100, y = (-e.y + (e.ho || 0)) / 100; this.h0 = this.h1; this.h1 = (e.ho || 0) / 100; if (corrige) { this.ox += this.x1 - x; this.oy += this.y1 - y; this.x0 += x - this.x1; this.y0 += y - this.y1; if (Math.hypot(this.ox, this.oy) > 90) this.ox = this.oy = 0; } else { this.x0 = this.x1; this.y0 = this.y1; } this.x1 = x; this.y1 = y; }
-  ve(n) { if (this.jefe) { const k = `jefe_${this.k}_${n}`; if (this.im.texture.key !== k) this.im.setTexture(k).setOrigin(0.5, 496 / 512); } else if (this.im.frame.name !== n) pon(this.im, n); }
+  ve(n) { if (this.jefe) { if (n === 'quieto' && this.prepara) n = 'aviso'; const k = `jefe_${this.k}_${n}`; if (this.im.texture.key !== k) { this.im.setTexture(k); const h = this.im.height; this.im.setOrigin(EJE[this.k][JEFE.indexOf(n)] / 700, 1 - 70 / h); } } else if (this.im.frame.name !== n) pon(this.im, n); }
   dibuja(s, e, k, dt, G) {
     const m = 1 - Math.exp(-dt * 16), px = this.x || this.x1; this.t += dt; this.ox -= this.ox * m; this.oy -= this.oy * m; this.x = lerp(this.x0, this.x1, k) + this.ox; this.y = lerp(this.y0, this.y1, k) + this.oy; this.sq *= Math.exp(-dt * 11); const hy = lerp(this.h0, this.h1, k), d = Math.max(Math.abs(this.x - px), Math.abs(hy - (this.hy ?? hy)) * 1.25); this.hy = hy; let r = 0, y = 0, q = this.sq, gx = 1;
     const o = this.jefe ? this.poseJefe(e, d) : this.D.poste ? this.posePoste(s, e) : this.D.quieto ? null : this.pose(e, d); if (o) { r = o[0] || 0; y = o[1] || 0; q += o[2] || 0; gx = o[3] ?? 1; }
     this.r = e.e === 'vuela' ? this.r + (Math.abs(e.vx) > 300 ? 9 : 3) * dt : r; const T = e.hs > 0 && e.e !== 'muere' ? (Math.floor(this.t * 60) % 2 ? 2 : -2) : 0, f = e.f, rueda = e.k === 'sandia' && e.e === 'ataca'; if (rueda) this.r = (this.rr = (this.rr || 0) + Math.abs(e.vx) / 100 * 60 / 38 * dt); const h = e.e === 'vuela' ? this.D.al * 0.45 : rueda ? 42 : 0, a = e.e === 'vuela' ? -this.r * f : (rueda ? this.rr : r) * f;
     // En el aire gira sobre su centro
     this.im.setPosition(this.x + T + Math.sin(a) * h, this.y + y - h + Math.cos(a) * h).setRotation(a).setScale(this.esc * f * gx * (1 + q), this.esc * (1 - q)).setAlpha(e.e === 'muere' ? (Math.floor(e.t / 3) % 2 ? 0.2 : 0.9) : 1);
+    if (this.jefe && this.luz > 0) { if (this.t < (this.blanco || 0)) this.luz = 0; else if (!this.tin || this.tin !== 1) { this.luz = Math.min(this.luz, 0.05); this.blanco = this.t + 0.4; } } // un jefe recibe tantos golpes seguidos que estaría siempre en blanco
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = (e.e === 'avisa' || (this.jefe && e.t < (AVISO[e.e] || 0))) && Math.floor(this.t * 14) % 2 ? 0xffb0a0 : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
     const hondo = this.g.E.hondo, S = hondo ? lerp(this.h0, this.h1, k) : 0; if (hondo) { this.im.setDepth(capa(S * 100) + (e.id % 10) * 0.002); pisa(this.som, s, this.x, this.y, this.D.an / 22, S); } else if (e.y < -500) this.som.setVisible(false); else { const g = debajo(s, e.x, e.y); this.som.setVisible(g !== null); if (g !== null) this.som.setPosition(this.x, -g / 100 - 1).setAlpha(lim(1 - (e.y - g) / 40000, 0.35, 1)); }
     if (e.e === 'helada' && e.t > 38 && e.t < 104) { const L = 215 * Math.min(1, (e.t - 38) / 12), X = this.x + e.f * 26, Y = this.y - 104; for (const [a, c, al] of [[1, 0x7fc0de, 0.3], [0.62, 0xdff5ff, 0.45]]) { G.fillStyle(c, al).beginPath().moveTo(X, Y - 10).lineTo(X, Y + 12); for (const [i, u, z] of [[0, 0.62, 104], [1, 0.96, 103], [2, 1, 80], [3, 0.97, 56], [4, 1, 34]]) G.lineTo(X + e.f * L * u * (0.55 + a * 0.45), Y + 4 + (z - 4) * (a < 1 ? 0.5 : 1) + (a < 1 ? 26 : 0) + (i ? Math.sin(t2(this.t) + i * 2) * 4 : 0)); G.closePath().fillPath(); } }
@@ -111,14 +115,14 @@ export class Bicho {
       case 'bajo': this.ve('monton'); return [Math.sin(t * 30) * 0.05, 0, Math.sin(t * 22) * 0.08]; // el cangrejo, por debajo de la arena
       case 'sale': this.ve('monton'); return [Math.sin(t * 60) * 0.08, 0, -0.25 + Math.sin(t * 55) * 0.12];
       case 'avisa': this.ve(`${k}_avisa`); if (k === 'medusa') return [0, 0, Math.sin(t * 60) * 0.07]; if (k === 'hucha') return [0, 0, 0.04 + Math.sin(t * 50) * 0.03]; if (k === 'sandia') return [-e.t / 200, 0, Math.sin(t * 45) * 0.05]; return k === 'bombona' ? [Math.sin(t * 50) * 0.06, 0, e.t / 500 + Math.sin(t * (18 + e.t)) * 0.06] : [0, 0, Math.sin(t * 40) * 0.03];
-      case 'ataca': if (k === 'forzudo') { const q = e.t % 40, da = q < 13; this.ve(da ? 'forzudo_ataca' : 'forzudo_avisa'); return [da ? 0.05 : -0.06, 0, q < 4 ? 0.09 : 0]; } if (k === 'peluche' && e.t > 11 && e.t < 21) { this.ve('peluche_avisa'); return [-0.05]; } this.ve(`${k}_ataca`); if (k === 'bombo') { const q = e.t % 30; this.ve(q > 3 && q < 16 ? 'bombo_ataca' : 'bombo_avisa'); return [0, 0, q > 3 && q < 9 ? 0.12 * (1 - (q - 3) / 6) : 0]; } if (k === 'altavoz') { const q = e.t % 26; return [0, 0, q < 7 ? 0.16 * (1 - q / 7) : 0]; } if (k === 'mochila') return [0, 0, 0.03, Math.cos(e.t * 0.3) > 0 ? 1 : -1]; if (k === 'musico') return [Math.sin(t * 12) * 0.07, -Math.abs(Math.sin(t * 12)) * 4]; if (k === 'moneda') return [lim(-e.vy / 5000, -0.2, 0.2), 0, 0, Math.cos(e.t * 0.42)]; if (k === 'hucha') return [lim(-e.vy / 6000, -0.2, 0.25), 0, e.vy > 200 ? -0.08 : 0.06]; if (k === 'datafono') return [-0.04, 0, e.t < 4 ? 0.06 : 0]; if (k === 'dron') return [0, e.t < 6 ? -5 : 0, e.t < 6 ? 0.1 : 0]; if (k === 'maleta') return [e.t > 40 && e.t < 54 ? -0.18 : 0.04, Math.sin(t * 50) * 1.4]; if (k === 'senora') return [lim(-e.vy / 5000, -0.25, 0.25)]; if (k === 'medusa') return [Math.sin(t * 50) * 0.05, 0, Math.sin(t * 38) * 0.06]; if (k === 'peluche') return [e.t > 20 ? 0.16 : 0.08];
+      case 'ataca': if (k === 'forzudo') { const q = e.t % 40, da = q < 13; this.ve(da ? 'forzudo_ataca' : 'forzudo_avisa'); return [da ? 0.05 : -0.06, 0, q < 4 ? 0.09 : 0]; } if (k === 'peluche' && e.t > 11 && e.t < 21) { this.ve('peluche_avisa'); return [-0.05]; } this.ve(`${k}_ataca`); if (k === 'bombo') { const q = e.t % 30; this.ve(q > 3 && q < 16 ? 'bombo_ataca' : 'bombo_avisa'); return [0, 0, q > 3 && q < 9 ? 0.12 * (1 - (q - 3) / 6) : 0]; } if (k === 'altavoz') { const q = e.t % 26; return [0, 0, q < 7 ? 0.16 * (1 - q / 7) : 0]; } if (k === 'mochila') return [0, 0, 0.03, Math.cos(e.t * 0.3) > 0 ? 1 : -1]; if (k === 'musico') { if (e.t % 24 > 11) this.ve('musico_avisa'); return [Math.sin(t * 12) * 0.03, 0, Math.sin(t * 24) * 0.02]; } if (k === 'moneda') return [lim(-e.vy / 5000, -0.2, 0.2), 0, e.vy > 200 ? -0.06 : 0.04]; if (k === 'hucha') return [lim(-e.vy / 6000, -0.2, 0.25), 0, e.vy > 200 ? -0.08 : 0.06]; if (k === 'datafono') return [-0.04, 0, e.t < 4 ? 0.06 : 0]; if (k === 'dron') return [0, e.t < 6 ? -5 : 0, e.t < 6 ? 0.1 : 0]; if (k === 'maleta') return [e.t > 40 && e.t < 54 ? -0.18 : 0.04, Math.sin(t * 50) * 1.4]; if (k === 'senora') return [lim(-e.vy / 5000, -0.25, 0.25)]; if (k === 'medusa') return [Math.sin(t * 50) * 0.05, 0, Math.sin(t * 38) * 0.06]; if (k === 'peluche') return [e.t > 20 ? 0.16 : 0.08];
         return [k === 'paloma' ? lim(-e.vy / 2600, -0.5, 0.4) : 0, k === 'patinete' ? Math.sin(t * 60) * 1.2 : 0];
       // Los de la calle ancha
       case 'nausea': this.ve('borracho_nausea'); return [Math.sin(t * 9) * 0.07, 0, Math.sin(t * 38) * 0.05];
       case 'vomita': this.ve('borracho_vomita'); return [Math.sin(t * 40) * 0.03, 0, e.t < 8 ? 0.1 : Math.sin(t * 34) * 0.04];
       case 'huye': this.ve(`ladron_huye${Math.floor(this.paso / CICLO.huye * 8) % 8 + 1}`); return [0.04];
       case 'bolsazo': this.ve('senora_bolso'); return [e.t < 5 ? -0.12 : 0.1, 0, e.t > 4 && e.t < 9 ? 0.08 : 0];
-      case 'tarjetas': this.ve(e.t % 16 > 1 && e.t % 16 < 11 ? 'corbata_tarjetas' : 'corbata_avisa'); return [0.03];
+      case 'tarjetas': this.ve(e.t % 16 > 1 && e.t % 16 < 11 ? 'corbata_ataca' : 'corbata_avisa'); return [0.03];
       case 'recoge': this.ve(k === 'paloma' ? this.ala() : GOLPE[k] || (CANSA.has(k) ? `${k}_cansa` : `${k}_dano`)); return [0, 0, CANSA.has(k) ? Math.sin(t * 9) * 0.03 : 0];
       case 'mareo': this.ve(CANSA.has(k) ? `${k}_cansa` : `${k}_dano`); return [Math.sin(t * 5) * 0.08];
       case 'dano': case 'vuela': case 'muere': this.ve(`${k}_dano`); return [e.e === 'dano' ? -0.12 : e.gr ? -1.4 : 0, 0];
@@ -130,6 +134,7 @@ export class Bicho {
         if (k === 'dron') { this.ve(Math.floor(t * 9) % 2 ? 'dron_anda1' : 'dron_anda2'); return [lim(e.vx * e.f / 2600, -0.2, 0.28), Math.sin(t * 6) * 2]; }
         if (k === 'patinete') { this.ve(Math.floor(this.paso / 7) % 2 ? 'patinete_anda2' : 'patinete_anda'); return [0, Math.abs(e.vx) > 20 ? Math.sin(t * 30) * 0.8 : 0, Math.sin(t * 5) * 0.015]; }
         // Pintados: ocho dibujos por ciclo, atados a lo que avanza (hacia atrás si recula). Parado, los dos pies en el suelo
+        if (PASOS[k]) { const [n, c] = PASOS[k]; this.pie = ((this.pie ?? e.id * 0.37) + (e.vx * e.f < -20 ? -d : d) / c) % 1; if (this.pie < 0) this.pie += 1; this.quedo = d > 0.02 ? 0 : (this.quedo || 0) + 1; this.ve(`${k}_anda${this.quedo > 8 ? 1 : Math.floor(this.pie * n) % n + 1}`); return [0, 0, Math.sin(t * 4) * 0.012]; }
         if (CICLO[k]) { const c = CICLO[k]; this.pie = ((this.pie ?? e.id * 0.37) + (e.vx * e.f < -20 ? -d : d) / c) % 1; if (this.pie < 0) this.pie += 1; this.quedo = d > 0.02 ? 0 : (this.quedo || 0) + 1; this.ve(`${k}_anda${this.quedo > 8 ? 2 : Math.floor(this.pie * 8) % 8 + 1}`); return [k === 'borracho' ? Math.sin(t * 3.1) * 0.05 : 0, 0, Math.sin(t * 4) * 0.012]; }
         { const p = Math.floor(this.paso / (ZANCADA[k] || 11)) % 2; this.ve(`${k}_anda${p + 1}`); const w = this.paso / (ZANCADA[k] || 11) * Math.PI; return [Math.sin(w) * (ZANCADA[k] ? 0.05 : 0.08), -Math.abs(Math.sin(w)) * 2.4, Math.sin(t * 4) * 0.015]; }
     }
@@ -146,49 +151,49 @@ export class Bicho {
   posePoste(s, e) { const t = (s.rj + e.id * 70) % 210; this.ve(t < 26 ? 'megafono2' : 'megafono'); return [t > 165 ? Math.sin(this.t * 50) * 0.05 : 0, 0, t > 165 ? (t - 165) / 380 : t < 12 ? -0.12 : 0]; }
   ala() { return Math.floor(this.t * 9) % 2 ? 'paloma_anda1' : 'paloma_anda2'; }
   poseJefe(e, d) {
-    const t = this.t; this.paso += d / 30 * Math.PI;
+    const t = this.t; this.paso += d / 30 * Math.PI; this.prepara = e.t < (AVISO[e.e] || 0);
     switch (e.e) {
-      case 'papeles': this.ve(e.t < 24 || (e.t - 31) % 17 > 9 ? 'idle' : 'attack'); return [e.t < 24 ? -0.08 : 0.05];
-      case 'embiste': this.ve(e.t < 40 ? 'idle' : 'attack'); return e.t < 40 ? [-0.2, 0, 0.05 + Math.sin(t * 50) * 0.03] : [0.22, -Math.abs(Math.sin(this.paso)) * 6];
-      case 'carteles': case 'asesores': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
-      case 'grito': this.ve('special'); return [(e.t % 34) > 24 ? -0.1 : 0.06, 0, (e.t - 42) % 34 < 6 ? 0.06 : 0];
-      case 'cubitos': this.ve(e.t > 30 && (e.t - 31) % 13 < 8 ? 'special' : 'idle'); return [e.t < 30 ? -0.12 : -0.05, 0, e.t > 30 && (e.t - 31) % 13 < 4 ? 0.05 : 0];
-      case 'pez': this.ve(e.t > 42 && (e.t - 44) % 30 < 18 ? 'special' : 'idle'); return [e.t < 42 ? -0.14 : 0.05, 0, e.t < 42 ? Math.sin(t * 40) * 0.02 : 0];
-      case 'punetazo': this.ve(e.t < 30 ? 'idle' : 'attack'); return e.t < 30 ? [-0.18, 0, 0.04] : [0.14, 0, -0.02];
-      case 'salton': this.ve(e.t < 40 ? 'hurt' : 'attack'); return e.t < 40 ? [0, 0, 0.1 + Math.sin(t * 50) * 0.02] : [lim(-e.vy / 9000, -0.15, 0.15), 0, -0.06];
-      case 'helada': this.ve(e.t < 36 ? 'idle' : 'special'); return [e.t < 36 ? -0.14 : 0.08, 0, Math.sin(t * 45) * 0.025];
-      case 'pedido': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
+      case 'papeles': this.ve(e.t < 24 || (e.t - 31) % 17 > 9 ? 'quieto' : 'ataque'); return [e.t < 24 ? -0.08 : 0.05];
+      case 'embiste': this.ve(e.t < 40 ? 'quieto' : 'ataque'); return e.t < 40 ? [-0.2, 0, 0.05 + Math.sin(t * 50) * 0.03] : [0.22, -Math.abs(Math.sin(this.paso)) * 6];
+      case 'carteles': case 'asesores': this.ve('especial'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
+      case 'grito': this.ve('especial'); return [(e.t % 34) > 24 ? -0.1 : 0.06, 0, (e.t - 42) % 34 < 6 ? 0.06 : 0];
+      case 'cubitos': this.ve(e.t > 30 && (e.t - 31) % 13 < 8 ? 'especial' : 'quieto'); return [e.t < 30 ? -0.12 : -0.05, 0, e.t > 30 && (e.t - 31) % 13 < 4 ? 0.05 : 0];
+      case 'pez': this.ve(e.t > 42 && (e.t - 44) % 30 < 18 ? 'especial' : 'quieto'); return [e.t < 42 ? -0.14 : 0.05, 0, e.t < 42 ? Math.sin(t * 40) * 0.02 : 0];
+      case 'punetazo': this.ve(e.t < 30 ? 'quieto' : 'ataque'); return e.t < 30 ? [-0.18, 0, 0.04] : [0.14, 0, -0.02];
+      case 'salton': this.ve(e.t < 40 ? 'aviso' : 'ataque'); return e.t < 40 ? [0, 0, 0.1 + Math.sin(t * 50) * 0.02] : [lim(-e.vy / 9000, -0.15, 0.15), 0, -0.06];
+      case 'helada': this.ve(e.t < 36 ? 'quieto' : 'especial'); return [e.t < 36 ? -0.14 : 0.08, 0, Math.sin(t * 45) * 0.025];
+      case 'pedido': this.ve('especial'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
       // Los de la calle ancha
-      case 'carriles': this.ve('special'); return [0, -Math.abs(Math.sin(t * 7)) * 4, (e.t - 30) % 118 < 12 && e.t > 29 ? 0.06 : 0];
-      case 'abanico': this.ve(e.t > 40 && (e.t - 42) % 44 < 20 ? 'special' : 'idle'); return [e.t < 40 ? -0.14 : 0.05, 0, e.t < 40 ? Math.sin(t * 40) * 0.02 : 0];
-      case 'corro': { const q = e.t < 44 ? 9 : (e.t - 44) % 40; this.ve('special'); return [Math.sin(t * 8) * 0.05, 0, q < 9 ? 0.1 * (1 - q / 9) : 0]; }
+      case 'carriles': this.ve('especial'); return [0, -Math.abs(Math.sin(t * 7)) * 4, (e.t - 30) % 118 < 12 && e.t > 29 ? 0.06 : 0];
+      case 'abanico': this.ve(e.t > 40 && (e.t - 42) % 44 < 20 ? 'especial' : 'quieto'); return [e.t < 40 ? -0.14 : 0.05, 0, e.t < 40 ? Math.sin(t * 40) * 0.02 : 0];
+      case 'corro': { const q = e.t < 44 ? 9 : (e.t - 44) % 40; this.ve('especial'); return [Math.sin(t * 8) * 0.05, 0, q < 9 ? 0.1 * (1 - q / 9) : 0]; }
       // Gordzilla
-      case 'alioli': this.ve(e.t > 30 && (e.t - 31) % 18 < 11 ? 'special' : 'idle'); return [e.t < 30 ? -0.14 : 0.04, 0, e.t > 30 && (e.t - 35) % 18 < 4 ? 0.05 : 0];
-      case 'coletazo': { const q = [44, 78].map(n => (e.t - n + 9) / 16).find(v => v > 0 && v < 1); this.ve(q ? 'attack' : 'idle'); return q ? [0, 0, 0.04, Math.cos(q * 6.283)] : [e.t < 36 ? -0.16 : 0, 0, e.t < 36 ? 0.09 : 0]; }
-      case 'aspira': this.ve(e.t < 36 ? 'idle' : 'attack'); return e.t < 36 ? [-0.1, 0, 0.03] : [0.1, 0, Math.sin(t * 36) * 0.02];
-      case 'mordisco': this.ve('attack'); return [0.18, 0, -0.03]; case 'ronda': case 'publico': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
-      case 'pisoton': this.ve(e.t < 40 ? 'idle' : 'hurt'); return e.t < 40 ? [0, 0, 0.1 + Math.sin(t * 50) * 0.02] : [lim(-e.vy / 9000, -0.15, 0.15), 0, -0.06];
+      case 'alioli': this.ve(e.t > 30 && (e.t - 31) % 18 < 11 ? 'especial' : 'quieto'); return [e.t < 30 ? -0.14 : 0.04, 0, e.t > 30 && (e.t - 35) % 18 < 4 ? 0.05 : 0];
+      case 'coletazo': { const q = [44, 78].map(n => (e.t - n + 9) / 16).find(v => v > 0 && v < 1); this.ve(q ? 'ataque' : 'quieto'); return q ? [0, 0, 0.04, Math.cos(q * 6.283)] : [e.t < 36 ? -0.16 : 0, 0, e.t < 36 ? 0.09 : 0]; }
+      case 'aspira': this.ve('aviso'); return e.t < 36 ? [-0.1, 0, 0.03] : [0.1, 0, Math.sin(t * 36) * 0.02];
+      case 'mordisco': this.ve('andar'); return [0.2, 0, -0.03]; case 'ronda': case 'publico': this.ve('especial'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
+      case 'pisoton': this.ve('aviso'); return e.t < 40 ? [0, 0, 0.1 + Math.sin(t * 50) * 0.02] : [lim(-e.vy / 9000, -0.15, 0.15), 0, -0.06];
       // DJ Batidora
-      case 'discos': this.ve(e.t > 34 && (e.t - 36) % 34 < 16 && (e.t - 36) / 34 < e.n + 0.1 ? 'attack' : 'idle'); return [e.t < 34 ? -0.12 : 0.04, 0, 0];
-      case 'graves': { const q = e.t < 44 ? 9 : (e.t - 44) % 46; this.ve('special'); return [0, 0, e.t < 44 ? Math.sin(t * 40) * 0.02 : q < 9 ? 0.1 * (1 - q / 9) : 0]; }
-      case 'pista': this.ve('special'); return [Math.sin(t * 9) * 0.06, -Math.abs(Math.sin(t * 9)) * 5, 0];
-      case 'licua': this.ve('attack'); return e.t < 44 ? [Math.sin(t * 60) * 0.05, 0, 0.05] : [0.1 + Math.sin(t * 50) * 0.05, 0, 0.02, Math.cos(t * 26) > 0 ? 1 : -1];
+      case 'discos': this.ve(e.t > 34 && (e.t - 36) % 34 < 16 && (e.t - 36) / 34 < e.n + 0.1 ? 'ataque' : 'quieto'); return [e.t < 34 ? -0.12 : 0.04, 0, 0];
+      case 'graves': { const q = e.t < 44 ? 9 : (e.t - 44) % 46; this.ve('especial'); return [0, 0, e.t < 44 ? Math.sin(t * 40) * 0.02 : q < 9 ? 0.1 * (1 - q / 9) : 0]; }
+      case 'pista': this.ve('especial'); return [Math.sin(t * 9) * 0.06, -Math.abs(Math.sin(t * 9)) * 5, 0];
+      case 'licua': this.ve('ataque'); return e.t < 44 ? [Math.sin(t * 60) * 0.05, 0, 0.05] : [0.1 + Math.sin(t * 50) * 0.05, 0, 0.02, Math.cos(t * 26) > 0 ? 1 : -1];
       // El Revisor
-      case 'multas': this.ve(e.t > 32 && (e.t - 34) % 20 < 11 ? 'special' : 'idle'); return [e.t < 32 ? -0.14 : 0.05, 0, e.t > 32 && (e.t - 34) % 20 < 4 ? 0.05 : 0];
-      case 'pica': this.ve(e.t < 32 ? 'idle' : 'attack'); return e.t < 32 ? [-0.2, 0, 0.05 + Math.sin(t * 50) * 0.02] : [0.14, 0, -0.03];
-      case 'silbato': { const q = e.t < 42 ? 9 : (e.t - 42) % 40; this.ve('special'); return [e.t < 42 ? -0.1 : 0.04, 0, e.t < 42 ? e.t / 500 + Math.sin(t * 40) * 0.015 : q < 9 ? -0.09 * (1 - q / 9) : 0]; }
-      case 'cuelga': this.ve(e.t < 30 ? 'idle' : 'special'); return e.t < 30 ? [0, 0, 0.09] : [e.t < 44 ? 0 : Math.sin(t * 9) * 0.07, 0, -0.03]; // el brazo en alto llega a la barra
-      case 'esquiva': this.ve('special'); return [Math.sin(t * 6) * 0.08, 0, -0.04]; case 'plantilla': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
+      case 'multas': this.ve(e.t > 32 && (e.t - 34) % 20 < 11 ? 'especial' : 'quieto'); return [e.t < 32 ? -0.14 : 0.05, 0, e.t > 32 && (e.t - 34) % 20 < 4 ? 0.05 : 0];
+      case 'pica': this.ve(e.t < 32 ? 'quieto' : 'ataque'); return e.t < 32 ? [-0.2, 0, 0.05 + Math.sin(t * 50) * 0.02] : [0.14, 0, -0.03];
+      case 'silbato': { const q = e.t < 42 ? 9 : (e.t - 42) % 40; this.ve('especial'); return [e.t < 42 ? -0.1 : 0.04, 0, e.t < 42 ? e.t / 500 + Math.sin(t * 40) * 0.015 : q < 9 ? -0.09 * (1 - q / 9) : 0]; }
+      case 'cuelga': this.ve(e.t < 30 ? 'quieto' : 'especial'); return e.t < 30 ? [0, 0, 0.09] : [e.t < 44 ? 0 : Math.sin(t * 9) * 0.07, 0, -0.03]; // el brazo en alto llega a la barra
+      case 'esquiva': this.ve('especial'); return [Math.sin(t * 6) * 0.08, 0, -0.04]; case 'plantilla': this.ve('especial'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
       // La Dolorosa
-      case 'lengua': { const q = e.t % LENGUA.paso; this.ve(q >= LENGUA.sale - 4 && q < LENGUA.sale + 13 ? 'attack' : 'idle'); return q < LENGUA.sale ? [-0.12 * Math.min(1, q / 10), 0, q > LENGUA.sale - 10 ? 0.05 : 0] : [0.08, 0, -0.02]; }
-      case 'cajonazo': this.ve(e.t < 32 ? 'idle' : 'attack'); return e.t < 32 ? [-0.2, 0, 0.05 + Math.sin(t * 50) * 0.02] : [0.14, 0, -0.03];
-      case 'monedas': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0]; case 'cobradores': this.ve('special'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
-      case 'sello': this.ve(e.t < 40 ? 'idle' : 'special'); return e.t < 40 ? [0, 0, 0.1 + Math.sin(t * 50) * 0.02] : [lim(-e.vy / 9000, -0.15, 0.15), 0, -0.05];
-      case 'escote': this.ve('special'); return [Math.sin(t * 5) * 0.05, 0, Math.sin(t * 10) * 0.015];
-      case 'cansado': case 'mareo': this.ve('hurt'); return [Math.sin(t * 4) * 0.05, 0, 0.05 + Math.sin(t * 8) * 0.02];
-      case 'vuela': case 'dano': this.ve('hurt'); return [-0.2]; case 'tirado': case 'muere': this.ve('hurt'); return [-1.45, -12];
-      case 'entra': this.ve(e.t > 40 ? 'special' : 'idle'); return [0, 0, Math.sin(t * 3) * 0.01];
-      default: this.ve('idle'); return [Math.sin(this.paso) * 0.05, -Math.abs(Math.sin(this.paso)) * 4, Math.sin(t * 3) * 0.008];
+      case 'lengua': { const q = e.t % LENGUA.paso; this.ve(q >= LENGUA.sale - 4 && q < LENGUA.sale + 13 ? 'aviso' : 'quieto'); return q < LENGUA.sale ? [-0.12 * Math.min(1, q / 10), 0, q > LENGUA.sale - 10 ? 0.05 : 0] : [0.08, 0, -0.02]; }
+      case 'cajonazo': this.ve(e.t < 32 ? 'quieto' : 'ataque'); return e.t < 32 ? [-0.2, 0, 0.05 + Math.sin(t * 50) * 0.02] : [0.14, 0, -0.03];
+      case 'monedas': this.ve('ataque'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0]; case 'cobradores': this.ve('especial'); return [0, -Math.abs(Math.sin(t * 9)) * 3, 0];
+      case 'sello': this.ve('aviso'); return e.t < 40 ? [0, 0, 0.1 + Math.sin(t * 50) * 0.02] : [lim(-e.vy / 9000, -0.15, 0.15), 0, -0.05];
+      case 'escote': this.ve('especial'); return [Math.sin(t * 5) * 0.05, 0, Math.sin(t * 10) * 0.015];
+      case 'cansado': case 'mareo': this.ve('cansado'); return [Math.sin(t * 4) * 0.05, 0, 0.05 + Math.sin(t * 8) * 0.02];
+      case 'vuela': case 'dano': this.ve('golpeado'); return [-0.08]; case 'tirado': case 'muere': this.ve('derrotado'); return [0];
+      case 'entra': this.ve(e.t > 40 ? 'especial' : 'quieto'); return [0, 0, Math.sin(t * 3) * 0.01];
+      default: { const z = d > 0.05 ? (this.anda = Math.min(1, (this.anda || 0) + 0.12)) : (this.anda = 0), w = Math.abs(Math.sin(this.paso * 0.55)); this.ve(z > 0.3 && w > 0.42 ? 'andar' : 'quieto'); return [z * 0.03, -(1 - w) * 4 * z, Math.sin(t * 3) * 0.008]; }
     }
   }
   quita() { this.im.destroy(); this.som.destroy(); this.sig?.destroy(); this.papel?.destroy(); this.bolas?.forEach(o => o.destroy()); }
