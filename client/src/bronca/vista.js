@@ -59,11 +59,11 @@ export class VistaBronca extends Vista {
     this.im.setPosition(this.x + T + dx, this.y + dy).setScale(K * cara * (1 + sq) * gx * M.sx, K * (1 - sq) * M.sy).setRotation(ang);
     const luz = this.luz > 0 || (f.ca > 8 && f.e === 'golpe' && Math.floor(this.t * 14) % 2), c = luz ? 0xffffff : this.prov ? this.sil : f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : f.fue > 0 && Math.floor(this.t * 8) % 2 ? 0xffc9a0 : 0xffffff, modo = luz || this.prov ? 1 : 0; if (this.luz > 0) this.luz -= dt;
     if (this.tin !== c || this.modo !== modo) { this.tin = c; this.modo = modo; this.im.clearTint(); if (modo) this.im.setTintFill(c); else if (this.ropa) this.im.setTint(this.ropa); else if (c !== 0xffffff) this.im.setTint(c); }
-    const al = this.apagado ? 0.25 : f.inv > 14 && ['salto', 'quieto', 'anda', 'corre', 'baja'].includes(f.e) && Math.floor(this.t * 14) % 2 ? 0.55 : 1; this.im.setAlpha(al);
+    const al = this.apagado ? 0 : f.inv > 14 && ['salto', 'quieto', 'anda', 'corre', 'baja'].includes(f.e) && Math.floor(this.t * 14) % 2 ? 0.55 : 1; this.im.setAlpha(al);
     this.borde?.forEach(b => b.setDepth(this.im.depth - 0.005).setPosition(this.im.x + b.x0, this.im.y + b.y0).setScale(this.im.scaleX, this.im.scaleY).setRotation(ang).setAlpha(al));
     // El dibujo anterior se deshace debajo del nuevo: el paso de uno a otro no da saltos
     if (this.mez > 0) { this.mez -= dt / 0.085; const p = this.pre; if (this.mez <= 0) p.setVisible(false); else { p.setVisible(true).setPosition(this.im.x, this.im.y).setScale(this.im.scaleX, this.im.scaleY).setRotation(ang).setDepth(this.im.depth - 0.004).setAlpha(al * this.mez * 0.85); if (modo) p.setTintFill(c); else if (this.ropa) p.setTint(this.ropa); else p.clearTint(); } }
-    if (suelo === null || f.e === 'cuelga' || f.e === 'trepa') this.som.setAlpha(0); else { const h = Math.min(1, Math.max(0, -this.y - suelo) / 260); this.som.setPosition(this.x, 1 - suelo).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6); }
+    if (suelo === null || this.apagado || f.e === 'cuelga' || f.e === 'trepa') this.som.setAlpha(0); else { const h = Math.min(1, Math.max(0, -this.y - suelo) / 260); this.som.setPosition(this.x, 1 - suelo).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6); }
     if (this.tag) this.tag.setPosition(this.x, this.y - 112 - (f.lo ? this.carga || 0 : 0));
   }
   estado(s, f, r, d) {
@@ -87,11 +87,14 @@ export class VistaBronca extends Vista {
       case 'trepa': if (f.t < 7) { this.foto('aire3', 0); this.dy = (this.manos - 94) * (1 - f.t / 7); } else this.foto('agachado', 0); break;
       case 'baja': this.pon('cubre', 1); break;
       case 'preso': this.pon('dano', 0.4); break;
+      case 'quieto': if (s.hecho && s.n - f.ja < 34) { this.jalea(f.jk, (s.n - f.ja) / 34); break; } super.estado(s, f, { e: '', x: 1e9 }, d); break;
       case 'victoria': this.baila(f.t / 60 + this.i * 0.01); break;
       default: super.estado(s, f, { e: '', x: 1e9 }, d);
     }
   }
   viene() { return false; }
+  // Los que miran: abuchean con el brazo en alto, saltan pidiendo otra o bailan
+  jalea(k, q) { if (k === 3) { this.baila(q * PASO * 2 + this.i * PASO); return; } if (k === 1) { this.pon(this.A.clips.tira ? 'tira' : 'burla', Math.min(0.99, q * 1.6)); return; } this.foto('victoria', 1); this.dy = -Math.abs(Math.sin(q * Math.PI * 2)) * 24; }
   // Baile del ganador: un paso por golpe, con bote y achate
   baila(t) {
     const B = BAILE[this.cu], n = Math.floor(t / PASO), q = t / PASO - n, [c, k, r] = B ? B[n % B.length] : [n % 2 ? 'victoria' : 'carga', 0, n % 4 > 1]; if (!this.A.clips[c]) { this.pon('victoria', t); return; }

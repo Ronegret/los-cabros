@@ -37,7 +37,8 @@ export function piensa(s, i, m, nivel = 2) {
   const f = s.a[i], E = ESTILO[f.c] || NORMAL, L = { ...(N[nivel] || N[2]) }, S = ESCENARIOS[s.esc], X = S.x * 100, sal = b => { m.ult = b; return b; };
   L.ataca = Math.min(0.97, L.ataca * E.pega); L.cubre = Math.min(0.85, L.cubre * E.cubre);
   // Con el rival a su merced, casi siempre hace el CABROTITI; en equipo deja que se adelante una persona
-  if (s.fase === 'remate' && !s.acto && s.gana === i) { if (s.ft < 3) m.rem = azar(m) < [0, 0.5, 0.75, 0.9][nivel] ? (s.eqs ? 210 : 90) + Math.floor(azar(m) * 80) : 0; return sal(m.rem && s.ft > m.rem && !(m.ult & BTN.SPEC) ? BTN.SPEC : 0); }
+  if (s.fase === 'remate' && !s.acto && s.gana === i) { if (s.ft < 3) m.rem = azar(m) < [0, 0.5, 0.75, 0.9][nivel] ? (s.eqs ? 210 : s.a.length > 2 ? 60 : 90) + Math.floor(azar(m) * 80) : 0; return sal(m.rem && s.ft > m.rem && !(m.ult & BTN.SPEC) ? BTN.SPEC : 0); }
+  if (s.hecho && (s.fase === 'remate' || s.fase === 'ko') && s.a.length > 2 && s.a[s.gana].eq !== f.eq) return sal(!m.ult && azar(m) < 0.022 ? [BTN.ATK, BTN.JUMP, BTN.JUMP, BTN.SPEC][Math.floor(azar(m) * 4)] : 0); // de mirón, jalea
   if (s.fase !== 'lucha' || (s.acto && (s.a.length < 3 || enActo(s, f))) || !vivo(f)) { m.cola.length = 0; return sal(0); }
   if (m.cola.length) { if (['dano', 'vuela', 'mareo', 'cuelga'].includes(f.e)) m.cola.length = 0; else return sal(m.cola.shift()); }
   const toca = (b, n = 3, tras = 1) => { m.cola = [...Array(n - 1).fill(b), ...Array(tras).fill(0)]; return sal(b); }, casa = f.x > 0 ? BTN.L : BTN.R;
