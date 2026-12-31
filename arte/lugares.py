@@ -25,3 +25,7 @@ for n, (cielo, k, casas) in ETAPAS.items():
 # La calle de los bares ya está pintada entera: el cartel es un recorte
 b = abre('aventura/barrio-a.webp'); c = abre('aventura/cielo-barrio.webp').resize(b.size); c.alpha_composite(b)
 c.crop((560, 0, 2400, 1204)).resize((W, H), Image.LANCZOS).convert('RGB').save(os.path.join(A, 'sala', 'lugar-etapa-calle.webp'), quality=84)
+# Los lugares pintados enteros que no llevan jefe
+for n, x in {'mercado': 560, 'disco': 560, 'nieve': 560}.items():
+    b = abre(f'aventura/{n}-a.webp'); c = abre(f'aventura/cielo-{n}.webp').resize(b.size); c.alpha_composite(b); h = c.height; w = round(h * W / H); x = min(x, c.width - w)
+    c.crop((x, 0, x + w, h)).resize((W, H), Image.LANCZOS).convert('RGB').save(os.path.join(A, 'sala', f'lugar-etapa-{n}2.webp'), quality=84)
