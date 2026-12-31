@@ -292,7 +292,7 @@ export class Espectaculo {
   }
   tiembla(k, ms) { if (!calma) this.g.cameras.main.shake(ms, k / 1000 * .9, true); }
   // Congela el dibujo un instante para que el golpe pese
-  pausa(ms) { if (!ms || calma || !this.enActo) return; const g = this.g; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = .04; this.quieto = true; clearTimeout(this.tp); this.tp = setTimeout(() => { if (!g.sys?.isActive()) return; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = 1; this.quieto = false; }, ms); }
+  pausa(ms) { if (!ms || calma || !this.enActo) return; const g = this.g, A = g.anims; g.tweens.timeScale = g.time.timeScale = A.globalTimeScale = .04; this.quieto = true; clearTimeout(this.tp); this.tp = setTimeout(() => { A.globalTimeScale = 1; /* es de todo el juego: se repone aunque ya se haya salido de la pelea */ if (!g.sys?.isActive()) return; g.tweens.timeScale = g.time.timeScale = 1; this.quieto = false; }, ms); }
   blanco(ms) { this.ui.blanco(ms); }
   gris(on) { if (on) { const v = this.g.cameras.main.worldView; this.gr = this.g.add.rectangle(v.centerX, v.centerY, v.width * 2, v.height * 2, 0x0a0718, .74).setDepth(17); } else { this.gr?.destroy(); this.gr = null; } }
   dentro(x, w) { const v = this.g.cameras.main.worldView, m = w / 2 + 8; return w + 16 > v.width ? v.centerX : Math.max(v.x + m, Math.min(v.right - m, x)); } // ningún rótulo se sale por los lados
