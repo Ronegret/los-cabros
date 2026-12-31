@@ -6,8 +6,11 @@ const ent = Math.trunc, sg = Math.sign, DOS_PI = Math.PI * 2;
 export const REBOTA = new Set(['toldo', 'sombrilla', 'tramp']);
 let memo = {};
 // Los pisos donde están ahora mismo. Se guarda el último cálculo porque se pregunta muchas veces por tic
-// Tarimas de la calle ancha (muelle, andamio): lo alto que está el suelo en un punto, en centésimas de px. Van pegadas a la pared, hasta hh hacia la pantalla, y se sube por las rampas de los lados
-export function alza(E, x, ho) { let h = 0; for (const q of E.altos || []) { const a = q.x0 * 100, b = q.x1 * 100; if (ho > q.hh * 100 || x <= a || x >= b) continue; h = Math.max(h, Math.min(q.y * 100, Math.trunc(q.y * 100 * Math.min(x - a, b - x) / (q.rampa * 100)))); } return h; }
+// Alturas de la calle ancha (muelle, escalera, andamio): lo alto que está el suelo en un punto, en centésimas de px. Van pegadas a la pared, hasta hh hacia la pantalla.
+// ra y rb: lo que mide la rampa de cada lado, o 0 si es un corte. mv: plataforma que espera abajo, sube, espera arriba y baja; n es el reloj de la etapa (s.rj)
+export const SUBE = { baja: 5, abajo: 100, viaje: 90, arriba: 120 };
+export function eleva(q, n) { const { abajo: a, viaje: v, arriba: b } = SUBE, t = (n + q.mv.fase) % (a + b + v * 2), A = SUBE.baja * 100, B = q.y * 100, k = t < a ? 0 : t < a + v ? t - a : t < a + v + b ? v : a + b + v * 2 - t; return A + Math.trunc((B - A) * k / v); }
+export function alza(E, x, ho, n = 0) { let h = 0; for (const q of E.altos || []) { const a = q.x0 * 100, b = q.x1 * 100; if (ho > q.hh * 100 || x < a || x >= b) continue; const H = q.mv ? eleva(q, n) : q.y * 100; h = Math.max(h, Math.min(H, q.ra ? Math.trunc(H * (x - a) / (q.ra * 100)) : H, q.rb ? Math.trunc(H * (b - x) / (q.rb * 100)) : H)); } return h; }
 export function ahora(s, n = s.rj) {
   const E = etapa(s.et); if ((E.hayMv ??= E.pisos.some(q => q.mv)) === false) return E.pisos; if (memo.E === E && memo.n === n) return memo.L; if (memo.E === E && memo.n1 === n) return memo.L1;
   const L = E.pisos.map(q => { if (!q.mv) return q; if (q.mv.lx !== undefined) return linea(q, n); const { ax, ay, per, fase } = q.mv, a = ((n + fase) % per) / per * DOS_PI, dx = Math.round(ax * 100 * Math.sin(a)) / 100, dy = Math.round(ay * 100 * Math.cos(a)) / 100; return { ...q, x0: q.x0 + dx, x1: q.x1 + dx, y: q.y + dy }; });

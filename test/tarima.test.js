@@ -29,5 +29,15 @@ test('un barril tirado desde arriba da al que está abajo, en otra línea', () =
   pon(s, 'barril', f.x, ALTO + 2000, 0, f.ho); anda(s, 0, 40); anda(s, i => (i < 3 ? BTN.ATK : 0), 30); assert.ok(f.ob, 'no lo coge'); anda(s, i => (i < 3 ? BTN.ATK : 0), 150); assert.ok(e.hp < hp, 'no le da');
 });
 test('los malos trepan a por quien está arriba, y lo que cruza la calle no llega al muelle', () => {
-  const s = lista(), f = pone(s, MED, 1500, ALTO), e = malo(s, MED, 9000); let sube = 0, dentro = 0, coche = 0; for (let i = 0; i < 900; i++) { f.hp = 1000; f.inv = 9; anda(s, 0, 1); if (e.y === ALTO && e.gr) sube = 1; if (e.y < alza(E, e.x, e.ho) - 1300) dentro++; for (const p of s.pr) if (p.k === 'contenedor') { coche = 1; assert.ok(p.ho > Q.hh * 100 + 2000); } } assert.ok(sube); assert.equal(dentro, 0); assert.ok(coche);
+  const s = lista(), f = pone(s, MED, 1500, ALTO), e = malo(s, MED, 9000); let sube = 0, dentro = 0, coche = 0; for (let i = 0; i < 900; i++) { f.hp = 1000; f.inv = 9; anda(s, 0, 1); if (e.y === ALTO && e.gr) sube = 1; if (e.y < alza(E, e.x, e.ho, s.rj) - 1300) dentro++; for (const p of s.pr) if (p.k === 'contenedor') { coche = 1; assert.ok(p.ho > Q.hh * 100 + 2000); } } assert.ok(sube); assert.equal(dentro, 0); assert.ok(coche);
+});
+const otra = (et, x, ho, y) => { const s = crea(et, 3, 'normal'); entra(s, 1, 'rodrigo'); while (s.fase !== 'juega') paso(s, [0], []); s.zh = 0; s.ev = s.ev2 = 2 ** 30 - 1; s.it = 2 ** 30 - 1; s.en = []; s.cs = []; return [s, pone(s, x, ho, y)]; };
+test('las plataformas del polígono suben al andamio a quien se monta', () => {
+  const P = etapa('poligono2'), q = P.altos.find(a => a.mv), D = P.altos.find(a => !a.mv), [s, f] = otra('poligono2', (q.x0 + q.x1) * 50, 2500, 0); s.zh = 7; f.x = q.x0 * 100 - 9000; while (alza(P, (q.x0 + q.x1) * 50, 2500, s.rj) > 500) { s.en = []; paso(s, [0], []); } pone(s, (q.x0 + q.x1) * 50, 2500, 500); let alto = 0, salto = 0;
+  for (let i = 0; i < 420; i++) { f.hp = 1000; f.inv = 9; s.en = []; paso(s, [0], []); alto = Math.max(alto, f.y); salto += f.e === 'salto' && i > 5; if (f.y === q.y * 100 && f.gr) break; } assert.equal(alto, q.y * 100); assert.equal(salto, 0);
+  for (let i = 0; i < 80; i++) { f.hp = 1000; f.inv = 9; s.en = []; paso(s, [BTN.R], []); } assert.ok(f.x > D.x0 * 100 && f.y === D.y * 100, `${f.x} ${f.y}`);
+});
+test('por la escalera del cerro ruedan barriles hasta que alguien llega arriba', () => {
+  const C = etapa('cerro2'), q = C.altos[0]; const cuenta = (x, y) => { const [s, f] = otra('cerro2', x, 2700, y), L = []; s.zh = (1 << (C.zonas.length - 1)) - 1; for (let i = 0; i < 900; i++) { f.hp = 1000; paso(s, [0], L); { f.x = x; f.y = y; f.gr = 1; f.ho = 2700; } for (const p of s.pr) if (p.k === 'rodillo') assert.ok(Number.isInteger(p.y)); } return [L.filter(e => e.t === 'rodillo').length, L.filter(e => e.t === 'atropello' && e.p === 1).length]; };
+  const abajo = cuenta(q.x0 * 100 + 6000, 2400), arriba = cuenta(q.x1 * 100 - 12000, q.y * 100); assert.ok(abajo[0] >= 2 && abajo[1] >= 1, `${abajo}`); assert.equal(arriba[0], 0);
 });

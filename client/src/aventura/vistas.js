@@ -16,7 +16,7 @@ const EJE = { promesas: [340, 343, 340, 315, 332, 360, 350, 350], frigotron: [36
 export const dibujado = id => !!ANIM[id];
 export function sombra(g) { return g.add.ellipse(0, 0, 60, 12, 0x120a10, 0.42).setDepth(16); }
 // En la calle ancha todo lo que pisa el suelo se ordena por su línea: quien está más cerca de la pantalla tapa a los de atrás
-export const pie = (g, x, S) => (g.E.altos ? S - alza(g.E, Math.round(x * 100), Math.round(S * 100)) / 100 : S); // dónde se ve el suelo: más alto encima de una tarima
+export const pie = (g, x, S) => (g.E.altos ? S - alza(g.E, Math.round(x * 100), Math.round(S * 100), g.ses?.s?.rj) / 100 : S); // dónde se ve el suelo: más alto encima de una tarima
 export const capa = ho => 17 + ho / 2640;
 const alto = f => (f.ho ? { ...f, y: f.y - f.ho } : f);
 const pisa = (som, s, x, y, k, g) => { if (g !== undefined) { const d = lim((g - y) / 260, 0, 1); som.setVisible(true).setPosition(x, g - 1).setScale(k * (1 - d * 0.4), 1.25 * (1 - d * 0.4)).setAlpha(1 - d * 0.5); return; } const h = debajo(s, x * 100, -y * 100); if (h === null) { som.setVisible(false); return; } const d = lim((-y - h / 100) / 260, 0, 1); som.setVisible(true).setPosition(x, -h / 100 - 1).setScale(k * (1 - d * 0.5), 1 - d * 0.5).setAlpha(1 - d * 0.6); };

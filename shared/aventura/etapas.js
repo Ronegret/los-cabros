@@ -33,7 +33,8 @@ class Obra {
   // Calle con profundidad (calle.js): la segunda medida de lo que se pone en ella es lo cerca que está de la pantalla
   ancha() { this.hondo = HONDO; this.abuelos = []; return this; }
   cruza(k, x, per = 480, fase = 0, radio = 420) { (this.cruces ??= []).push({ k, x, per, fase, radio }); return this; } // carretillas, olas, trenes… de lado a lado
-  alto(x0, x1, y = 78, hh = 54, rampa = 90) { (this.altos ??= []).push({ x0, x1, y, hh, rampa }); return this; } // suelo elevado junto a la pared, con una rampa a cada lado
+  alto(k, x0, x1, y, { ra = 0, rb = 0, hh = 54, mv } = {}) { (this.altos ??= []).push({ k, x0, x1, y, hh, ra, rb, ...(mv && { mv }) }); return this; } // suelo elevado junto a la pared: decorado.js, alza
+  rueda(x, per, alto) { (this.ruedan ??= []).push({ x, per, alto }); return this; } // barriles escaleras abajo
   abuelo(k, x, per = 330, fase = 0) { this.abuelos.push({ k, x, per, fase }); return this; }
   cartel(x, t) { this.carteles.push({ x, t }); return this; }
   casa(...l) { this.casas.push(...l.map(([k, x]) => ({ k, x }))); return this; }
@@ -195,13 +196,15 @@ export const ANCHAS = [
   // El polígono: carretillas sueltas entre las naves
   new Obra('poligono2', 'El polígono, a lo ancho', 'Turno de noche y carretillas sin conductor. Frigotrón tiene a El Carreño en la cámara.', 6640).ancha()
     .calle([-1600, 8400])
-    .tira(['barril', 540, 100], ['taburete', 1000, 20], ['botella', 1560, 80], ['barril', 2150, 30], ['vino', 2620, 110], ['sorpresa', 3260, 70], ['barril', 3700, 20], ['cohete', 4080, 100], ['vaso', 4700, 40], ['jamon', 4980, 90], ['barril', 5520, 24], ['vino', 5600, 104])
+    .tira(['barril', 540, 100], ['taburete', 1000, 20], ['botella', 1560, 80], ['barril', 2150, 30], ['vino', 2620, 110], ['sorpresa', 3260, 70], ['barril', 3700, 20], ['cohete', 4080, 100], ['barril', 4780, 24], ['jamon', 4980, 90], ['barril', 4900, 30], ['cohete', 4960, 24], ['barril', 5520, 24], ['vino', 5600, 104])
     .ch(400, 30, 5).ch(560, 100, 4).e('rata', [780, 40], [860, 96]).e('barril', [940, 12]).i('burger', 960, 70).cartel(620, 'toro').cartel(1080, 'doradas').cruza('toro', 900, 420, 300)
     .zona(1080, 1820, [['rata', 1], ['rata', 0], ['barra', 1]], [['bombona', 1], ['bombona', 0], ['rata', 1]])
     .cartel(1880, 'bombona').ch(1960, 60, 8, 40).e('bombona', [2180, 80]).e('barra', [2260, 30], [2320, 100]).cruza('toro', 2240, 360, 60).i('cerveza', 2380, 110).punto(2480).e('barril', [2540, 10], [2580, 14])
-    .zona(2660, 3420, [['portero', 1], ['rata', 0]], [['cadena', 1], ['maton', 0], ['bombona', 1]], [['portero', 0], ['ladron', 1], ['rata', 1]]).reto('carga', { x: 3060 }).cartel(2700, 'carga').cartel(4420, 'portero').tapas(['aire', 4140, 60, 190], ['barril', 940, 12], ['reto', 3060, 80])
+    .zona(2660, 3420, [['portero', 1], ['rata', 0]], [['cadena', 1], ['maton', 0], ['bombona', 1]], [['portero', 0], ['ladron', 1], ['rata', 1]]).reto('carga', { x: 3060 }).cartel(2700, 'carga').cartel(3660, 'portero').cartel(4300, 'andamio').tapas(['aire', 4140, 60, 190], ['barril', 940, 12], ['reto', 3060, 80])
     .ch(3500, 24, 6).ch(3520, 108, 6).e('ladron', [3760, 70]).e('patinete', [3900, 30]).cruza('toro', 3800, 300, 0).e('rata', [4060, 100], [4120, 20]).i('chupito', 4000, 16).e('barril', [4260, 10]).punto(4360).i('burger', 4400, 60)
-    .zona(4480, 5260, [['patinete', 1], ['patinete', 0], ['rata', 1]], [['portero', 1], ['bombona', 0], ['bombona', 1]], [['jefa', 1], ['cogotero', 0], ['portero', 1], ['rata', 0], ['bombona', 1]]).cruza('toro', 4870, 520, 200)
+    // El andamio: se llega en las dos plataformas, que suben y bajan a destiempo
+    .alto('andamio', 4700, 5040, 112).alto('tijera', 4590, 4700, 112, { mv: { fase: 0 } }).alto('tijera', 5040, 5150, 112, { mv: { fase: 200 } }).ch(4760, 28, 8, 34)
+    .zona(4480, 5260, [['patinete', 1], ['patinete', 0], ['rata', 1]], [['portero', 1], ['bombona', 0], ['cadena', 0.5]], [['jefa', 0.5], ['cogotero', 0], ['portero', 1], ['rata', 0], ['bombona', 1]]).cruza('toro', 4870, 520, 200)
     .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).cartel(5420, 'frigotron2').jefe('frigotron', 5700, 6440)
     .casa(['nave', 30], ['after', 560], ['contenedores', 1060], ['taller', 1720], ['nave', 2300], ['desguace', 2880], ['fabrica', 3560], ['after', 4170], ['muelle', 4700], ['taller', 5310], ['camara', 6090], ['nave', 6900])
     .es({ mundo: 'poligono2', de: 'poligono', musica: 'w2', libera: 'carreno', fin: '¡Polígono despejado!', limpia: '¡NAVE LIMPIA!', hoyo: '¡A LA ZANJA!' })
@@ -325,7 +328,7 @@ const LUGARES = [
     .zona(500, 1260, [['ladron', 1], ['borracho', 0]], [['cadena', 1], ['ladron', 0]]).reto('agua').tapas(['aire', 1950, 60, 190], ['barril', 3000, 12], ['reto', 880, 80])
     .cartel(1340, 'contenedor').ch(1360, 24, 6).ch(1400, 108, 6).e('barril', [1520, 8], [1560, 12]).cruza('contenedor', 1700, 300, 60).e('petardos', [1660, 60]).e('maton', [1840, 90]).e('borracho', [1940, 24]).i('burger', 1980, 100).punto(2020)
     // El muelle elevado: arriba no llegan los contenedores y hay barriles para tirar abajo
-    .alto(2220, 2800).ch(2330, 28, 9, 40)
+    .alto('muelle', 2220, 2800, 78, { ra: 90, rb: 90 }).cartel(2060, 'muelle').ch(2330, 28, 9, 40)
     .zona(2140, 2880, [['petardos', 0.5], ['guardaespaldas', 1], ['cadena', 0]], [['capitan', 0.5], ['maton', 0], ['borracho', 1]]).cruza('contenedor', 2510, 420, 120)
     .ch(2940, 40, 8, 40).i('semilla', 3080, 40).i('burger', 3140, 90).punto(3160).cruza('contenedor', 3060, 300, 0).e('barril', [3000, 12]).e('cadena', [3080, 70])
     .final(3300, 4040, [['guardaespaldas', 1], ['guardaespaldas', 0]], [['maton', 1], ['cadena', 0], ['petardos', 1]], [['capitan', 1], ['capitan', 0], ['cadena', 1], ['guardaespaldas', 0]])
@@ -334,14 +337,16 @@ const LUGARES = [
   // El cerro: el funicular baja sin freno por la calle y otro que hay que subir a golpe de manivela
   new Obra('cerro2', 'El cerro, a lo ancho', 'Casas de colores, cuestas y vecinos que riegan las macetas por la ventana, con maceta.', 4640).ancha()
     .calle([-1600, 8400])
-    .tira(['platano', 520, 90], ['vino', 900, 20], ['taburete', 1180, 70], ['botella', 1700, 100], ['cohete', 2080, 30], ['vaso', 2360, 90], ['sorpresa', 3640, 60], ['platano', 3820, 20], ['jamon', 4020, 80], ['cohete', 4280, 40])
+    .tira(['platano', 520, 90], ['vino', 900, 20], ['taburete', 1180, 70], ['botella', 1700, 100], ['cohete', 2080, 30], ['vaso', 2360, 90], ['sorpresa', 3640, 60], ['platano', 3820, 100], ['jamon', 4020, 80], ['cohete', 4240, 20])
     // De un tirón: lo que baja no para y los malos salen al paso
     .cartel(420, 'cabina').ch(420, 40, 5).ch(620, 104, 5).cruza('cabina', 760, 250, 200).e('cogotero', [820, 60]).e('senora', [900, 96]).e('barril', [1000, 12]).i('burger', 1040, 100)
     .ch(1100, 20, 6).cruza('cabina', 1300, 250, 70).e('ladron', [1240, 90]).e('cogotero', [1400, 30], [1440, 90]).punto(1500).ch(1560, 108, 6).i('chupito', 1640, 16)
     .cruza('cabina', 1880, 250, 130).e('cadena', [1840, 60]).e('senora', [2000, 24]).e('petardos', [2240, 70]).ch(1960, 60, 8, 40).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
     .zona(2660, 3420, [['cogotero', 1], ['ladron', 0]], [['senora', 1], ['cogotero', 0]], [['cadena', 1], ['ladron', 0]]).reto('manivela', { x: 3040 }).cartel(2700, 'manivela').tapas(['aire', 1950, 60, 190], ['barril', 1000, 12], ['reto', 3040, 80])
     .punto(3480).i('semilla', 3520, 40).i('burger', 3580, 90)
-    .final(3700, 4440, [['cogotero', 1], ['cogotero', 0], ['cogotero', 0.5]], [['senora', 1], ['senora', 0], ['cadena', 1], ['petardos', 0]], [['maton', 1], ['maton', 0], ['cogotero', 1], ['cadena', 0]])
+    // La escalera: hay que subir al mirador para que dejen de rodar barriles
+    .alto('escalera', 3800, 4340, 112, { ra: 280 }).rueda(4296, 230, 112).cartel(3600, 'escalera').ch(4110, 28, 6, 34)
+    .final(3700, 4440, [['cogotero', 0.65], ['cogotero', 0], ['cogotero', 0.75]], [['senora', 1], ['senora', 0.7], ['cadena', 0], ['petardos', 0.6]], [['maton', 1], ['maton', 0], ['cogotero', 0.65], ['cadena', 0.75]])
     .es({ mundo: 'cerro2', tras: 'paseo2', musica: 'w1', fin: '¡Cerro conquistado!', limpia: '¡CUESTA LIMPIA!', hoyo: '¡CUESTA ABAJO!' })
     .cosa('m_macetas', 260, 1000, 1960, 3560).cosa('m_banco', 640, 2300, 4540).cosa('m_catalejo', 780, 2480),
 ];
