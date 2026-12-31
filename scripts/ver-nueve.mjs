@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 globalThis.process.env.PROV = '1';
 const { startServer } = await import('../server/index.js'), { chromium } = createRequire(import.meta.url)('playwright');
 const [id, que = 'remate', rival = 'charles', dir = '/tmp/ver'] = process.argv.slice(2), port = 4000 + Math.floor(Math.random() * 3000), sv = await startServer({ port, savesDir: '/tmp/ver-saves' });
-const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }), fallos = [];
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +process.env.ANCHO || 640, height: +process.env.ALTO || 360 } }), fallos = [];
 p.on('pageerror', e => fallos.push(e.message)); p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GL Driver|WebGL|GPU/.test(m.text())) fallos.push(m.text()); });
 await p.addInitScript(() => { window.__DUELO__ = true; window.__PROV__ = 1; }); await p.goto(`http://localhost:${port}/`); await p.waitForSelector(`[data-c="${id}"]`); 
 await p.evaluate(async ([id, rival]) => { const { CHARACTERS } = await import('/shared/config.js'), i = c => CHARACTERS.findIndex(q => q.id === c); window.__rival = i(rival); document.querySelector(`[data-c="${id}"]`).click(); }, [id, rival]);

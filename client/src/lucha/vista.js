@@ -10,7 +10,8 @@ const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // El dibujo del ciclo más cercano a la fase q: no van a intervalos iguales, sino según dónde pisa el pie
 const cerca = (P, q) => { let m = 0, d = 9; for (let i = 0; i < P.length; i++) { const e = Math.abs(P[i] - q), r = Math.min(e, 1 - e); if (r < d) { d = r; m = i; } } return m; };
 const SUELTO = { anda: 1, golpe: 1, dano: 1, vuela: 1, tirado: 1, levanta: 1, mareo: 1, preso: 1, agarra: 1 }; // con algo en la mano, lo demás se hace con los brazos en alto
-const QUIETOS = new Set(['baile', 'derrama']); // clips que dan vueltas, pero en las escenas se piden por postura y ahí se quedan
+const SIGUE = { golpe: 1, aterriza: 1, rueda: 1 };
+const QUIETOS = new Set(['baile', 'derrama', 'victoria']); // clips que dan vueltas, pero en las escenas se piden por postura y ahí se quedan
 export class Vista {
   constructor(g, i, id) {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
@@ -66,6 +67,7 @@ export class Vista {
     const D = this.A.clips; if (f.e !== 'quieto' && f.e !== 'anda') this.bl = null;
     if (s.fase === 'intro' && s.ronda === 1 && f.e === 'quieto' && s.ft < 104) { this.pon('burla', s.ft / 104); return; }
     if (f.e === 'quieto' && (this.ex === 'corre' || this.ex === 'dash')) this.gesto('frenazo', 0.13); this.ez = this.ex; this.ex = f.e;
+    if (f.e === 'quieto' && f.t < 2 && this.fot && SIGUE[this.ez]) { this.ex = this.ez; return; } // entre dos golpes seguidos no se cuela un dibujo de guardia
     if (this.gt > this.t && f.e === 'quieto') { this.pon(this.gc, 1 - (this.gt - this.t) / this.gd); return; } this.gt = 0;
     if (f.ob && D.lleva && !SUELTO[f.e]) { this.foto('lleva', 0); return; }
     switch (f.e) {
