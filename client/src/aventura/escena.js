@@ -215,7 +215,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'helada': for (let i = 0; i < 2; i++) X.humo(x + e.f * az(60, 210), y + az(10, 85), az(18, 34), 0xdff5ff); if (s.n % 18 < 6) sfx('water', 0.7, 0.4); break;
       case 'muro': if (cerca) { X.onda(x, y, 80, 260, 1.7, ORO); sfx('slam', 0.9); this.sacude(8); } break;
       case 'bolos': X.golpe(x, y, 1, 1, ORO); this.rotulo(x, y - 40, '¡BOLOS!', '#ffcd46'); sfx('hit', 0.8); this.sacude(4); break;
-      case 'rodillo': if (cerca) { this.rotulo(x, y - 60, '¡VA BARRIL!', '#ffcd46'); sfx('throw', 0.7, 0.6); } break;
+      case 'rodillo': if (cerca) { this.rotulo(x - 40, y - 4, '¡VA BARRIL!', '#ffcd46'); sfx('throw', 0.7, 0.6); } break;
       case 'cosa': X.onda(x, (e.ho || 0) / 100 - 6, 40, 380, 0.35, ORO); sfx('rocket', 1.7, 0.3); break;
       case 'cogecosa': X.destello(v.x, v.y - 60, 90, ORO); sfx('check', 1.1, 0.5); break;
       case 'lanza': sfx('throw', 0.8); X.destello(v.x + v.face * 24, v.y - 70, 80, col); v.sq = -0.08; break;
@@ -263,7 +263,7 @@ export class EtapaScene extends Phaser.Scene {
   presenta(s) {
     if (s.n % 10 || s.fase !== 'juega' || s.pausa) return; const w = this.cameras.main.width / this.cam.z / 2 - 50;
     for (const e of s.en) { const b = this.bs.get(e.id); if (!b || e.hp <= 0 || Math.abs(e.x / 100 - this.cam.x) > w) continue; this.marca.conoce(e.k, s);
-      if (BANDA[e.k] && !b.dijo && !this.globo && !(this.now - this.diceT < 5)) { b.dijo = 1; this.diceT = this.now; const F = BANDA[e.k]; this.bocadillo({ get x() { return b.im?.x ?? e.x / 100; }, get y() { return ((e.ho || 0) - e.y) / 100 + 58; } }, F[e.id % F.length]); } }
+      if (BANDA[e.k] && !b.dijo && !this.globo && !this.marca.pista && !(this.now - this.diceT < 5)) { b.dijo = 1; this.diceT = this.now; const F = BANDA[e.k]; this.bocadillo({ get x() { return b.im?.x ?? e.x / 100; }, get y() { return ((e.ho || 0) - e.y) / 100 + 58; } }, F[e.id % F.length]); } }
   }
   bocadillo(o, s) { this.globo?.destroy(); const t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: 15, color: '#1c0d10', resolution: 3, align: 'center', wordWrap: { width: 130 } }).setOrigin(0.5), w = t.width + 22, h = t.height + 14, g = this.add.graphics(); g.fillStyle(0xfff6e2).lineStyle(2.6, 0x1c0d10).fillRoundedRect(-w / 2, -h / 2, w, h, 9).strokeRoundedRect(-w / 2, -h / 2, w, h, 9); if (o.lado) { const m = -o.lado * w / 2, q = m - o.lado * 11; g.fillTriangle(m + o.lado * 2, -6, m + o.lado * 2, 6, q, 2).lineBetween(m, -6, q, 2).lineBetween(m, 6, q, 2); } else g.fillTriangle(-7, h / 2 - 2, 7, h / 2 - 2, 0, h / 2 + 11).lineBetween(-7, h / 2, 0, h / 2 + 11).lineBetween(7, h / 2, 0, h / 2 + 11); const C = this.globo = this.add.container(o.x, o.y - 178, [g, t]).setDepth(37).setScale(0.3); C.o = o; this.tweens.add({ targets: C, scale: 1, duration: 170, ease: 'Back.out' }); this.time.delayedCall(1500, () => { if (this.globo === C) this.globo = null; C.destroy(); }); }
   dice(s) { this.ui.hudEl.querySelector('.et-dice')?.remove(); const d = document.createElement('div'); d.className = 'et-dice'; d.textContent = s; this.marca.el.append(d); setTimeout(() => d.remove(), 3400); }
@@ -364,6 +364,7 @@ export class EtapaScene extends Phaser.Scene {
   encuadra(s, dt, x, y, z, vw, vh) {
     const c = this.cameras.main, C = this.cam, F = this.foco; if (F) { F.t += dt; const o = F.v || F.b, d = F.d || 1.6, k = o?.im?.scene ? Math.min(1, F.t / 0.12) * lim((d - F.t) / 0.25, 0, 1) : 0; if (F.t > d) this.foco = null; if (!calma) { z *= 1 + 0.32 * k; x = lerp(x, o?.x ?? x, k * 0.75); y = lerp(y, (o?.y ?? 0) - 60, k * 0.6); } }
     if (this.ganada && this.mundo.jx) { const t = this.ganada += dt, k = Math.min(1, t / 0.6) * lim((2.1 - t) / 0.7, 0, 1); x = lerp(x, lim(this.mundo.jx - 30, C.a + vw / 2, C.b - vw / 2), k * k * (3 - 2 * k)); } // primero la jaula y luego la pandilla
+    if (this.globo?.active) this.globo.setVisible(!this.marca.pista); // el consejo lo taparía a medias
     this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; C.w = vw; const G = this.globo?.o; if (G?.lado) this.globo.setVisible(Math.abs(G.x - G.lado * 112 - x) < vw / 2); /* el del abuelo, solo si se le ve */ if (this.globo) this.globo.setPosition(lim(this.globo.o.x, x - vw / 2 + 80, x + vw / 2 - 80), Math.max(this.globo.o.y - 178, y - vh / 2 + 74));
     this.mundo.paso(s, dt, { x, y, w: vw, h: vh }); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
   }

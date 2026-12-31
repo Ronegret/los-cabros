@@ -55,7 +55,7 @@ export class Mundo {
     if (M.azotea && J) this.montaAzotea(M.azotea, J);
     this.montaReto(); this.oros = E.oros && new Doradas(g, E); this.esc = E.sec && new Escondite(g, E);
     if (HO && M.pintada) { // Volumen: la pared se apaga hacia arriba, deja sombra al pie y el suelo oscurece hacia quien mira
-      const V = this.volumen = g.add.graphics().setDepth(-9.5), f = (y, h, c, a, b) => V.fillGradientStyle(c, c, c, c, a, a, b, b).fillRect(-1500, y, 3000, h); f(ATRAS - 380, 300, M.niebla, 0.5, 0); f(ATRAS + 2, 46, 0x140a1c, 0.42, 0); f(ATRAS + 90, 170, 0x140a1c, 0, 0.36); f(ATRAS + 260, 600, 0x140a1c, 0.36, 0.36); }
+      const V = this.volumen = g.add.graphics().setDepth(-9.5), f = (y, h, c, a, b) => V.fillGradientStyle(c, c, c, c, a, a, b, b).fillRect(-1500, y, 3000, h); f(ATRAS - 780, 400, M.niebla, 0, 0.5); f(ATRAS - 380, 300, M.niebla, 0.5, 0); f(ATRAS + 2, 46, 0x140a1c, 0.42, 0); f(ATRAS + 90, 170, 0x140a1c, 0, 0.36); f(ATRAS + 260, 600, 0x140a1c, 0.36, 0.36); }
     this.luz = g.add.image(0, ATRAS + 44, 'e_luz').setTint(M.luz).setBlendMode('ADD').setAlpha(E.hondo ? 0.16 : 0.3).setDepth(-3); // luz cálida en la acera, bajo los que pelean
   }
   // Calle pintada entera (fachadas, acera y calzada en el mismo dibujo): la base de la pared cae en ATRAS
