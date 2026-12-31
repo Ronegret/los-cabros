@@ -1,6 +1,6 @@
 // Mapa de la aventura: dónde está cada etapa, qué lleváis hecho, las estrellas y a quién habéis liberado. Lo usan la página de prueba y la sala.
 import { CHARACTERS } from '../../../shared/config.js';
-import { ETAPAS } from '../../../shared/aventura/etapas.js';
+import { ETAPAS, etapa } from '../../../shared/aventura/etapas.js';
 import { ENEMIGOS } from '../../../shared/aventura/motor.js';
 import { ENCARGOS } from '../../../shared/aventura/retos.js';
 import { abiertas, apunta, estrellas, todas, hallado, lee, vuestros, ESCONDIDOS, MARCAS } from '../../../shared/aventura/sala.js';
@@ -17,8 +17,8 @@ export function mapa({ pr, elegida, libre = false }) {
   return `<div class="mapa"><div class="ma-lienzo" style="background-image:url(${assets.url('aventura/mapa.webp')})">${ETAPAS.map((e, i) => { const t = pr.etapas?.[e.id], ab = A.includes(e.id), [x, y] = SITIOS[i]; return `<button class="ma-sitio${t ? ' hecha' : ''}${ab ? '' : ' cerrada'}" data-k="etapa" data-v="${e.id}" role="radio" aria-checked="${e.id === elegida}" ${ab ? '' : 'disabled'} style="left:${x}%;top:${y}%;--k:${COLOR[e.libera]}" aria-label="Etapa ${i + 1}, ${e.nombre}${t ? ', superada' : ab ? '' : ', cerrada'}"><i class="cx">${ab ? i + 1 : CANDADO}</i>${t ? `<img src="${face(e.libera)}" alt="">` : ''}<b class="cx">${e.nombre}</b>${t ? tres(estrellas(pr, e.id)) : ''}</button>`; }).join('')}</div></div>`;
 }
 export function ficha(id, pr) {
-  const e = ETAPAS.find(q => q.id === id), J = e.zonas.find(z => z.jefe).jefe, R = e.zonas.find(z => z.reto)?.reto, t = pr.etapas?.[id];
-  return `<div class="ma-ficha"><h2 class="cx">${ETAPAS.indexOf(e) + 1}. ${e.nombre}</h2><p>${e.frase}</p><div class="ma-quien"><figure><img src="${assets.url(`bosses/${J}/idle.webp`)}" alt=""><figcaption>Jefe<b>${ENEMIGOS[J].nombre}</b></figcaption></figure><figure class="${t ? '' : 'preso'}" style="--k:${COLOR[e.libera]}"><img src="${face(e.libera)}" alt=""><figcaption>${t ? 'Liberado' : 'Hay que liberar a'}<b>${nom(e.libera)}</b></figcaption></figure></div>
+  const e = etapa(id), J = e.zonas.find(z => z.jefe).jefe, R = e.zonas.find(z => z.reto)?.reto, t = pr.etapas?.[id];
+  return `<div class="ma-ficha"><h2 class="cx">${e.de ? '' : `${ETAPAS.indexOf(e) + 1}. `}${e.nombre}</h2><p>${e.frase}</p><div class="ma-quien"><figure><img src="${assets.url(`bosses/${J}/idle.webp`)}" alt=""><figcaption>Jefe<b>${ENEMIGOS[J].nombre}</b></figcaption></figure><figure class="${t ? '' : 'preso'}" style="--k:${COLOR[e.libera]}"><img src="${face(e.libera)}" alt=""><figcaption>${t ? 'Liberado' : 'Hay que liberar a'}<b>${nom(e.libera)}</b></figcaption></figure></div>
     <p class="ma-marca">${t ? `${tres(estrellas(pr, id))} Vuestro mejor tiempo: <b>${clock(t)}</b>` : `Tres estrellas si bajáis de <b>${clock(e.oro || MARCAS.oro)}</b>`}${R ? `<br>Encargo: <b>${ENCARGOS[R.k].corto}</b>` : ''}${e.sec ? `<br>${hallado(pr, e.sec.c) ? `Secreto: <b>encontrasteis a ${nom(e.sec.c)}</b>` : 'Secreto: <b>aquí se esconde alguien</b>'}` : ''}</p></div>`;
 }
 // Los doce, en fila: en color los que ya están, a oscuras los que faltan

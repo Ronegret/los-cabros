@@ -33,3 +33,7 @@ test('si el anfitrión se cae, quien lleva la sala termina la etapa pero no pued
   if (sala.members.some(m => m.pid === G[0].pid)) { assert.ok((await H(1, 'save')).error); assert.equal(disco.size, 0); } else { assert.equal(sala.duena, G[1].pid); assert.ok((await H(1, 'save')).ok); assert.ok((await H(2, 'save')).error); }
   assert.ok(t > 0 && G[1].fin && G[2].fin);
 });
+test('la calle ancha también llega al final con cinco, retraso y un corte', async () => {
+  const { MODES } = await import('../shared/modes.js'), L = MODES.etapas.stages; if (!L.some(e => e.id === 'calle')) L.push({ id: 'calle', name: 'calle' });
+  const { sala, G } = await partida('calle', [[1200, 2], [1800, 2, 1]]); assert.equal(sala.state, 'result'); assert.ok(G.every(c => c.fin?.level === 'calle')); assert.equal(sala.result.next, null);
+});

@@ -38,6 +38,7 @@ function gesto(b) {
   if (!input.pelea || !m || tarde) { if (tarde && input.pelea && es && !superListo(m)) input.onSinKi?.(); pide = null; return b; }
   const libre = m.stun <= 0 && m.anc <= 0 && m.dash <= 0 && !(m.pb & BTN.SPEC);
   if (es ? !(superListo(m) && libre && (m.sd <= 0 || m.can > 0)) : !(m.tn > 0 && m.gr && libre && m.chg <= 0)) return b;
+  const v = es ? BTN.U : BTN.D; if (m.hondo && m.pb & v) return b & ~v; // andando ya hacia ahí: se suelta un tic para que cuente como recién pulsado
   pide = null; return es ? (b & ~BTN.D) | BTN.U | BTN.SPEC : (b & ~(BTN.U | BTN.JUMP)) | BTN.D | BTN.SPEC;
 }
 
@@ -54,7 +55,7 @@ export function limpia() { abajo.clear(); dedo.btn = mouse = input.tap = 0; pide
 export const burla = () => { if (input.pelea) input.tap |= BTN.BURLA; else input.onSay?.(); };
 
 function leeMando() {
-  const p = sondea(); if (!p) { mando = 0; antes = null; return; }
+  const p = sondea(input.active && input.yo?.hondo); if (!p) { mando = 0; antes = null; return; }
   const a = antes || p; antes = p; if (p.btn & ~a.btn) usa('mando');
   input.tap |= p.btn & ~a.btn & ~suelta & ~15; mando = p.btn; if (p.btn & 3) lado = p.btn & 3;
   // Por parejas, el gatillo del trago es el compañero: el trago sigue en abajo + especial

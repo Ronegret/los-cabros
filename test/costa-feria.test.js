@@ -9,7 +9,7 @@ import { BTN } from '../shared/config.js';
 
 const nueva = (et, df, ...c) => { const s = crea(et, 5, df); c.forEach((k, i) => entra(s, i + 1, k)); s.fase = 'juega'; s.log = []; return s; };
 const run = (s, n, b = 0) => { for (let i = 0; i < n; i++) paso(s, s.a.map(() => (typeof b === 'function' ? b(i) : b)), s.log); }, son = (s, t) => s.log.filter(e => e.t === t);
-const pon = (s, k, x, o = {}) => { const D = ENEMIGOS[k], e = { id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'anda', t: 0, gr: 1, hp: D.vida, mx: D.vida, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z: 0, ...o }; s.en.push(e); return e; };
+const pon = (s, k, x, o = {}) => { const D = ENEMIGOS[k], e = { id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'anda', t: 0, gr: 1, hp: D.vida, mx: D.vida, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z: 0, ho: 0, vh: 0, ...o }; s.en.push(e); return e; };
 const limpia = (s, x, y = 0) => { s.en = []; s.cs = []; s.zh = 1023; s.eg = -1; Object.assign(s.a[0], { x: x * 100, y: y * 100, inv: 0 }); };
 const jefe = (et, k, o, x = -200) => { const s = nueva(et, 'normal', 'rodrigo'), J = etapa(et).zonas.findIndex(z => z.jefe), Z = etapa(et).zonas[J]; s.zh = (1 << J) - 1; s.a[0].x = (Z.x0 + 200) * 100; run(s, 200); const e = s.en.find(q => q.k === k); Object.assign(e, { t: 0, n: 0, x: (Z.x0 + 450) * 100, y: 0, vx: 0, f: -1, ...o }); Object.assign(s.a[0], { x: e.x + x * 100, y: 0, hp: 1000, inv: 0, e: 'quieto', gr: 1 }); s.pr = []; s.log = []; return [s, e]; };
 
@@ -27,7 +27,7 @@ test('del cangrejo se sale andando, y la medusa encendida no se toca', () => {
 });
 test('Gordzilla: el coletazo se salta y, si aspira y le tiras algo, se atraganta', () => {
   for (const [y, dado] of [[0, 1], [9000, 0]]) { const [s] = jefe('paseo', 'gordzilla', { e: 'coletazo', t: 42 }, -110); s.a[0].y = y; s.a[0].gr = y ? 0 : 1; run(s, 4); assert.equal(son(s, 'coletazo').length, 1); assert.equal(s.a[0].hp < 1000, !!dado); }
-  const [s, e] = jefe('paseo', 'gordzilla', { e: 'aspira', t: 40 }); const x = s.a[0].x; run(s, 20); assert.ok(s.a[0].x > x + 3000); s.cs = [{ ...{ id: 900, k: 'taburete', x: e.x - 9000, y: 6000, vx: 900, vy: 0, t: 0, e: 3, p: 1, hp: 1, n: 0, gr: 0, hs: 0 } }]; run(s, 14); assert.equal(son(s, 'traga').length, 1, JSON.stringify(s.cs)); assert.equal(e.e, 'mareo');
+  const [s, e] = jefe('paseo', 'gordzilla', { e: 'aspira', t: 40 }); const x = s.a[0].x; run(s, 20); assert.ok(s.a[0].x > x + 3000); s.cs = [{ ...{ id: 900, k: 'taburete', x: e.x - 9000, y: 6000, vx: 900, vy: 0, t: 0, e: 3, p: 1, hp: 1, n: 0, gr: 0, hs: 0, ho: 0, vh: 0 } }]; run(s, 14); assert.equal(son(s, 'traga').length, 1, JSON.stringify(s.cs)); assert.equal(e.e, 'mareo');
 });
 test('DJ Batidora: el disco va y vuelve, y tras el turbo queda mareado', () => {
   const [s] = jefe('feria', 'batidora', { e: 'discos', t: 30 }, 380); run(s, 12); const p = s.pr.find(q => q.k === 'disco'), v = Math.sign(p.vx); s.a[0].y = 40000; s.a[0].gr = 0; let vuelve = 0; for (let i = 0; i < 120; i++) { s.a[0].y = 40000; run(s, 1); if (s.pr.some(q => q.id === p.id && Math.sign(q.vx) === -v)) vuelve = 1; } assert.ok(vuelve);

@@ -1,5 +1,7 @@
 // Etapas de la aventura. Medidas en px desde el principio de la calle; las alturas van hacia arriba y la acera está en 0.
 // Pisos: 'suelo' es la calle (los huecos son zanjas); los demás se atraviesan saltando desde abajo y se dejan con abajo + salto.
+import { HONDO } from './calle.js';
+
 class Obra {
   constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], chorros: [], luces: [], vigas: [], laseres: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], tirables: [], casas: [], cosas: [], salida: 160 }); }
   calle(...t) { for (const [a, b] of t) this.pisos.push({ k: 'suelo', x0: a, x1: b, y: 0 }); return this; }
@@ -26,6 +28,9 @@ class Obra {
   reto(k, o = {}) { this.zonas.at(-1).reto = { k, ...o }; return this; } // la última emboscada lleva encargo: retos.js
   secreto(k, c, x, y, o) { this.sec = { k, c, x, y, o }; return this; } // un cabro escondido, con su juego: secretos.js
   jefe(k, x0, x1) { this.zonas.push({ x0, x1, jefe: k, olas: [[[k, 0.78]]] }); return this; }
+  // Calle con profundidad (calle.js): la segunda medida de lo que se pone en ella es lo cerca que está de la pantalla
+  ancha() { this.hondo = HONDO; this.abuelos = []; return this; }
+  abuelo(k, x, per = 330, fase = 0) { this.abuelos.push({ k, x, per, fase }); return this; }
   cartel(x, t) { this.carteles.push({ x, t }); return this; }
   casa(...l) { this.casas.push(...l.map(([k, x]) => ({ k, x }))); return this; }
   es(o) { return Object.assign(this, o); }
@@ -165,4 +170,23 @@ export const ETAPAS = [
     .casa(['banco', 20], ['hall', 560], ['cajeros', 1080], ['boveda', 1590], ['boveda', 2010], ['cajeros', 2440], ['hall', 2920], ['hueco', 3360], ['hueco', 3840], ['montacargas', 4470], ['oficina', 5250], ['reunion', 5790], ['cafe', 6250], ['oficina', 6760], ['atico', 7700])
     .cosa('ficus', 300, 1100, 1640, 2700, 5230, 6120, 7130).cosa('catenaria', 460, 1360, 3060, 6700).cosa('fotocopia', 5380, 6340).cosa('fuente', 2820, 5860, 6980),
 ];
-export const etapa = id => ETAPAS.find(e => e.id === id);
+// Etapas de calle ancha, aparte de las seis del mapa mientras se prueban. de: a qué etapa sustituyen
+export const ANCHAS = [
+  new Obra('calle', 'La penúltima, a lo ancho', 'Todo el barrio contra vosotros. Don Promesas tiene a Toño.', 6560).ancha()
+    .calle([-1600, 8400])
+    .tira(['taburete', 560, 96], ['barril', 1500, 20], ['botella', 1780, 70], ['platano', 2230, 100], ['vino', 2480, 40], ['taburete', 3000, 24], ['jamon', 3520, 60], ['barril', 3900, 110], ['botella', 4180, 30], ['sorpresa', 4340, 80], ['vino', 4900, 20], ['taburete', 5480, 100], ['bocata', 5400, 50])
+    // La calle de los bares: subir, bajar y pegar en la misma línea
+    .cartel(300, 'ancha').ch(420, 30, 4).ch(560, 104, 4).e('borracho', [760, 66]).e('barril', [900, 10], [930, 16]).i('burger', 960, 14).cartel(820, 'linea')
+    .zona(1040, 1780, [['borracho', 1], ['barra', 0]], [['barra', 1], ['barra', 0], ['borracho', 0.55]])
+    // Los balcones y el primer ladrón
+    .cartel(1860, 'balcon').abuelo('agua', 2060, 300, 40).ch(1960, 60, 8, 40).abuelo('agua', 2370, 340, 190).e('ladron', [2180, 90]).i('cerveza', 2300, 110).punto(2540).e('barril', [2620, 8], [2660, 12])
+    .zona(2760, 3500, [['ladron', 1], ['barra', 0], ['barra', 1]], [['rico', 1], ['borracho', 0], ['ladron', 0.5]]).abuelo('lejia', 3170, 420, 100).cartel(2680, 'ladron')
+    // La avenida: coches, bombo y más balcones
+    .cartel(3580, 'coches').e('rico', [3960, 40]).ch(3640, 100, 6).ch(3900, 24, 6).abuelo('agua', 3430, 320, 0).e('barra', [3880, 90], [3980, 110]).i('chupito', 4060, 16).abuelo('lejia', 4700, 380, 210).e('borracho', [4260, 70]).e('barril', [4300, 10]).punto(4420).i('burger', 4460, 60)
+    .zona(4560, 5320, [['barra', 1], ['barra', 0], ['barra', 0.3]], [['bombo', 1], ['borracho', 0], ['ladron', 0.6]], [['rico', 0], ['bombo', 1], ['barra', 0], ['barra', 1]]).abuelo('agua', 4990, 400, 60)
+    .punto(5500).i('semilla', 5560, 40).i('burger', 5600, 90).cartel(5500, 'super').jefe('promesas', 5700, 6440)
+    .casa(['portal', 40], ['bar', 520], ['azul', 1000], ['carnes', 1470], ['portal', 2010], ['kebab', 2480], ['azul', 3090], ['carnes', 3560], ['bar', 4110], ['portal', 4590], ['azul', 4900], ['kebab', 5370], ['plaza', 6090], ['bar', 6900])
+    .es({ mundo: 'ancha', de: 'barrio', musica: 'w0', libera: 'tono', fin: '¡Barrio recuperado!', limpia: '¡CALLE LIMPIA!', hoyo: '¡A LA ZANJA!' })
+    .cosa('farola', 250, 880, 1420, 2440, 3290, 3540, 4540, 5340, 5640).cosa('contenedor', 700, 2560, 5420).cosa('cartelon', 5160),
+];
+export const etapa = id => ETAPAS.find(e => e.id === id) || ANCHAS.find(e => e.id === id);

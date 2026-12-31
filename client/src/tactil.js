@@ -33,7 +33,7 @@ export function setupTactil(capa) {
   const palanca = (d, x, y) => {
     const r = R(); let dx = x - d.x, dy = y - d.y; const l = Math.hypot(dx, dy);
     if (l > r * 1.35) { const s = 1 - r * 1.35 / l; d.x += dx * s; d.y += dy * s; dx = x - d.x; dy = y - d.y; pon(d.x, d.y); } // si el pulgar se va lejos, la palanca lo sigue: girar cuesta siempre lo mismo
-    const k = Math.min(1, r / (Math.hypot(dx, dy) || 1)); knob.style.transform = `translate(${dx * k}px,${dy * k}px)`; mueve(direcciones(dx, dy, 11));
+    const k = Math.min(1, r / (Math.hypot(dx, dy) || 1)); knob.style.transform = `translate(${dx * k}px,${dy * k}px)`; mueve(direcciones(dx, dy, 11, input.yo?.hondo));
   };
   const pon = (x, y) => { const q = capa.getBoundingClientRect(); pad.style.left = `${x - q.left - pad.offsetWidth / 2}px`; pad.style.top = `${y - q.top - pad.offsetHeight / 2}px`; pad.style.bottom = 'auto'; };
   const suelta = id => { const d = dedos.get(id); if (!d) return; dedos.delete(id); if (d.b) sube(d.b); if (d.p) { mueve(0); knob.style.transform = pad.style.left = pad.style.top = pad.style.bottom = ''; pad.classList.remove('on'); } };

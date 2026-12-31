@@ -11,7 +11,7 @@ import { Room } from '../shared/room.js';
 
 const nueva = (df, ...c) => { const s = crea('poligono', 5, df); c.forEach((k, i) => entra(s, i + 1, k)); s.fase = 'juega'; s.log = []; return s; };
 const run = (s, n, b = 0) => { for (let i = 0; i < n; i++) paso(s, s.a.map(() => (typeof b === 'function' ? b(i) : b)), s.log); }, son = (s, t) => s.log.filter(e => e.t === t);
-const pon = (s, k, x, o = {}) => { const D = ENEMIGOS[k], e = { id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'anda', t: 0, gr: 1, hp: D.vida, mx: D.vida, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z: 0, ...o }; s.en.push(e); return e; };
+const pon = (s, k, x, o = {}) => { const D = ENEMIGOS[k], e = { id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'anda', t: 0, gr: 1, hp: D.vida, mx: D.vida, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z: 0, ho: 0, vh: 0, ...o }; s.en.push(e); return e; };
 const limpia = (s, x) => { s.en = []; s.zh = 15; s.eg = -1; s.a[0].x = x * 100; s.a[0].y = 0; s.a[0].inv = 0; };
 
 for (const [df, ...G] of [['facil', 'rodrigo'], ['normal', 'charles'], ['dificil', 'rodrigo', 'charles'], ['normal', 'rodrigo', 'charles', 'migue', 'polonio', 'vegano']]) test(`el polígono se termina en ${df} con ${G.length}`, () => {

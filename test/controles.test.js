@@ -30,3 +30,7 @@ test('si bajar la nitidez no acelera nada, vuelve a la completa', () => {
   f.pantalla(2); assert.equal(f.densidad, 2); assert.ok(!f.fija);
 });
 test('RB llama al compañero en el duelo y conserva su nombre', () => { assert.ok(leePad(mando([0, 0], 5)).arma); assert.equal(pad.tecla('colega'), 'RB'); });
+test('con profundidad la palanca reparte ocho direcciones y LB no anda', () => {
+  assert.equal(direcciones(40, 22, 11, true), BTN.R | BTN.D); assert.equal(direcciones(40, 5, 11, true), BTN.R); assert.equal(direcciones(5, -40, 11, true), BTN.U);
+  assert.equal(leePad(mando([0, 0], 4)).btn, BTN.D); assert.equal(leePad(mando([0, 0], 4), true).btn, 0);
+});

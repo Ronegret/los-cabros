@@ -1,6 +1,6 @@
 // Lo que la sala necesita saber de la aventura por etapas: quién puede jugar, qué se guarda y qué se gana al terminar.
 import { CHARACTERS } from '../config.js';
-import { ETAPAS } from './etapas.js';
+import { ETAPAS, ANCHAS } from './etapas.js';
 import { INICIALES } from './cabros.js';
 
 const num = id => CHARACTERS.findIndex(c => c.id === id);
@@ -19,6 +19,7 @@ export function jugables(pr, n = 5) { const L = vuestros(pr); for (const id of D
 export function apunta(pr, id, time, sec = false) { const antes = pr.etapas[id], had = vuestros(pr), E = ETAPAS.find(e => e.id === id); pr.etapas[id] = antes ? Math.min(antes, time) : time; if (sec && E?.sec) pr.etapas[`s_${E.sec.c}`] = 1; const j = num(E?.libera); return { record: !antes || time < antes, unlocked: vuestros(pr).filter(c => !had.includes(c)).sort((a, b) => (b === j) - (a === j)) }; }
 export const lee = (d, n) => Object.fromEntries([...ETAPAS.filter(e => d?.[e.id]).map(e => [e.id, n(d[e.id], 1e6)]), ...ESCONDIDOS.filter(q => d?.[`s_${q.id}`]).map(q => [`s_${q.id}`, 1])]);
 // Etapas a las que ya se puede jugar: la primera y la que sigue a cada una superada
-export const abiertas = pr => ETAPAS.filter((e, i) => !i || pr.etapas?.[ETAPAS[i - 1].id]).map(e => e.id);
-export const siguiente = id => ETAPAS[ETAPAS.findIndex(e => e.id === id) + 1]?.id || null;
+// Las etapas a lo ancho están siempre abiertas: no dependen del mapa
+export const abiertas = pr => [...ETAPAS.filter((e, i) => !i || pr.etapas?.[ETAPAS[i - 1].id]), ...ANCHAS].map(e => e.id);
+export const siguiente = id => { const i = ETAPAS.findIndex(e => e.id === id); return (i >= 0 && ETAPAS[i + 1]?.id) || null; };
 export { num };

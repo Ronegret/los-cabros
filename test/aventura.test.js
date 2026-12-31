@@ -9,7 +9,7 @@ import { Room } from '../shared/room.js';
 const nueva = (...c) => { const s = crea('barrio', 5); c.forEach((k, i) => entra(s, i + 1, k)); s.fase = 'juega'; s.log = []; return s; };
 const run = (s, n, ...b) => { for (let i = 0; i < n; i++) paso(s, s.a.map((_, j) => (typeof b[j] === 'function' ? b[j](i) : b[j] || 0)), s.log); };
 const son = (s, t) => s.log.filter(e => e.t === t);
-const pon = (s, k, x, o = {}) => { s.en.push({ id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'dano', t: 0, gr: 1, hp: ENEMIGOS[k].vida, mx: ENEMIGOS[k].vida, hs: 0, st: 400, cx: 0, o: 0, n: 0, gu: ENEMIGOS[k].dura || 0, u: 0, ul: 0, inv: 0, z: 0, q: 0, ...o }); return s.en.at(-1); };
+const pon = (s, k, x, o = {}) => { s.en.push({ id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'dano', t: 0, gr: 1, hp: ENEMIGOS[k].vida, mx: ENEMIGOS[k].vida, hs: 0, st: 400, cx: 0, o: 0, n: 0, gu: ENEMIGOS[k].dura || 0, u: 0, ul: 0, inv: 0, z: 0, q: 0, ho: 0, vh: 0, ...o }); return s.en.at(-1); };
 const toca = b => i => (i % 8 < 4 ? b : 0);
 
 test('la cadena de puños alcanza a varios a la vez y los tumba', () => { const s = nueva('rodrigo'), x = s.a[0].x / 100; pon(s, 'croqueta', x + 40); pon(s, 'croqueta', x + 48); run(s, 150, toca(BTN.ATK)); assert.ok(son(s, 'da').length >= 6); assert.equal(new Set(son(s, 'da').map(e => e.q)).size, 2); assert.equal(son(s, 'muere').length, 2); });

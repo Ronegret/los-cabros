@@ -2,7 +2,7 @@
 import json,subprocess,sys,os,io,pathlib
 from PIL import Image
 R=pathlib.Path(__file__).resolve().parent;SAL=R.parent/'client/assets/aventura';TMP=pathlib.Path(os.environ.get('TMP_ARTE','/tmp/arte-aventura'));TMP.mkdir(parents=True,exist_ok=True);SAL.mkdir(parents=True,exist_ok=True)
-sys.path.insert(0,str(R));QUE=sys.argv[1:] or ['bichos','costa','feriantes','viajeros','cobradores','calle','poligono','paseo','feria','metro','torre','frente','mapa']
+sys.path.insert(0,str(R));QUE=sys.argv[1:] or ['bichos','costa','feriantes','viajeros','cobradores','barrio2','calle','poligono','paseo','feria','metro','torre','ancha','frente','mapa']
 font=(R.parent/'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2').resolve()
 def pinta(D): # D: {nombre: (ancho px, alto px, svg)}
     L=[{'n':n,'w':w,'h':h} for n,(w,h,s) in D.items()]
@@ -33,6 +33,9 @@ def jefe(id,JEFE):
 if 'feriantes' in QUE:from feria_bichos import Z as ZF,JEFE as J4;apunta('FERIA',hoja(ZF,'cosas4'));jefe('batidora',J4)
 if 'viajeros' in QUE:from metro_bichos import Z as ZM,JEFE as J5;apunta('METRO',hoja(ZM,'cosas5'));jefe('revisor',J5)
 if 'cobradores' in QUE:from torre_bichos import Z as ZT,JEFE as J6;apunta('TORRE',hoja(ZT,'cosas6'));jefe('dolorosa',J6)
+if 'barrio2' in QUE:
+    from calle_bichos import Z as ZB
+    GENTE=lambda n:n.split('_')[0] in('borracho','barra','bombo','ladron','rico');apunta('CALLE',hoja({n:v for n,v in ZB.items() if GENTE(n)},'cosas7'));apunta('CALLE2',hoja({n:v for n,v in ZB.items() if not GENTE(n)},'cosas8'))
 # Lo que está encendido en cada casa, en las medidas de su dibujo: [x, y, ancho, alto, fuerza]. El resto lo oscurece la noche.
 LUCES=dict(bar=[(104,662,512,256,.7),(76,446,1288,88,.7)],carnes=[(104,662,812,256,.7),(70,430,1330,120,.6)],kebab=[(362,652,516,266,.7),(330,400,960,130,.8)],plaza=[(480,220,1340,300,.7)],
     nave=[(150,330,1200,170,.8)],after=[(180,190,1050,240,.8),(560,620,290,390,.7),(1010,560,290,380,.5)],taller=[(130,590,820,420,.8),(180,340,1260,150,.6)],fabrica=[(400,350,1000,130,.8)],camara=[(740,170,800,200,.9)],
@@ -43,6 +46,7 @@ LUCES=dict(bar=[(104,662,512,256,.7),(76,446,1288,88,.7)],carnes=[(104,662,812,2
 L={};NOCHE={}
 def suma(C,tinte,dia=0):L.update(C);NOCHE.update({n:(tinte,dia) for n in C if n.startswith('casa_')})
 if 'calle' in QUE:from aventura_calle import C;suma(C,(142,134,182))
+if 'ancha' in QUE:from ancha_calle import C;L.update(C)
 if 'poligono' in QUE:from poligono_calle import C;suma(C,(138,138,186))
 if 'paseo' in QUE:from paseo_calle import C;suma(C,(224,218,226),1)
 if 'feria' in QUE:from feria_calle import C;suma(C,(168,148,200))
