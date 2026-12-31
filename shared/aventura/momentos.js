@@ -8,7 +8,7 @@ export const MOMENTOS = {
   orilla: { titulo: '¡QUE SUBE LA MAREA!', txt: 'Olas aguantadas', corto: 'Aguantar la marea', pide: () => 4 },
   tablero: { titulo: '¡CONCURSO DE BAILE!', txt: 'Pasos', corto: 'Ganar el concurso de baile', pide: (z, n) => 10 + n * 5 },
   remolca: { titulo: '¡EMPUJAD EL VAGÓN!', txt: 'Empujón', corto: 'Empujar el vagón averiado', pide: () => 10 },
-  puesto: { titulo: '¡DEFIENDE EL PUESTO!', txt: 'Segundos', corto: 'Defender el puesto de fruta', pide: () => 25 },
+  puesto: { titulo: '¡DEFIENDE EL PUESTO!', txt: 'Puesto a salvo', corto: 'Defender el puesto de fruta', pide: () => 8 },
   altavoces: { titulo: '¡APAGA LA MÚSICA!', txt: 'Altavoces', corto: 'Desenchufar los altavoces', pide: () => 6 },
   avalancha: { titulo: '¡AVALANCHA!', txt: 'Bolas esquivadas', corto: 'Aguantar la avalancha', pide: () => 5 },
   placas: { titulo: '¡ABRID LA CAJA FUERTE!', txt: 'Cerrojos', corto: 'Abrir la caja fuerte', pide: () => 5 },
@@ -40,7 +40,7 @@ export const placas = (s, z) => { const n = Math.max(1, Math.min(3, s.a.filter(v
 export const PUESTO = { x: 7500, ho: 5200, muerde: 90, tope: 10 };
 export const metemano = (s, z) => s.en.filter(e => e.z && e.hp > 0 && e.y < 3000 && !quieto(e) && !['mareo', 'dano'].includes(e.e) && Math.abs(e.x - z.reto.x * 100) < PUESTO.x && e.ho < PUESTO.ho);
 // Los altavoces: suena uno cada vez. Hay que quedarse a su lado tirando del cable; entre varios, antes
-export const CABLE = { x: 4200, ho: 2300, tira: 150 }, BAFLES = [[0.2, 2600], [0.82, 9800], [0.5, 3000], [0.16, 10600], [0.84, 2600], [0.5, 9600]];
+export const CABLE = { x: 4200, ho: 2300, tira: 150 }, BAFLES = [[0.22, 2600], [0.72, 9800], [0.55, 2800], [0.1, 10600], [0.88, 2600], [0.4, 9600]];
 export const altavoz = (s, z) => { const [u, ho] = BAFLES[s.rt % BAFLES.length], x = ent((z.x0 + (z.x1 - z.x0) * u) * 100); return { x, ho, tiran: s.a.filter(p => vale(p) && p.gr && !['dano', 'tirado', 'vuela'].includes(p.e) && Math.abs(p.x - x) < CABLE.x && Math.abs(p.ho - ho) < CABLE.ho) }; };
 export const AVALANCHA = { cada: 230, antes: 50 };
 
@@ -50,7 +50,7 @@ export const RETO_ANCHO = {
     paso(s, z, M) {
       const X = z.reto.x * 100, L = metemano(s, z);
       for (const e of s.en) if (e.z && e.id % 2 && e.hp > 0 && e.e === 'anda' && e.y < 3000 && !quieto(e) && Math.abs(e.x - X) < 60000) { e.x += Math.max(-110, Math.min(110, X - e.x)); e.ho = Math.max(0, Math.min(13200, e.ho + Math.max(-60, Math.min(60, 2600 - e.ho)))); }
-      if (!L.length) { if (s.rj % 60 === 0) s.rt++; return; }
+      if (!L.length) { if (s.rj % 180 === 0) s.rt++; return; }
       if (++s.rq % PUESTO.muerde === 0) { const n = s.rq / PUESTO.muerde; M.ev({ t: 'fruta', x: L[0].x, y: 3000, ho: L[0].ho, n }); if (n >= PUESTO.tope) s.mal = 1; }
     },
   },

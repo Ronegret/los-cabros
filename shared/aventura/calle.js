@@ -27,9 +27,9 @@ export const TIROS_CALLE = {
   convoy: { r: 30, an: 205, al: 104, d: 185, g: 0, vida: 116, vel: 2000, suelo: 1, queda: 1, wh: 2500, coche: 1 },
   expreso: { r: 30, an: 205, al: 104, d: 150, g: 0, vida: 116, vel: 2000, suelo: 1, queda: 1, wh: 2500, coche: 1, fijo: 11000 },
   monedaza: { r: 30, an: 42, al: 84, d: 120, g: 0, vida: 170, vel: 1080, suelo: 1, queda: 1, wh: 1700, coche: 1 },
-  // Los lugares nuevos: carro de fruta, foco que quema y bola de nieve
-  carro: { r: 30, an: 60, al: 70, d: 125, g: 0, vida: 200, vel: 900, suelo: 1, queda: 1, wh: 2200, coche: 1 },
-  foco: { r: 30, an: 52, al: 90, d: 85, g: 0, vida: 240, vel: 760, suelo: 1, queda: 1, wh: 2400, coche: 1 },
+  // Los lugares nuevos: carro de fruta, torre de sonido y bola de nieve
+  carro: { r: 30, an: 74, al: 80, d: 125, g: 0, vida: 200, vel: 900, suelo: 1, queda: 1, wh: 2200, coche: 1 },
+  bafle: { r: 30, an: 54, al: 110, d: 105, g: 0, vida: 240, vel: 760, suelo: 1, queda: 1, wh: 2400, coche: 1 },
   bolanieve: { r: 30, an: 54, al: 104, d: 125, g: 0, vida: 170, vel: 1080, suelo: 1, queda: 1, wh: 2100, coche: 1 },
   agua: { r: 14, d: 45, g: 40, moja: 4000, frio: 110 }, lejia: { r: 14, d: 85, g: 40, moja: 3800, deja: 'charcolejia' }, charcolejia: { r: 24, d: 45, g: 0, vida: 240, suelo: 1, flojo: 1, queda: 1, wh: 1600 },
 };

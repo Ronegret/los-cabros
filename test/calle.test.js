@@ -1,7 +1,7 @@
 // La calle ancha: subir y bajar, pegar solo en la misma línea, malos nuevos y grupo siempre junto
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ANCHAS, PROXIMAS } from '../shared/aventura/etapas.js';
+import { ANCHAS } from '../shared/aventura/etapas.js';
 import { crea, entra, paso, empaca, desempaca } from '../shared/aventura/motor.js';
 import { HONDO, caera } from '../shared/aventura/calle.js';
 import { mente, piensaCabro } from '../shared/aventura/colega.js';
@@ -25,11 +25,12 @@ test('todo el recorrido es de números enteros y viaja entero por la red', () =>
 test('la máquina la termina con uno, tres y cinco, y nadie se separa más de lo que cabe en pantalla', () => {
   for (const n of [1, 3, 5]) { const s = lista(n), m = s.a.map((_, i) => mente(i + 4)), V = new Set(); let lejos = 0, i = 0; for (; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map(p => piensaCabro(s, p.pid, m[p.pid - 1], p.pid === 1)), L); L.forEach(e => V.add(e.t)); const xs = s.a.filter(p => p.e !== 'ko').map(p => p.x); if (xs.length && s.fase === 'juega') lejos = Math.max(lejos, Math.max(...xs) - Math.min(...xs)); } assert.equal(s.fase, 'fin', `con ${n}`); assert.ok(lejos < 82000, `con ${n}: ${lejos / 100} px`); for (const t of ['claxon', 'abuelo', 'jefeko']) assert.ok(V.has(t), t); }
 });
-test('cada calle ancha lleva a la siguiente, aparte de las seis de siempre', () => { assert.equal(siguiente('calle'), 'poligono2'); assert.equal(siguiente('torre2'), null); assert.equal(siguiente('barrio'), 'poligono'); assert.equal(siguiente('torre'), null); });
+test('cada calle ancha lleva a la siguiente, aparte de las seis de siempre', () => { assert.equal(siguiente('calle'), 'mercado2'); assert.equal(siguiente('mercado2'), 'poligono2'); assert.equal(siguiente('torre2'), null); assert.equal(siguiente('barrio'), 'poligono'); assert.equal(siguiente('torre'), null); });
 
-test('las otras cinco etapas anchas: enteros, se terminan con uno y con cinco y nadie se queda atrás', () => {
-  assert.equal(ANCHAS.length, 6);
-  for (const { id } of ANCHAS.slice(1)) for (const n of [1, 5]) {
+const CON_JEFE = ANCHAS.filter(E => E.zonas.some(z => z.jefe)), SIN_JEFE = ANCHAS.filter(E => !CON_JEFE.includes(E));
+test('las otras cinco etapas anchas con jefe: enteros, se terminan con uno y con cinco y nadie se queda atrás', () => {
+  assert.equal(CON_JEFE.length, 6); assert.equal(SIN_JEFE.length, 3);
+  for (const { id } of CON_JEFE.slice(1)) for (const n of [1, 5]) {
     const s = crea(id, 9 + n); ['rodrigo', 'charles', 'carreno', 'isa', 'migue'].slice(0, n).forEach((c, i) => entra(s, i + 1, c));
     const m = s.a.map((_, i) => mente(i + 4)); let lejos = 0, bajo = 0, jefe = 0;
     for (let i = 0; i < 60 * 500 && s.fase !== 'fin'; i++) {
@@ -121,7 +122,7 @@ test('cada etapa a lo ancho tiene su momento, distinto, y tres chapas doradas', 
   assert.equal(new Set(ANCHAS.map(E => E.zonas.find(z => z.reto)?.reto.k)).size, ANCHAS.length);
   for (const E of ANCHAS) { assert.deepEqual(E.oros.map(q => q.k), ['aire', 'barril', 'reto'], E.id); const b = E.oros[1]; assert.ok(E.enemigos.some(e => e.k === 'barril' && e.x === b.x && e.y === b.y), `${E.id}: la dorada está dentro de un barril que existe`); }
 });
-test('la máquina sola y en grupo cumple los seis momentos', () => {
+test('la máquina sola y en grupo cumple todos los momentos', () => {
   for (const E of ANCHAS) for (const n of [1, 3]) { const s = enMomento(E.id, n), m = s.a.map((_, i) => mente(i + 3)); let ok = 0; for (let t = 0; t < 9000 && !ok; t++) { const L = []; paso(s, s.a.map((p, i) => piensaCabro(s, p.pid, m[i], !i)), L); ok = L.some(e => e.t === 'cumplido'); } assert.ok(ok, `${E.id} con ${n}`); }
 });
 test('las doradas: en lo alto con un salto doble, al romper el barril y sin caídas', () => {
@@ -139,8 +140,7 @@ test('si cae alguien durante el momento, no sale la tercera dorada', () => {
 
 // ---------- Los lugares nuevos, sin jefe ----------
 test('los lugares nuevos se terminan sin jefe, con su momento propio, y viajan enteros por la red', () => {
-  assert.equal(new Set([...ANCHAS, ...PROXIMAS].map(E => E.zonas.find(z => z.reto).reto.k)).size, ANCHAS.length + PROXIMAS.length);
-  for (const E of PROXIMAS) for (const n of [1, 5]) {
+  for (const E of SIN_JEFE) for (const n of [1, 5]) {
     assert.ok(E.zonas.at(-1).fin && !E.zonas.some(z => z.jefe), E.id); const b = E.oros[1]; assert.ok(E.enemigos.some(e => e.k === 'barril' && e.x === b.x && e.y === b.y), E.id);
     const s = crea(E.id, 9 + n); ['rodrigo', 'charles', 'carreno', 'isa', 'migue'].slice(0, n).forEach((c, i) => entra(s, i + 1, c)); const m = s.a.map((_, i) => mente(i + 4)); let ok = 0;
     for (let i = 0; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map(p => piensaCabro(s, p.pid, m[p.pid - 1], p.pid === 1)), L); ok ||= L.some(e => e.t === 'cumplido');
