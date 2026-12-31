@@ -8,7 +8,7 @@ import { BTN } from '../shared/config.js';
 const nueva = x => { const s = crea('barrio', 5); entra(s, 1, 'rodrigo'); s.fase = 'juega'; s.ev = s.ev2 = 0x3fffffff; s.zh = 15; s.it = 0x3fffffff; Object.assign(s.a[0], { x: x * 100, inv: 0 }); s.log = []; return s; };
 const run = (s, n, b = 0) => { for (let i = 0; i < n; i++) paso(s, [typeof b === 'function' ? b(i) : b], s.log); };
 const enemigo = (s, k, x, o = {}) => { const e = { id: s.id++, k, x: x * 100, y: 0, vx: 0, vy: 0, f: -1, e: 'anda', t: 0, gr: 1, hp: ENEMIGOS[k].vida, mx: ENEMIGOS[k].vida, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: ENEMIGOS[k].dura || 0, u: 0, ul: 0, inv: 0, z: 0, q: 0, ho: 0, vh: 0, ...o }; s.en.push(e); return e; };
-const objeto = (s, k, x) => { s.cs.push({ id: s.id++, k, x: x * 100, y: 3000, vx: 0, vy: 0, e: 0, t: 0, p: 0, u: 0, w: 0, ho: 0 }); run(s, 40); return s.cs[0]; };
+const objeto = (s, k, x) => { s.cs.push({ id: s.id++, k, x: x * 100, y: 3000, vx: 0, vy: 0, e: 0, t: 0, p: 0, u: 0, w: 0, ho: 0, vh: 0 }); run(s, 40); return s.cs[0]; };
 
 test('en el filo de un tejado nadie se queda cayendo y posándose sin parar', () => {
   const s = nueva(4573); Object.assign(s.a[0], { y: 22600 }); run(s, 20); assert.equal(s.a[0].e, 'quieto'); const x = s.a[0].x; run(s, 20, BTN.L); assert.ok(s.a[0].x < x - 3000);

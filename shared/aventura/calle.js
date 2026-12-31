@@ -2,7 +2,8 @@
 // ho, en centésimas de px: 0 es la pared de las casas y HONDO el borde de abajo. Los golpes solo entran si se está más o menos en la misma línea.
 import { ayudaAncha } from './momentos.js';
 import { BTN } from '../config.js';
-import { baldosa, LUZ } from './decorado.js';
+import { alza, baldosa, LUZ } from './decorado.js';
+import { etapa } from './etapas.js';
 
 import { HONDO } from './hondo.js'; export { HONDO };
 const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign, lim = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -55,7 +56,7 @@ export function ronda(s, e, p, D, M, N, lejos, margen = 1400, turno = true) {
   return true;
 }
 export const grita = (e, M) => M.ev({ t: 'grita', e: e.id, k: e.k });
-export function pideCoche(s, e, M, x, ho, lado, w = COCHE.avisa, k = 'coche') { const T = TIROS_CALLE[k], q = M.tira(s, e, k, 0, 0, -(T.vel || COCHE.vel) * lado, 0, w); if (T.fijo) ho = T.fijo; q.x = x + lado * COCHE.lejos; q.y = 3000; q.ho = lim(ho, 2600, HONDO); q.vh = 0; q.m = s.id % 3; M.ev({ t: 'claxon', k, x, y: 0, ho: q.ho, f: lado }); return q; }
+export function pideCoche(s, e, M, x, ho, lado, w = COCHE.avisa, k = 'coche') { const T = TIROS_CALLE[k], q = M.tira(s, e, k, 0, 0, -(T.vel || COCHE.vel) * lado, 0, w); if (T.fijo) ho = T.fijo; q.x = x + lado * COCHE.lejos; q.y = 3000; const A = etapa(s.et).altos; q.ho = lim(ho, A ? A[0].hh * 100 + (T.wh || 2000) + 400 : 2600, HONDO); q.vh = 0; q.m = s.id % 3; M.ev({ t: 'claxon', k, x, y: 0, ho: q.ho, f: lado }); return q; }
 
 export const NUEVOS = {
   // De lejos tira la jarra; de cerca se marea y vomita: deja un charco que quema el orgullo
@@ -156,7 +157,12 @@ function apuro(s, f, m, M, b, huye, va, pulsa) {
   return null;
 }
 const lleva = (b, dx, dh, f) => { if (Math.abs(dx) > 1500) b |= dx > 0 ? BTN.R : BTN.L; if (Math.abs(dh) > 900) b |= dh > 0 ? BTN.D : BTN.U; if (Math.abs(dx) > 24000 && f.e !== 'corre') b |= BTN.DASH; return b; };
+// Con tarimas: si el canto corta el paso hacia donde va, salta
 export function piensaCalle(s, f, m, solo, M) {
+  const b = piensa(s, f, m, solo, M), E = etapa(s.et); if (!E.altos || !b) return b; if (!f.gr && f.y < 9000 && f.vy > 0 && b & (BTN.U | BTN.L | BTN.R)) return b | BTN.JUMP;
+  return f.gr && b & BTN.U && f.e !== 'golpe' && alza(E, f.x, f.ho - 400) > f.y + 1200 ? (s.n % 5 < 3 ? b | BTN.JUMP : b) : b;
+}
+function piensa(s, f, m, solo, M) {
   let b = 0; const { BICHOS, vivo, zona, az } = M, Z = zona(s), pulsa = k => { if (s.n % 5 < 3) b |= k; }, va = (dx, dh, mx = 700, mh = 500) => { if (Math.abs(dx) > mx) b |= dx > 0 ? BTN.R : BTN.L; if (Math.abs(dh) > mh) b |= dh > 0 ? BTN.D : BTN.U; };
   const otros = s.a.filter(p => p !== f && vivo(p)), gente = otros.filter(p => (m.gente || [s.a[0].pid]).includes(p.pid)), guia = solo ? null : (gente.length ? gente : otros)[0], caido = s.a.find(p => p !== f && p.e === 'ko');
   const huye = h => (h > HONDO / 2 ? h - f.ho > 0 || f.ho > HONDO - 1200 ? -1 : 1 : f.ho - h >= 0 || f.ho < 1200 ? 1 : -1);

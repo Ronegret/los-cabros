@@ -1,4 +1,5 @@
 // Quién se ve en la aventura: cabros (con todos sus dibujos o con sus poses sueltas), enemigos y jefe. Solo dibuja; las reglas están en shared/aventura.
+import { alza } from '../../../shared/aventura/decorado.js';
 import { CABROS, ENEMIGOS, debajo } from '../../../shared/aventura/motor.js';
 import { ESCOTE, LENGUA, lenguaAlta } from '../../../shared/aventura/metro-torre.js';
 import { assets } from '../assets.js';
@@ -15,6 +16,7 @@ const EJE = { promesas: [340, 343, 340, 315, 332, 360, 350, 350], frigotron: [36
 export const dibujado = id => !!ANIM[id];
 export function sombra(g) { return g.add.ellipse(0, 0, 60, 12, 0x120a10, 0.42).setDepth(16); }
 // En la calle ancha todo lo que pisa el suelo se ordena por su línea: quien está más cerca de la pantalla tapa a los de atrás
+export const pie = (g, x, S) => (g.E.altos ? S - alza(g.E, Math.round(x * 100), Math.round(S * 100)) / 100 : S); // dónde se ve el suelo: más alto encima de una tarima
 export const capa = ho => 17 + ho / 2640;
 const alto = f => (f.ho ? { ...f, y: f.y - f.ho } : f);
 const pisa = (som, s, x, y, k, g) => { if (g !== undefined) { const d = lim((g - y) / 260, 0, 1); som.setVisible(true).setPosition(x, g - 1).setScale(k * (1 - d * 0.4), 1.25 * (1 - d * 0.4)).setAlpha(1 - d * 0.5); return; } const h = debajo(s, x * 100, -y * 100); if (h === null) { som.setVisible(false); return; } const d = lim((-y - h / 100) / 260, 0, 1); som.setVisible(true).setPosition(x, -h / 100 - 1).setScale(k * (1 - d * 0.5), 1 - d * 0.5).setAlpha(1 - d * 0.6); };
@@ -46,7 +48,7 @@ export class Cabro extends Vista {
     this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; this.face = f.f; this.sq *= Math.exp(-dt * 13);
     const h = this.g.E.hondo ? lerp(this.h0, this.h1, k) + this.offh : 0, dh = h - (this.hv ?? h); this.hv = h; // subiendo o bajando por la calle, los pies también andan
     this.pose(s, f, Math.max(Math.abs(this.x - x0), Math.abs(dh) * 1.25)); /* en diagonal manda lo que avanza de lado: así el pie que apoya no resbala */ const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0;
-    const M = this.suaviza(f, dt); this.im.setPosition(this.x + T + M.x, this.y + M.y).setRotation(M.a).setScale(this.k * this.gira * (1 + this.sq) * M.sx, this.k * (1 - this.sq) * M.sy); this.color(f, dt); pisa(this.som, s, this.x, this.y, f.e === 'tirado' || f.e === 'ko' ? 1.5 : 1, this.g.E.hondo ? h : undefined);
+    const M = this.suaviza(f, dt); this.im.setPosition(this.x + T + M.x, this.y + M.y).setRotation(M.a).setScale(this.k * this.gira * (1 + this.sq) * M.sx, this.k * (1 - this.sq) * M.sy); this.color(f, dt); pisa(this.som, s, this.x, this.y, f.e === 'tirado' || f.e === 'ko' ? 1.5 : 1, this.g.E.hondo ? pie(this.g, this.x, h) : undefined);
   }
   // De una postura a otra: la anterior se desvanece en unas centésimas, el giro pasa por el perfil y el cuerpo coge impulso y se estira (movimiento.js). Los golpes que recibe entran de golpe, para que duelan
   suaviza(f, dt) {
@@ -112,7 +114,7 @@ export class Bicho {
     this.im.setPosition(this.x + T + Math.sin(a) * h, this.y + y - h + Math.cos(a) * h).setRotation(a).setScale(this.esc * f * gx * (1 + q), this.esc * (1 - q)).setAlpha(e.e === 'muere' ? (Math.floor(e.t / 3) % 2 ? 0.2 : 0.9) : 1);
     if (this.jefe && this.luz > 0) { if (this.t < (this.blanco || 0)) this.luz = 0; else if (!this.tin || this.tin !== 1) { this.luz = Math.min(this.luz, 0.05); this.blanco = this.t + 0.4; } } // un jefe recibe tantos golpes seguidos que estaría siempre en blanco
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = (e.e === 'avisa' || e.e === 'carga' || (this.jefe && e.t < (AVISO[e.e] || 0))) && Math.floor(this.t * 14) % 2 ? 0xffb0a0 : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
-    const hondo = this.g.E.hondo, S = hondo ? hy : 0; if (hondo) { this.im.setDepth(capa(S * 100) + (e.id % 10) * 0.002); pisa(this.som, s, this.x, this.y, this.D.an / 22, S); } else if (e.y < -500) this.som.setVisible(false); else { const g = debajo(s, e.x, e.y); this.som.setVisible(g !== null); if (g !== null) this.som.setPosition(this.x, -g / 100 - 1).setAlpha(lim(1 - (e.y - g) / 40000, 0.35, 1)); }
+    const hondo = this.g.E.hondo, S = hondo ? hy : 0; if (hondo) { this.im.setDepth(capa(S * 100) + (e.id % 10) * 0.002); pisa(this.som, s, this.x, this.y, this.D.an / 22, pie(this.g, this.x, S)); } else if (e.y < -500) this.som.setVisible(false); else { const g = debajo(s, e.x, e.y); this.som.setVisible(g !== null); if (g !== null) this.som.setPosition(this.x, -g / 100 - 1).setAlpha(lim(1 - (e.y - g) / 40000, 0.35, 1)); }
     if (this.jefe && hondo && e.hp > 0) this.marca(s, e, this.g.S);
     if (this.k === 'frigotron') { const on = e.e === 'helada' && e.t > 38 && e.t < 104; if (on) { const u = Math.min(1, (e.t - 38) / 12) * Math.min(1, (104 - e.t) / 8), z = 0.46 * (1 + Math.sin(this.t * 40) * 0.03); this.chorro ??= this.g.add.image(0, 0, 'jefe_frigotron_hielo').setOrigin(0.01, 0.5); this.chorro.setPosition(this.x + f * 25, this.y - 106).setScale(f * z * u, z * (0.6 + 0.6 * u)).setRotation(f * 0.1).setDepth(this.im.depth + 0.01); } this.chorro?.setVisible(on); }
     else if (e.e === 'helada' && e.t > 38 && e.t < 104) { const L = 215 * Math.min(1, (e.t - 38) / 12), X = this.x + e.f * 26, Y = this.y - 104; for (const [a, c, al] of [[1, 0x7fc0de, 0.3], [0.62, 0xdff5ff, 0.45]]) { G.fillStyle(c, al).beginPath().moveTo(X, Y - 10).lineTo(X, Y + 12); for (const [i, u, z] of [[0, 0.62, 104], [1, 0.96, 103], [2, 1, 80], [3, 0.97, 56], [4, 1, 34]]) G.lineTo(X + e.f * L * u * (0.55 + a * 0.45), Y + 4 + (z - 4) * (a < 1 ? 0.5 : 1) + (a < 1 ? 26 : 0) + (i ? Math.sin(t2(this.t) + i * 2) * 4 : 0)); G.closePath().fillPath(); } }
