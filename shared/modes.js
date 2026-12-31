@@ -10,7 +10,8 @@ import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './due
 // Escenarios del duelo. Uno nuevo: arte/escenarios/LEEME.md
 const LUGARES = [
   { id: 'bar', name: 'El bar de los jamones', donde: 'El barrio' }, { id: 'playa', name: 'El chiringuito al atardecer', donde: 'Barcelona' }, { id: 'feria', name: 'La feria de noche', donde: 'El barrio' },
-  { id: 'club', name: 'La fiesta en la playa', donde: 'Barcelona' }, { id: 'terraza', name: 'La terraza de la cordillera', donde: 'Santiago' }, { id: 'neones', name: 'El callejón de los neones', donde: 'Tokio' }, { id: 'rio', name: 'El paseo de las olas', donde: 'Río de Janeiro' },
+  { id: 'club', name: 'Club La Ola', donde: 'Barcelona' }, { id: 'santiago', name: 'Patio Buena Vista', donde: 'Santiago' },
+  { id: 'playanoche', name: 'La fiesta en la playa', donde: 'Barcelona' }, { id: 'terraza', name: 'La terraza de la cordillera', donde: 'Santiago' }, { id: 'neones', name: 'El callejón de los neones', donde: 'Tokio' }, { id: 'rio', name: 'El paseo de las olas', donde: 'Río de Janeiro' },
 ];
 export const esLucha = m => m === 'lucha' || m === 'parejas' || m === 'torneo'; // los dos se pelean con el motor de shared/lucha
 // Registro de modos. Para añadir otro estilo de juego basta con una subclase de Sim y una entrada aquí.

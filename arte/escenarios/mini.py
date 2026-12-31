@@ -1,10 +1,10 @@
-# Miniaturas de los escenarios: menú del duelo (mini.webp, 360x203) y sala (out/sala/lugar-<id>.webp, 800x620). python3 mini.py [club ...]
+# Miniaturas de los escenarios: menú del duelo (mini.webp, 360x203) y sala (out/sala/lugar-<id>.webp, 800x620). python3 mini.py [playanoche ...]
 import sys,os;from PIL import Image
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../client/assets/lucha/');S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'out/sala/');os.makedirs(S,exist_ok=True)
-for n in sys.argv[1:] or ['bar','playa','feria','club','terraza','neones','rio']:
+for n in sys.argv[1:] or ['bar','playa','feria','club','santiago','playanoche','terraza','neones','rio']:
     P=lambda k:Image.open(f'{R}{n}/{k}.webp').convert('RGBA');F=P('fondo')
     for i,x in enumerate((60,460,860,1160,1560,1960,2360,2660,3060)):
-        if x=={'playa':1560,'bar':1960,'club':1560,'neones':1560}.get(n):continue
+        if x=={'playa':1560,'bar':1960,'club':1560,'playanoche':1560,'neones':1560}.get(n):continue
         j=P('jamon-'+'abc'[i%3]);F.alpha_composite(j,(max(0,x-j.width//2),962))
     F.alpha_composite(P('publico-1'),(0,1040));F.alpha_composite(P('barra'),(0,1228));F=F.convert('RGB')
     F.crop((840,640,2440,1542)).resize((360,203),1).save(f'{R}{n}/mini.webp',quality=80,method=6);F.crop((1000,640,2280,1632)).resize((800,620),1).save(f'{S}lugar-{n}.webp',quality=82,method=6)

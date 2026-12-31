@@ -1,4 +1,4 @@
-# Piezas compartidas por los escenarios de viajes (club, terraza, neones, rio). El azar sale siempre de K.R: hornea.py lo cambia por capa
+# Piezas compartidas por los escenarios de viajes (playanoche, terraza, neones, rio). El azar sale siempre de K.R: hornea.py lo cambia por capa
 import kit as K,numpy as np,math
 from kit import *
 HO=1098;FILAS=[1500]+[round(HO+402*1.131**k) for k in range(1,7)] # punto de fuga y filas del suelo: scripts/suelo-alto.py las repite hacia abajo
