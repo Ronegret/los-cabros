@@ -53,5 +53,7 @@ for i, l in enumerate(L):
     if len(queda) == len(P): continue
     f = AV / f'{VIEJAS[m[1]]}.webp'; a = Image.open(f).convert('RGBA'); im, N = coloca({n: (a.crop((v[0], v[1], v[0] + v[2], v[1] + v[3])), v[4], v[5]) for n, v in queda.items()}, a.width)
     im.save(f, quality=92, method=6); print(f.name, a.size, '->', im.size); L[i] = f'export const {m[1]} = {json.dumps({n: N[n] for n in queda}, separators=(",", ":"))};'
-PASOS = {q: [n, round(av * alto / px, 1)] for q, (_, alto, px, n, av) in QUIEN.items() if av}
+# Cuándo entra cada dibujo en la vuelta (de 0 a 1), medido por el pie que apoya: a partes iguales patinan
+REPARTO = {"corbata": [0, 0.08, 0.3, 0.38, 0.46], "musico": [0, 0.08, 0.38, 0.46, 0.54], "peluche": [0, 0.08, 0.42, 0.5, 0.6], "altavoz": [0, 0.08, 0.5, 0.6, 0.68], "gamba": [0, 0.08, 0.38, 0.46, 0.54], "bombona": [0, 0.08, 0.3, 0.38, 0.46], "moneda": [0, 0.08, 0.44, 0.78, 0.88], "rata": [0, 0.1, 0.44, 0.52, 0.76], "croqueta": [0, 0.18, 0.36, 0.54, 0.64]}
+PASOS = {q: [n, round(av * alto / px, 1)] + ([REPARTO[q]] if q in REPARTO else []) for q, (_, alto, px, n, av) in QUIEN.items() if av}
 H.write_text('\n'.join(L + [f'export const PASOS = {json.dumps(PASOS, separators=(",", ":"))}; // dibujos al andar y lo que avanza cada vuelta', f'export const MALOS = {json.dumps(SALE, separators=(",", ":"))};']) + '\n'); print(PASOS)
