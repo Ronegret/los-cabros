@@ -9,6 +9,7 @@ import { SesionEtapa } from '../../shared/aventura/red.js';
 import { entrada as entraEtapa } from './aventura/entrada.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
+import { Amigos } from './amigos.js';
 import { MODES } from '../../shared/modes.js';
 import { loadManifest, assets, has } from './assets.js';
 import { ANIM } from './lucha/anim.js';
@@ -45,7 +46,7 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passive: true });
 game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false); for (const [k, S] of new Map(Object.values(NUEVOS))) game.scene.add(k, S, false);
 
-const ui = new UI(document.getElementById('ui'), act);
+const ui = new UI(document.getElementById('ui'), act), amigos = window.__DEMO__ ? null : new Amigos(ui, act, () => (net && !net.local && room?.code) || null);
 // Mientras se mira la portada llegan las caras y los rótulos de las dos pantallas siguientes: si no, salen de color liso
 setTimeout(() => vienen.set('caras', ['sala/rodrigo', ...CHARACTERS.map(c => `sala/cab-${c.id}`), 'titulos/elige-tu-cabro', 'titulos/a-que-jugamos', 'titulos/arena', 'titulos/duelo', 'titulos/aventura'].filter(k => has(`${k}.webp`)).map(k => trae(`${k}.webp`))), 300);
 const scene = (on, d) => { game.anims.resumeAll(); // salir de un duelo en pausa dejaba paradas las animaciones de los otros modos
@@ -53,7 +54,7 @@ const scene = (on, d) => { game.anims.resumeAll(); // salir de un duelo en pausa
 const inGame = () => PELEAS.some(k => game.scene.isActive(k) || game.scene.getScene(k)?.sys.settings.status === Phaser.Scenes.LOADING);
 
 function home(msg) { cierra();
-  net?.close(); net = null; room = null; result = null; play('menu'); despierta(false);
+  net?.close(); net = null; room = null; result = null; amigos?.enSala(null); play('menu'); despierta(false);
   if (!game.scene.isActive('menu')) scene('menu');
   ui.offline(false); if (window.__DUELO__) { entrada(ui, duelo); return; } if (window.__ARENA__) { entradaArena(ui, arena); return; } if (window.__ETAPA__) { entraEtapa(ui, etapa); return; } ui.title({ name: store.get('nombre'), saves: { solo: !!store.get('solo'), online: store.get('codigo') }, code: params.get('sala') }); if (msg) ui.note(msg);
 }
@@ -90,9 +91,9 @@ function wire(n) {
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('mira', d => ui.mira(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
 }
 async function enter(Kind, ev, data) {
-  net?.close(); const n = new Kind(); pid = 0; wire(n); const r = await n.ask(ev, data);
+  net?.close(); amigos?.enSala(null); const n = new Kind(); pid = 0; wire(n); const r = await n.ask(ev, data);
   if (r.error) { n.close(); net = null; ui.note(r.error); return false; }
-  pid = r.pid; if (!n.local) history.replaceState(null, '', `?sala=${r.code}`);
+  pid = r.pid; if (!n.local) { amigos?.enSala(n.seat); history.replaceState(null, '', `?sala=${r.code}`); }
   if (n.local && ev === 'create') await n.ask('bot', {});
   if (room?.state === 'lobby') { ui.lobby(room, pid, n.local); }
   return true;
@@ -127,7 +128,10 @@ async function act(a, d) {
     case 'salir': params.delete('sala'); if (!window.__DEMO__) history.replaceState(null, '', location.pathname); return home();
     case 'pausa': if (net?.local) net.paused = d; return;
     case 'cerrado': ui.layer(); if (result) ui.result(result, pid); return;
-    case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
+    // Con un amigo de la lista: entrar en su sala, desde donde esté uno, o crear una e invitarle
+    case 'conamigo': { const habia = !!net; if (inGame()) { ui.resume(); scene('menu'); } if (!(await enter(Online, 'join', { name: d.name || store.get('nombre') || 'Cabro', code: d.code })) && habia) { params.delete('sala'); history.replaceState(null, '', location.pathname); home('Ya no se puede entrar en esa sala.'); } return; }
+    case 'coninvitado': if (await enter(Online, 'create', { name: store.get('nombre') || 'Cabro' })) setTimeout(() => amigos.invita(d.id), 400); return;
+    case 'compartir': { if (amigos?.conectados && !d?.enlace) { ui.hoja = null; amigos.abre(); return; } const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
     case 'aprender': { const arena = room.mode === 'bronca'; if (arena) { await net.ask('reparto', 'todos'); store.set('arena-guia', 1); for (const m of room.members.filter(q => q.bot).slice(1)) await net.ask('kick', m.pid); } else { await net.ask('mode', 'lucha'); await net.ask('doble', false); } if (room.members.length < 2) await net.ask('bot', {}); if (arena) await net.ask('bot', { level: 1 }); net.escuela = true; const r = await net.ask('start', arena ? 'azotea' : d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
     case 'doble': { const r = await net.ask(a, d); if (r?.error) { ui.note(r.error); return; } if (d === 'torneo') while (room.members.length < 4 && !(await net.ask('bot', {}))?.error); return; } // el torneo se completa con la máquina
@@ -141,5 +145,5 @@ async function act(a, d) {
 const seat = store.get('sitio');
 if (!window.__DEMO__ && seat && seat.code === params.get('sala')) {
   home(); const n = new Online(); wire(n); const r = await n.ask('rejoin', seat);
-  if (r.error) { n.close(); net = null; store.set('sitio', null); } else { pid = r.pid; if (room?.state === 'lobby') ui.lobby(room, pid, false); else await n.ask('rejoin', seat); }
+  if (r.error) { n.close(); net = null; store.set('sitio', null); } else { pid = r.pid; amigos?.enSala(n.seat); if (room?.state === 'lobby') ui.lobby(room, pid, false); else await n.ask('rejoin', seat); }
 } else home();

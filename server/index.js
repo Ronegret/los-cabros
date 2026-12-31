@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Server } from 'socket.io';
 import { Room } from '../shared/room.js';
 import { TICK } from '../shared/config.js';
+import { amigos } from './amigos.js';
 import { SaveStore, randomCode } from './saves.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -14,7 +15,7 @@ const MAX_ROOMS = Number(process.env.MAX_ROOMS || 200);
 
 export function startServer({ port = 3000, savesDir = path.join(ROOT, 'saves'), secret } = {}) {
   const app = express(), http = createServer(app), io = new Server(http, { maxHttpBufferSize: 16e3, pingInterval: 8000, pingTimeout: 8000 });
-  const rooms = new Map(), store = new SaveStore(savesDir, secret);
+  const rooms = new Map(), store = new SaveStore(savesDir, secret), cierraAmigos = amigos(io, rooms);
 
   app.disable('x-powered-by');
   app.get('/salud', (_, res) => res.json({ ok: true, salas: rooms.size }));
@@ -81,7 +82,7 @@ export function startServer({ port = 3000, savesDir = path.join(ROOT, 'saves'), 
     }
   }, 8);
 
-  return new Promise(res => http.listen(port, () => res({ port: http.address().port, rooms, close: () => { clearInterval(loop); io.close(); } })));
+  return new Promise(res => http.listen(port, () => res({ port: http.address().port, rooms, close: () => { clearInterval(loop); cierraAmigos(); io.close(); } })));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

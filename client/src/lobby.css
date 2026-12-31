@@ -209,3 +209,10 @@ body:has(:is(.sala, .cubre)) #juego canvas { visibility: hidden; }
 .sitios .panel:has(> .hoja) { width: min(860px, 100%); } .sitios .lugares { overflow: visible; padding: 0; } .sitios .lugares span { padding-bottom: 2px; }
 @media (max-width: 480px) { .sitios .lugares { grid-template-columns: 1fr 1fr; gap: 10px; } }
 @media (max-height: 460px) and (orientation: landscape) { .sitios .panel:has(> .hoja) { width: min(620px, 100%); align-content: start; } }
+
+/* Amigos conectados y la invitación que llega */
+.p-amigos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .p-amigos li { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 6px 6px 14px; border-radius: 10px; background: #17101f12; } .p-amigos li > i { flex: none; width: 13px; height: 13px; border-radius: 50%; background: #17101f40; } .p-amigos li.on > i { background: #1f9d46; }
+.p-amigos li span { flex: 1; min-width: 0; font-size: 15px; line-height: 1.15; } .p-amigos li b { display: block; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .p-amigos li .btn { min-height: 44px; border-radius: 10px; } .p-amigos .quita { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: #17101fb0; } .p-amigos p { text-align: center; }
+.cubre button.b-amigos.hay::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .45em; border-radius: 50%; background: #45d06f; }
+.invita { position: absolute; z-index: 9; left: 50%; top: calc(8px + var(--sa-t)); translate: -50% 0; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 20px); padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--tinta); color: var(--papel); font-size: 17px; line-height: 1.15; animation: sube .2s both; pointer-events: auto; } .invita .btn { flex: none; min-height: 44px; color: var(--tinta); } .hud:not([hidden]) ~ .invita { top: 25%; }
+@media (max-width: 480px) { .invita { padding-left: 12px; font-size: 16px; } .invita .btn { padding-inline: 10px; } }

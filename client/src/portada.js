@@ -20,7 +20,7 @@ export function portada(ui, { name, saves, code }, act) {
   const ir = a => (a === 'jugar' ? quien() : a === 'codigo' ? codigo() : a === 'cargar' ? ui.askLoad(nombre(), saves.online) : act(a, { name: nombre(), code: code || '' }));
   f.addEventListener('submit', e => { e.preventDefault(); ir(e.submitter?.dataset.a || f.querySelector('.oro').dataset.a); });
   f.querySelectorAll('.menu button[type=button]').forEach(b => b.addEventListener('click', () => ir(b.dataset.a)));
-  fondo(raiz, !!code);
+  ui.amigos?.boton(); fondo(raiz, !!code);
 }
 
 // La intro se ve entera la primera vez de cada visita; con invitación, o al volver a la portada, se entra directamente por el final: los doce en la azotea.
