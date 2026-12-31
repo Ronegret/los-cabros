@@ -178,7 +178,7 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 body:has(.capa .p-menu) .prueba{visibility:hidden}
 /* Consejos del móvil: fuera de la fiesta y, en vertical, por encima de la pelea */
 .facil.sin-poder .pista{display:none}
-@media(max-aspect-ratio:9/10){[data-modo=bronca] .facil .pista{bottom:min(400px,60vh)}.mk.bronca .cuenta .n{top:calc(var(--u)*-.7)}}
+@media(max-aspect-ratio:9/10){[data-modo=bronca] .facil .pista{bottom:min(400px,60vh)}.mk.bronca .cuenta .n{top:0}.mk.bronca .cuenta .e{top:calc(var(--u)*.55);line-height:1.05}}
 .capa{z-index:20}
 /* Empate: sin nadie a quien enseñar, el rótulo va centrado */
 .final .gan:not(:has(img)){justify-content:center;gap:calc(var(--u)*2)}.final .gan:not(:has(img)) h1{margin-bottom:0}
@@ -192,3 +192,11 @@ body:has(.capa .p-menu) .prueba{visibility:hidden}
 @media(max-aspect-ratio:9/10){.cuadro .fases{grid-template-columns:minmax(0,360px)}}
 @media(prefers-reduced-motion:reduce){.cuadro,.cuadro.sale{animation:none}}
 .acabado>:is(.marcador,.ronda-t,.combo){visibility:hidden}.final .campeon{color:var(--ambar);font-size:max(20px,calc(var(--u)*3))!important}
+
+/* En el móvil la pausa va siempre por encima de la zona de tocar: si no, no se puede salir */
+.hud .dcha{z-index:1}#ui:has(.final) .hud .dcha{visibility:hidden}
+/* Un nombre largo se recorta en una línea */
+.mk.duelo .duelista .n{white-space:nowrap}
+@media(max-aspect-ratio:9/10){.final .tique{padding-bottom:calc(var(--u)*5)}}
+/* Al salir «¡Hazle un CABROTITI!», fuera lo que lo tapa: las barras de súper y los consejos */
+body.rematando :is(.mk.duelo .kid,.facil .pista){visibility:hidden}
