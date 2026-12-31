@@ -70,7 +70,7 @@ export function pintaMio(mk, m, me, P) {
 
 // ---------- Final ----------
 const gano = (modo, c) => (modo === 'bronca' && has(`lucha/busto/${c}.webp`) ? assets.url(`lucha/busto/${c}.webp`) : (esLucha(modo) || modo === 'bronca') && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
-const nom = m => (input.trajes?.get(m.pid)?.nom && m.bot ? input.trajes.get(m.pid).nom : m.bot ? CHARACTERS[m.ch].name : m.name), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const nom = m => (input.bronca && m.bot && input.trajes?.get(m.pid)?.nom || (m.bot ? CHARACTERS[m.ch].name : m.name)), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const linea = m => { const t = CABROS[cid(m)].pelea?.trago; return `${t && m.drinks ? n1(Math.round(m.drinks), ...(t.cuenta || ['trago', 'tragos'])) : n1(Math.round(m.drinks || 0), 'trago', 'tragos')}, ${n1(Math.round(m.deaths || 0), 'caída', 'caídas')}`; };
 function datos(R) {
   const lugar = R.rows[0]?.fiesta ? 'La fiesta' : MODES[R.mode].stages.find(q => q.id === R.level)?.name || '', min = Math.max(1, Math.round(R.time / 60)), filas = [...R.rows].reverse(), gana = R.rows.find(q => q.pid === R.winner), paga = R.rows.find(q => q.pid === R.paga);
