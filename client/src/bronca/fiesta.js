@@ -35,7 +35,8 @@ export class Fiesta {
     hoja('o_cubo', 200, 190, (c, pinta) => {
       pinta('#4f93c8', () => { c.moveTo(34, 52); c.lineTo(166, 52); c.lineTo(148, 172); c.lineTo(52, 172); }); c.fillStyle = '#7fbce6'; c.fillRect(56, 66, 16, 92); pinta('#bfe9ff', () => c.ellipse(100, 52, 66, 17, 0, 0, 7)); c.beginPath(); c.moveTo(46, 122); c.lineTo(154, 122); c.stroke();
     });
-    hoja('o_chorro', 200, 256, (c, pinta) => { pinta('#5ab4ea', () => { c.moveTo(18, -8); for (let y = 0; y <= 270; y += 30) c.lineTo(y / 30 % 2 ? 8 : 20, y); c.lineTo(180, 270); for (let y = 270; y >= 0; y -= 30) c.lineTo(y / 30 % 2 ? 192 : 180, y); }); c.fillStyle = '#a8def8'; for (const [x, w] of [[44, 20], [92, 10], [136, 26]]) c.fillRect(x, 0, w, 256); c.fillStyle = '#ffffff'; c.fillRect(52, 20, 7, 120); c.fillRect(144, 90, 8, 130); });
+    // El agua sale estrecha del cubo y cae con la punta redonda: ni arriba ni abajo se ve un corte
+    hoja('o_chorro', 200, 256, (c, pinta) => { pinta('#5ab4ea', () => { c.moveTo(62, 4); c.quadraticCurveTo(20, 20, 18, 56); for (let y = 80; y <= 200; y += 30) c.lineTo((y - 80) / 30 % 2 ? 18 : 8, y); c.quadraticCurveTo(30, 250, 64, 232); c.quadraticCurveTo(100, 268, 138, 232); c.quadraticCurveTo(172, 250, 192, 200); for (let y = 170; y >= 80; y -= 30) c.lineTo((y - 80) / 30 % 2 ? 182 : 192, y); c.quadraticCurveTo(182, 20, 138, 4); }); c.fillStyle = '#a8def8'; for (const [x, w, a, b] of [[44, 20, 46, 214], [92, 10, 14, 236], [136, 26, 46, 214]]) { c.beginPath(); c.roundRect(x, a, w, b - a, 5); c.fill(); } c.fillStyle = '#ffffff'; for (const [x, a, b] of [[52, 60, 150], [148, 110, 205]]) { c.beginPath(); c.roundRect(x, a, 7, b - a, 3); c.fill(); } });
     // La tragaperras: tres rodillos, palanca y bandeja
     for (const n of [0, 1, 2]) hoja(`o_tragaperras${n}`, 230, 270, (c, pinta) => {
       pinta('#8a8f9c', () => c.roundRect(194, 92, 14, 78, 6)); pinta('#ff4a3a', () => c.arc(201, n === 1 ? 152 : 88, 17, 0, 7)); pinta('#c8321c', () => { c.moveTo(20, 262); c.lineTo(20, 62); c.quadraticCurveTo(104, -34, 188, 62); c.lineTo(188, 262); });
@@ -49,7 +50,7 @@ export class Fiesta {
   }
   // Calles rojas mientras avisan, cubo asomado arriba y chorro al caer
   regaderas(s) {
-    const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(V.y, -500); // en vertical, por debajo de las cuentas
+    const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(V.y, this.g.cameras.main.height > this.g.cameras.main.width ? -430 : -500); // de pie, por debajo de las cuentas
     this.calles.forEach((q, i) => {
       const va = on && !!(F.m && F.z >> i & 1), k = F.m === 1 ? Math.max(0, 1 - F.q / 50) : 1, cae = va && F.m === 2, p = cae ? Math.min(1, (20 - F.q) / 7) : 0; q.roja.setVisible(va && !cae).setPosition(q.x, V.y - 10).setSize(ANCHO / 100 - 4, Math.max(10, 10 - V.y)).setAlpha(0.16 + 0.2 * k + (calma ? 0 : 0.07 * Math.sin(this.t * 16))); q.pie.setVisible(va);
       q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 22) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); q.agua.setVisible(cae).setPosition(q.x, alto + 60).setScale(ANCHO / 100 / 200, Math.max(0.05, (-alto - 60) * p / 256)); q.cuerda.setVisible(va).setPosition(q.x, q.cubo.y).setSize(7, Math.max(10, q.cubo.y - V.y + 40)).setOrigin(0.5, 1);

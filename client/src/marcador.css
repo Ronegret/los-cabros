@@ -215,6 +215,8 @@ body.rematando :is(.mk.duelo .kid,.facil .pista){visibility:hidden}
 @media(max-aspect-ratio:9/10){#ui:has(.gira) .combo{top:41%}}
 /* Con cinco, las fichas caben entre el reloj y la pausa; uno contra cuatro de pie, un bando por fila */
 @media(max-height:460px) and (min-aspect-ratio:9/10){.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)){--u:min(.74vw,1.6vh)}.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(.corte){--u:min(.69vw,1.6vh)}}
-@media(max-aspect-ratio:9/10){.hud .mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(>.cuenta:first-child+.corte,>.corte+.cuenta:last-child){--u:min(1.2vw,1.1vh)}}
+@media(max-aspect-ratio:9/10){.hud .mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(>.cuenta:first-child+.corte,>.corte+.cuenta:last-child){--u:min(1.2vw,1.1vh)}.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(>.cuenta:first-child+.corte,>.corte+.cuenta:last-child) .e{font-size:14px}.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(>.cuenta:first-child+.corte,>.corte+.cuenta:last-child) .n{font-size:10px}}
 /* El cartel de la prueba y el aviso de tumbar, nunca a la vez */
 body:has(.prueba:not([hidden])) .gira{visibility:hidden}
+/* Con cinco y de pie, sitio en el tique para el total, la cara de quien paga y el sello */
+@media(max-aspect-ratio:9/10){.final.n5 .tique{padding-bottom:calc(var(--u)*9.4)}.final.n5 .gan .pj{height:calc(var(--u)*21.5)}}
