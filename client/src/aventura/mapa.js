@@ -8,7 +8,7 @@ import { assets, face } from '../assets.js';
 import { COLOR, clock } from '../comun.js';
 import { store } from '../net.js';
 
-export const SITIOS = [[13, 76], [25, 40], [43, 78], [55, 41], [72, 75], [87, 43]]; // pie de cada lugar en tanto por ciento; la misma lista que en arte/aventura_mapa.py
+export const SITIOS = [[11, 77], [29, 85], [45, 63], [62, 84], [78, 68], [90, 86]]; // pie de cada lugar en tanto por ciento; la misma lista que en arte/aventura_mapa.py
 const nom = id => CHARACTERS.find(c => c.id === id).name, EST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.200 .9-5.300 5 1.400 7.100L12 17.900l-6.400 3.500L7 14.300l-5.300-5 7.200-.9z"/></svg>', CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h1.500v12h-15V10zm3 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 const tres = n => `<span class="ma-est" role="img" aria-label="${n} de 3 estrellas">${[0, 1, 2].map(i => EST.replace('<svg', `<svg class="${i < n ? 'on' : ''}"`)).join('')}</span>`;
 // pr: la partida ({ etapas }). libre: se puede jugar a todas, estén abiertas o no
