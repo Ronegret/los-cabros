@@ -81,7 +81,12 @@ export class Room {
     this.ponAlDia(m);
     return { code: this.code, pid: m.pid, token };
   }
-  drop(id) { const m = this.member(id); if (m) { m.on = false; m.left = this.ticks; this.suelta(m.pid); this.sync(); } }
+  drop(id) { const m = this.member(id); if (m) { m.on = false; m.left = this.ticks; m.mira = m.mirara = null; this.suelta(m.pid); this.sync(); } }
+  // Lo que mira cada uno al elegir se reparte como mucho doce veces por segundo: quien mueve el cursor deprisa no llena la red
+  miradas() {
+    const L = this.humans.filter(m => (m.mirara ?? null) !== (m.mira ?? null)); if (!L.length) return; const entra = L.some(m => m.mira == null || m.mirara == null);
+    for (const m of L) m.mira = m.mirara; if (entra) this.sync(); else for (const m of L) this.broadcast('mira', { pid: m.pid, ch: m.mira });
+  }
   // Al caerse, deja de tener botones pulsados
   suelta(pid) { const S = this.sim, i = S?.cola ? S.orden.indexOf(pid) : -1, p = S?.players.get(pid); if (i >= 0) { S.ult[i] = 0; S.cola[i]?.clear(); } else if (p) { p.ult = 0; p.queue.length = 0; } }
   leave(id) {
@@ -104,7 +109,7 @@ export class Room {
   sync() {
     this.broadcast('room', {
       code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: MODES[this.mode].turnos ? CHARACTERS.map((_, i) => i) : this.chars(), libre: !!this.libre, doble: this.doble, reparto: this.reparto, eqs: this.eqs, botLevel: this.botLevel, dif: this.dif, wins: this.wins, step: this.step, votes: this.votes, wait: Math.ceil(this.wait / TICK * 1000), cargan: [...this.cargan], turno: this.fila().map(m => m.pid),
-      members: this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, ready: !!m.bot || m.pid === this.host || !!m.ready })),
+      members: this.members.map(m => ({ pid: m.pid, name: m.name, ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, ready: !!m.bot || m.pid === this.host || !!m.ready, mira: m.mira ?? null })),
     });
   }
 
@@ -115,6 +120,7 @@ export class Room {
     const isHost = m.pid === this.host;
     switch (ev) {
       case 'in': this.sim?.input(m.pid, data); return;
+      case 'mira': m.mirara = this.state === 'lobby' && Number.isInteger(data) && CHARACTERS[data] ? data : null; return; // en qué cabro tiene puesto el cursor mientras elige; nada si no está eligiendo
       case 'cargado': if (this.cargan.delete(m.pid)) this.sync(); return; // ya tiene la partida en pantalla
       case 'char': {
         const ch = Number(typeof data === 'object' && data ? data.ch : data);
@@ -247,7 +253,7 @@ export class Room {
   }
 
   tick() {
-    this.ticks++;
+    this.ticks++; if (this.ticks % 5 === 0) this.miradas();
     for (const m of [...this.members]) if (!m.on && this.ticks - m.left > GRACE) this.leave(m.id);
     // Si se cae el Host, otro lleva la sala mientras tanto; al volver la recupera
     const h = this.members.find(m => m.pid === this.host); if (h && !h.on && this.ticks - h.left > RELEVO) { const q = this.humans.find(m => m.on); if (q) { this.host = q.pid; this.sync(); } }

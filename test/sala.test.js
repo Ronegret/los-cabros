@@ -108,3 +108,9 @@ test('cambiar la dificultad no toca el tipo de duelo ni los equipos, y contra la
   const r = await sala(4, 'lucha'); await r.H('a', 'doble', 'torneo'); await r.H('a', 'reparto', 'maquina'); await r.H('a', 'dif', Object.keys(NIVELES)[0]); assert.equal(r.doble, 'torneo'); assert.equal(r.reparto, 'maquina');
   assert.equal(r.equipos(), null);
 });
+test('lo que mira cada uno al elegir llega al resto sin llenar la red y se borra al terminar o al caerse', async () => {
+  const r = await sala(3); r.got.length = 0; const de = ev => r.got.filter(([id, e]) => id === 'c' && e === ev).map(g => g[2]), ve = () => r.members[1].mira ?? null;
+  await r.H('b', 'mira', 3); assert.equal(r.got.length, 0, 'se reparte en el siguiente turno'); ticks(r, 5); assert.equal(ve(), 3); assert.equal(de('room').at(-1).members[1].mira, 3);
+  for (let i = 0; i < 60; i++) { await r.H('b', 'mira', i % 12); r.tick(); } assert.ok(de('mira').length <= 12 && de('mira').length > 5); assert.equal(de('room').length, 1);
+  await r.H('b', 'mira', 'x'); ticks(r, 5); assert.equal(ve(), null); await r.H('b', 'mira', 4); ticks(r, 5); r.drop('b'); ticks(r, 5); assert.equal(ve(), null);
+});

@@ -2,7 +2,7 @@ import { esLucha } from '../../shared/modes.js';
 import { CHARACTERS, FX, WEAPONS, KI_MAX } from '../../shared/config.js';
 import { RACHA } from './racha.js';
 import { face } from './assets.js';
-import { lobby, frase, presenta } from './lobby.js';
+import { lobby, frase, mira, presenta } from './lobby.js';
 import { marcaArena, marcaDuelo, pintaArena, pintaDuelo, pintaMio, final, foto, suma } from './marcador.js';
 import { finEtapa } from './aventura/marca.js';
 import { portada } from './portada.js';
@@ -35,6 +35,7 @@ export class UI {
   // ---------- Sala ----------
   lobby(r, pid, local) { lobby(this, r, pid, local); }
   phrase(d) { frase(this, d.pid, d.s); }
+  mira(d) { mira(this, d); }
   present(mode, lugar, id) { if (this.r?.wait > 300) { presenta(this, this.r, mode, lugar, this.r.wait, id); sfx('hyper'); } }
 
   // Mientras alguien carga: a quién se espera. on: true al empezar, false cuando ya se mueve; sin nada, repasa la lista

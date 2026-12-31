@@ -46,7 +46,7 @@ export function lobby(ui, r, pid, local) {
     if (f && f !== 'atras') ui.q(`[data-foco="${f}"]`)?.focus({ preventScroll: true });
     ui.vistos = new Set(r.members.map(m => m.pid)); ui.listos = new Set(r.members.filter(m => m.ready).map(m => m.pid));
   }
-  for (const k in ui.frases) bocadillo(ui, +k);
+  for (const k in ui.frases) bocadillo(ui, +k); if (!local) { miradas(ui); avisa(ui, ui.eligiendo && !vota ? ui.para ? null : me.ch : null); }
   const otra = () => lobby(ui, ui.r, pid, local), abre = h => { ui.hoja = h; hoja(ui, r, me, host, local, toca); };
   const mueve = n => { const L = lugares(r, r.mode); ui.stage[r.mode] = L[(L.findIndex(q => q.id === ui.stage[r.mode]) + n + L.length) % L.length].id; otra(); };
   // Lo mismo sirve para la pantalla y para la hoja de opciones
@@ -69,6 +69,8 @@ export function lobby(ui, r, pid, local) {
     else if (a === 'empezar') ui.act('empezar', ui.stage[r.mode]); else if (a === 'sonido') { toggleSound(); abre(ui.hoja); } else if (a) { cierra(); ui.act(a); }
   }
   ui.scr.onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) toca(b); };
+  if (!local && !ui.oye) { // el cursor, el mando o el teclado sobre un cabro se ven en las demás pantallas
+    ui.oye = true; const f = e => { const b = ui.view === 'lobby' && ui.eligiendo && !ui.para && e.target.closest?.('.cab'); if (b) avisa(ui, +b.dataset.ch); }; ui.scr.addEventListener('pointerover', f); ui.scr.addEventListener('focusin', f); }
   const v = ui.fase && ui.q('.vista'); if (v) { let x = null; v.onpointerdown = e => { x = e.clientX; }; v.onpointerup = e => { const d = x === null ? 0 : e.clientX - x; x = null; if (Math.abs(d) > 36 && lugares(r, r.mode).length > 1) mueve(d < 0 ? 1 : -1); }; v.onpointercancel = () => { x = null; }; }
   if (ui.hoja) hoja(ui, r, me, host, local, toca);
 }
@@ -76,6 +78,18 @@ const lugares = (r, id) => (MODES[id].etapas ? MODES[id].stages.filter(e => r.li
 function echar(ui, id) {
   const m = ui.r.members.find(q => q.pid === id); if (!m) return;
   ui.hoja = null; ui.layer(`<h2 class="cx">¿Sacar a ${esc(m.name)}?</h2><p>Su sitio queda libre. Podrá volver a entrar con el código.</p><div class="acc"><button class="btn pri" data-k="si">Sacar de la sala</button><button class="btn" data-k="no">Cancelar</button></div>`, k => { ui.hoja = null; ui.layer(); if (k === 'si') ui.act('kick', id); });
+}
+// ---------- Lo que elige cada uno, en directo ----------
+// Cada persona tiene su color de sitio, que no cambia aunque cambie de cabro
+const SITIO = ['#ffcd46', '#4be0ff', '#ff6fa8', '#8dff7a', '#ffa04a'], sitio = (r, pid) => SITIO[r.members.findIndex(m => m.pid === pid) % 5];
+function avisa(ui, ch) { const yo = ui.r.members.find(m => m.pid === ui.pid), t = performance.now(); if (ui.mirada === ch && ((yo.mira == null) === (ch == null) || t - (ui.tmira || 0) < 1500)) return; ui.mirada = ch; ui.tmira = t; ui.act('mira', ch); }
+export function mira(ui, d) { const m = ui.r?.members.find(q => q.pid === d.pid); if (m) m.mira = d.ch; if (m && ui.view === 'lobby') miradas(ui); }
+function miradas(ui) {
+  ui.scr.querySelectorAll('.mirilla').forEach(e => e.remove());
+  if (ui.eligiendo) for (const m of ui.r.members) { // las etiquetas van sobre el cabro que está mirando cada uno
+    if (m.pid === ui.pid || m.bot || !m.on || m.mira == null || m.mira === m.ch) continue; const b = ui.scr.querySelector(`.cab[data-ch="${m.mira}"]`); if (!b) continue;
+    let c = b.querySelector('.miran'); if (!c) { c = document.createElement('span'); c.className = 'miran mirilla'; b.append(c); } const e = document.createElement('i'); e.style.setProperty('--s', sitio(ui.r, m.pid)); e.textContent = m.name; c.append(e);
+  }
 }
 export function frase(ui, pid, s) { if (ui.view !== 'lobby') return; ui.frases[pid] = { s, fin: performance.now() + 3200 }; bocadillo(ui, pid); }
 function bocadillo(ui, pid) {
@@ -117,11 +131,11 @@ function hoja(ui, r, me, host, local, toca) {
 // ---------- Quién juega: una franja por cabro. Se toca la franja para cambiar algo ----------
 function grupo(ui, r, me, host, local) {
   const faltan = r.members.filter(m => m.on && !m.ready), libres = MAX_PLAYERS - r.members.length;
-  const franja = (m, i) => { const q = CHARACTERS[m.ch], w = r.wins[m.pid], salta = m.ready && !ui.listos.has(m.pid) && ui.vistos.has(m.pid), va = m === me || host;
+  const franja = (m, i) => { const q = CHARACTERS[m.ch], w = r.wins[m.pid], mirando = m !== me && m.on && m.mira != null, salta = m.ready && !ui.listos.has(m.pid) && ui.vistos.has(m.pid), va = m === me || host;
     return `<article class="franja ${m.on ? '' : 'off'} ${ui.vistos.has(m.pid) ? '' : 'nueva'} ${salta ? 'salta' : ''} ${i > 2 ? 'espejo' : ''}" data-pid="${m.pid}" style="--k:${COLOR[q.id]};--i:${i}">
       <img class="pj" src="${cuerpo(q.id, m.ready && m.pid !== r.host && !m.bot ? '-gana' : '')}" alt="">
       ${va ? `<button class="tapa" ${m === me && local ? 'data-abre="0"' : `data-hoja="${m.pid}"`} data-foco="p${m.pid}" aria-label="${m === me ? 'Cambiar tu cabro' : `Opciones de ${nom(m)}`}"></button>` : ''}
-      <div class="nom"><b class="an">${nom(m)}</b><span class="est ${m.on && !m.ready ? 'no' : ''}">${!m.on ? 'Reconectando' : m.bot ? `Máquina, ${NIVEL[r.botLevel - 1].toLowerCase()}` : m.pid === r.host ? `${COR}${local || m === me ? 'Tú' : 'Anfitrión'}` : m.ready ? `${OK}Listo` : 'Eligiendo'}</span>${w ? `<small>${w} ${w === 1 ? 'victoria' : 'victorias'}</small>` : ''}</div>${va ? `<i class="lapiz">${LAPIZ}</i>` : ''}</article>`; };
+      <div class="nom"><b class="an">${nom(m)}</b><span class="est ${m.on && (!m.ready || mirando) ? 'no' : ''}">${!m.on ? 'Reconectando' : mirando ? 'Eligiendo' : m.bot ? `Máquina, ${NIVEL[r.botLevel - 1].toLowerCase()}` : m.pid === r.host ? `${COR}${local || m === me ? 'Tú' : 'Anfitrión'}` : m.ready ? `${OK}Listo` : 'Eligiendo'}</span>${w ? `<small>${w} ${w === 1 ? 'victoria' : 'victorias'}</small>` : ''}</div>${va ? `<i class="lapiz">${LAPIZ}</i>` : ''}</article>`; };
   const hueco = i => `<article class="franja vacia">${i ? '' : `<button class="tapa" ${local ? 'data-a="bot"' : host ? 'data-hoja="libre"' : 'data-a="compartir"'} data-foco="mas" aria-label="${local ? 'Añadir máquina' : 'Invitar'}"></button><i class="mas">${MAS}</i><div class="nom"><b class="an">${local ? 'Añadir' : 'Invitar'}</b></div>`}</article>`;
   return `<div class="sala grupo"><header class="cabeza">${atras(local ? 'data-a="modo"' : 'data-a="salir"', local ? 'Volver' : 'Salir')}${rot('estamos-todos', '¿Estamos todos?')}${puntos}</header>${local ? '' : `<p class="codigo an">Sala <b class="cod">${r.code}</b></p>`}
     <main class="franjas" aria-label="Grupo">${r.members.map(franja).join('')}${Array.from({ length: libres }, (_, i) => hueco(i)).join('')}</main>
@@ -132,7 +146,7 @@ function selector(ui, r, me, local) {
   return `<section class="selector" style="--k:${COLOR[c.id]}" role="dialog" aria-label="Elegir cabro"><header class="cabeza">${atras(local && t === me && !ui.rivales ? 'data-a="salir"' : 'data-a="hecho"', 'Volver')}${rot('elige-tu-cabro', 'Elige a tu cabro')}</header>
     <figure class="grande"><img src="${cuerpo(c.id, '-golpe')}" alt=""><figcaption><b class="an">${c.name}</b><span>${P.nombres.especial}</span>${aviso ? `<small>${aviso}</small>` : ''}</figcaption></figure>
     <div class="reja">${CHARACTERS.map((q, i) => { const o = r.members.find(m => m.ch === i && m !== t && !m.bot), no = !r.chars.includes(i);
-      return `<button class="cab" data-ch="${i}" data-foco="ch${i}" style="--k:${COLOR[q.id]}" aria-label="${q.name}" aria-pressed="${t.ch === i}" ${o || no ? 'disabled' : ''}><img src="${cuerpo(q.id)}" alt="">${o || no ? `<small>${no ? 'Bloqueado' : nom(o)}</small>` : ''}</button>`; }).join('')}</div>
+      return `<button class="cab" data-ch="${i}" data-foco="ch${i}" style="--k:${COLOR[q.id]}" aria-label="${q.name}" aria-pressed="${t.ch === i}" ${o || no ? 'disabled' : ''}><img src="${cuerpo(q.id)}" alt="">${o || no ? `<small ${no ? '' : `class="suyo" style="--s:${sitio(r, o.pid)}"`}>${no ? 'Bloqueado' : `${o.mira == null ? OK : ''}${nom(o)}`}</small>` : ''}</button>`; }).join('')}</div>
     <footer class="bajo"><button class="btn pri gor" data-a="hecho" data-foco="hecho">Me lo quedo</button></footer></section>`;
 }
 
