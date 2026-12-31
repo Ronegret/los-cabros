@@ -10,6 +10,10 @@ const bajos = G => Object.fromEntries(Object.entries(G).map(([k, g]) => [k, !g |
 const mio = C => ({ ...C, golpes: { ...bajos(C.golpes), super: SUPER } });
 // Lo que en el duelo depende de tener un solo rival, aquí se cuenta de otra manera
 const EN_GRUPO = {
+  // Su vida del duelo se ajusta contra un solo rival; aquí se queda como estaba
+  rodrigo: C => ({ ...C, vida: 1000 }),
+  // El saque sale en un momento fijo y con la fuerza de medio cargar; atraviesa a la fila, como la bola del remate
+  jano: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, ea: { ...G.ea, carga: undefined, saca: undefined, tiro: { ...G.ea.tiro, en: 13, mas: undefined, vx: 15, pasa: 1, d: 50 } }, eA: { ...G.eA, saca: undefined, tiro: { ...G.eA.tiro, en: 8 } } } }; },
   // El selfi deja tontos a todos los que salen en la foto; los electrodos, si agarran, sueltan la descarga a los de alrededor
   carreno: C => ({ ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...C.golpes, e: { ...C.golpes.e, gs: C.golpes.e.gs.map(h => ({ ...h, ef: { para: 96 } })) }, ea: { ...C.golpes.ea, sigue: 'chispa' }, chispa: { ...C.golpes.chispa, gs: C.golpes.chispa.gs.map(h => ({ ...h, caja: [-60, 190, -10, 150] })) } } }),
   // El patito va más bajo y tumba más; desde el aire vacía la caja. La calada pega y deja una nube: quien entra va lento y tose (nube() en motor.js)
