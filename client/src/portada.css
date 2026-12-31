@@ -28,6 +28,9 @@
 
 /* Mientras corre la intro solo está «Saltar» */
 .cubre .saltar { display: none; position: absolute; right: calc(16px + var(--sa-r)); top: calc(14px + var(--sa-t)); font-size: 18px; min-height: 44px; border-width: 3px; box-shadow: 3px 3px 0 var(--t); }
-.cubre.en-intro .saltar { display: block; } .cubre.en-intro form, .cubre.en-intro .demo, .cubre.en-intro picture, .cubre.en-intro .sombra { visibility: hidden; }
-.cubre:not(.en-intro) .menu, .cubre:not(.en-intro) .p-nombre { animation: p-sube .32s cubic-bezier(.3, 1.4, .5, 1) both; } @keyframes p-sube { from { transform: translateY(60px); opacity: 0; } }
+.cubre.en-intro.ya .saltar { display: block; } .cubre.en-intro.ya form, .cubre.en-intro.ya .demo, .cubre.en-intro.ya picture, .cubre.en-intro .sombra { visibility: hidden; }
+/* Si la intro tarda más de un momento, sale la portada quieta con sus botones */
+.cubre.en-intro:not(.ya) form, .cubre.en-intro:not(.ya) picture { animation: p-sale .3s .9s both; } @keyframes p-sale { from { opacity: 0; } }
+.cubre:not(.en-intro, .sin-intro) .menu, .cubre:not(.en-intro, .sin-intro) .p-nombre { animation: p-sube .32s cubic-bezier(.3, 1.4, .5, 1) both; } @keyframes p-sube { from { transform: translateY(60px); opacity: 0; } }
 .cubre .sombra { display: none; }
+@media (orientation: portrait) { .cubre picture img { object-position: 50% 0; } }
