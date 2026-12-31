@@ -42,6 +42,6 @@ const html = `<!DOCTYPE html>
 await mkdir(at(SALE), { recursive: true });
 await cp(at('client/assets/music'), at(SALE, 'music'), { recursive: true, filter: f => !(D || J) || !/mp3$/.test(f) || (J ? /(\w+)\.mp3$/ : V ? /(w0|w1|w2|arena|duelo|boss|victory|menu|select|barrio|poligono|paseo|feria|metro|torre)\.mp3$/ : AR ? /(arena\w*|fiesta|cabrotiti|victory|menu)\.mp3$/ : /(duelo\w*|cabrotiti|victory|menu)\.mp3$/).test(f) }).catch(() => {});
 if (D || J) for (const k in files) if (J ? fuera(k) && files[k] === k : suelto.test(k)) await cp(at('client/assets', k), at(SALE, k));
-if (J) await cp(at('client/portada/a'), at(SALE, 'portada/a'), { recursive: true }); // la pelea de la portada, suelta
+if (J) await cp(at('client/portada/a'), at(SALE, 'portada/a'), { recursive: true }); // la intro de la portada, suelta
 await writeFile(at(SALE, 'index.html'), html); for (const p in packs) await writeFile(at(SALE, p), JSON.stringify(packs[p]));
 console.log(`${SALE}/index.html ${(html.length / 1e6).toFixed(1)} MB`);
