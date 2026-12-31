@@ -69,3 +69,7 @@
 @media (min-aspect-ratio: 9/10) { .etapa:has(.et-p:nth-child(3)) .et-reto { top: calc(var(--e) * 5.6 + var(--sa-t, 0px)); } }
 /* Móvil tumbado: no caben tres viñetas legibles a la vez; se pasa de una en una, a lo grande */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .vi-hoja { grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: min(94vw, 150vh); height: calc(100vh - 92px); height: calc(100dvh - 92px); } .vinetas .vi:is(.vi, .cuatro, .dos) { grid-area: 1 / 1; } }
+/* Los rótulos grandes caben enteros; con muchos pasos, la barra del encargo encoge; en el móvil las frases dejan libres los botones */
+[data-modo=etapas] .big { font-size: clamp(34px, 8.6vw, 110px); }
+.et-reto span { max-width: 40vw; margin-inline: auto; } .et-reto i { flex: 0 1 auto; min-width: 3px; }
+[data-control=tactil] .etapa .et-dice { max-width: 48vw; } @media (max-aspect-ratio: 9/10) { [data-control=tactil] .etapa .et-dice { bottom: 36%; max-width: 88vw; } .et-ve { top: 46%; } }

@@ -1,6 +1,6 @@
 // Lo que cambia de una etapa a otra en pantalla: decorado, colores y textos. El recorrido está en shared/aventura/etapas.js.
 export const MUNDOS = {
-  barrio: { cielo: 'backgrounds/azotea.jpg', lejos: 'lejos', suelo: 'suelo', borde: 'borde', frente: 'frente1', calle: 0x4a4658, fondo: '#1d1f38', niebla: 0x2a2c4c, foso: [0x1d1826, 0x2a2436], casas: 0xffffff, luz: 0xffb060, barril: 'barril', celda: 'jaula', y: -28 },
+  barrio: { cielo: 'aventura/cielo-barrio.webp', lejos: 'lejos', suelo: 'suelo', borde: 'borde', frente: 'frente1', calle: 0x4a4658, fondo: '#1d1f38', niebla: 0x2a2c4c, foso: [0x1d1826, 0x2a2436], casas: 0xffffff, luz: 0xffb060, barril: 'barril', celda: 'jaula', y: -28 },
   ancha: { cielo: 'aventura/cielo-barrio.webp', hoja: ['cosas7', 'cosas8'], lejos: 'lejos', suelo: 'suelo7', borde: 'borde', calle: 0x423d4b, fondo: '#352544', niebla: 0x2a2c4c, foso: [0x1d1826, 0x2a2436], casas: 0xe4e0f0, luz: 0xffb060, barril: 'barril', celda: 'jaula', y: -28,
     // Calle pintada: tramos de 1080 de ancho que casan entre sí; [x, dibujo, volteado]. Los abuelos de etapas.js caen justo en sus balcones
     pintada: { k: 0.45, pared: 830, tramos: [[-1305, 0, 0], [-225, 1, 0], [855, 0, 0], [1935, 1, 0], [3015, 0, 0], [4095, 1, 0], [5175, 0, 0], [6255, 1, 0], [7335, 0, 0]], dibujos: ['barrio-a', 'barrio-c'], rejas: [[[130, 505, 378, 64], [742, 505, 372, 64]], [[1286, 505, 372, 64], [1892, 505, 378, 64]]] } },

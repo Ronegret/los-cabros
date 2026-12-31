@@ -63,7 +63,7 @@ export const ETAPAS = [
     .cosa('farola', 250, 880, 1420, 2620, 3120, 3560, 4640, 5380, 5860, 6260).cosa('contenedor', 700, 3420, 5320).cosa('valla', 1900, 2530, 4880).cosa('cartelon', 1130, 2980, 5760, 6530),
   new Obra('poligono', 'Cadena de frío', 'Frigotrón tiene a El Carreño en el congelador. Al polígono, y de noche.', 7620)
     .es({ mundo: 'poligono', musica: 'w2', libera: 'carreno', fin: '¡Polígono cerrado!', limpia: '¡VÍA LIBRE!', hoyo: '¡AL FOSO!' })
-    .tira(['taburete', 560], ['botella', 880], ['barril', 1240], ['vino', 1700], ['barril', 1880, 92], ['platano', 2180], ['jamon', 2540], ['barril', 3080], ['taburete', 3420], ['sorpresa', 4430], ['vino', 4900, 126], ['botella', 5360], ['bocata', 5520], ['barril', 5760], ['taburete', 6100], ['jamon', 6600])
+    .tira(['taburete', 560], ['botella', 880], ['barril', 1240], ['vino', 1700], ['barril', 1880, 92], ['platano', 2180], ['jamon', 2540], ['barril', 3080], ['taburete', 3420], ['sorpresa', 4350], ['vino', 4900, 126], ['botella', 5360], ['bocata', 5410], ['barril', 5760], ['taburete', 6100], ['jamon', 6340])
     .calle([-400, 1560], [1700, 2620], [2880, 3760], [4330, 8300])
     // La entrada del polígono: ratas que tiran llaves y la primera bombona, con público
     .ch(420, 40, 5).e('rata', 720).e('barril', 620).e('rata', 1010).e('bombona', 940).cartel(760, 'bombona').i('burger', 860)
@@ -76,7 +76,7 @@ export const ETAPAS = [
     .zona(2930, 3620, [['portero', 1], ['rata', 0], ['rata', 0.3]], [['bombona', 0.5], ['bombona', 1], ['patinete', 0], ['paloma', 0.7]])
     // La nave: cintas y prensas sobre el foso grande
     .punto(3690).cartel(3700, 'prensa').cinta(3750, 280, 56, 60).cinta(4060, 280, 104, -60).prensa([3890, 56, 0], [4200, 104, 110]).ch(3800, 94, 6).ch(4110, 142, 6)
-    .e('barril', 4400).i('cerveza', 4440).piso('camion', 4680, 330, 126).ch(4710, 164, 8).i('semilla', 4960, 126).e('rata', [4760, 126], [4900, 126]).prensa([4560, 0, 40], [5110, 0, 0], [5230, 0, 60]).e('bombona', 4840).e('patinete', 5200).e('portero', 5400)
+    .e('barril', 4400).i('cerveza', 4500).piso('camion', 4680, 330, 126).ch(4710, 164, 8).i('semilla', 4960, 126).e('rata', [4760, 126], [4900, 126]).prensa([4560, 0, 40], [5110, 0, 0], [5230, 0, 60]).e('bombona', 4840).e('patinete', 5200).e('portero', 5400)
     .i('agua', 5330).punto(5480).i('burger', 5540)
     .zona(5580, 6280, [['rata', 1], ['rata', 0], ['bombona', 0.5]], [['portero', 1], ['portero', 0]], [['patinete', 1], ['rata', 0], ['bombona', 1], ['paloma', 0.4], ['bombona', 0]]).reto('camion', { x: 6175 }).cartel(5500, 'camion').piso('camion', 6010, 330, 126)
     // La cámara frigorífica
@@ -159,7 +159,7 @@ export const ETAPAS = [
     .zona(2760, 3330, [['corbata', 1], ['moneda', 0], ['moneda', 0.4]], [['datafono', 1], ['dron', 0.4], ['moneda', 0], ['datafono', 0]]).cartel(2730, 'corbata')
     // El hueco de los ascensores
     .cartel(3300, 'ascensor').mueve('ascensor', 3400, 120, 70, 0, 56, 260).mueve('ascensor', 3590, 120, 110, 0, 86, 300, 150).mueve('ascensor', 3780, 120, 120, 0, 96, 280, 40).mueve('ascensor', 3970, 120, 90, 0, 66, 240, 120).mueve('ascensor', 4140, 110, 50, 0, 44, 220, 60).ch(3420, 200, 3, 36).ch(3610, 250, 3, 36).ch(3800, 270, 3, 36).ch(3990, 220, 3, 36).e('dron', [3860, 330])
-    .punto(4300).i('burger', 4330).i('cerveza', 4400)
+    .punto(4300).i('burger', 4330).i('cerveza', 4460)
     // El montacargas
     .cartel(4400, 'peso').zona(4500, 5200, [['moneda', 0.3], ['datafono', 0.7], ['moneda', 0.5]], [['hucha', 0.6], ['moneda', 0.35], ['corbata', 0.5]], [['datafono', 0.3], ['dron', 0.6], ['moneda', 0.7]]).reto('peso')
     // Las oficinas: mesas altas, láseres y asesores

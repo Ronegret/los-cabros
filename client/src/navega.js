@@ -7,7 +7,7 @@ const firma = e => `${e.tagName}|${JSON.stringify(e.dataset)}|${e.getAttribute('
 
 export function setupNavega(ui) {
   const body = document.body, scr = ui.scr, top = ui.top; let ult = null, raizUlt = null, vistaUlt = null, calma = 0, antes = {}, rep = 0;
-  const enMenu = () => !input.active || ui.paused;
+  const enMenu = () => !document.querySelector('.vinetas') && (!input.active || ui.paused); // las viñetas llevan sus propias teclas y no dejan tocar lo de debajo
   const raiz = () => top.querySelector('.capa') || top.querySelector('.final') || scr.querySelector('.selector') || scr;
   const lista = (r = raiz()) => [...r.querySelectorAll('button, input')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
   const elige = e => { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = e.getBoundingClientRect(); ult = { f: firma(e), x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
