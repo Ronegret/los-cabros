@@ -222,3 +222,5 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 @media(max-aspect-ratio:9/10){.final.n5 .tique{padding-bottom:calc(var(--u)*9.4)}.final.n5 .gan .pj{height:calc(var(--u)*21.5)}}
 /* La cuenta de golpes crece hacia dentro, sin salirse por el borde */
 .combo.i{transform-origin:left center}.combo.d{transform-origin:right center}
+/* Con cinco también sobra sitio desde que los botones van en una fila: el ganador, grande */
+@media(max-aspect-ratio:9/10) and (max-width:560px){.final.n5 .gan .pj{height:calc(var(--u)*29)}}
