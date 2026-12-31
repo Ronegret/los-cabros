@@ -34,6 +34,7 @@ const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPE
 
 // Rótulos que salen en mitad de un golpe: se dibujan todos al montar la pelea
 const AVISOS = [['¡BIEN CAÍDO!', '#8fdcff'], ['¡PARADO!', '#8fdcff'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡CUBIERTO!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡AGARRE!', '#ffe08a'], ['¡PILLADO!', '#ff8a6a'], ['¡GOLPEA PARA TIRARLO!', '#fff6e0'], ['¡RESBALÓN!', '#ffe04a'], ['¡BARRIL!', '#ff8a6a'], ['¡DEVUELTO!', '#ffe08a'], ['¡SORPRESA!', '#ffd45a']];
+const SUCEDE = new Set(['suceso', 'cubo', 'chorro', 'mojado', 'coche', 'bote', 'atropello', 'riada', 'empapa']); // lo del escenario, que tampoco entra en el súper de cerca
 const CALLA = new Set(['golpe', 'salto', 'dash', 'frena', 'rueda', 'posa', 'planta', 'tecnica', 'cae', 'rebota', 'muro', 'cuelga', 'carga', 'da', 'cubre', 'parada', 'rota', 'aguanta', 'tira', 'clava', 'recoge', 'trago', 'coge', 'devuelve', 'suelta', 'pisa', 'resbala', 'rompe', 'bota', 'mojado', 'cine']);
 const SOLO = ['golpe', 'salto']; // botones táctiles que hacen falta en las pruebas de la fiesta
 export class BroncaScene extends LuchaScene {
@@ -94,12 +95,12 @@ export class BroncaScene extends LuchaScene {
       if (S.tic(this.piloto ? this.piloto(S.s, S.lado) : input.active && !this.ui.paused ? readButtons() : 0)) { this.v.forEach((v, i) => { const f = S.s.a[i]; if (Math.hypot(f.x / 100 - v.b.x, -f.y / 100 - v.b.y) > 70) v.salta(f); else v.toma(f); }); this.mira(S.s); }
     }
     if (S.s.fi) this.muda(S.s.esc); const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => { v.dibuja(s, s.a[i], this.suelo(s, s.a[i]), k, dt); const g = s.a[i].e === 'golpe'; if (g !== v.del) { v.del = g; v.im.setDepth((g ? 20.6 : 20) + i * 0.01); } v.aro?.setPosition(v.som.x, v.som.y).setScale(v.som.scaleX, v.som.scaleY).setAlpha(v.som.alpha * (this.escena ? 0 : 1)).setVisible(v.som.visible); }); this.remate(s);
-    this.bar.mueve(s, k); this.suc?.paso(s, k, dt); this.dibujaTiros(s, k, dt); this.extra?.paso(s, dt); this.dibujaCosas(s, k, dt); this.fie?.paso(s, dt); this.camara(s, dt); if (this.aparte || this.oculto) { this.oculto = this.aparte; for (const o of [...this.tiros.values(), ...this.cosas.values()]) { o.i.setVisible(!this.aparte); o.pa?.setVisible(!this.aparte); } } this.salidas.paso(s, dt); this.son.paso(s, dt, this.ses.lado, !!this.escena || (this.cine && this.v.length < 3), this.ui.paused); if (this.cine) this.cine.paso(dt); this.guia?.paso(s); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
+    this.bar.mueve(s, k); if (!this.aparte) this.suc?.paso(s, k, dt); else if (this.suc) for (const o of this.suc.todo) o.setVisible(false); this.dibujaTiros(s, k, dt); this.extra?.paso(s, dt); this.dibujaCosas(s, k, dt); this.fie?.paso(s, dt); this.camara(s, dt); if (this.X.f || this.X.fuera) this.X.paso(0, 0); /* el fondo del súper, con la cámara de este fotograma y no la del anterior */ if (this.aparte || this.oculto) { this.oculto = this.aparte; for (const o of [...this.tiros.values(), ...this.cosas.values()]) { o.i.setVisible(!this.aparte); o.pa?.setVisible(!this.aparte); } } this.salidas.paso(s, dt); this.son.paso(s, dt, this.ses.lado, !!this.escena || (this.cine && this.v.length < 3), this.ui.paused); if (this.cine) this.cine.paso(dt); this.guia?.paso(s); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
     input.solo = s.fi && ['intro', 'lucha', 'corte'].includes(s.fase) ? SOLO : null;
   }
   mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && (f.vi > 0 || S.s.hecho && vivo(f)) ? { ki: f.ki / 100, tn: f.tn, gr: f.g > 0 && f.e !== 'golpe', stun: !['lucha', 'remate'].includes(S.s.fase) || S.s.pausa || (S.s.acto && (S.s.a.length < 3 || enActo(S.s, f))) || !(LIBRES.has(f.e) || (f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, aire: !f.g, f: f.f, ob: f.lo, da: 0, corre: 0, rem: S.s.fase === 'remate' && S.s.gana === S.lado && !S.s.acto, escudo: 1, tabla: f.g > 1, cae: !f.g && !(f.re & 1) && !S.s.fi && Math.abs(f.x) > ESCENARIOS[S.s.esc].x * 100 && f.e !== 'golpe' ? 1 : 0, fx: [0, 0, 0, 0, 0, 0] } : null; }
   mira(s) {
-    s.a.forEach((f, i) => { const v = this.v[i], g = f.e === 'golpe' && LUCHADOR[f.c].golpes[f.m], C = PODERES[f.c].c;
+    s.a.forEach((f, i) => { if (this.aparte && this.v[i].apagado) return; const v = this.v[i], g = f.e === 'golpe' && LUCHADOR[f.c].golpes[f.m], C = PODERES[f.c].c;
       if (g && g.i && g.gs.length && f.t === g.i && f.hs <= 0) { const R = RASTRO[f.sin && g.clip === 'pesazo' ? 'directo' : g.clip]; if (R) this.X.arco(f.x / 100 + f.f * R[3], -f.y / 100 - R[2], R[0] * f.f, R[1] * 0.62, f.f, C); }
       if (g?.clip === 'balanceo' && f.t === 16) this.X.arco(f.x / 100 + f.f * 36, -f.y / 100 - 70, -1.1 * f.f, 105, f.f, C);
       const rapido = f.e === 'vuela' && Math.hypot(f.vx, f.vy) > 900; if (!calma && s.n % 4 === 0 && (rapido || f.e === 'rueda' || (g && (g.mov || g.sube) && g.gs.length && f.t < g.i + g.a))) this.X.eco(this.eco(v), C[0], 130);
@@ -110,7 +111,7 @@ export class BroncaScene extends LuchaScene {
   // ---------- Sucesos ----------
   suceso(e, firme) {
     window.__ult = `${e.t}${e.k ? ':' + e.k : ''}`;
-    if (!this.lista || !this.v.length || this.dead) return; const s = this.ses.s, X = this.X, v = this.v[e.p], x = e.x / 100, y = -(e.y || 0) / 100, col = v ? PODERES[v.id].c : NARANJA, yo = this.ses.lado, de = this.v[e.de], cde = de ? PODERES[de.id].c : col; if (this.suc?.suceso(e, x, y, yo) || this.fie?.suceso(e, v, x, y, yo)) return;
+    if (!this.lista || !this.v.length || this.dead) return; const s = this.ses.s, X = this.X, v = this.v[e.p], x = e.x / 100, y = -(e.y || 0) / 100, col = v ? PODERES[v.id].c : NARANJA, yo = this.ses.lado, de = this.v[e.de], cde = de ? PODERES[de.id].c : col; if (this.aparte && SUCEDE.has(e.t) || this.aparte && e.t !== 'da' && CALLA.has(e.t) && !this.cine?.par?.some(q => q.i === e.p || q.i === e.q)) return; if (this.suc?.suceso(e, x, y, yo) || this.fie?.suceso(e, v, x, y, yo)) return;
     this.guia?.suceso(e); if (this.aparte && CALLA.has(e.t) && !this.cine?.par?.some(q => q.i === e.p || q.i === e.q)) return; // dentro del súper no se ve la pelea de los demás
     switch (e.t) {
       case 'ya': this.ui.big('¡A PELEAR!', 800); sfx('campana', 1, 0.6); break;
@@ -166,7 +167,7 @@ export class BroncaScene extends LuchaScene {
   }
   // Los que han perdido jalean: abucheo con algo volando hacia el que baila, «¡otra!» o unos pasos
   jalea(v, g, k) {
-    const D = [['¡BUUU!', '¡TONGO!', '¡FUERA!'], ['¡OTRA, OTRA!', '¡REVANCHA!'], ['¡TEMAZO!', '¡OLÉ!']][k - 1]; if (this.callan && this.time.now > this.callan) this.rotulo(v.x, v.y - 122, D[Math.floor(Math.random() * D.length)], ['#ff9a7a', '#ffe08a', '#8fdcff'][k - 1]); if (k !== 1) { sfx(k === 2 ? 'jump' : 'check', az(0.9, 1.2), 0.5); return; }
+    const D = [['¡BUUU!', '¡TONGO!', '¡FUERA!'], ['¡OTRA, OTRA!', '¡REVANCHA!'], ['¡TEMAZO!', '¡OLÉ!']][k - 1]; const G = this.gritos = (this.gritos || []).filter(q => this.time.now - q[1] < 900); /* dos gritos seguidos en el mismo sitio se tapaban */ if (this.callan && this.time.now > this.callan && !G.some(q => Math.abs(q[0] - v.x) < 130) && G.push([v.x, this.time.now])) this.rotulo(v.x, v.y - 122, D[Math.floor(Math.random() * D.length)], ['#ff9a7a', '#ffe08a', '#8fdcff'][k - 1]); if (k !== 1) { sfx(k === 2 ? 'jump' : 'check', az(0.9, 1.2), 0.5); return; }
     sfx('dash', az(1.1, 1.3), 0.4); const o = this.X.obj('cosa_bocata', v.x, v.y - 70, 20).setDepth(31), x0 = v.x, y0 = v.y - 70; this.tweens.addCounter({ from: 0, to: 1, duration: 420, onUpdate: t => { const q = t.getValue(); o.setPosition(lerp(x0, g.x, q), lerp(y0, g.y - 74, q) - Math.sin(q * Math.PI) * 46); o.rotation += 0.3; }, onComplete: () => { this.X.pixeles(o.x, o.y, 8, [0xf0c070, 0xd8331f, 0x7ac04a]); sfx('hit', 1.5, 0.4); o.destroy(); } });
   }
   pegado(e, x, y) {
@@ -189,7 +190,7 @@ export class BroncaScene extends LuchaScene {
     this.son.fuera(abajo, ult); this.sacude(13);
   }
   alVacio(e, x, y) {
-    const v = this.v[e.p]; this.salidas?.paga(x, y); this.estalla(x, y, e.by >= 0 ? this.v[e.by] : v, e.l === 0); if (e.p === this.ses.lado) vibra(200, 1);
+    const v = this.v[e.p]; if (!this.aparte) this.salidas?.paga(x, y); if (!this.aparte) this.estalla(x, y, e.by >= 0 ? this.v[e.by] : v, e.l === 0); if (e.p === this.ses.lado) vibra(200, 1);
     const q = this.v[e.by]; const yo = this.ses.lado; this.ui.feed(e.p === yo ? (q ? `${q.nom} te manda a la calle` : 'Te caes tú solo') : e.by === yo ? `Mandas a ${v.nom} a la calle` : q ? `${q.nom} manda a ${v.nom} a la calle` : `${v.nom} se cae solo`); if (e.l === 0 && this.v.length > 2) this.time.delayedCall(200, () => !this.dead && this.ses?.s.fase === 'lucha' && this.ui.big(e.p === yo ? '¡HAS PAGADO!' : `${v.nom.toUpperCase()} HA PAGADO`, 1100));
     this.ui.gesto?.(this.orden[e.p], 'hit');
   }
@@ -202,7 +203,7 @@ export class BroncaScene extends LuchaScene {
   mia(...L) { return this.ses.lado >= 0 && L.some(v => v?.i === this.ses.lado) && !calma; }
   empiezaCine(v) {
     if (this.v.length < 3) { super.empiezaCine(v); return; } const X = this.X; this.cine?.fin(); X.colores(v.id); X.aura(v, X.s, 0, 1.4); X.destello(v.x, v.y - 58, 340, X.s); sfx('hyper'); this.sacude(6); if (this.mia(v)) X.t(60).then(() => { if (!this.dead && this.cine === o) X.ui.retrato(v.id, X.s, v.face, 430); }); else this.franja(v);
-    const o = { v, t: 0, k: 0, paso: dt => { o.t += dt; const s = this.ses.s, f = s.a[v.i]; if (!o.ya && o.t > 0.25 && !s.acto && !(f.e === 'golpe' && f.m === 'super')) o.fin(); o.k = lim(o.k + dt * (o.par ? 5 : -6), 0, 1); if (o.t > 5) o.fin(); }, fin: () => { X.auras.forEach(q => X.apaga(q)); X.gris(false); if (o.par) { X.fondo(false); X.enActo = false; this.aparte = false; o.par = null; } if (!o.va) X.e = X.c; o.ya = true; this.sueltaDobles(); if (this.cine === o) this.cine = null; } }; this.cine = o;
+    const o = { v, t: 0, k: 0, paso: dt => { o.t += dt; const s = this.ses.s, f = s.a[v.i]; if (!o.ya && o.t > 0.25 && !s.acto && !(f.e === 'golpe' && f.m === 'super')) o.fin(); o.k = lim(o.k + dt * (o.par ? 5 : -6), 0, 1); if (o.t > 5) o.fin(); }, fin: () => { X.auras.forEach(q => X.apaga(q)); X.gris(false); if (o.par) { X.fondo(false); if (X.fuera) for (const q of X.fuera.t) { this.tweens.killTweensOf(q); q.destroy(); } X.fuera = null; X.ui.blanco(120, 0xffffff, 0.35); /* corte limpio: al apagarse poco a poco, con la cámara alejándose, se veía el fondo a trozos */ X.enActo = false; this.aparte = false; o.par = null; } if (!o.va) X.e = X.c; o.ya = true; this.sueltaDobles(); if (this.cine === o) this.cine = null; } }; this.cine = o;
   }
   async acto(a, b, n0) {
     const X = this.X, solo = this.v.length > 2; if (this.cine?.v !== a) this.empiezaCine(a); const o = this.cine; o.ya = o.va = true; X.gris(false); X.colores(a.id); X.e = X.s; X.enActo = !solo; X.n = n0 || 0; X.auras.forEach(q => X.apaga(q)); if (!solo) { X.fondo(true); X.ui.blanco(160, 0xffffff, 0.7); this.otros(false, a, b); }
@@ -225,7 +226,7 @@ export class BroncaScene extends LuchaScene {
   sueltaDobles(menos) { super.sueltaDobles(menos); this.otros(true); }
 
   // Las cuentas se apartan mientras manda el rótulo
-  tapa(si) { if (this.tapado === si) return; const e = this.ui.hudEl.querySelector('.cuentas'); if (e) { this.tapado = si; e.style.opacity = si ? 0 : ''; } }
+  tapa(si) { if (this.tapado === si) return; const e = this.ui.hudEl.querySelector('.cuentas'); if (e) { this.tapado = si; e.style.opacity = si ? 0 : ''; const q = this.ui.hudEl.querySelector('.feed'); if (q) q.style.opacity = si ? 0 : ''; } }
   // ---------- CABROTITI: la misma escena del duelo, con el último en caer ----------
   remate(s) {
     const c = s.acto?.c, hay = s.fase === 'remate' && !c && s.a[s.reo].e === 'mareo', mio = this.ses.lado >= 0 && s.a[this.ses.lado].eq === s.a[Math.max(0, s.gana)].eq && s.a[this.ses.lado].e !== 'fuera';
@@ -263,6 +264,8 @@ export class BroncaScene extends LuchaScene {
   // ---------- Cámara: caben todos los que siguen en pie ----------
   // El lienzo ha cambiado de puntos a mitad de fotograma: se vuelve a encuadrar antes de pintar
   encuadra() { const m = this.enc, c = this.cameras?.main; if (m && c) { c.setZoom(m.e / this.game.scale.zoom).centerOn(m.x, m.y); c.preRender(); } }
+  // Al final, con más de dos: el centro y el ancho en que caben quien gana y todos los que miran. Quien ha salido volando lejos no cuenta
+  corro(s, g) { let a = g.x, b = g.x; for (const v of this.v) { const f = s.a[v.i]; if (f.ido || f.e === 'fuera' || f.e === 'ko' || Math.abs(v.x - g.x) > 440) continue; a = Math.min(a, v.x); b = Math.max(b, v.x); } const d = input.control === 'tactil' && this.scale.width > this.scale.height ? 110 : 0; return [(a + b + d) / 2, b - a + 150 + d]; } // tumbado, a la derecha están los botones
   camara(s, dt) {
     const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', F = ESCENARIOS[s.esc].fuera; let a = 1e9, b = -1e9, t = 1e9, u = -1e9;
     this.v.forEach((v, i) => { const f = s.a[i]; if (f.e === 'fuera' || f.e === 'ko') return; const x = lim(v.x, -F.x + 90, F.x - 90), y = lim(v.y, -F.arriba + 60, 300); a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y - 100); u = Math.max(u, y); }); if (a > b) { a = b = 0; t = -100; u = 0; }
@@ -279,11 +282,11 @@ export class BroncaScene extends LuchaScene {
       if (C.par) { const [p, q] = C.par; C.ojo = [(p.x + q.x) / 2, Math.min(-72, (p.y + q.y) / 2 - 72), Math.min(H / (alto ? 620 : 330), W / Math.max(alto ? 330 : 470, Math.abs(p.x - q.x) + 200))]; }
       if (C.ojo) { const e = C.k * C.k * (3 - 2 * C.k); z = lerp(z, Math.max(z, C.ojo[2]), e); x = lerp(x, C.ojo[0], e); y = lerp(y, C.ojo[1], e); }
     } else if (C?.k > 0 && !calma) { const g = Math.max(1, Math.min(2.2, H / z / 420)); z *= 1 + (g - 1) * C.k; x = lerp(x, C.v.x + C.v.face * 40, C.k * 0.92); y = lerp(y, C.v.y - 70, C.k * 0.92); }
-    if (G) { G.k = lerp(G.k, 1, 1 - Math.exp(-dt * 4)); const g = Math.max(1, s.a.length > 2 ? Math.min(H / z / 400, W / z / 440) : H / z / 400); z *= 1 + (g - 1) * G.k; x = lerp(x, G.v.x, G.k); y = lerp(y, G.v.y - (s.a.length > 2 ? 88 : 62), G.k); }
-    const R = this.escena, fr = s.fase === 'remate' || R; this.enR = lerp(this.enR || 0, fr ? 1 : 0, 1 - Math.exp(-dt * 5)); if (this.enR > 0.01 && s.reo >= 0) { const p = this.v[s.gana], q = this.v[s.reo], g = Math.min(H / (R && !alto ? 345 : 430), W / (R ? 430 : Math.max(430, Math.abs(p.x - q.x) + 240))); if (fr) this.ojo = [(p.x + q.x) / 2, Math.min(p.y, 0) / 2 - 92]; const [ox, oy] = this.ojo; z = lerp(z, g, this.enR); x = lerp(x, ox, this.enR); y = lerp(y, oy, this.enR); }
+    if (G) { G.k = lerp(G.k, 1, 1 - Math.exp(-dt * 4)); const [gx, ga] = s.a.length > 2 ? this.corro(s, G.v) : [G.v.x, 0]; G.x = G.x === undefined ? gx : lerp(G.x, gx, 1 - Math.exp(-dt * 6)); G.a = G.a ? lerp(G.a, ga, 1 - Math.exp(-dt * 6)) : ga; const g = Math.max(1, s.a.length > 2 ? Math.min(H / z / 400, W / z / Math.max(440, G.a)) : H / z / 400); z *= 1 + (g - 1) * G.k; x = lerp(x, G.x, G.k); y = lerp(y, G.v.y - (s.a.length > 2 ? 88 : 62), G.k); }
+    const R = this.escena, fr = s.fase === 'remate' || R; this.enR = lerp(this.enR || 0, fr ? 1 : 0, 1 - Math.exp(-dt * 5)); if (this.enR > 0.01 && s.reo >= 0) { const p = this.v[s.gana], q = this.v[s.reo], [cx, ca] = R || s.a.length < 3 ? [(p.x + q.x) / 2, Math.abs(p.x - q.x) + 240] : this.corro(s, p), g = Math.min(H / (R && !alto ? 345 : 430), W / (R ? 430 : Math.max(430, ca))); if (fr) this.ojo = [cx, Math.min(p.y, 0) / 2 - 92]; const [ox, oy] = this.ojo; z = lerp(z, g, this.enR); x = lerp(x, ox, this.enR); y = lerp(y, oy, this.enR); }
     this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; vh = H / z; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; this.bar.paso(dt, x, y, W / z, vh); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender(); this.enc = { x, y, e: z * this.game.scale.zoom };
     // El nombre no crece con la cámara: siempre se lee igual
-    const n = lim((this.v.length > 3 ? 1.1 : 0.9) / (z * this.game.scale.zoom), 0.6, 2); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G || R || this.cine?.v === v ? 0 : 1); if (G || R || s.fase === 'remate') for (const v of this.v) if (v !== G?.v && v.i !== s.gana && v.i !== s.reo && Math.abs(v.x - x) > W / z / 2 - 62) for (const o of [v.im, v.som, v.aro, v.pre, v.ant, ...v.borde || []]) o?.setAlpha(0); // al celebrar de cerca, nadie a medias en el borde
+    const n = lim((this.v.length > 3 ? 1.1 : 0.9) / (z * this.game.scale.zoom), 0.6, 2); for (const v of this.v) v.tag?.setScale(n).setAlpha(this.cine?.k > 0 || G || R || this.cine?.v === v ? 0 : 1); if (G || R || s.fase === 'remate') for (const v of this.v) if (v !== G?.v && v.i !== s.gana && (v.i !== s.reo || G && !R) && Math.abs(v.x - x) > W / z / 2 - 62) for (const o of [v.im, v.som, v.aro, v.pre, v.ant, ...v.borde || []]) o?.setAlpha(0); // al celebrar de cerca, nadie a medias en el borde
     this.leer = lim(n * 1.05, 0.9, 1.7);
   }
   // Sin vidas y con un compañero al que le sobran: se le puede pedir una
@@ -292,7 +295,7 @@ export class BroncaScene extends LuchaScene {
     const U = this.X.ui, W = U.scale.width, H = U.scale.height, k = tecla('poder'), T = `${input.control === 'tactil' ? 'PULSA ESPECIAL' : `PULSA ${k}`}: ${this.v[q.i].nom.toUpperCase()} TE PRESTA UNA VIDA`; this.pide ||= U.txt(0, 0, T, 40); this.pide.setText(T).setVisible(true).setPosition(W / 2, H * 0.3); this.pide.setScale(Math.min(1, W * 0.86 / this.pide.width, H * 0.06 / this.pide.height * 1.4));
   }
   marcador(s) {
-    const tapa = !!(this.cine || this.escena || s.acto); if (tapa !== this.sinTeclas) { this.sinTeclas = tapa; for (const e of document.querySelectorAll('.chuleta,.facil .pista')) e.classList.toggle('tapa', tapa); } // las teclas no se pintan encima del súper
+    const tapa = !!(this.cine || this.escena || s.acto || s.fase === 'remate' || s.fase === 'ko' || s.fase === 'fin'); if (tapa !== this.sinTeclas) { this.sinTeclas = tapa; for (const e of document.querySelectorAll('.chuleta,.facil .pista')) e.classList.toggle('tapa', tapa); } // las teclas no se pintan encima del súper
     if (!this.dado && s.fase === 'lucha') { this.dado = 1; this.time.delayedCall(950, () => document.querySelector('.chuleta')?.classList.add('ya')); } // las teclas salen cuando se va ¡A PELEAR!
     const p = s.a.map((f, i) => ({ id: this.orden[i], s: f.vi > 0 ? 0 : 2, u: { pct: s.fi ? f.deu : f.pc / 10, lives: s.fi ? 0 : f.vi, fi: s.fi ? (f.deu === Math.max(...s.a.map(q => q.deu)) && s.a.some(q => q.deu < f.deu) ? 2 : 1) : 0, tr: f.rap > 0 && s.fi?.de !== i ? Math.ceil(f.rap / 60) : 0 }, m: { 13: f.ki / 100 * KI_MAX / 100 } }));
     if (s.eqs) p.sort((a, b) => input.equipos.get(a.id) - input.equipos.get(b.id)); this.fiado(s);

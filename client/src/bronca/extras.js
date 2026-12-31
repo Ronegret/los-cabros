@@ -13,7 +13,7 @@ export class ExtrasBronca extends Extras {
   }
   paso(s, dt = 0) {
     super.paso(s); this.humo(s, dt); if (!this.on) return;
-    this.pulso.forEach((p, i) => { if (!p) return; const f = s.a[i], v = this.m[i].v, bien = f.tq > 0 || enCompas(s.n), q = s.n % COMPAS / COMPAS; p.setVisible(f.g > 0 && !v.suelto && s.fase === 'lucha' && !s.acto).setPosition(v.x, v.y + 2).setScale(bien ? 1.12 : 0.62 + q * 0.45); });
+    this.pulso.forEach((p, i) => { if (!p) return; const f = s.a[i], v = this.m[i].v, bien = f.tq > 0 || enCompas(s.n), q = s.n % COMPAS / COMPAS; p.setVisible(!this.g.aparte && f.g > 0 && !v.suelto && s.fase === 'lucha' && !s.acto).setPosition(v.x, v.y + 2).setScale(bien ? 1.12 : 0.62 + q * 0.45); });
   }
   tiro(p, o, s) { super.tiro(p, o, s); const r = PIE[p.k]; if (r && !(['naranja', 'negro'].includes(p.k) && p.u !== 9) && !(p.k === 'pasta' && p.q !== 4)) o.i.y -= p.y / 100 - r; }
   suceso(e, v, x, y) { if (e.t === 'charco') { this.g.X.humo(x, y - 4, 26, 0xd8fff0); sfx('bounce', 0.7, 0.5); return true; } return super.suceso(e, v, x, y); }
@@ -25,8 +25,8 @@ export class ExtrasBronca extends Extras {
   humo(s, dt) {
     const X = this.g.X, t = this.g.now, hay = new Set(); for (const p of s.pr) {
       if (p.k !== 'humo') continue; hay.add(p.id); let N = this.nubes.get(p.id); if (!N) this.nubes.set(p.id, N = { k: 0, B: NUBE.map(([x, y, r, d], i) => ({ c: X.obj('tono_humo', 0, 0, 10).setDepth(d).setFlipX(!!(i % 2)), x, y, r, i })) });
-      N.k = Math.min(1, N.k + dt * 5); const q = N.k * Math.min(1, (tiroDe(p).vida - p.t) / 24); for (const b of N.B) b.c.setPosition(p.x / 100 + b.x * (0.4 + 0.6 * N.k) + Math.sin(t * 1.3 + b.i * 2) * 5, -p.y / 100 + b.y + Math.sin(t * 1.7 + b.i) * 4).setScale(Math.max(0.01, b.r / 220 * q)).setAlpha(b.c.depth > 20 ? 0.6 : 0.92);
-      s.a.forEach((f, i) => { const k = `${p.id}|${i}`; if (i !== p.p && !this.tose.has(k) && p.t > 10 && Math.abs(f.x - p.x) < 10500 && f.y - p.y > -3000 && f.y - p.y < 13000) { this.tose.add(k); this.g.rotulo(this.g.v[i].x, this.g.v[i].y - 112, '¡COF, COF!', '#dfe5e4'); } });
+      N.k = Math.min(1, N.k + dt * 5); const q = N.k * Math.min(1, (tiroDe(p).vida - p.t) / 24); for (const b of N.B) b.c.setPosition(p.x / 100 + b.x * (0.4 + 0.6 * N.k) + Math.sin(t * 1.3 + b.i * 2) * 5, -p.y / 100 + b.y + Math.sin(t * 1.7 + b.i) * 4).setScale(Math.max(0.01, b.r / 220 * q)).setAlpha(b.c.depth > 20 ? 0.6 : 0.92).setVisible(!this.g.aparte);
+      if (!this.g.aparte) s.a.forEach((f, i) => { const k = `${p.id}|${i}`; if (i !== p.p && !this.tose.has(k) && p.t > 10 && Math.abs(f.x - p.x) < 10500 && f.y - p.y > -3000 && f.y - p.y < 13000) { this.tose.add(k); this.g.rotulo(this.g.v[i].x, this.g.v[i].y - 112, '¡COF, COF!', '#dfe5e4'); } });
     }
     for (const [id, N] of this.nubes) if (!hay.has(id)) { N.B.forEach(b => b.c.destroy()); this.nubes.delete(id); }
   }

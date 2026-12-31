@@ -27,7 +27,7 @@ export function sucede(s, ev, c) {
   if (E === 'azotea') {
     for (let i = 0; i < CUBOS.n; i++) {
       const n = t - i * CUBOS.cada; if (n === 0) { const L = s.a.filter(f => vivo(f) && f.e !== 'baja' && f.vi > 0), f = L[(azar(s, 97) + i) % Math.max(1, L.length)]; let x = lim(f ? f.x : 0, 40000); for (let j = 0; j < i; j++) if (Math.abs(x - V[`x${j}`]) < 11000) x = lim(V[`x${j}`] + (V[`x${j}`] > 0 ? -12500 : 12500), 40000); V[`x${i}`] = x; ev.push({ t: 'cubo', n: i, x, y: 0 }); }
-      if (n < AVISA || n >= AVISA + CUBOS.cae) continue; const x = V[`x${i}`]; if (n === AVISA) ev.push({ t: 'cae', n: i, x, y: 0 });
+      if (n < AVISA || n >= AVISA + CUBOS.cae) continue; const x = V[`x${i}`]; if (n === AVISA) ev.push({ t: 'chorro', n: i, x, y: 0 });
       for (const f of s.a) if (toca(f) && f.y > -3000 && Math.abs(f.x - x) < CUBOS.w && !(V.b >> i * 5 + f.i & 1)) { V.b |= 1 << i * 5 + f.i; const c = cubierto(f); if (c) f.gu = Math.max(1, f.gu - 30); else tumba(s, f, 60, 380 * (f.x >= x ? 1 : -1), 720, 24); ev.push({ t: 'mojado', p: f.i, c: c ? 1 : 0, x: f.x, y: f.y + 6000 }); }
     }
   } else if (E === 'noria') {
