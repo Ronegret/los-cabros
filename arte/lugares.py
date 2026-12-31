@@ -22,3 +22,6 @@ for n, (cielo, k, casas) in ETAPAS.items():
     s = abre(f'aventura/suelo{ks}.webp'); s = s.resize((max(1, round(s.width * al / s.height)), al), Image.LANCZOS)
     for px in range(0, W, s.width): L.alpha_composite(s.crop((0, 0, min(s.width, W - px), al)), (px, S))
     L.convert('RGB').save(os.path.join(A, 'sala', f'lugar-etapa-{n}.webp'), quality=84)
+# La calle de los bares ya está pintada entera: el cartel es un recorte
+b = abre('aventura/barrio-a.webp'); c = abre('aventura/cielo-barrio.webp').resize(b.size); c.alpha_composite(b)
+c.crop((560, 0, 2400, 1204)).resize((W, H), Image.LANCZOS).convert('RGB').save(os.path.join(A, 'sala', 'lugar-etapa-calle.webp'), quality=84)
