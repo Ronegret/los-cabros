@@ -68,14 +68,14 @@ export function nueve(G, cuerpo) {
     },
     // Muchos toques y descargas. El selfi para al que no se cubre, pero después se queda mirando la foto
     carreno: {
-      prov: 1, vida: 1130, anda: 3.6, atras: 2.9, corre: 8.6, salto: 11.5, avance: 4.1, peso: 1, ancho: 23, alto: 92,
+      vida: 1150, anda: 3.6, atras: 2.9, corre: 8.6, salto: 11.5, avance: 4.1, peso: 1, ancho: 23, alto: 92,
       trago: { nombre: 'Copa con embudo', ki: 35, rojo: 1, empuja: 1 },
       golpes: {
-        ...cuerpo({ d: 106 }), ...manos({ d: 108 }, {
+        ...cuerpo({ d: 116 }), ...manos({ d: 118 }, {
           g1: G(4, 7, 8, null, { clip: 'pistola', g: 2, peso: 0, gs: [{ t: 4, a: 2, caja: [8, 58, 44, 82], d: 20, p: 4, at: 16, cu: 11, em: 1.2 }, { t: 9, a: 2, caja: [8, 60, 44, 82], d: 22, p: 6, at: 18, cu: 11, em: 2.6 }] }),
           g2: G(5, 12, 10, null, { clip: 'pistola', or: 2, g: 3, peso: 0, mov: [[1, 3], [14, 0]], gs: toques([5, 9, 13], [6, 62, 36, 80], { d: 14, p: 4, at: 19, cu: 12, em: 1.2, peso: 0 }, { t: 15, a: 2, caja: [6, 66, 36, 80], d: 18, p: 7, at: 21, cu: 14, em: 3.4, peso: 1 }) }),
         }),
-        e: G(15, 3, 34, [6, 250, 0, 140], { clip: 'selfi', or: 5, d: 16, p: 5, at: 20, cu: 20, em: 0.6, g: 12, peso: 0, ef: { para: 40, tipo: 2 } }),
+        e: G(13, 3, 26, [6, 250, 0, 140], { clip: 'selfi', or: 5, d: 30, p: 5, at: 20, cu: 20, em: 0.6, g: 12, peso: 0, ef: { para: 40, tipo: 2 } }),
         ea: G(8, 4, 20, [0, 72, 24, 90], { clip: 'electrodos', or: 5, ch: 1, d: 36, p: 9, at: 34, cu: 15, em: 2.4, g: 8, peso: 1, mov: [[2, 6.6], [10, 0]], ef: { parche: 240 } }),
         chispa: G(6, 5, 19, [-10, 350, -10, 200], { clip: 'descarga', or: 6, ch: 1, d: 72, p: 13, at: 36, cu: 18, em: 6, vy: 7.4, g: 14, peso: 3, ef: { suelta: 1 } }),
         eb: G(6, 6, 24, [-12, 60, 20, 136], { clip: 'crujido', or: 5, ch: 1, inv: [0, 9], d: 84, p: 13, at: 42, cu: 17, em: 2.4, vy: 12, g: 13, peso: 3 }),

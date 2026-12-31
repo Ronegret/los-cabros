@@ -8,11 +8,16 @@ const SUPER = { i: 6, a: 46, r: 26, or: 6, clip: 'suelta', inv: [0, 78], gs: [..
 // Hay enemigos que llegan por la cintura: de pie, todos los golpes bajan hasta ahí (en el duelo pasarían por encima)
 const bajos = G => Object.fromEntries(Object.entries(G).map(([k, g]) => [k, !g || g.aire || !g.gs ? g : { ...g, gs: g.gs.map(h => ({ ...h, caja: [h.caja[0], h.caja[1] + 6, Math.min(h.caja[2], 14), h.caja[3]] })) }]));
 const mio = C => ({ ...C, golpes: { ...bajos(C.golpes), super: SUPER } });
+// Lo que en el duelo depende de tener un solo rival, aquí se cuenta de otra manera
+const EN_GRUPO = {
+  // El selfi deja tontos a todos los que salen en la foto; los electrodos, si agarran, sueltan la descarga a los de alrededor
+  carreno: C => ({ ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...C.golpes, e: { ...C.golpes.e, gs: C.golpes.e.gs.map(h => ({ ...h, ef: { para: 96 } })) }, ea: { ...C.golpes.ea, sigue: 'chispa' }, chispa: { ...C.golpes.chispa, gs: C.golpes.chispa.gs.map(h => ({ ...h, caja: [-60, 190, -10, 150] })) } } }),
+};
 
 // Los que aún no tienen sus golpes pelean con los de Rodrigo sin la pesa y se ven con su dibujo de siempre
 const prestado = c => {
   const R = DUELO.rodrigo, G = R.golpes, { lata, ...resto } = G;
   return mio({ ...R, provisional: 1, vida: Math.round(c.hp * 9), anda: R.anda * c.speed, corre: R.corre * c.speed, salto: R.salto * Math.min(1.05, c.jump), golpes: { ...resto, e: G.sin, ea: G.hombro && { ...G.hombro, or: 5, ch: 1 }, eb: { ...G.lanza, or: 5 }, eA: { ...G.k2, or: 5 } } });
 };
-export const CABROS = Object.fromEntries(CHARACTERS.map(c => [c.id, DUELO[c.id] ? mio(DUELO[c.id]) : prestado(c)]));
+export const CABROS = Object.fromEntries(CHARACTERS.map(c => [c.id, DUELO[c.id] ? mio((EN_GRUPO[c.id] || (C => C))(DUELO[c.id])) : prestado(c)]));
 export const INICIALES = ['rodrigo', 'charles', 'migue', 'polonio', 'vegano']; // hacen falta cinco para que quepa el grupo entero

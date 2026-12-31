@@ -95,7 +95,7 @@ async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0) 
 }
 // Página de prueba de la aventura nueva
 async function etapa(ch, con, cual = 'barrio', dif = 'normal') {
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); n.room.libre = true; await n.ask('mode', 'etapas'); await n.ask('dif', dif); await n.ask('char', ch); if (con >= 0) { await n.ask('bot', {}); const b = room.members.find(m => m.bot); if (b.ch !== con) await n.ask('char', { pid: b.pid, ch: con }); } pid = r.pid; const q = await n.ask('start', cual); if (q?.error) ui.note(q.error);
+  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); n.room.libre = true; const los = n.room.chars.bind(n.room); n.room.chars = () => [...new Set([...los(), ch])]; /* para probar a quien aún no se ha liberado */ await n.ask('mode', 'etapas'); await n.ask('dif', dif); await n.ask('char', ch); if (con >= 0) { await n.ask('bot', {}); const b = room.members.find(m => m.bot); if (b.ch !== con) await n.ask('char', { pid: b.pid, ch: con }); } pid = r.pid; const q = await n.ask('start', cual); if (q?.error) ui.note(q.error);
 }
 async function act(a, d) {
   if ((window.__DUELO__ || window.__ARENA__ || window.__ETAPA__) && ['lobby', 'modalidad'].includes(a)) return home();

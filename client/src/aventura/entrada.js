@@ -6,7 +6,7 @@ import { assets } from '../assets.js';
 import { cuenta } from './vinetas.js';
 import { mapa, ficha, pandilla, centra, deprueba } from './mapa.js';
 
-const FRASE = { rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'] }, E = { etapa: null, dif: 'normal', con: 1 };
+const FRASE = { rodrigo: ['Pesa, puño y petaca', '#c8502a'], charles: ['Panzazo, trucos y energética', '#2c5fa8'], carreno: ['Masaje, corriente y selfi', '#7d2ab0'] }, E = { etapa: null, dif: 'normal', con: 1 };
 const fila = (k, n, L) => `<div class="nivel" role="radiogroup" aria-label="${n}">${L.map(([v, t]) => `<button class="btn${String(E[k]) === String(v) ? ' pri' : ''}" role="radio" aria-checked="${String(E[k]) === String(v)}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
 export function entrada(ui, act) {
   ui.game(false); ui.layer(); ui.view = 'title'; const pr = deprueba(); E.etapa = (ETAPAS.find(e => !pr.etapas[e.id]) || ETAPAS.find(e => e.id === E.etapa) || ETAPAS[0]).id;
