@@ -157,6 +157,7 @@ export class Espectaculo {
   // Reloj del acto: con el ordenador apurado, cada golpe cae en su sitio y el remate no llega tarde a lo que ya ha decidido la pelea
   empieza(id) { this.el = 0; this.ult = performance.now(); return ACTOS[id].map((t, i, T) => t - (i === T.length - 1 ? 60 : 20)); }
   tic() { const n = performance.now(); this.el += (n - this.ult) * this.g.time.timeScale; this.ult = n; }
+  para(si) { if (si && this.ult) this.tic(); else this.ult = performance.now(); this.parado = si; }
   queda(ms) { this.tic(); return Math.max(1, ms - this.el - 8); }
   hasta(ms) { const q = this.queda(ms); return q < 9 ? Promise.resolve() : this.t(q); }
   t(ms) { return new Promise(r => this.g.time.delayedCall(ms, r)); }
@@ -215,13 +216,15 @@ export class Espectaculo {
   async tiraLata(a, b, ms = 260) { const x0 = a.x + a.face * 34, y0 = a.y - 66, x1 = b.x - a.face * 14, y1 = b.y - 62, o = this.obj('rodrigo_lata', x0, y0, 30); let u = 0; await this.cuenta(ms, q => { o.setPosition(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q - Math.sin(q * PI) * 22).setAngle(a.face * 900 * q); if (q - u > .16) { u = q; const g = this.g.add.circle(o.x, o.y, 3.2, 0xffcd46).setStrokeStyle(1.6, TINTA).setDepth(31); this.g.tweens.add({ targets: g, y: g.y + 34, scale: .3, duration: 300, ease: 'Quad.in', onComplete: () => g.destroy() }); } }); o.destroy(); this.rompeLata(x1, y1, a.face, b.y); }
 
   // ---- el humo de Toño ----
+  // Punta del cigarro en el dibujo que se ve ahora: [x, y], 0 si no lo lleva a la vista, undefined si el dibujo no lo dice
+  brasa(f) { if (!f.br) return f.br; const i = f.im, x = f.br[0] * i.scaleX, y = f.br[1] * i.scaleY, c = Math.cos(i.rotation), s = Math.sin(i.rotation); return [i.x + x * c - y * s, i.y + x * s + y * c]; }
   // Una calada: bolas de humo que suben desde la boca
   calada(f, n = 3) { for (let i = 0; i < n; i++) this.g.time.delayedCall(i * 110, () => this.humo(f.x + f.face * (20 + i * 9), f.y - 66 - i * 6, 12 + i * 5, 0xe6e2da)); }
   // El humo apaga el escenario. Va detrás de los luchadores y del marcador; Toño queda en sombra con la brasa encendida. boca: desplazamiento desde los pies
   tinieblas(f, on = true, boca = [10, -62]) {
     const g = this.g; if (!on) { const T = this.ti; this.ti = null; if (T) { T.e.remove(); f.im?.clearTint(); g.tweens.killTweensOf(T.o); g.tweens.add({ targets: T.o, alpha: 0, duration: 320, onComplete: () => T.o.forEach(z => z.setVisible(false)) }); } return; } if (this.ti) return;
     const { b, l, p, su, N } = this.creaNiebla(), y0 = f.y, o = [b, l, p, su, ...N]; let t = 0; g.tweens.killTweensOf(o); o.forEach(z => z.setVisible(true).setAlpha(0)); l.setAlpha(1); p.setAlpha(1); g.tweens.add({ targets: b, alpha: .8, duration: 260 });
-    const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; const w = g.cameras.main.worldView, x = f.x + f.face * boca[0], y = f.y + boca[1], k = 1 + Math.sin(t * 5) * .25; b.setPosition(w.centerX, w.centerY); f.im?.setTint(0x5a6c78); l.setPosition(x, y).setScale(.22 * k); p.setPosition(x, y); su.setPosition(w.centerX, y0 + 60).setAlpha(Math.min(1, t / .2)); for (const s of N) { s.tilePositionX = t * s.vel / s.k; s.setPosition(w.centerX, y0 + s.dy + (1 - Math.min(1, t / .35)) * 60 + Math.sin(t * 1.3 + s.k * 9) * 3).setScale(s.k).setAlpha(Math.min(1, t / .2)); } } });
+    const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; const w = g.cameras.main.worldView, B = this.brasa(f), x = B ? B[0] : f.x + f.face * boca[0], y = B ? B[1] : f.y + boca[1], k = 1 + Math.sin(t * 5) * .25; b.setPosition(w.centerX, w.centerY); f.im?.setTint(0x5a6c78); l.setPosition(x, y).setScale(.15 * k).setVisible(B !== 0); p.setPosition(x, y).setVisible(B !== 0); su.setPosition(w.centerX, y0 + 60).setAlpha(Math.min(1, t / .2)); for (const s of N) { s.tilePositionX = t * s.vel / s.k; s.setPosition(w.centerX, y0 + s.dy + (1 - Math.min(1, t / .35)) * 60 + Math.sin(t * 1.3 + s.k * 9) * 3).setScale(s.k).setAlpha(Math.min(1, t / .2)); } } });
     this.ti = { e, o };
   }
   // Los dos bancos de humo a ras de suelo, a distinta velocidad. Crearlos cuesta un tirón de 40 ms: se hacen una vez y se guardan
@@ -247,12 +250,12 @@ export class Espectaculo {
 
   // ---- fondo del súper ----
   fondo(on, col = this.s, mot = PODERES[this.id].mot) {
-    const g = this.g; if (!on) { const F = this.f; this.f = null; if (F) g.tweens.add({ targets: F.t, alpha: 0, duration: 260, onComplete: () => F.t.forEach(o => o.destroy()) }); return; }
+    const g = this.g; if (!on) { const F = this.f; this.f = null; if (F) { this.fuera = F; g.tweens.add({ targets: F.t, alpha: 0, duration: 260, onComplete: () => { F.t.forEach(o => o.destroy()); if (this.fuera === F) this.fuera = null; } }); } return; }
     const b = g.add.rectangle(0, 0, 10, 10, Phaser.Display.Color.IntegerToColor(col[0]).darken(84).color).setDepth(15), os = Phaser.Display.Color.IntegerToColor(col[0]), h = this.im('luz', 0, 0, col[0], 15.1).setAlpha(.45), r = this.im('rayos', 0, 0, os.clone().darken(38).color, 15.1, false), r2 = this.im('rayos', 0, 0, os.clone().darken(62).color, 15.1, false), M = [];
     for (let i = 0; i < 15; i++) { const m = g.add.image(0, 0, 'o_' + mot).setDepth(15.2).setAlpha(.3).setTint(col[1]); M.push(m); } const v = g.add.tileSprite(0, 0, 10, 10, 'e_veloz').setDepth(15.3).setAlpha(.5).setTint(col[1]); this.f = { t: [b, h, r, r2, v, ...M], b, h, r, r2, v, M, n: 0 }; this.paso(0, 0);
   }
   paso(_, ms) {
-    const dt = this.quieto ? 0 : Math.min(.05, ms / 1000), F = this.f; if (F) { F.n += dt; const V = this.g.cameras.main.worldView, W = V.width, H = V.height, x = V.centerX, y = V.centerY, R = Math.hypot(W, H); F.b.setPosition(x, y).setSize(W * 1.2, H * 1.2).setDisplaySize(W * 1.2, H * 1.2); F.h.setPosition(x, y + H * .1).setScale(R / 150); F.r.setPosition(x, y).setScale(R / 560).setRotation(F.n * .5); F.r2.setPosition(x, y).setScale(R / 500).setRotation(-F.n * .32); F.v.setPosition(x, y).setSize(W * 1.1, H * 1.1); F.v.tilePositionX += dt * 900; F.M.forEach((m, i) => { const c = i % 5, f = Math.floor(i / 5), cw = W / 4; m.setPosition(x - W / 2 + ((c * cw + f * cw / 2 + F.n * 60) % (W + cw)) - cw / 2, y - H / 2 + H * (.2 + f * .32)).setScale(Math.min(H * .2, W * .26) / m.height).setRotation(-.3); }); }
+    const dt = this.quieto || this.parado ? 0 : Math.min(.05, ms / 1000), F = this.f || this.fuera; /* mientras se apaga sigue a la cámara */ if (F) { F.n += dt; const V = this.g.cameras.main.worldView, W = V.width, H = V.height, x = V.centerX, y = V.centerY, R = Math.hypot(W, H); F.b.setPosition(x, y).setSize(W * 1.2, H * 1.2).setDisplaySize(W * 1.2, H * 1.2); F.h.setPosition(x, y + H * .1).setScale(R / 150); F.r.setPosition(x, y).setScale(R / 560).setRotation(F.n * .5); F.r2.setPosition(x, y).setScale(R / 500).setRotation(-F.n * .32); F.v.setPosition(x, y).setSize(W * 1.1, H * 1.1); F.v.tilePositionX += dt * 900; F.M.forEach((m, i) => { const c = i % 5, f = Math.floor(i / 5), cw = W / 4; m.setPosition(x - W / 2 + ((c * cw + f * cw / 2 + F.n * 60) % (W + cw)) - cw / 2, y - H / 2 + H * (.2 + f * .32)).setScale(Math.min(H * .2, W * .26) / m.height).setRotation(-.3); }); }
     for (const A of this.auras) { A.t += dt; const e = Math.min(1, A.t / .16), p = 1 + Math.sin(A.t * 30) * .04; A.S.forEach((s, i) => s.setPosition(A.f.x, A.f.y + 8).setScale(s.q * e * p * (i ? 1 : 1.05), s.q * e * (2 - p))); A.l.setPosition(A.f.x, A.f.y - 46).setScale(1.5 * A.k * e); }
   }
 

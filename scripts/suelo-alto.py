@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import map_coordinates
 R = 'client/assets/lucha/'; W, V, FIN = 3280, -130, 1180
-for e, aprox in {'bar': (453, 549), 'playa': (444, 592), 'feria': (426, 556)}.items():
+for e, aprox in {'bar': (453, 549), 'playa': (449, 598), 'feria': (440, 577)}.items():
     b = np.asarray(Image.open(f'{R}{e}/barra.webp').convert('RGB')).astype(float)
     raya = b.mean(2).mean(1); a, c = (q - 9 + int(np.argmin(raya[q - 9:q + 10])) for q in aprox); s = (c - V) / (a - V)
     y = np.arange(c, FIN, 2.0) - V; k = np.floor(np.log(y / (a - V)) / np.log(s) + 1e-6); f = s ** k; x = np.arange(0, W, 2.0) - W / 2

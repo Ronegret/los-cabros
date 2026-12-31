@@ -13,11 +13,11 @@ export class Vista {
   constructor(g, i, id) {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
     for (const c in A.clips) A.clips[c].f.forEach((f, n) => T[f[8]].has(c + n) || T[f[8]].add(c + n, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q));
-    this.k = 100 / A.alto / q; this.som = g.add.ellipse(0, 0, 64, 13, 0x120a10, 0.42).setDepth(16.5); this.im = g.add.image(0, 0, `l_${id}_${A.clips.reposo.f[0][8]}`, 'reposo0').setDepth(20 + i * 0.1);
+    this.k = 100 / A.alto / q; this.q = q; this.som = g.add.ellipse(0, 0, 64, 13, 0x120a10, 0.42).setDepth(16.5); this.im = g.add.image(0, 0, `l_${id}_${A.clips.reposo.f[0][8]}`, 'reposo0').setDepth(20 + i * 0.1);
     this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0; this.fijo = 0;
   }
   // Fotograma n del clip c
-  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot && !(this.liso && this.A.clips[c].f.length > 7 && this.fot.startsWith(c))) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
+  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot && !(this.liso && this.A.clips[c].f.length > 7 && this.fot.startsWith(c))) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.br = this.id === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
   // El dibujo anterior se apaga en tres o cuatro fotogramas detrás del nuevo: el ojo une los dos y no se ve el salto
   rastro() {
     const i = this.im; if (this.suelto || calma) return; if (!this.ant) { this.ant = this.g.add.image(0, 0, i.texture.key, i.frame.name).setVisible(false); i.once('destroy', () => this.ant.destroy()); }

@@ -114,21 +114,26 @@ def hoja(i, dib, sale):
     from dibujados import encaja, entre, pasos, carrera, N, claves, CLAVES as CD
     from estudio_medidas import PIE
     os.makedirs(sale, exist_ok=True); [os.remove(f'{sale}/{f}') for f in os.listdir(sale)]; S = suple(); t = open(f'{RAIZ}/client/src/lucha/anim-charles.js').read(); C = json.loads(t[t.index('{'):t.rindex('}') + 1])['clips']; T = tabla(i)
+    aj = json.load(open(f'{dib}/ajustes.json')) if os.path.exists(f'{dib}/ajustes.json') else {}  # {"dash_00": [dx, dy, grados]}: mueve o inclina un dibujo sin tocar el original
+    def lee(k):
+        im = Image.open(f'{dib}/{k}.png'); q = aj.get(k)
+        if q and len(q) > 2: im = im.convert('RGBa').rotate(-q[2], Image.BICUBIC, center=(im.width / 2, im.height * .7)).convert('RGBA')
+        return encaja(im, *q[:2]) if q else encaja(im)
     fx, fy = N / 2, PIE * N / 480; meta = {}; clips = {}; mal = []
     for c in dict.fromkeys(k.rsplit('_', 1)[0] for k in T):
         F = sorted(k for k in T if k.rsplit('_', 1)[0] == c); no = [k for k in F if not os.path.exists(f'{dib}/{k}.png')]
         if no: mal += no; continue
         propio = c in dato(i)['clips']; p = tramos(c, len(F)) if propio else claves(c)[1] if c in CD else None; q = C.get(c) or C.get(S.get(c, ''), C['directo'])
         for j, k in enumerate(F):
-            encaja(Image.open(f'{dib}/{k}.png')).save(f'{sale}/{c}_{j:02d}.png'); m = q['f'][min(j, len(q['f']) - 1)]; meta[f'{c}_{j:02d}'] = [m[6] + fx, m[7] + fy]
+            lee(k).save(f'{sale}/{c}_{j:02d}.png'); m = q['f'][min(j, len(q['f']) - 1)]; meta[f'{c}_{j:02d}'] = [m[6] + fx, m[7] + fy]
         clips[c] = dict(n=len(F), p=p, d=1.6 if c == 'baile' else q['d'], l=1 if c == 'baile' else q['l'])
     # Golpes comunes con más dibujos, juntando los que ya hay (como EXTRA en dibujados.py, sin tocar los golpes propios)
     for c, q in MEZCLA.items():
         if c in dato(i)['clips'] or c not in clips: continue
         P = [t.split() for t in q.split('|')]; q0 = C.get(c) or C['directo']; m = q0['f'][-1]
-        for j, k in enumerate(sum(P, [])): encaja(Image.open(f'{dib}/{k}.png')).save(f'{sale}/{c}_{j:02d}.png'); m = q0['f'][min(j, len(q0['f']) - 1)]; meta[f'{c}_{j:02d}'] = [m[6] + fx, m[7] + fy]
+        for j, k in enumerate(sum(P, [])): lee(k).save(f'{sale}/{c}_{j:02d}.png'); m = q0['f'][min(j, len(q0['f']) - 1)]; meta[f'{c}_{j:02d}'] = [m[6] + fx, m[7] + fy]
         clips[c].update(n=sum(map(len, P)), p=tuple(map(len, P)))
-    pone = lambda c, j, k: (encaja(Image.open(f'{dib}/{k}.png')).save(f'{sale}/{c}_{j:02d}.png'), meta.__setitem__(f'{c}_{j:02d}', [fx, fy]))
+    pone = lambda c, j, k: (lee(k).save(f'{sale}/{c}_{j:02d}.png'), meta.__setitem__(f'{c}_{j:02d}', [fx, fy]))
     for c, q in SUYO.get(i, {}).items(): [pone(c, j, k) for j, k in enumerate(q.split('|'))]
     for c, (q, d) in NUEVOS.items():
         if c not in clips: L = q.split('|'); [pone(c, j, k) for j, k in enumerate(L)]; clips[c] = dict(n=len(L), p=(1, 1, 1) if len(L) == 3 else None, d=d, l=0)

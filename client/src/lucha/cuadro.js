@@ -3,6 +3,7 @@ import { CHARACTERS } from '../../../shared/config.js';
 import { assets, has } from '../assets.js';
 import { COLOR, esc } from '../comun.js';
 import { sfx } from '../audio.js';
+import { input } from '../input.js';
 
 const char = c => CHARACTERS.find(q => q.id === c);
 // Las máquinas no tienen nombre propio: si hay dos con el mismo cabro, se numeran
@@ -24,6 +25,6 @@ export class Cuadro {
     this.ui.hudEl.append(d); sfx('ui'); let s = t.s; if (!t.o) this.reloj = setInterval(() => { s--; const b = d.querySelector('.ct b'); if (b && s > 0) b.textContent = s; }, 1000);
   }
   // Quien mira tiene abajo una línea que dice qué se juega
-  etiqueta(m, nom, yo) { const H = this.ui.hudEl; H.querySelector('.ronda-t')?.remove(); if (!m || m.a === yo || m.b === yo) return; const e = document.createElement('p'); e.className = 'ronda-t'; e.textContent = `${m.n}: miras a ${nom(m.a)} y ${nom(m.b)}`; H.append(e); }
+  etiqueta(m, nom, yo) { const H = this.ui.hudEl; H.querySelector('.ronda-t')?.remove(); input.mira = !!m && m.a !== yo && m.b !== yo; if (!input.mira) return; const e = document.createElement('p'); e.className = 'ronda-t'; e.textContent = `${m.n}: miras a ${nom(m.a)} y ${nom(m.b)}`; H.append(e); }
   quita() { clearInterval(this.reloj); const e = this.el; this.el = null; if (e) { e.classList.add('sale'); setTimeout(() => e.remove(), 260); } }
 }

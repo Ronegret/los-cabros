@@ -351,7 +351,7 @@ function tiros(s) {
   for (const p of s.pr) {
     if (p.hs > 0) { p.hs--; continue; } p.t++; const f = p.p ? s.a.find(q => q.pid === p.p) : null;
     if (p.p && p.m !== 'dev') { // de un cabro
-      if (!f) { p.fin = 1; continue; } const T = CABROS[p.c].golpes[p.m].tiro, y0 = p.y;
+      if (!f) { p.fin = 1; continue; } const T = CABROS[p.c].golpes[p.m].tiro, y0 = p.y; if (T.zona) { nube(s, p, T); continue; }
       if (!p.q) { p.vy -= c2(T.gr); p.x += p.vx; p.y += p.vy; if (T.gr) { const h = p.vy <= 0 ? debajo(s, p.x, y0 - T.r * 100 + 200) : null; if (h !== null && p.y <= h + T.r * 100) { p.y = h + T.r * 100; if (T.queda) { if (p.on) ev({ t: 'clava', x: p.x, y: h, k: p.id }); p.vy = p.on && p.vy < -300 ? ent(-p.vy * 0.3) : 0; p.vx = ent(p.vx * 0.55); p.on = 0; if (!p.vy) { p.q = 1; p.t = 0; } } else p.fin = 1; } else if (p.y < HOYO) p.t = 9999; } }
       if (p.on) { const R = T.r * 100, A = [p.x - R, p.x + R, p.y - R, p.y + R]; for (const e of s.en) { if (e.hp <= 0 || p.w === e.id || !junto(e, p, 2600)) continue; const B = cuerpoE(e); if (!cruza(A, B)) continue; if (da(s, f, e, { ...T, vy: T.vyg }, ...punto(A, B), p.vx > 0 ? 1 : -1, 1)) { p.w = e.id; if (f.m === p.m && f.e === 'golpe') f.co = 1; if (T.queda) { if (++p.on > 3) { p.on = 0; p.vx = ent(-p.vx * 0.22); p.vy = 380; } p.hs = 4; } else p.fin = 1; break; } } }
       if (T.queda && !p.on && p.t > 14 && Math.abs(f.x - p.x) < 3600 && Math.abs(f.y - p.y) < 6000 && junto(f, p, 3000) && vivo(f)) { p.fin = 1; f.sin = 0; ev({ t: 'recoge', p: p.p, x: p.x, y: p.y }); }
@@ -367,6 +367,11 @@ function tiros(s) {
   if (mas.length) s.pr.push(...mas); if (s.pr.some(p => p.fin)) s.pr = s.pr.filter(p => !p.fin);
 }
 
+// La nube de Toño: frena a los malos que haya dentro y de vez en cuando los hace toser. Los jefes solo van más lentos
+function nube(s, p, T) {
+  if (p.t > T.vida) { p.fin = 1; return; } if (p.t < 10) return;
+  for (const e of s.en) { const D = ENEMIGOS[e.k]; if (e.hp <= 0 || D.quieto || Math.abs(e.x - p.x) > 10500 || Math.abs(e.y - p.y) > 9000 || !junto(e, p, 4200) || !['anda', 'mareo'].includes(e.e)) continue; e.x -= ent(e.vx * 0.55); if (HO) e.ho = lim(e.ho - ent(e.vh * 0.55), 0, HO); if (!D.jefe && e.e === 'anda' && (p.t + e.id * 13) % 70 === 0) { pasa(e, 'mareo'); e.st = 48; e.vx = 0; ev({ t: 'tose', e: e.id, x: e.x, y: e.y + D.al * 100 }); } }
+}
 // Un coche que cruza la calle: se lleva por delante a todos, a los suyos también. Con un buen salto pasa por debajo
 function coche(s, p, T) {
   if (p.t > T.vida) { p.fin = 1; return; } if (s.fase !== 'juega') return; const A = [p.x - T.an * 100, p.x + T.an * 100, 0, T.al * 100], d = Math.sign(p.vx);

@@ -1,7 +1,7 @@
 /* Botones táctiles, foco de menús y ajustes por tipo de control. body[data-control] vale teclado, mando o tactil. */
 .tactil { --b: 1; position: absolute; inset: calc(70px + var(--sa-t)) 0 0; display: none; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 [data-control=tactil] .tactil.si { display: block; } .tactil.chico { --b: .86; } .tactil.grande { --b: 1.16; }
-.tactil * { pointer-events: none; }
+.tactil * { pointer-events: none; } .tactil.mira > * { display: none !important; }
 #palanca { position: absolute; left: calc(26px + var(--sa-l)); bottom: calc(24px + var(--sa-b)); width: calc(126px * var(--b)); height: calc(126px * var(--b)); border-radius: 50%; border: 2px solid #ffe9c04d; background: radial-gradient(circle, #12060a12 45%, #12060a59); display: grid; place-items: center; opacity: .75; } #palanca.on { opacity: 1; border-color: #ffc02e; }
 #palanca i { width: 44%; height: 44%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #fff0a0, #ffc02e 45%, #b8600a); box-shadow: 0 3px 8px #0009; }
 .tb { --t: 62; position: absolute; right: calc(var(--x) * var(--b) * 1px + 12px + var(--sa-r)); bottom: calc(var(--y) * var(--b) * 1px + 12px + var(--sa-b)); width: calc(var(--t) * var(--b) * 1px); height: calc(var(--t) * var(--b) * 1px); border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 1px; color: #ffe9c0; background: #1c0a0e94; border: 2px solid #ffc02e8c; box-shadow: 0 2px 7px #0007; }
