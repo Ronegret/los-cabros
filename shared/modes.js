@@ -9,6 +9,7 @@ import { BroncaSim } from './bronca/red.js';
 import { LUCHADOR as BRONCAN, ESCENARIOS as BRONCAS } from './bronca/datos.js';
 import { EtapaSim } from './aventura/red.js';
 import { ETAPAS, CABROS as ANDAN } from './aventura/motor.js';
+import { ANCHAS } from './aventura/etapas.js';
 import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './duel.js';
 
 // Los tres modos que se ofrecen en la sala. arena, duelo y aventura son las versiones antiguas: siguen aquí hasta que se retiren, pero no se enseñan.
@@ -29,5 +30,5 @@ export const MODES = {
   duelo: { id: 'duelo', name: 'Duelo', tag: 'Uno contra uno', desc: 'Combos, bloqueos y súper. Al mejor de 3 rondas; si sois más, quien gana se queda.', versus: true, stages: DUELOS, level: id => ({ ...stageLevel(id), bounds: DuelSim.prototype.bounds() }), make: (s, o) => new DuelSim(s, o), think: duelThink, rules: RULES.duelo, music: 'duelo' },
   aventura: { id: 'aventura', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Tres mundos con jefe final. Cada nivel superado desbloquea un personaje.', versus: false, stages: LEVELS, level: id => LEVELS[levelIndex(id)], make: (s, o) => new Sim(s, o), rules: RULES.aventura },
   // Aventura nueva: motor propio (shared/aventura), con compañeros de la máquina
-  etapas: { id: 'etapas', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Oleadas, plataformas y jefe final. Al ganar se suma un cabro.', versus: false, etapas: true, stages: ETAPAS.map(e => ({ id: e.id, name: e.nombre })), make: (s, o) => new EtapaSim(s, o), pelean: ANDAN, rules: RULES.aventura },
+  etapas: { id: 'etapas', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Oleadas, plataformas y jefe final. Al ganar se suma un cabro.', versus: false, etapas: true, stages: [...ANCHAS, ...ETAPAS].map(e => ({ id: e.id, name: e.nombre })), make: (s, o) => new EtapaSim(s, o), pelean: ANDAN, rules: RULES.aventura },
 };
