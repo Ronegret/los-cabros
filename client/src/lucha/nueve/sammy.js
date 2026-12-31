@@ -26,10 +26,8 @@ export default {
     X.sombra(cx + d * 40, 2, 70, 260); await X.a(b, { ang: d * 1.35, y: 0 }, 70, 'Quad.in'); const fx = cx + d * 40; C.pose(b, 'tirado'); b.ang = 0; b.x = fx; b.y = 0; C.bote(b); X.humo(fx - 30, -3, 24, 0xe8d8cc); X.humo(fx + 30, -3, 24, 0xe8d8cc); o.son('slam', 1.2); o.sacude(8); C.pose(a, 'derrama', 1);
     const YJ = -46; jar.setPosition(fx, -420).setAngle(0); await X.a(jar, { y: YJ }, 230, 'Quad.in'); C.bote(b); o.son('bounce', 0.7); o.sacude(5); X.onda(fx, -30, 60, 260, 0.4, ORO); await X.cuenta(260, q => { const k = Math.sin(q * PI * 3) * (1 - q); jar.setAngle(k * 16).setScale(j0 * (1 + k * 0.14), j0 * (1 - k * 0.14)); }); jar.setAngle(0).setScale(j0);
     C.cartel('¡NI UNA GOTA!', 1250, 0.24, 7); o.son('win', 1.1);
-    // Un sorbo y la deja donde estaba: de mesa
-    const bx = a.x + d * 24; await X.a(jar, { x: bx, y: -78, angle: -d * 48 }, 130, 'Quad.out'); jar.setVisible(false); C.pose(a, 'victoria', 1); C.bote(a); o.son('drink'); await X.t(330); jar.setVisible(true).setPosition(a.x + d * 40, -70); C.pose(a, 'lanzalata', 1); await X.a(jar, { x: fx, y: YJ, angle: 0 }, 130); C.bote(b); o.son('ui', 0.8); this.respira(C, b, jar, YJ, j0); C.pose(a, 'lleva', 0); C.bote(a); await X.t(320);
+    // Un sorbo y se la queda: en el baile ya lleva una en la mano
+    const bx = a.x + d * 24; await X.a(jar, { x: bx, y: -78, angle: -d * 48 }, 130, 'Quad.out'); jar.setVisible(false); C.pose(a, 'victoria', 1); C.bote(a); o.son('drink'); await X.t(520); C.pose(a, 'lleva', 0); C.bote(a); await X.t(320);
   },
   gira(C, i, k) { const g = C.g, e = g.time.addEvent({ delay: 16, loop: true, callback: () => { if (C.roto() || !i.active) { e.remove(); return; } i.setScale(k * (1 + Math.sin(g.time.now / 234 * PI) * 0.03), k).setAngle(Math.sin(g.time.now / 468 * PI) * 7); } }); },
-  // El rival respira y la jarra sube y baja con la barriga
-  respira(C, b, j, y, k) { const g = C.g, e = g.time.addEvent({ delay: 16, loop: true, callback: () => { if (C.roto() || !j.active) { e.remove(); return; } const s = Math.sin(g.time.now / 468 * PI); b.sq = -s * 0.05; j.setY(y - s * 2.5).setAngle(s * 3).setScale(k); } }); },
 };
