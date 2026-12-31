@@ -2,24 +2,26 @@
 import { crea, entra, paso, copia, empaca, desempaca, vivo, CABROS } from './motor.js';
 import { mente, piensaCabro } from './colega.js';
 
-const BOTONES = 1023, CADA = 2; // una foto de cada dos paquetes: 15 por segundo
+const BOTONES = 1023, AUSENTE = 90, CADA = 2; // una foto de cada dos paquetes: 15 por segundo
 export class EtapaSim {
   constructor(id, o = {}) { this.id = id; this.players = new Map(); this.enemies = []; this.s = crea(id, o.semilla ?? 1 + Math.floor(Math.random() * 1e6), o.dif); this.done = false; this.sale = []; this.vez = 0; }
   get time() { return this.s.n / 60; }
-  addPlayer(pid, ch, c, bot) { if (this.players.has(pid)) return; const f = entra(this.s, pid, c); this.players.set(pid, { id: pid, ch, bot: bot ? mente(pid * 13) : null, ack: 0, queue: [], ult: 0 }); if (this.s.n > 200) { f.y = 20000; f.gr = 0; f.e = 'salto'; } }
+  addPlayer(pid, ch, c, bot) { if (this.players.has(pid)) return; const f = entra(this.s, pid, c); this.players.set(pid, { id: pid, ch, bot: bot ? mente(pid * 13) : null, suple: mente(pid * 13), mudo: 0, ack: 0, queue: [], ult: 0 }); if (this.s.n > 200) { f.y = 20000; f.gr = 0; f.e = 'salto'; } }
   removePlayer(pid) { this.players.delete(pid); this.s.a = this.s.a.filter(p => p.pid !== pid); }
   spawn() {}
   ev() {}
   // d: [número del primero, botones, botones...]. Se repiten los últimos por si se pierde un envío
   input(pid, d) { const p = this.players.get(pid); if (!p || p.bot || !Array.isArray(d) || !Number.isInteger(d[0])) return; for (let i = 1; i < Math.min(d.length, 12); i++) { const n = d[0] + i - 1, u = p.queue.length ? p.queue.at(-1)[0] : p.ack; if (n > u && p.queue.length < 24 && Number.isInteger(d[i])) p.queue.push([n, d[i] & BOTONES]); } }
+  // A quien se le corta la conexión lo lleva la máquina hasta que vuelva: un navegador abierto manda sus botones en cada tic, aunque no pulse nada
+  cerebro(p) { return p.bot || (p.mudo > AUSENTE ? p.suple : null); }
   // Si la máquina se queda muy atrás, cae del cielo junto a la persona más cercana
   alcanza() {
-    const gente = this.s.a.filter(f => !this.players.get(f.pid).bot), ids = gente.map(f => f.pid), G = gente.filter(vivo);
-    for (const f of this.s.a) { const p = this.players.get(f.pid); if (!p.bot) continue; p.bot.gente = ids; const g = G.sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0]; p.lejos = g && g.gr && vivo(f) && this.s.fase === 'juega' && g.x - f.x > 95000 ? (p.lejos || 0) + 1 : 0; if (p.lejos > 150) { p.lejos = 0; Object.assign(f, { x: g.x, y: g.y + 24000, vx: 0, vy: 0, gr: 0, e: 'salto', t: 0, m: '', hs: 0, sa: 0, inv: 60 }); } }
+    const gente = this.s.a.filter(f => !this.cerebro(this.players.get(f.pid))), ids = gente.map(f => f.pid), G = gente.filter(vivo);
+    for (const f of this.s.a) { const p = this.players.get(f.pid), c = this.cerebro(p); if (!c) { p.lejos = 0; continue; } c.gente = ids; const g = G.sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0]; p.lejos = g && g.gr && vivo(f) && this.s.fase === 'juega' && g.x - f.x > 95000 ? (p.lejos || 0) + 1 : 0; if (p.lejos > 150) { p.lejos = 0; Object.assign(f, { x: g.x, y: g.y + 24000, vx: 0, vy: 0, gr: 0, e: 'salto', t: 0, m: '', hs: 0, sa: 0, inv: 60 }); } }
   }
   step() {
     this.alcanza();
-    const b = this.s.a.map(f => { const p = this.players.get(f.pid); if (p.bot) return (p.ult = piensaCabro(this.s, f.pid, p.bot)); const q = p.queue.shift(); if (q) { p.ack = q[0]; p.ult = q[1]; } return p.ult; });
+    const b = this.s.a.map(f => { const p = this.players.get(f.pid); const c = this.cerebro(p); if (!p.bot) p.mudo = p.queue.length ? 0 : p.mudo + 1; if (c && !p.queue.length) return (p.ult = piensaCabro(this.s, f.pid, c)); if (p.bot) return 0; const q = p.queue.shift(); if (q) { p.ack = q[0]; p.ult = q[1]; } return p.ult; });
     const e = []; paso(this.s, b, e); if (e.length) this.sale.push([this.s.n, e]); if (this.s.fase === 'fin' && this.s.ft > 560) this.done = true;
   }
   paquete() { if (++this.vez % CADA && !this.done) return null; const m = { s: empaca(this.s), q: [...this.players].map(([k, p]) => [k, p.ack, p.queue.length]), v: this.sale }; this.sale = []; return m; }
