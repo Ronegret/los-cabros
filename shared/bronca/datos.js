@@ -30,7 +30,9 @@ const FIJAS = Object.fromEntries([...Object.values(ESCENARIOS), ESCENARIOS.mirad
 export const bloques = gn => ({ sitio: MUNDOS.cubos.bloques[gn >> 6 & 1], roto: i => !!(gn >> i & 1) });
 export function tablasEn(esc, giro) {
   if (esc === 'cubos') { const k = `c${giro}`; let L = VISTAS.get(k); if (!L) { const B = bloques(giro), w = MUNDOS.cubos.ancho * 100; VISTAS.set(k, L = B.sitio.map(([x, y], i) => (B.roto(i) ? [0, -1, -9999999] : [x * 100 - w, x * 100 + w, y * 100]))); } return L; }
-  const N = ESCENARIOS[esc].noria, C = ESCENARIOS[esc].funi; if (!N && !C) return FIJAS[esc]; const k = `${esc}${giro}`; let L = VISTAS.get(k); if (L) return L; if (VISTAS.size > 1400) VISTAS.clear();
+  const N = ESCENARIOS[esc].noria, C = ESCENARIOS[esc].funi, V = ESCENARIOS[esc].viga, J = ESCENARIOS[esc].losas; if (!N && !C && !V && !J) return FIJAS[esc]; const k = `${esc}${giro}`; let L = VISTAS.get(k); if (L) return L; if (VISTAS.size > 1400) VISTAS.clear();
+  if (V) { const x = seno(Math.trunc(giro * 6400 / V.vuelta)) * V.r / 100; VISTAS.set(k, L = [...FIJAS[esc], [Math.trunc(x) - V.w * 100, Math.trunc(x) + V.w * 100, V.y * 100]]); return L; }
+  if (J) { const q = Math.trunc(seno(Math.trunc(giro * 6400 / J.vuelta)) * J.r / 100); VISTAS.set(k, L = [...FIJAS[esc], ...[-1, 1].map(l => [(l * J.x - J.w) * 100, (l * J.x + J.w) * 100, J.y * 100 + l * q])]); return L; }
   if (C) { const q = sube(C, giro), en = (l, q) => { const x = l * (C.x0 * 100 - Math.trunc((C.x0 - C.x1) * q / 100)), y = C.y0 * 100 + Math.trunc((C.y1 - C.y0) * q / 100); return [x - C.w * 100, x + C.w * 100, y]; }; VISTAS.set(k, L = [...FIJAS[esc], en(-1, q), en(1, 10000 - q)]); return L; }
   L = Array.from({ length: N.n }, (_, i) => { const a = giro + i * 6400 / N.n, x = Math.trunc(seno(a + 1600) * N.r / 100), y = N.y * 100 + Math.trunc(seno(a) * N.r / 100); return [x - N.w * 100, x + N.w * 100, y]; }); VISTAS.set(k, L); return L;
 }

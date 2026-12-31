@@ -3,6 +3,7 @@ import { assets, has } from '../assets.js';
 import { Detalles } from './detalles.js';
 import { dibuja, VIA } from './mirador.js';
 import { PINTA_MUNDOS, dibujaMundo } from './mundos.js';
+import { dibujaLugar } from './lugares.js';
 import { MUNDOS } from '../../../shared/bronca/mundos.js';
 import { ESCENARIOS, tablasEn } from '../../../shared/bronca/datos.js';
 // Fondos pintados (opcionales, en client/assets/lucha/<escenario>/): si está pintado.webp sustituye a cielo y fondo; medio.webp (algo entre la lejanía y la pelea)
@@ -15,8 +16,9 @@ const PINTA = {
   mirador: { capas: ['cielo', 'fondo', 'casa', 'cabina'], y: 40, bajo: 0x27405f, luz: [[-330, 240], [0, 360], [330, 240]], obra: true }, // obra: aún sin láminas, lo dibuja mirador.js
 };
 for (const id in PINTA_MUNDOS) PINTA[id] = { ...PINTA_MUNDOS[id], obra: true };
+const CALIDA = { club: 0xffa850, santiago: 0xffa850, isla: 0xffe0a0, neon: 0xff5ac8, obra: 0xffa850, templo: 0xffe0a0 }; for (const id in CALIDA) PINTA[id] = { capas: ['cielo', 'fondo', 'casa'], y: 40, luz: [[-240, 260], [0, 340], [240, 260]], col: CALIDA[id] };
 const EXTRAS = ['pintado', 'medio', 'delante'], hay = (e, c) => has(`lucha/${e}/${c}.webp`), VUELTA = Math.PI * 2 / 6400;
-export const preload = (g, esc) => { if (PINTA[esc].obra) return MUNDOS[esc] ? dibujaMundo(g, esc) : dibuja(g); for (const c of [...PINTA[esc].capas.slice(hay(esc, 'pintado') ? 2 : 0), ...EXTRAS.filter(c => hay(esc, c))]) if (!g.textures.exists(`${esc}_${c}`)) g.load.image(`${esc}_${c}`, assets.url(`lucha/${esc}/${c}.webp`)); };
+export const preload = (g, esc) => { if (MUNDOS[esc]?.laminas) dibujaLugar(g, esc); if (PINTA[esc].obra && hay(esc, 'pintado')) g.load.image(`${esc}_pintado`, assets.url(`lucha/${esc}/pintado.webp`)); if (PINTA[esc].obra) return MUNDOS[esc] ? dibujaMundo(g, esc) : dibuja(g); for (const c of [...PINTA[esc].capas.slice(hay(esc, 'pintado') ? 2 : 0), ...EXTRAS.filter(c => hay(esc, c))]) if (!g.textures.exists(`${esc}_${c}`)) g.load.image(`${esc}_${c}`, assets.url(`lucha/${esc}/${c}.webp`)); };
 const lim = (v, m) => (v < -m ? -m : v > m ? m : v);
 export class Escenario {
   constructor(g, esc) {

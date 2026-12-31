@@ -32,7 +32,7 @@ export class Detalles {
   // fondo: el dibujo pintado, para ir pegado a él aunque la cámara lo corra o lo agrande
   constructor(g, esc, fondo) {
     Object.assign(this, { g, esc, fondo, t: 0, todo: [], vivos: [], f: 0 }); if (!fondo) return; dibujos(g); const L = this.L = g.add.container(0, 0).setDepth(-29); this.todo.push(L);
-    this.pon = (k, x, y, w) => { const i = g.add.image(x - 1200, y - 675, k); i.setScale(w / i.width); L.add(i); return i; }; this[esc]();
+    this.pon = (k, x, y, w) => { const i = g.add.image(x - 1200, y - 675, k); i.setScale(w / i.width); L.add(i); return i; }; this[esc]?.();
     // Los fuegos del final se cargan ya empezada la pelea: así no alargan la espera
     if (esc !== 'bodega' && !calma) this.pide = g.time.delayedCall(4000, () => { for (const k of FUEGOS) if (has(`lucha/fuegos/${k}.webp`) && !g.textures.exists(`fuego_${k}`)) g.load.spritesheet(`fuego_${k}`, assets.url(`lucha/fuegos/${k}.webp`), { frameWidth: 300, frameHeight: 300 }); g.load.start(); });
   }

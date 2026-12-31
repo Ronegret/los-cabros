@@ -6,6 +6,7 @@ import { sfx } from '../audio.js';
 import { input, vibra } from '../input.js';
 import { Vino } from './vino.js';
 import { Mundo, ROTULOS_MUNDO } from './mundos.js';
+import { Lugar, ROTULOS_LUGAR } from './lugares.js';
 import { MUNDOS } from '../../../shared/bronca/mundos.js';
 
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, T = '#240f08', ROTULOS = [['¡REMOJÓN!', '#9fdcff'], ['¡ATROPELLO!', '#ff8a6a'], ['¡A BOTAR!', '#ffe08a'], ['¡AGUANTA!', '#8fdcff'], ['¡SACUDÓN!', '#ffc46a']];
@@ -26,7 +27,7 @@ export function techo(o, V) {
 }
 export class Sucesos {
   constructor(g, esc) {
-    Object.assign(this, { g, esc, t: 0, hay: false }); for (const [s, c] of ROTULOS) g.letrero(s, c); const im = (k, d, s) => g.add.image(0, 0, k).setDepth(d).setScale(s).setVisible(false), L = this.todo = []; if (MUNDOS[esc]) { for (const [s, c] of ROTULOS_MUNDO) g.letrero(s, c); this.mundo = new Mundo(g, esc); return; }
+    Object.assign(this, { g, esc, t: 0, hay: false }); for (const [s, c] of ROTULOS) g.letrero(s, c); const im = (k, d, s) => g.add.image(0, 0, k).setDepth(d).setScale(s).setVisible(false), L = this.todo = []; if (MUNDOS[esc]) { const L = MUNDOS[esc].laminas; for (const [s, c] of L ? ROTULOS_LUGAR : ROTULOS_MUNDO) g.letrero(s, c); this.mundo = new (L ? Lugar : Mundo)(g, esc); return; }
     hoja(g, 'o_ojo', 120, 110, (c, pinta) => { pinta('#ffd23a', () => { c.moveTo(60, 8); c.lineTo(112, 100); c.lineTo(8, 100); }); c.fillStyle = T; c.beginPath(); c.roundRect(54, 38, 12, 32, 5); c.fill(); c.beginPath(); c.arc(60, 84, 7, 0, 7); c.fill(); }); L.push(this.ojo = im('o_ojo', 35, 0.5));
     if (esc === 'azotea') { aguas(g); const W = CUBOS.w / 50; this.cubos = Array.from({ length: CUBOS.n }, () => { const q = { roja: g.add.rectangle(0, 0, W, 10, 0xff3a1e).setOrigin(0.5, 0).setDepth(-7).setVisible(false), pie: g.add.rectangle(0, 1, W, 11, 0xff3a1e).setStrokeStyle(3, 0x240f08).setDepth(16.7).setVisible(false), agua: im('av_agua', 24, 1), cuerda: g.add.rectangle(0, 0, 7, 10, 0xd9b27c).setStrokeStyle(3, 0x240f08).setOrigin(0.5, 1).setDepth(24.9).setVisible(false), cubo: im('o_cubo', 25, 0.56) }; L.push(...Object.values(q)); return q; }); }
     // El suelo se va poniendo rojo desde los dos bordes: cuando se junta en el centro, sacudón

@@ -68,9 +68,9 @@ export function paso(s, B, ev = []) {
 }
 // Lo propio de cada escenario
 function sitio(s, ev) {
-  const { noria: N, barriles: B, funi: C } = E(s); if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c); if (MUNDOS[s.esc]) siempre(s, ev);
-  if (N || C) { // la noria y el funicular se llevan a quien esté encima
-    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 });
+  const { noria: N, barriles: B, funi: C, viga, losas } = E(s), G = viga || losas; if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c); if (MUNDOS[s.esc]) siempre(s, ev);
+  if (N || C || G) { // la noria y el funicular se llevan a quien esté encima
+    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (G) s.gn = (s.gn + 1) % G.vuelta; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 });
       // La cabina que acaba de llegar abajo carga algo, y lo sube: motivo para montarse o para esperarla
       if (s.fase === 'lucha' && !s.fi && s.gn % (C.va + C.para) === C.va && s.ob.filter(o => o.p < 0).length < 4) { const g = s.gn > C.va ? 3 : 4, z = T(s)[g - 2], o = pone(s, sortea(s, 'barril'), (z[0] + z[1]) / 2, z[2]); Object.assign(o, { q: 1, g, h: z[2] }); ev.push({ t: 'carga', k: o.k, x: o.x, y: o.y }); } }
     if (N && q === N.cada - N.dura - 70) ev.push({ t: 'aviso', k: 'noria' }); if (N) s.gn = (s.gn + (q >= N.cada - N.dura ? N.corre : N.va)) % 6400; const Z = T(s);
@@ -383,7 +383,7 @@ function tiros(s, ev) {
   if (s.pr.some(p => p.fin)) s.pr = s.pr.filter(p => !p.fin);
 }
 const NADA = ['vuela', 'baja', 'dano', 'preso', 'cuelga', 'trepa', 'tirado'], TODO = Object.values(COSAS).reduce((n, c) => n + c.sale, 0);
-function sortea(s, sin = '') { let q = azar(s, TODO); for (const k in COSAS) if ((q -= COSAS[k].sale) < 0) return k === sin ? 'barril' : k; return 'jarra'; }
+export function sortea(s, sin = '') { let q = azar(s, TODO); for (const k in COSAS) if ((q -= COSAS[k].sale) < 0) return k === sin ? 'barril' : k; return 'jarra'; }
 export const pone = (s, k, x, y) => { const o = { id: s.pid++, k, x, y, vx: 0, vy: 0, q: 0, t: 0, p: -1, d: -1, on: 0, gi: 0, n: 0 }; s.ob.push(o); return o; };
 function cosas(s, ev) {
   if (s.fase === 'lucha' && !s.fi && --s.sig <= 0) { s.sig = 260 + azar(s, 300); if (s.ob.filter(o => o.p < 0).length < 4) { const o = pone(s, sortea(s), (azar(s, 780) - 390) * 100, 52000); o.pa = 1; ev.push({ t: 'llega', k: o.k, x: o.x }); } }

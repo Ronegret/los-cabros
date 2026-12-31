@@ -4,7 +4,7 @@ import { Sonido, COSA, PESA, PIES } from '../lucha/sonido.js';
 import { LUCHADOR } from '../../../shared/bronca/datos.js';
 
 const TIRO = { pesa: 'metal', lata: 'lata', bloques: 'madera', coche: 'lata', patito: 'blando' }, az = (a, b) => a + Math.random() * (b - a);
-const SITIO = { azotea: ['ciudad', 6, 0.2], noria: ['feria', 7.2, 0.17], bodega: ['bodega', 6, 0.26], mirador: ['ciudad', 6, 0.16], tren: ['ciudad', 6, 0.2], luna: ['bodega', 6, 0.12], cubos: ['feria', 7.2, 0.1], galeon: ['bodega', 6, 0.2], glaciar: ['bodega', 6, 0.16] }, PROPIOS = ['sirena', 'vacio', 'cobra', 'tela', 'cascotes'];
+const SITIO = { azotea: ['ciudad', 6, 0.2], noria: ['feria', 7.2, 0.17], bodega: ['bodega', 6, 0.26], mirador: ['ciudad', 6, 0.16], tren: ['ciudad', 6, 0.2], luna: ['bodega', 6, 0.12], cubos: ['feria', 7.2, 0.1], galeon: ['bodega', 6, 0.2], glaciar: ['bodega', 6, 0.16], club: ['feria', 7.2, 0.17], santiago: ['ciudad', 6, 0.2], isla: ['bodega', 6, 0.12], neon: ['ciudad', 6, 0.2], obra: ['ciudad', 6, 0.18], templo: ['bodega', 6, 0.12] }, PROPIOS = ['sirena', 'vacio', 'cobra', 'tela', 'cascotes'];
 const LAZOS = ['sitio', 'motor', 'rueda'];
 export class SonidoArena extends Sonido {
   constructor(esc) { super(); this.esc = esc; for (const k of LAZOS) this[k] = null; }
