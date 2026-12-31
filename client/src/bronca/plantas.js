@@ -84,13 +84,14 @@ const MOVIL = {
   glaciar: (c, p, r, w) => { p(grad(c, 0, PISO, 0, PISO + 90, '#dff5ff', '#6fb4d6'), [[4, PISO], [w - 4, PISO], [w * 0.86, PISO + 40], [w * 0.7, PISO + 34], [w * 0.52, PISO + 88], [w * 0.34, PISO + 40], [w * 0.14, PISO + 46]], 7); r('#ffffff', 4, PISO, w - 8, 16, 6); },
   templo: (c, p, r, w) => { p(grad(c, 0, PISO, 0, PISO + 70, '#e8bc70', '#8a5c3c'), [[4, PISO], [w - 4, PISO], [w - 26, PISO + 66], [26, PISO + 66]], 6); r('#ffe2a0', 4, PISO, w - 8, 18, 5); bola(c, '#3f9ab0', w / 2, PISO + 42, 13, 5); },
 };
-// Las que ya tienen piezas de diseño con acabado real: qué lámina es cada cosa, en qué fila se pisa y su media anchura en puntos
+// Las que ya tienen piezas de diseño con acabado real: qué lámina es cada cosa, su media anchura en unidades de juego y en qué fila se pisa
 export const PIEZAS = { obra: { cima: 330, losas: [['losa', 180, 40], ['losa_corta', 110, 40]], moviles: [['montacargas', 95, 370], ['montacargas', 95, 370], ['montacargas', 95, 370], ['viga', 160, 335], ['palet', 75, 275]], mas: ['pilar', 'guia'] },
   // templo: los escalones van en la casa; cada losa lleva su pilar pegado, que se recorta en el bordillo (pie: lo que baja del suelo, en puntos)
-  templo: { cima: 530, losas: [], moviles: [['losa', 100, 20], ['losa', 100, 20]], mas: [], pie: 70 },
+  templo: { cima: 530, losas: [], moviles: [['losa', 50, 20], ['losa', 50, 20]], mas: [], pie: 70 },
   // isla: las tres islas y sus tarimas van en la casa; el chorro sale por detrás (cuarto dato: a qué altura del montón va)
-  isla: { cima: 330, losas: [], moviles: [['chorro', 92, 20, -10.3], ['chorro', 92, 20, -10.3], ['globo', 156, 640]], mas: [], solas: 1 },
-  santiago: { cima: 540, losas: [], moviles: [['balcon', 116, 20, -10.3], ['balcon', 116, 20, -10.3]], mas: [], solas: 1 } };
+  isla: { cima: 330, losas: [], moviles: [['chorro', 46, 20, -10.3], ['chorro', 46, 20, -10.3], ['globo', 78, 640]], mas: [], solas: 1 },
+  santiago: { cima: 540, losas: [], moviles: [['balcon', 58, 20, -10.3], ['balcon', 58, 20, -10.3]], mas: [], solas: 1 },
+  club: { cima: 410, losas: [], moviles: [['cabina', 92, 200], ['dron', 62, 30], ['dron', 62, 30]], mas: [], pie: 220 } };
 export const cima = esc => PIEZAS[esc]?.cima || (entera(esc) ? CIMA : 330);
 export const piezas = esc => { const P = PIEZAS[esc]; return P ? [...new Set([...P.losas, ...P.moviles].map(q => q[0]).concat(P.mas))] : []; };
 const flecha = G => lienzo(G, 'lu_flecha', 60, 60, (c, p) => p('#ffffff', [[30, 6], [54, 34], [38, 34], [38, 54], [22, 54], [22, 34], [6, 34]], 5));
@@ -122,7 +123,7 @@ export class Plantas {
   paso(s, k, dt) {
     this.t += dt; const V = this.g.cameras.main.worldView, A = tablasEn(this.esc, s.ga), Z = tablasEn(this.esc, s.gn), q = s.pausa ? 1 : k, n = this.M.tablas.length;
     this.L.forEach((o, i) => {
-      const a = A[n + i], z = Z[n + i], m = o.m, x = (a[0] + a[1] + (z[0] - a[0]) * 2 * q) / 200, y = -(a[2] + (z[2] - a[2]) * q) / 100, d = o.sube ? z[2] - a[2] : z[0] - a[0]; o.im.setPosition(x, y); o.cola?.setPosition(x, y + o.baja); if (this.pie) o.im.setCrop(0, 0, o.im.width, Math.max(1, this.pie - y * 2));
+      const a = A[n + i], z = Z[n + i], m = o.m, x = (a[0] + a[1] + (z[0] - a[0]) * 2 * q) / 200, y = -(a[2] + (z[2] - a[2]) * q) / 100, d = o.sube ? z[2] - a[2] : z[0] - a[0]; o.im.setPosition(x, y); o.cola?.setPosition(x, y + o.baja); if (this.pie && o.sube) o.im.setCrop(0, 0, o.im.width, Math.max(1, this.pie - y * 2));
       const ap = APOYO[this.esc] || []; for (const c of o.cab) if (ap[1]) c.setPosition(x, y + 16).setSize(ap[2] + (this.esc === 'isla' ? Math.sin(this.t * 11 + i) * 6 : 0), Math.max(10, V.bottom - y + 40)); else c.setPosition(x + c.l * m.w * 0.68, y - (o.alza || -4)).setSize(4, Math.max(10, y - V.y + 80));
       const va = d || (o.sube ? (m.y0 + m.y1) / 2 + y : (m.x0 + m.x1) / 2 - x), para = !d; o.fl.setPosition(x, y + (o.sube ? 30 : 22)).setRotation(o.sube ? (va > 0 ? 0 : Math.PI) : va > 0 ? Math.PI / 2 : -Math.PI / 2).setTint(para ? 0xffe14f : 0x8dff9a).setAlpha(para && Math.sin(this.t * 14) < 0 ? 0.25 : 1);
     });
