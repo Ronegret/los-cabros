@@ -9,10 +9,10 @@ export function setupNavega(ui) {
   const body = document.body, scr = ui.scr, top = ui.top; let ult = null, raizUlt = null, vistaUlt = null, calma = 0, antes = {}, rep = 0;
   const enMenu = () => !document.querySelector('.vinetas') && (!input.active || ui.paused); // las viñetas llevan sus propias teclas y no dejan tocar lo de debajo
   const raiz = () => top.querySelector('.capa') || top.querySelector('.final') || scr.querySelector('.selector') || scr;
-  const lista = (r = raiz()) => [...r.querySelectorAll('button, input')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
+  const lista = (r = raiz()) => [...ui.root.querySelectorAll('.invita button'), ...r.querySelectorAll('button, input')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
   const elige = e => { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = e.getBoundingClientRect(); ult = { f: firma(e), x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-  const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .oro, .juega')) || l.find(e => e.tagName === 'BUTTON' && !e.matches('[data-foco=atras]')) || l[0];
-  const actual = () => { const a = document.activeElement; return a && a !== body && raiz().contains(a) && a.matches('button, input') ? a : null; };
+  const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .oro, .juega') && !e.closest('.invita')) || l.find(e => e.tagName === 'BUTTON' && !e.matches('[data-foco=atras]')) || l[0];
+  const actual = () => { const a = document.activeElement; return a && a !== body && (raiz().contains(a) || a.closest('.invita')) && a.matches('button, input') ? a : null; };
 
   const junto = (a, b) => Math.max(6, Math.min(a.width, b.width) * .3); // los carteles inclinados se pisan un poco por las esquinas
   function mueve([dx, dy]) {
