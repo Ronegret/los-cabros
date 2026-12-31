@@ -1,3 +1,4 @@
+import { FIESTAS } from '../../shared/bronca/fiesta.js';
 import { Room } from '../../shared/room.js';
 import { TICK } from '../../shared/config.js';
 
@@ -8,7 +9,7 @@ export class Online extends Bus {
   constructor() {
     super(); this.local = false; this.seat = null;
     this.s = window.io({ transports: ['websocket', 'polling'] });
-    for (const e of ['room', 'level', 's', 'result', 'frase', 'fuera']) this.s.on(e, d => this.fire(e, d));
+    for (const e of ['room', 'level', 's', 'l', 'result', 'frase', 'mira', 'fuera']) this.s.on(e, d => this.fire(e, d));
     this.s.on('disconnect', () => { if (!this.closed) this.fire('lost'); });
     this.s.on('connect', async () => {
       if (!this.seat) return;
@@ -29,13 +30,14 @@ export class Local extends Bus {
   constructor() {
     super(); this.local = true;
     const saves = { save: async (code, data) => { if (!store.set('solo', data)) throw new Error('almacenamiento bloqueado'); return code || 'SOLO'; } };
-    this.room = new Room('SOLO', (_, ev, d) => this.fire(ev, d), saves);
+    this.room = new Room('SOLO', (_, ev, d) => this.fire(ev, d), saves); this.room.esperaCarga = true; this.room.libre = !!window.__DEMO__; // en la página de prueba, todas las etapas abiertas
     let last = performance.now(), acc = 0;
     this.timer = setInterval(() => { const n = performance.now(); acc = Math.min(120, acc + n - last); last = n; while (acc >= 1000 / TICK) { acc -= 1000 / TICK; if (!this.paused) this.room.tick(); } }, 8);
   }
   async ask(ev, d) {
     if (ev === 'create') return this.room.join('yo', d.name, 'solo');
     if (ev === 'load') { const s = store.get('solo'); if (!s) return { error: 'No hay partida guardada en este navegador.' }; this.room.restore('SOLO', s); return this.room.join('yo', d.name, 'solo'); }
+    if (ev === 'start' && window.__PIDE__) { try { for (const e of this.room.fiesta ? FIESTAS : [d?.level ?? d]) await window.__PIDE__(this.room.mode, e); } catch { return { error: 'No se han podido descargar los dibujos. Mira la conexión y prueba otra vez.' }; } } // página de prueba: lo de las peleas llega mientras se elige
     return (await this.room.handle('yo', ev, d)) || { ok: true };
   }
   emit(ev, d) { this.room.handle('yo', ev, d); }

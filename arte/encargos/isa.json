@@ -1,0 +1,76 @@
+{
+ "id": "isa",
+ "fondo": "#00B140",
+ "aspecto": "Adult man in his thirties, the lord of the cats, calm and a man of few words. Short black hair combed up, thick black rectangular glasses, short black goatee with moustache, thick eyebrows, light warm skin, deadpan villain calm with half-closed eyes (his signature look). Plain white T-shirt with red trim at the neck and sleeves, brown cargo shorts to the knee with side pockets, white crew socks, black sneakers. Medium build, neither fat nor thinner than this, solid shoulders and big hands. He always carries Michi, a small cream-coloured cat with brown ears, brown tail and a grumpy face, sitting on his right shoulder and holding on to his T-shirt. No shield in the guard. No green anywhere on him. Three-quarter view facing right in a fighting guard: left foot forward (towards the right edge), right foot back, knees bent, both fists closed and level with straight wrists, never hanging, left fist in front of the chin and right fist by the jaw. Mouth closed. Stocky comic proportions: broad torso and shoulders, big forearms and hands, short sturdy legs, large expressive head. Thick dark outline, flat colours, one flat shadow. Full body with both feet visible. No logos, brands, letters or numbers anywhere.",
+ "clips": {
+  "zarpazo": [
+   "Left foot forward, weight on the right back leg. Holds the cream cat under his right arm against the ribs, cat facing right with one front paw raised and claws out; left fist guards the chin. Deadpan look to the right.",
+   "Weight on the bent left front leg. Right arm stretched to the right holding the cream cat out by the belly at chest height; the cat stretches its front paw to the right in a big swipe. Left fist by the chin, straight wrist.",
+   "Both knees bent, left foot forward. Brings the cream cat back against the chest with both arms; the cat licks its paw. Looks right."
+  ],
+  "escudazo": [
+   "Crouched behind the shield, left foot forward, weight on the right back leg. The round shield, half white and half black with a golden rim and a golden cat paw print in the centre, is strapped to the left forearm, held in front covering chin to waist, seen in three-quarter view facing right; right fist against the back of the shield. Only the glasses peek over the rim, the cream cat flattened on his right shoulder.",
+   "Charging lunge onto the bent left front leg, right leg stretched behind. Left arm and shoulder drive the round shield, half white and half black with a golden rim and a golden cat paw print in the centre to the right at chest height, right hand pushing from behind; body leaning into it, cat gripping the shoulder.",
+   "Brakes with the weight back on the right leg, left foot forward. Lowers the round shield, half white and half black with a golden rim and a golden cat paw print in the centre to waist height on the left forearm, right fist by the chin. Calm look to the right."
+  ],
+  "sueltagato": [
+   "Knees bent, left foot forward, torso leaning. Both hands hold an empty plain cardboard cat carrier low by the right hip, its open side facing right; the cream cat on his shoulder looks into it. Eyes to the right.",
+   "Weight on the bent left front leg. Both arms stretched low to the right at knee height, tilting the open cat carrier forward to let something out, the carrier empty; the cream cat on the shoulder points right with one paw.",
+   "Stands up, left foot forward. Right hand lets the carrier hang by its handle beside the leg, left hand open with the palm up as if saying he does whatever he wants. Deadpan look to the right."
+  ],
+  "zarpazoalto": [
+   "Deep crouch, left foot forward. Holds the cream cat with both hands low between the knees, cat facing up to the right with both front paws ready. Looks up to the right.",
+   "Legs driving up on tiptoe, left leg in front. Both arms stretched straight up lifting the cream cat overhead; the cat swipes upwards with one front paw, claws out. Looks up.",
+   "Lands on both bent legs, left foot forward. Lowers the cream cat to his right shoulder with the right hand, left fist guarding the chin. Looks right."
+  ],
+  "panzazo": [
+   "In the air, body upright, both knees tucked back, both arms open wide to the sides with closed fists, belly pushed forward; the cream cat holds on to his back. Looks down to the right.",
+   "In the air, body horizontal and face down in a belly flop, arms and legs spread out in an X, belly first towards the floor, glasses slightly raised off the nose; the cream cat rides sitting on his back.",
+   "On the floor on his hands and right knee, left foot forward, pushing himself up; the cream cat sits on his back completely calm. Looks right."
+  ],
+  "dosmanos": [
+   "Left foot forward, weight on the right back leg. Holds the round shield, half white and half black with a golden rim and a golden cat paw print in the centre with both hands by its rim against the chest, elbows bent, shield facing right. Looks over the rim.",
+   "Lunges onto the bent left front leg, right leg stretched behind. Both arms fully stretched to the right pushing the round shield, half white and half black with a golden rim and a golden cat paw print in the centre at chest height with both hands. Deadpan face, cat clinging to his shoulder.",
+   "Both knees bent, left foot forward. Pulls the round shield, half white and half black with a golden rim and a golden cat paw print in the centre back to the stomach with both hands. Looks right."
+  ],
+  "dospies": [
+   "Jumps off both feet leaning back, left knee rising in front, right leg behind, right hand holding the cream cat on his chest, left arm out for balance. Looks right.",
+   "In the air, body reclined, both knees tucked to the chest with feet together, soles facing right; the cream cat sits on his stomach held with both hands. Deadpan.",
+   "In the air, body horizontal and face up, both legs fully stretched to the right with feet together, black sneaker soles facing right at chest height; the cream cat stands on his stomach like a surfer, arms open to the sides.",
+   "Falls on his back on the floor, both knees bent with the feet in the air towards the right, elbows on the floor; the cream cat sits on his chest unimpressed. Looks right."
+  ],
+  "cabezazo": [
+   "Left foot forward, weight on the right back leg. Holds the cream cat with both hands in front of his face, cat facing right and leaning its head back; his glasses peek over the cat.",
+   "Weight on the bent left front leg. Both arms stretched to the right at head height, presenting the cream cat, which gives the headbutt with its forehead forward and eyes shut. His own head stays back.",
+   "Both knees bent, left foot forward. Brings the cream cat back to his chest with the left arm and rubs the cat's forehead with the right hand. Looks right."
+  ],
+  "trago": [
+   "Upright, left foot forward. Right hand holds a glass mug of beer with foam at chest height, left hand scratches the chin of the cream cat on his right shoulder. Looks at the mug.",
+   "Raises the mug to his lips with the right hand, elbow high, left hand on the hip; the cream cat leans over towards the foam. Eyes closed.",
+   "Head tilted back drinking with the right hand, belly out; the cream cat dips one paw into the foam.",
+   "Lowers the almost empty mug to the waist with the right hand, foam on the moustache, left fist clenched in front of the chest; the cream cat has foam on its nose. Calm look to the right."
+  ],
+  "burla": [
+   "Upright and still, weight on the right back leg, left foot forward. Holds the cream cat lying on his left forearm at chest height, right hand rests on its back. Villain calm, looks right.",
+   "Same stance, right hand strokes the cat slowly from the head to the middle of the back, chin slightly up and eyes half closed.",
+   "Same stance, right hand strokes down to the tail, which curls up; the light catches his glasses. Looks right without moving the head.",
+   "Same stance, he tilts the cat towards the right and the cream cat sticks out its tongue at the rival; his own face does not change at all, mouth closed.",
+   "Same stance, turns his back slightly to the right hugging the cat, looks over his shoulder; the cat keeps sticking its tongue out over his arm."
+  ],
+  "victoria": [
+   "Feet apart, left foot forward. Lifts the round shield, half white and half black with a golden rim and a golden cat paw print in the centre from the hip with the right hand by its rim, left fist by the chest; the cream cat walks over to his left shoulder.",
+   "Right arm stretched straight up holding the round shield, half white and half black with a golden rim and a golden cat paw print in the centre high over his head, facing us, left fist on the hip. Chin up, deadpan.",
+   "Holds the round shield, half white and half black with a golden rim and a golden cat paw print in the centre over his head with both arms stretched up like a trophy, feet wide apart; the cream cat sits on top of his head.",
+   "Lowers the shield to stand on the floor beside his right leg, right hand resting on its rim, left hand scratches the head of the cream cat on his shoulder. Closed-mouth tiny smile."
+  ],
+  "baile": [
+   "Knees bent, weight on the left leg. Right hand raised beside the head with a loose cat-paw fist like a lucky cat, left hand flat on the stomach. The cream cat on his shoulder copies him with one paw. Deadpan.",
+   "Knees bent, weight on the right leg. Left hand raised beside the head like a lucky cat paw, right hand flat on the stomach; the cat raises the other paw. Deadpan.",
+   "Holds the cream cat up with both hands at face height, both facing us, hips pushed to the left, left foot on tiptoe.",
+   "Holds the cream cat up high to the right with both arms stretched, hips pushed to the right, right foot on tiptoe, chin up and eyes closed."
+  ]
+ },
+ "escala": {
+  "bola": 0.76
+ }
+}

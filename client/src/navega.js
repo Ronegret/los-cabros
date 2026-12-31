@@ -7,18 +7,19 @@ const firma = e => `${e.tagName}|${JSON.stringify(e.dataset)}|${e.getAttribute('
 
 export function setupNavega(ui) {
   const body = document.body, scr = ui.scr, top = ui.top; let ult = null, raizUlt = null, vistaUlt = null, calma = 0, antes = {}, rep = 0;
-  const enMenu = () => !input.active || ui.paused;
+  const enMenu = () => !document.querySelector('.vinetas') && (!input.active || ui.paused); // las viñetas llevan sus propias teclas y no dejan tocar lo de debajo
   const raiz = () => top.querySelector('.capa') || top.querySelector('.final') || scr.querySelector('.selector') || scr;
   const lista = (r = raiz()) => [...r.querySelectorAll('button, input')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
   const elige = e => { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = e.getBoundingClientRect(); ult = { f: firma(e), x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-  const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .oro, .juega')) || l.find(e => e.tagName === 'BUTTON') || l[0];
+  const principal = l => l.find(e => e.getAttribute('aria-pressed') === 'true' && e.closest('.reja')) || l.find(e => e.matches('.pri, .oro, .juega')) || l.find(e => e.tagName === 'BUTTON' && !e.matches('[data-foco=atras]')) || l[0];
   const actual = () => { const a = document.activeElement; return a && a !== body && raiz().contains(a) && a.matches('button, input') ? a : null; };
 
+  const junto = (a, b) => Math.max(6, Math.min(a.width, b.width) * .3); // los carteles inclinados se pisan un poco por las esquinas
   function mueve([dx, dy]) {
     body.classList.add('nav'); const l = lista(), a = actual(); if (!l.length) return; if (!a) { elige(principal(l)); return; }
     const c = a.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2; let m = Infinity, q = null;
     for (const e of l) {
-      if (e === a) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy, av = dx ? x * dx : y * dy; if (av < 5 || (dx && (Math.abs(y) > Math.max(c.height, r.height) / 2 || (dx > 0 ? r.left < c.right - 6 : r.right > c.left + 6)))) continue; // de lado solo se va a lo que está en la misma fila
+      if (e === a) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy, av = dx ? x * dx : y * dy; if (av < 5 || (dx && (Math.abs(y) > Math.max(c.height, r.height) / 2 || (dx > 0 ? r.left < c.right - junto(c, r) : r.right > c.left + junto(c, r))))) continue; // de lado solo se va a lo que está en la misma fila
       const hueco = dx ? Math.max(0, r.top - c.bottom, c.top - r.bottom) : Math.max(0, r.left - c.right, c.left - r.right), p = av + hueco * 3 + Math.abs(dx ? y : x) * (dx ? 0.9 : 0.35);
       if (p < m) { m = p; q = e; }
     }
@@ -31,12 +32,13 @@ export function setupNavega(ui) {
   }
   function atras() {
     const r = raiz(); if (ui.paused) { ui.resume(); return; }
-    const b = r.querySelector('[data-k=no], [data-k=ok], [data-foco=hecho], [data-foco=atras]'); if (b && !b.disabled) b.click(); else elige(r.querySelector('[data-a=salir]')); // salir de la sala nunca es de un solo toque
+    const b = r.querySelector('[data-k=no], [data-k=ok], [data-foco=hecho], [data-foco=atras]'); if (b && !b.disabled && b.dataset.a !== 'salir') b.click(); else elige(r.querySelector('[data-a=salir]')); // salir de la sala nunca es de un solo toque
   }
   addEventListener('keydown', e => {
     if (!enMenu() || e.ctrlKey || e.metaKey || e.altKey) return; const a = document.activeElement, escribe = a?.tagName === 'INPUT', d = DIR[e.code];
     if (d && !(escribe && (d[0] || e.code.startsWith('Key')))) { usa('teclado'); e.preventDefault(); e.stopImmediatePropagation(); mueve(d); }
     else if (e.code === 'Escape' && !e.repeat) { e.stopImmediatePropagation(); atras(); }
+    else if (e.code === 'Enter' && !e.repeat && a?.matches('.cab[aria-pressed=true]')) { usa('teclado'); e.preventDefault(); acepta(); }
     else if (e.code === 'Enter' && !actual() && lista().length) { usa('teclado'); e.preventDefault(); mueve([0, 1]); } else if (ui.paused) e.stopImmediatePropagation();
   }, true);
   addEventListener('pointerdown', () => body.classList.remove('nav'), true); addEventListener('pointermove', e => { if (Math.hypot(e.movementX, e.movementY) > 3) body.classList.remove('nav'); });

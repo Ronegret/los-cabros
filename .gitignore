@@ -1,4 +1,9 @@
 node_modules
 saves
 dist
+dist-duelo
 __pycache__
+dist-arena
+dist-etapa
+dist-juego
+arte/escenarios/out

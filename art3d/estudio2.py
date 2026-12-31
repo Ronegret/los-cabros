@@ -94,5 +94,6 @@ class Estudio2(Estudio):
         llevan = {n: k for n, k in (barril or {}).items()}  # {'pesa': 'C', 'petaca': 'L'}
         for n, v in s.obj.items():
             s.ob[n].hide_render = n not in llevan
+            if n in llevan and llevan[n] == 'B': s.pon(n, X('cabeza')(v + C.LABIO)); s.brasa = s.fin(s.T['cabeza'][0] @ (C.CABEZA * (v[-1] + C.LABIO - J['cabeza'])) + s.T['cabeza'][1]); continue
             if n in llevan: k = llevan[n]; s.pon(n, fin(v * P.get('pesa', 1) @ s.CAN['mano' + k].T + T['mano' + k][1]) if n == 'pesa' else fin(v @ s.CAN['mano' + k].T + T['mano' + k][1]))
     def mano(s, k): return s.pixel(s.fin(s.T['mano' + k][1] + s.CAN['mano' + k] @ V(0, 0, -.22)))

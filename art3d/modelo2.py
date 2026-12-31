@@ -18,7 +18,7 @@ def alisa(a, n):  # difunde un peso por la superficie
     return a
 pelo = (alisa(C.PELO(col, v).astype(float), 10) > .45).astype(float); cab = np.maximum(pelo, ss(J['cabeza'][2] + .02, J['cabeza'][2] + .10, z)); cab[(z > J['cabeza'][2] + .12)] = 1; cab = np.where(C.FUERA(col, v), 0, cab) if hasattr(C, 'FUERA') else cab; cab = alisa(cab, 2); sep = .50 - getattr(C, 'SEP', .50); ab_ = ay + sep; DZ = getattr(C, 'DZ', 0); resto = 1 - cab
 def br_linea(u, lado):  # LINEA = (z, |y|) del hueco entre brazo y tronco a cada altura
-    L = np.interp(z, *zip(*C.LINEA)); a = .012 + .06 * ss(1.85, 2.1, z); return ss(L - a, L + a, ay) * np.maximum(ss(-.14, .12, u), z < 1.95) * lado * (z > .96)
+    L = np.interp(z, *zip(*C.LINEA)); DB = getattr(C, 'DB', 0); a = .012 + .06 * ss(1.85 + DB, 2.1 + DB, z); return ss(L - a, L + a, ay) * np.maximum(ss(-.14, .12, u), z < 1.95 + DB) * lado * (z > getattr(C, 'BAJO', .96))
 tr = 0
 for k, s in (('C', -1), ('L', 1)):
     a, b, c = J['brazo' + k], J['antebrazo' + k], J['mano' + k]; e = (b - a) / norm(b - a); f = (c - b) / norm(c - b); u = (v - a) @ e; rad = norm(v - a - u[:, None] * e); lado = y * s > 0
@@ -45,6 +45,8 @@ dx, dz = np.gradient(X, pa); pend = 1 / np.sqrt(1 + dx ** 2 + dz ** 2); alfa = s
 if hasattr(C, 'MARCO'): m = C.MARCO; alfa = ss(.25, .55, borra(pend, 2.) / borra(np.ones_like(pend), 2.)) * ss(m[1], m[0], aY) * ss(m[2], m[3], ZZ) * ss(m[5], m[4], ZZ) * (borra(peso, 1.5) / borra(np.ones_like(peso), 1.5) > .8)
 nY, nZ = X.shape; cv = np.stack([X + .006, YY, ZZ], -1).reshape(-1, 3); ct = np.array([[i * nZ + j, (i + 1) * nZ + j, (i + 1) * nZ + j + 1, i * nZ + j + 1] for i in range(nY - 1) for j in range(nZ - 1)]); ca = alfa.ravel(); ok = ca[ct].max(1) > 0; ct = ct[ok]
 v = v.copy(); hunde = lee(alfa); v[:, 0] = x - np.maximum(0, x - (lee(X) - .012 * hunde)) * ss(.0, .5, hunde) * (cab > .5); pinta = pinta * 0
+if hasattr(C, 'MANDIBULA'):  # la barba se recoge hacia la barbilla en vez de caer cuadrada
+    lim = np.interp(z, *zip(*C.MANDIBULA)); f = np.minimum(1, lim / np.maximum(ay, 1e-4)); f = 1 - (1 - f) * cab * np.maximum(ss(-.16, -.02, x), ss(2.54, 2.47, z)); v[:, 1] = y * f
 b0, bk = getattr(C, 'BARBA', (0, 1)); m = (z < b0) * cab; v[:, 2] = z + m * (b0 - z) * (1 - bk); cproy = cv[:, 1:].copy(); cv[:, 2] += np.maximum(0, b0 - cv[:, 2]) * (1 - bk); lin = lambda c: np.asarray(c, float) ** 2.2; cl = lin(col); piel = (cl[:, 0] > cl[:, 2] * 2.0) & (col.max(-1) > .42); es_pelo = (cab > .5) & (col.max(-1) < .42)
 zonas = dict(piel=piel, pelo=es_pelo, pecho=(cab < .5) & ~piel & (tr - pier < .9) & (z > 1.42) | (cab < .5) & (z > 1.95) & ~piel, piernas=(z < 1.40) & (z > .27) & (ay < .52) & ~piel, pies=(z < .22))
 tinte = np.ones((len(v), 3)); cuenta = np.zeros(len(v)); suma = np.zeros((len(v), 3))

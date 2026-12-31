@@ -1,0 +1,13 @@
+import sys; sys.path.insert(0,'/home/user/b3'); from tinta import *; from PIL import Image
+rgb,a,z,n=lee('crater.exr'); H,W=z.shape; k=W/2400; cielo=z>50000; yy,xx=np.mgrid[0:H,0:W].astype('f4'); u,v=xx/W,yy/H
+c=open('acaba_desierto.py').read(); exec(c[c.index('def grad'):c.index('S=grad')])
+S=grad([(0,(.012,.010,.05)),(.35,(.03,.02,.11)),(.7,(.09,.06,.22))],v); d=np.abs((v-.10)-(1-u)*.42); f=fbm(6,5,3); f2=fbm(18,14,9); b=np.exp(-(d/.13)**2)*np.clip((f-.30)*2.6,0,1); S=S+b[...,None]*(np.array([.30,.12,.46])*(1-f2[...,None])+np.array([.06,.34,.55])*f2[...,None])*.85-np.clip((fbm(22,18,21)-.52)*4,0,1)[...,None]*b[...,None]*.12; S=np.clip(S,.004,1)
+R=np.random.default_rng(3); E=np.zeros((H,W,3),'f4')
+for _ in range(620): X,Y,r,q=R.random()*W,R.random()*H*.62,R.choice([.8,1.2,2.],p=[.62,.3,.08])*1.8*k,R.uniform(.3,1); cv2.circle(E,(int(X*8),int(Y*8)),int(max(4,r*8)),(q*.95,q*.95,q),-1,cv2.LINE_AA,3)
+# el planeta: mares, tierras, nubes y sombra
+cx,cy,r=W*.735,H*.245,H*.185; dx,dy=(xx-cx)/r,(yy-cy)/r; q=dx*dx+dy*dy; den=q<1; zz=np.sqrt(np.clip(1-q,0,1)); lon=np.arctan2(dx,zz+1e-4); lat=np.arcsin(np.clip(dy,-1,1)); mx=((lon/np.pi+.5)*W*.5).astype('f4'); my=((lat/np.pi+.5)*H*.9).astype('f4'); T=fbm(7,6,31); G=cv2.remap(T.astype('f4'),mx,my,cv2.INTER_LINEAR); N=cv2.remap(fbm(9,20,44).astype('f4'),mx,my,cv2.INTER_LINEAR); N2=cv2.remap(fbm(30,34,12).astype('f4'),mx,my,cv2.INTER_LINEAR)
+sv=lambda x,a,b:np.clip((x-a)/(b-a),0,1); t=sv(G,.52,.545)[...,None]; mar=np.array([.03,.20,.52])+sv(G,.40,.54)[...,None]*np.array([.02,.20,.20]); tie=np.array([.13,.34,.12])*(1-sv(N2,.4,.65)[...,None])+np.array([.50,.36,.17])*sv(N2,.4,.65)[...,None]; P=mar*(1-t)+tie*t; nu=sv(N*.7+N2*.3,.51,.60)[...,None]; P=P*(1-nu*.92)+np.array([.86,.90,.96])*nu*.92; lz=np.clip((-dx*.62-dy*.45+zz*.60)*1.25+.12,.05,1.1)[...,None]; P=P*lz+np.clip(1-zz,0,1)[...,None]**2.2*np.array([.16,.42,.80])*lz
+al=np.clip((1-np.sqrt(q))*r/1.6,0,1)[...,None]; hal=(np.exp(-np.clip(np.sqrt(q)-1,0,9)*7)*np.clip(.65-dx*.35-dy*.25,0,1))[...,None]*np.array([.10,.32,.62])*.55; E*=(q>1.02)[...,None]; S=(S+hal)*(1-al)+P*al
+rgb=np.where(cielo[...,None],0,rgb); br=(1-np.exp(-np.clip(z-700,0,None)/3300))*.62; x=rgb*(1-br[...,None])+np.array([.13,.11,.30])*br[...,None]; x=np.where(cielo[...,None],S,x)
+g=cv2.GaussianBlur(np.clip(x-.75,0,2).astype('f4'),(0,0),12*k); x=x+g*.7; x=tono(x,1.12,1.10); x=pincel(x.astype('f4'),max(2,round(4*k))); x=x+E*cielo[...,None]; bor=np.exp(-((np.sqrt(q)-1)*r/(1.6*k))**2)*.75*cielo; e=np.maximum(linea(np.where(cielo,3e4,z),n,kz=.035,kn=.62)*np.clip(1.15-np.log10(np.clip(z,100,1e5)/100)*.55,.12,1)*.7,bor); x=x*(1-e[...,None])+np.array([.03,.02,.10])*e[...,None]
+Image.fromarray((np.clip(x,0,1)*255).astype('uint8')).save('crater.png')

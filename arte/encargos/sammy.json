@@ -1,0 +1,73 @@
+{
+  "id": "sammy",
+  "fondo": "#00B140",
+  "aspecto": "Adult Cuban man in his thirties, salsa dancer, bold ink comic style with flat colours and one flat shadow. Short tight black curls, warm light-brown skin (lighter and warmer than dark brown), clean-shaven, thick black eyebrows with one raised, flirtatious closed-mouth smile. Red shirt with golden scroll pattern, open to the chest, big yellow collar, SHORT sleeves with a yellow ruffle at the shoulder, loose yellow ruffle bracelets around both wrists (separate from the sleeves, forearms bare), high-waisted slim black trousers and shiny black dance shoes, no logos, no letters. Athletic V-shaped torso, broad shoulders, strong arms, big hands, legs a little short. Always carries a full glass mug of golden beer with thick white foam in his left hand, perfectly level, never spilling. Dancing guard in three-quarter view facing right: left leg in front on tiptoe, right leg behind with bent knee, hip pushed out, left hand holding the mug level at chest height, right fist raised beside the chin, looking right. Fists are always straight in line with the forearm, never limp or hanging from the wrist.",
+  "clips": {
+    "pasito": [
+      "Salsa step preparation: weight on the bent right rear leg, left knee crossed in front of the body, left hand with the beer mug level at chest height, right fist by the chin, looking right.",
+      "Low salsa kick: left leg stretched to the right at shin height with the toe pointed, hip out, right leg bent, left hand keeping the mug perfectly level, right arm open behind, looking right.",
+      "Recovering: left foot landing in front on tiptoe, hip swinging to the other side, mug level in the left hand, right fist by the chin, smiling to the right."
+    ],
+    "azucar": [
+      "Breathing in: feet together, both elbows back, chest out, mug level in the left hand at the hip, right open hand at the chest, cheeks full, looking right.",
+      "Shout: left leg in front, torso thrown forward to the right, mouth wide open, right arm stretched to the right with the open hand, left arm raised high behind with the mug level.",
+      "Recovering: hip out, right hand twirling beside the face with the fingers spread, mug level at chest height in the left hand, eyebrow raised, looking right."
+    ],
+    "vueltaymedia": [
+      "Reaching: left leg in front, right arm stretched to the right with the hand open as if taking a dance partner by the wrist, left hand with the mug level overhead, looking right.",
+      "Turning: seen from the back on the tip of the right foot, left leg lifted and bent, right arm pulling in towards the chest with a closed fist, left hand with the mug level overhead, head turned to the right.",
+      "End of the turn: facing right, weight on the bent left front leg, right arm stretched to the right with a straight fist, left hand with the mug level behind at shoulder height, triumphant look."
+    ],
+    "girosalsa": [
+      "Crouched to start a spin: both knees bent, legs crossed with the left one in front, right arm wrapped around the waist, left hand with the mug level at the chest, looking right.",
+      "Rising spin: seen from the back on tiptoe on the right foot, left leg stretched to the right at hip height, right arm up, left hand with the mug level overhead.",
+      "Finish: facing right, left leg in front, right arm stretched straight up with the hand open, hip out, left hand with the mug level at chest height, smiling."
+    ],
+    "derrama": [
+      "Knocked off balance: leaning back over the right leg, left arm stretched forward to the right with the open hand reaching for the beer that has slipped away, no mug, mouth open in horror.",
+      "Frozen: feet together, both hands on the head, no mug, big wet eyes looking down at the floor in front of him to the right.",
+      "Pulling himself together: left leg in front, right hand on the heart, left hand holding an empty mug upside down, sad but dignified look to the right."
+    ],
+    "dosmanos": [
+      "Full beer mug balanced on top of his curls, left leg in front, both arms raised behind the head, one red maraca in each hand, eyes looking up at the mug.",
+      "Double maraca hit: weight on the left front leg, both arms stretched to the right together bringing the two red maracas together, mug still perfectly level on the head, looking right.",
+      "Recovering: hip out, left leg in front, red maracas crossed over the chest, mug still level on the head, cocky smile to the right."
+    ],
+    "dospies": [
+      "Jumping: both feet off the floor, knees bent to the left, right arm up, left hand with the mug level overhead, looking right.",
+      "In the air leaning back, both knees tucked against the chest with the soles to the right, left hand with the mug level overhead, right arm behind.",
+      "Both legs stretched together to the right, two shoe soles hitting side by side, body almost horizontal, left arm straight up keeping the mug perfectly level, looking right.",
+      "Lying on his back, head to the left, knees bent with feet to the right, leaning on the right elbow, left hand holding the mug level above the belly without spilling, relieved smile."
+    ],
+    "cabezazo": [
+      "Drinking: left leg in front, head tilted back, left hand tipping the mug to the mouth, right fist by the hip, one eye looking right.",
+      "Headbutt while drinking: torso thrown forward over the bent left front leg, forehead leading to the right, left hand holding the mug level under the chin, right arm back.",
+      "Recovering: upright, left leg in front, left hand raising the mug level, right hand wiping foam from the upper lip, looking right."
+    ],
+    "trago": [
+      "Walking to the right while drinking: left leg stepping in front, right heel lifted behind, left hand raising the mug to the chin, right arm swinging, looking right.",
+      "Walking: right leg passing in front, head slightly tilted back, left hand tipping the mug to the mouth, right arm back, eyes closed.",
+      "Walking: left leg in front again, left hand lowering the mug to chest height, foam moustache, right hand snapping the fingers.",
+      "Walking: right leg in front, licking the foam from the upper lip, mug level in the left hand at the chest, eyebrow raised, looking right."
+    ],
+    "burla": [
+      "Starting a turn: legs crossed with the right one in front, right arm wrapped around the waist, left hand with the mug level overhead, looking at the viewer.",
+      "Mid-turn seen from the back on tiptoe, left hand with the mug level overhead, right arm open to the side.",
+      "Dead stop facing right: left leg in front on tiptoe, hip out, right arm stretched to the right with the palm up, left hand with the mug level at the shoulder.",
+      "Sip: left hand tipping the mug to the mouth, right hand on the hip, looking right over the rim of the mug.",
+      "Mug level at chest height in the left hand, one eyebrow very high, closed-mouth flirtatious smile, right hand beckoning with the fingers."
+    ],
+    "victoria": [
+      "Dance hold with an invisible partner: left leg in front, right arm curved to the right at waist height, left hand with the mug level overhead, eyes half closed.",
+      "Dip: deep lunge on the left front leg, torso leaning forward, right arm low and curved to the right as if holding a partner bent backwards, left hand with the mug level behind at shoulder height.",
+      "Upright, head back, left hand tipping the mug for the last sip, right arm open to the side with the palm up, hip out.",
+      "Showing the empty mug upside down in the left hand, not a drop falling, right hand on the heart, small bow, proud smile to the right."
+    ],
+    "baile": [
+      "Basic salsa step forward: left leg in front, right hip out, right fist at the waist, left hand with the mug level at chest height, smiling.",
+      "Basic step back: right leg stretched behind on tiptoe, left hip out, right arm open to the side, left hand with the mug level at the shoulder.",
+      "Spin seen from the back on tiptoe on the left foot, right arm wrapped around the waist, left hand with the mug level overhead.",
+      "Final pose: legs crossed with the left one in front, right arm stretched up with the fingers spread, left hand with the mug level at the hip, eyebrow raised, looking right."
+    ]
+  }
+}

@@ -50,16 +50,29 @@ async function buffer(f) {
   if (!bufs.has(f)) bufs.set(f, bytes(assets.url(f)).then(b => ac.decodeAudioData(b)).catch(() => null));
   return bufs.get(f);
 }
-function sample(b, out, vol, loop) {
-  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol;
+function sample(b, out, vol, loop, tono = 1) {
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = tono; g.gain.value = vol;
   if (loop) { s.loop = true; if (loop > 1 && b.duration > loop + 0.1) { s.loopStart = 0.1; s.loopEnd = 0.1 + loop; } }
   s.connect(g).connect(out); s.start(); return { s, g };
 }
 let loops = null; const getLoops = () => (loops ??= bytes(assets.url('music/loops.json')).then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => ({})));
-export function sfx(n) {
+// tono: 1 normal, menos es más grave. vol: volumen
+export function sfx(n, tono = 1, vol = 0.8) {
   if (!ac || !sound.on || ac.state !== 'running') return;
-  const f = `sfx/${n === 'jump2' ? 'jump' : n}.mp3`; if (has(f)) buffer(f).then(b => (b ? sample(b, master, 0.8) : SFX[n]?.())); else SFX[n]?.();
+  const f = `sfx/${n === 'jump2' ? 'jump' : n}.mp3`; if (has(f)) buffer(f).then(b => (b ? sample(b, master, vol, 0, tono) : SFX[n]?.())); else SFX[n]?.();
 }
+// Sonido que se repite hasta que se le dice basta. dura: segundos del trozo que encaja consigo mismo (0: suena una vez). Se puede llamar vol() en cada fotograma
+export function bucle(n, dura = 0, vol = 0) {
+  let x = null, v = vol, fin = false; const f = `sfx/${n}.mp3`; if (!ac || !has(f)) return { vol() {}, fin() {} };
+  buffer(f).then(b => { if (b && !fin) x = sample(b, master, v, dura); });
+  return { vol(k) { if (Math.abs(k - v) < 0.01) return; v = k; x?.g.gain.setTargetAtTime(k, ac.currentTime, 0.12); }, fin() { if (fin) return; fin = true; if (!x) return; const q = x; x = null; q.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); setTimeout(() => q.s.stop(), 350); } };
+}
+export const prepara = L => { if (ac) for (const n of L) if (has(`sfx/${n}.mp3`)) buffer(`sfx/${n}.mp3`); };
+// Lo descodificado ocupa sitio: se suelta lo que ya no hace falta
+export const olvida = (re, menos) => { for (const k of bufs.keys()) if (re.test(k) && k !== `sfx/${menos}.mp3`) bufs.delete(k); };
+export const despierto = () => ac?.state === 'running';
+// La música acompaña a la pelea: vol 1 es lo normal y tono 1.06 la acelera un poco
+let amb = []; export function ambiente(vol = 1, tono = 1) { if (!ac || (amb[0] === vol && amb[1] === tono && amb[2] === track)) return; amb = [vol, tono, track]; music.gain.setTargetAtTime(0.34 * vol, ac.currentTime, 0.12); track?.s.playbackRate.setTargetAtTime(tono, ac.currentTime, 0.4); }
 let track = null;
 
 // Mini secuenciador. Notas en semitonos desde la tónica; '.' es silencio.
@@ -74,14 +87,19 @@ const SONGS = {
 };
 const parse = s => [...s.matchAll(/\d+|\./g)].map(([m]) => (m === '.' ? null : +m));
 const midi = n => 440 * 2 ** ((n - 69) / 12);
+// Acepta varios nombres, del más propio al más general: suena el primero que tenga archivo
+// Los primeros temas están grabados 3 dB más altos que los nuevos: se bajan para que todos suenen igual
+const FUERTES = new Set(['duelo', 'w0', 'w1', 'w2']);
+export const hayTema = n => has(`music/${n}.mp3`);
 export function play(name) {
+  if (Array.isArray(name)) name = name.find(hayTema) || name.at(-1);
   if (song === name && (track || timer)) return;
   song = name; if (!ac) return; clearInterval(timer); timer = null;
   if (track) { const t = track; track = null; t.g.gain.setTargetAtTime(0, ac.currentTime, 0.15); setTimeout(() => t.s.stop(), 700); }
   if (!name) return;
   const f = `music/${name}.mp3`; if (!has(f)) { synth(name); return; }
   for (const k of bufs.keys()) if (k.startsWith('music/') && k !== f) bufs.delete(k); // un minuto descomprimido ocupa unos 20 MB
-  Promise.all([buffer(f), getLoops()]).then(([b, L]) => { if (song !== name || track) return; if (b) track = sample(b, music, 1.5, name === 'victory' ? 0 : L[name] || 1); else synth(name); });
+  Promise.all([buffer(f), getLoops()]).then(([b, L]) => { if (song !== name || track) return; if (b) track = sample(b, music, FUERTES.has(name) ? 1.07 : 1.5, name === 'victory' ? 0 : L[name] || 1); else synth(name); });
 }
 function synth(name) {
   if (name === 'victory') { SFX.win(); return; } if (!SONGS[name]) name = 'menu'; clearInterval(timer);
