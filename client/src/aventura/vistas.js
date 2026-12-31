@@ -95,12 +95,6 @@ const VUELTA = [0, 0, 0, 0, 1, 2, 3, 5, 6, 7];
 export const giro = t => `oro${VUELTA[Math.floor(t * 10) % 10]}`; // la moneda, dando vueltas: todas a la vez y nunca de canto
 export const talla = n => (DE[n][0] === 'av_oro' ? 0.23 : DE[n][0] === 'av_fuegos' ? 1.1 : /cosas7|malos|banda/.test(DE[n][0]) ? 1 / KP : 1 / K); // los de la calle vienen pintados a otra resolución
 export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k * talla(n)); }
-// El borde de bordes.js para un trozo de hoja: dorado si se coge, rojo si hace daño. Misma escala que sin él
-export function orla(i, col) {
-  const g = i.scene, n = i.frame.name; if (!DE[n]) return i; const [t, h] = DE[n], k = `${n}|${col}`, M = Math.ceil(2.3 / talla(n));
-  if (!g.textures.exists(k)) { const W = h[2] + M * 2, H = h[3] + M * 2, o = g.textures.get(t).getSourceImage(), s = document.createElement('canvas'); s.width = W; s.height = H; const q = s.getContext('2d'), trozo = (c, x, y) => c.drawImage(o, h[0], h[1], h[2], h[3], M + x, M + y, h[2], h[3]); for (let a = 0; a < 20; a++) trozo(q, Math.cos(a * Math.PI / 10) * M * 0.85, Math.sin(a * Math.PI / 10) * M * 0.85); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, W, H); const T = g.textures.createCanvas(k, W, H), c = T.getContext(); c.drawImage(s, 0, 0); trozo(c, 0, 0); T.refresh(); }
-  return i.setTexture(k).setOrigin((h[4] + M) / (h[2] + M * 2), (h[5] + M) / (h[3] + M * 2));
-}
 export function pon(i, n) { const [t, h] = DE[n]; return i.setTexture(t, n).setOrigin(h[4] / h[2], h[5] / h[3]); }
 export class Bicho {
   constructor(g, e) {
