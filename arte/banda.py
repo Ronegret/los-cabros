@@ -1,5 +1,5 @@
 """Flaites y pijos: python3 arte/banda.py [carpeta con los PNG]
-Con carpeta, guarda antes una copia ligera en arte/pintados/banda. Junta los que haya en banda_flaites.webp y banda_pijos.webp y apunta BANDA y ANDA en hoja.js."""
+Con carpeta, guarda antes una copia ligera en arte/pintados/banda. Hace una hoja por malo, banda_<id>.webp (así cada calle carga solo los suyos), y apunta BANDA y ANDA en hoja.js."""
 import json, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -10,7 +10,7 @@ if len(sys.argv) > 1:
     for f in [*C.glob('*.png'), *(C / 'andar').glob('*.png')]: Image.open(f).convert('RGBA').save(SUYOS / f'{f.stem}.webp', quality=95, method=6)
     (SUYOS / 'avanza.json').write_text((C / 'avanza.json').read_text())
 AV = json.loads((SUYOS / 'avanza.json').read_text())
-GRUPO = dict(flaites=['maton', 'cadena', 'jefa', 'petardos', 'cogotero'], pijos=['heredero', 'guardaespaldas', 'pituca', 'esquiador', 'capitan'])
+GRUPO = {q: [q] for q in ('maton', 'cadena', 'jefa', 'petardos', 'cogotero', 'heredero', 'guardaespaldas', 'pituca', 'esquiador', 'capitan')}
 POSE = {'aviso': 'avisa', 'ataque': 'ataca', 'golpeado': 'dano', 'cansado': 'cansa'}  # los demás se quedan con su nombre
 S = 4 * KP  # las cosas pequeñas se pintan a cuatro veces y se reducen
 
@@ -41,11 +41,11 @@ def espuma(d, s):
         for x, y, r in B: d.ellipse([(x + 2 - (r + g)) * s, (y + 1 - (r + g) * .7 * k) * s, (x + 2 + (r + g)) * s, (y + 1 + (r + g) * .7 * k) * s], fill=c)
         d.ellipse([(14 - g) * s, (7 - g) * s, (64 + g) * s, (20 + g) * s], fill=c)
     for x, y, r in ((20, 11, 2.6), (33, 15, 3.4), (45, 9, 2.4), (55, 15, 2.8), (39, 8, 1.6), (28, 7, 1.7)): d.ellipse([(x - r) * s, (y - r * .7) * s, (x + r) * s, (y + r * .7) * s], outline='#d9bf78', width=round(.7 * s))
-COSAS = dict(flaites=dict(petardo=trazo(34, 15, petardo), bengala=trazo(29, 18, bengala)), pijos=dict(bola=trazo(13.4, 13.4, golf), corcho=trazo(18.4, 14, corcho), espuma=trazo(76, 28, espuma)))
+COSAS = dict(petardos=dict(petardo=trazo(34, 15, petardo), bengala=trazo(29, 18, bengala)), heredero=dict(bola=trazo(13.4, 13.4, golf)), capitan=dict(corcho=trazo(18.4, 14, corcho), espuma=trazo(76, 28, espuma)))
 
 SALE = {}; ANDA = {}
 for g, L in GRUPO.items():
-    I = dict(COSAS[g])
+    I = dict(COSAS.get(g, {}))
     for q in L:
         F = sorted(SUYOS.glob(f'{q}-*.webp'))
         for f in F:
@@ -57,6 +57,6 @@ for g, L in GRUPO.items():
         c, ox, oy = I[n]
         if x + c.width + 4 > 2048: x = 0; y += al + 4; al = 0
         im.paste(c, (x, y)); P[n] = [x, y, c.width, c.height, ox, oy]; x += c.width + 4; al = max(al, c.height)
-    im = im.crop((0, 0, 2048, y + al + 2)); assert im.height <= 4096, (g, im.height); im.save(R.parent / f'client/assets/aventura/banda_{g}.webp', quality=88, method=6); SALE[f'banda_{g}'] = P; print(g, im.size, len(P))
+    im = im.crop((0, 0, max(q[0] + q[2] for q in P.values()) + 2, y + al + 2)); assert im.height <= 4096, (g, im.height); im.save(R.parent / f'client/assets/aventura/banda_{g}.webp', quality=88, method=6); SALE[f'banda_{g}'] = P; print(g, im.size, len(P))
 H = R.parent / 'client/src/aventura/hoja.js'; L = [l for l in H.read_text().split('\n') if l and not l.startswith(('export const BANDA =', 'export const ANDA ='))]
 H.write_text('\n'.join(L + [f'export const ANDA = {json.dumps(ANDA, separators=(",", ":"))};', f'export const BANDA = {json.dumps(SALE, separators=(",", ":"))};']) + '\n'); print(ANDA)

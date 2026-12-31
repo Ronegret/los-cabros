@@ -9,6 +9,7 @@ import { MALOS, BANDA } from './hoja.js';
 import { FICHAS as DE_BANDA } from '../../../shared/aventura/banda.js';
 import { cargaAgua } from '../agua.js';
 import { MUNDOS } from './mundos.js';
+import { letreros } from './letreros.js';
 import { Escondite, precarga } from './escondite.js';
 
 const S = 1 / 3, ATRAS = -7; // 3 px de dibujo por unidad; la acera empieza un poco por detrás de los pies
@@ -52,7 +53,7 @@ export class Mundo {
     this.luz = g.add.image(0, ATRAS + 44, 'e_luz').setTint(M.luz).setBlendMode('ADD').setAlpha(E.hondo ? 0.16 : 0.3).setDepth(-3); // luz cálida en la acera, bajo los que pelean
   }
   // Calle pintada entera (fachadas, acera y calzada en el mismo dibujo): la base de la pared cae en ATRAS
-  pinta(P) { const g = this.g; this.base = g.add.rectangle(-1600, ATRAS + 150, 10400, 900, this.M.calle).setOrigin(0, 0).setDepth(-20.1); if (P.via) this.via(P.via); return P.tramos.map(([x, d, v]) => g.add.image(x, ATRAS - P.pared * P.k, `av_${P.dibujos[d]}`).setOrigin(0, 0).setScale(P.k).setFlipX(!!v).setDepth(-20)); }
+  pinta(P) { const g = this.g; this.base = g.add.rectangle(-1600, ATRAS + 150, 10400, 900, this.M.calle).setOrigin(0, 0).setDepth(-20.1); if (P.via) this.via(P.via); return [...P.tramos.map(([x, d, v]) => g.add.image(x, ATRAS - P.pared * P.k, `av_${P.dibujos[d]}`).setOrigin(0, 0).setScale(P.k).setFlipX(!!v).setDepth(-20)), ...letreros(g, P, (x, a, b, t) => g.add.image(x + a * P.k, ATRAS + (b - P.pared) * P.k, t).setOrigin(0, 0).setScale(P.k).setDepth(-19.95))]; }
   // Con el jefe se sube a la azotea: mismo sitio y mismas reglas, otro decorado. Los paños de los lados van volteados para que casen
   montaAzotea(A, J) { const g = this.g, P = this.M.pintada, W = 2400 * P.k, x0 = (J.x0 + J.x1 - W) / 2; this.az = [-1, 0, 1].map(i => Object.assign(g.add.image(x0 + i * W, ATRAS - P.pared * P.k, `av_${A.k}`).setOrigin(0, 0).setScale(P.k).setFlipX(!!i).setDepth(-19.9).setVisible(false), { az: 1 })); this.casas.push(...this.az); const y1 = ATRAS + (1350 - P.pared) * P.k; this.funde = g.add.graphics().setDepth(-19.8).setVisible(false).fillGradientStyle(A.suelo, A.suelo, A.suelo, A.suelo, 0, 0, 1, 1).fillRect(x0 - W, y1 - 90, W * 3, 92); /* de pie se ve más suelo que el pintado: las juntas se borran poco a poco, sin corte */ }
   // Una cortina de tinta baja por la pantalla, y al irse ya se está arriba (o de vuelta en la calle)

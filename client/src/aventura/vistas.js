@@ -95,12 +95,7 @@ const VUELTA = [0, 0, 0, 0, 1, 2, 3, 5, 6, 7];
 export const giro = t => `oro${VUELTA[Math.floor(t * 10) % 10]}`; // la moneda, dando vueltas: todas a la vez y nunca de canto
 export const talla = n => (DE[n][0] === 'av_oro' ? 0.23 : DE[n][0] === 'av_fuegos' ? 1.1 : /cosas7|malos|banda/.test(DE[n][0]) ? 1 / KP : 1 / K); // los de la calle vienen pintados a otra resolución
 export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k * talla(n)); }
-// El borde de bordes.js para un trozo de hoja: dorado si se coge, rojo si hace daño. Misma escala que sin él
-export function orla(i, col) {
-  const g = i.scene, n = i.frame.name; if (!DE[n]) return i; const [t, h] = DE[n], k = `${n}|${col}`, M = Math.ceil(2.3 / talla(n));
-  if (!g.textures.exists(k)) { const W = h[2] + M * 2, H = h[3] + M * 2, o = g.textures.get(t).getSourceImage(), s = document.createElement('canvas'); s.width = W; s.height = H; const q = s.getContext('2d'), trozo = (c, x, y) => c.drawImage(o, h[0], h[1], h[2], h[3], M + x, M + y, h[2], h[3]); for (let a = 0; a < 20; a++) trozo(q, Math.cos(a * Math.PI / 10) * M * 0.85, Math.sin(a * Math.PI / 10) * M * 0.85); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, W, H); const T = g.textures.createCanvas(k, W, H), c = T.getContext(); c.drawImage(s, 0, 0); trozo(c, 0, 0); T.refresh(); }
-  return i.setTexture(k).setOrigin((h[4] + M) / (h[2] + M * 2), (h[5] + M) / (h[3] + M * 2));
-}
+export const orla = i => i; // sin línea de color alrededor (Rodrigo, 31-12-2026)
 export function pon(i, n) { const [t, h] = DE[n]; return i.setTexture(t, n).setOrigin(h[4] / h[2], h[5] / h[3]); }
 export class Bicho {
   constructor(g, e) {
@@ -149,19 +144,31 @@ export class Bicho {
       case 'avisa':
         if (k === 'petardos') { this.ve(e.u ? 'petardos_bengala' : e.t < a * 0.5 ? 'petardos_enciende' : 'petardos_avisa'); return [e.u ? 0 : -0.04, 0, ti]; }
         if (k === 'guardaespaldas') { this.ve(e.u ? 'guardaespaldas_avisa' : 'guardaespaldas_cargaaviso'); return [e.u ? -0.04 : 0.03, 0, ti]; }
+        if (k === 'heredero') { this.ve('heredero_tiroaviso'); return [0, 0, ti]; }
+        if (k === 'esquiador') { this.ve('esquiador_deslizaaviso'); return [-0.03, 0, ti]; }
+        if (k === 'capitan') { this.ve(e.t < a * 0.55 ? 'capitan_agita' : 'capitan_avisa'); return [e.t < a * 0.55 ? Math.sin(t * 30) * 0.05 : 0, 0, ti]; }
         this.ve(`${k}_avisa`); return [k === 'cadena' ? 0 : -0.04, 0, ti];
       case 'ataca':
         if (k === 'maton') { const b = e.t > 14; this.ve(b ? 'maton_ataqueb' : 'maton_ataca'); const q = b ? e.t - 15 : e.t; return [0.03, 0, q < 5 ? 0.09 * (1 - q / 5) : 0]; }
         if (k === 'cadena') { this.ve(e.t < 12 ? 'cadena_ataca' : 'cadena_recoge'); return [0.02, 0, e.t < 4 ? 0.08 : 0]; }
         if (k === 'guardaespaldas') { this.ve('guardaespaldas_carga'); return [0.06, -Math.abs(Math.sin(e.t * 0.4)) * 4]; }
         if (k === 'petardos') { this.ve(e.t < 14 ? 'petardos_ataca' : 'petardos_risa'); return [e.t < 14 ? 0.05 : 0, 0, e.t < 14 ? 0 : Math.sin(t * 34) * 0.03]; }
+        if (k === 'jefa') { const c = Math.abs(this.x1 - this.x0) > 1 && e.t < 57 && !(this.batea > t); if (c && this.g.ses.s.a.some(p => (p.x - e.x) * e.f > -1500 && (p.x - e.x) * e.f < 7000 && Math.abs(p.ho - e.ho) < 2600)) this.batea = t + 0.3; this.ve(this.batea > t ? (e.id + Math.floor(e.t / 20)) % 2 ? 'jefa_ataqueb' : 'jefa_ataca' : 'jefa_corre'); return [0.04, this.batea > t ? 0 : -Math.abs(Math.sin(e.t * 0.36)) * 5]; }
+        if (k === 'cogotero') { this.ve(e.t < 13 ? 'cogotero_salto' : 'cogotero_ataca'); return [0.05, e.t < 13 ? -Math.sin(e.t / 13 * Math.PI) * 14 : 0]; }
+        if (k === 'heredero') { const q = e.t < 34 ? e.t : e.t - 36; this.ve(q < 2 ? 'heredero_tiroaviso' : q < 7 ? 'heredero_tirogolpe' : q < 24 ? 'heredero_tiro' : 'heredero_tiroaviso'); return [0, 0, q > 1 && q < 7 ? 0.05 : 0]; }
+        if (k === 'pituca') { this.ve(['pituca_giroa', 'pituca_girob', 'pituca_giroc', 'pituca_girob'][Math.floor(e.t / 4) % 4]); return [Math.sin(t * 9) * 0.05, 0, 0, Math.floor(e.t / 4) % 4 === 3 ? -1 : 1]; }
+        if (k === 'esquiador') { this.ve('esquiador_desliza'); return [0.02, Math.sin(t * 40) * 0.8]; }
+        if (k === 'capitan') { const q = e.t < 27 ? e.t : e.t - 26; this.ve(e.t > 46 ? 'capitan_derrama' : q < 4 ? 'capitan_avisa' : q < 16 ? 'capitan_ataca' : 'capitan_avisa'); return [0, 0, q > 3 && q < 9 ? 0.08 : 0]; }
         break;
+      case 'cuelga': this.ve('cogotero_agarrado'); return [Math.sin(t * 14) * 0.05];
       case 'swing': this.ve(`${k}_ataca`); return [0.03, 0, e.t < 5 ? 0.09 * (1 - e.t / 5) : 0];
       case 'carga': this.ve('maton_fuerteaviso'); return [-0.05, 0, 0.03 + Math.sin(t * 50) * 0.025];
       case 'fuerte': this.ve('maton_fuerte'); return [0.05, 0, e.t < 6 ? -0.1 * (1 - e.t / 6) : 0];
       case 'gira': this.ve(e.t % 10 < 5 ? 'cadena_giroa' : 'cadena_girob'); return [0, 0, 0.02];
-      case 'recoge': if (k === 'petardos' && e.t < 26) { this.ve('petardos_risa'); return [0, 0, Math.sin(t * 34) * 0.03]; } break;
+      case 'recoge': if (k === 'jefa' && e.t < 34) { this.ve('jefa_burla'); return [0, 0, Math.sin(t * 10) * 0.02]; } if (k === 'esquiador' && e.t < 22) { this.ve('esquiador_frena'); return [-0.05]; } if ((k === 'heredero' || k === 'capitan') && e.t < 30) { this.ve(`${k}_risa`); return [0, 0, Math.sin(t * 30) * 0.025]; }
+        if (k === 'petardos' && e.t < 26) { this.ve('petardos_risa'); return [0, 0, Math.sin(t * 34) * 0.03]; } break;
       case 'tirado': this.ve(`${k}_caido`); return [0, 0, e.t < 8 ? -0.12 * (1 - e.t / 8) : 0];
+      case 'mareo': if (k === 'cogotero' && e.t < 16) { this.ve('cogotero_cae'); return [-0.1]; } break;
       case 'levanta': this.ve(e.t < 7 ? `${k}_caido` : `${k}_cansa`); return [0, 0];
       case 'anda': if (k === 'guardaespaldas' && this.t < (this.tapa || 0)) { this.ve('guardaespaldas_cubierto'); return [-0.02, 0, 0]; } break;
       default:
