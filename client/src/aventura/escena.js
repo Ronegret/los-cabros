@@ -226,7 +226,7 @@ export class EtapaScene extends Phaser.Scene {
 
   // ---------- Proyectiles y objetos ----------
   nubes(s, dt) {
-    const N = this.nub ??= new Map(), hay = new Set(); for (const p of s.pr) { if (p.k !== 'humo') continue; hay.add(p.id); let n = N.get(p.id); const S = (p.ho || 0) / 100, base = this.E.hondo ? capa(p.ho) : 20; if (!n) N.set(p.id, n = { k: 0, B: NUBE.map(([x, y, r], i) => ({ x, y, r, i, c: this.X.obj('tono_humo', 0, 0, 10).setDepth(base + (i < 3 ? -0.2 : 0.2)).setFlipX(!!(i % 2)) })) }); n.k = Math.min(1, n.k + dt * 5); const q = n.k * lim((170 - p.t) / 24, 0, 1); for (const b of n.B) b.c.setPosition(p.x / 100 + b.x * (0.4 + 0.6 * n.k) + Math.sin(this.now * 1.3 + b.i * 2) * 5, -p.y / 100 + S + b.y * 0.85 + Math.sin(this.now * 1.7 + b.i) * 4).setScale(Math.max(0.01, b.r / 220 * q)).setAlpha(b.i < 3 ? 0.85 : 0.5); }
+    const N = this.nub ??= new Map(), hay = new Set(); for (const p of s.pr) { if (p.k !== 'humo') continue; hay.add(p.id); let n = N.get(p.id); const S = (p.ho || 0) / 100, base = this.E.hondo ? capa(p.ho) : 20; if (!n) N.set(p.id, n = { k: 0, B: NUBE.map(([x, y, r], i) => ({ x, y, r, i, c: this.X.obj('tono_humo', 0, 0, 10).setDepth(base + (i < 3 ? -0.2 : 0.2)).setFlipX(!!(i % 2)) })) }); n.k = Math.min(1, n.k + dt * 5); const q = n.k * lim((170 - p.t) / 24, 0, 1); for (const b of n.B) b.c.setPosition(p.x / 100 + b.x * (0.4 + 0.6 * n.k) + Math.sin(this.now * 1.3 + b.i * 2) * 5, -p.y / 100 + S + b.y * 0.85 + Math.sin(this.now * 1.7 + b.i) * 4).setScale(Math.max(0.01, b.r / 220 * q)).setAlpha(b.i < 3 ? 0.68 : 0.45); }
     for (const [id, n] of N) if (!hay.has(id)) { n.B.forEach(b => b.c.destroy()); N.delete(id); }
   }
   dibujaTiros(s, k, dt, G) {
