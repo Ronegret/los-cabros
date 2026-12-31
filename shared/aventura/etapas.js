@@ -209,14 +209,14 @@ export const ANCHAS = [
     .tira(['taburete', 520, 90], ['botella', 940, 20], ['platano', 1500, 70], ['barril', 2040, 100], ['vino', 2560, 30], ['sorpresa', 3180, 60], ['taburete', 3660, 104], ['barril', 4120, 20], ['botella', 4640, 80], ['jamon', 5040, 40], ['barril', 5500, 20], ['botella', 5560, 60], ['taburete', 5620, 100])
     .ch(420, 40, 5).ch(560, 112, 5).e('gamba', [760, 60], [840, 100]).e('barril', [920, 12]).i('burger', 980, 20).cartel(560, 'ola').cruza('ola', 860, 380, 200)
     .zona(1080, 1820, [['gamba', 1], ['gamba', 0], ['borracho', 1]], [['cangrejo', 1], ['gamba', 0], ['gamba', 1]]).cruza('ola', 1450, 460, 100)
-    .cartel(1880, 'cangrejo').ch(1960, 60, 8, 40).e('cangrejo', [2160, 60]).e('medusa', [2300, 90]).abuelo('agua', 2560, 320, 40).i('cerveza', 2380, 20).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .cartel(1880, 'cangrejo').ch(1960, 60, 8, 40).e('cangrejo', [2160, 60]).e('medusa', [2300, 90]).abuelo('agua', 2323, 320, 40).i('cerveza', 2380, 20).punto(2480).e('barril', [2540, 10], [2590, 14])
     .zona(2660, 3420, [['pulpo', 1], ['cangrejo', 0], ['gamba', 1]], [['medusa', 1], ['medusa', 0], ['borracho', 1]], [['sandia', 1], ['gamba', 0], ['gamba', 1]]).cartel(2610, 'medusa')
     .ch(3500, 24, 6).ch(3520, 112, 6).e('ladron', [3780, 40]).cruza('ola', 3840, 330, 0).e('pulpo', [4000, 30]).e('gamba', [3900, 96], [3980, 110]).i('chupito', 4060, 110).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 50)
     .zona(4480, 5260, [['cangrejo', 1], ['cangrejo', 0], ['pulpo', 1]], [['sandia', 0], ['borracho', 1], ['gamba', 1]], [['pulpo', 1], ['pulpo', 0], ['medusa', 1], ['gamba', 0], ['cangrejo', 1]]).cruza('ola', 4870, 420, 200)
     .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 20).cartel(5420, 'gordzilla').jefe('gordzilla', 5700, 6440)
     .casa(['hotel', 20], ['heladeria', 540], ['casetas', 1000], ['chiringuito', 1890], ['socorro', 2400], ['lonja', 3090], ['casetas', 3680], ['chiringuito', 4570], ['heladeria', 5080], ['terraza', 6060], ['hotel', 6900])
     .es({ mundo: 'paseo2', de: 'paseo', musica: 'w1', libera: 'jano', fin: '¡Paseo despejado!', limpia: '¡PLAYA LIMPIA!', hoyo: '¡AL AGUA!' })
-    .cosa('palmera', 260, 1480, 2380, 3060, 4560, 5600).cosa('tablas', 480, 1840).cosa('hamaca', 1330, 3250).cosa('ducha', 960, 3480, 5060),
+    .cosa('palmera', 267, 1325, 2427, 3485, 4587, 5645).cosa('tablas', 802, 1882).cosa('hamaca', 1600, 3760).cosa('ducha', 2982, 5142),
   // La feria: coches de choque que se han salido de la pista
   new Obra('feria2', 'La feria, a lo ancho', 'Los coches de choque andan sueltos. DJ Batidora tiene a Sammy en el escenario.', 6640).ancha()
     .calle([-1600, 8400])
@@ -230,7 +230,7 @@ export const ANCHAS = [
     .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).cartel(5420, 'batidora2').jefe('batidora', 5700, 6440)
     .casa(['taquilla', 20], ['tombola', 520], ['churreria', 1090], ['tiro', 1650], ['noria', 2250], ['tombola', 2950], ['bruja', 3560], ['churreria', 4420], ['tiro', 4980], ['escenario', 6020], ['taquilla', 6900])
     .es({ mundo: 'feria2', de: 'feria', musica: 'arena', libera: 'sammy', fin: '¡Se acabó la fiesta!', limpia: '¡FERIA LIMPIA!', hoyo: '¡AL FOSO!' })
-    .cosa('poste', 260, 1040, 1620, 2220, 3500, 4380, 5560).cosa('globos', 430, 2100, 4160).cosa('caballito', 1420, 2900).cosa('vallaf', 1500, 4900),
+    .cosa('poste', 265, 1345, 2425, 3505, 4585, 5665).cosa('globos', 1885, 4045).cosa('caballito', 2945),
   // El metro: el andén arriba y la vía abajo, con el tren pasando por en medio de la pelea
   new Obra('metro2', 'El metro, a lo ancho', 'Andén arriba y vía abajo. El Revisor le ha puesto a Luis una multa que no se acaba.', 6640).ancha()
     .calle([-1600, 8400])
