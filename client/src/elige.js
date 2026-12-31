@@ -24,12 +24,12 @@ const BARRAS = [['Vida', c => c.vida], ['Fuerza', pega], ['Rapidez', c => c.corr
 export const estado = (r, i) => (!r.chars.includes(i) ? 'pronto' : LISTOS[id(i)] ? 'si' : INICIALES.includes(id(i)) || jugables(r.progress, r.members.length).includes(i) ? 'aventura' : 'pronto');
 const AVISO = { aventura: 'Solo en la aventura', pronto: 'Muy pronto' };
 
-// ---------- Figuras: cada dibujo se prepara una vez con su borde claro y su silueta ----------
+// ---------- Figuras: cada dibujo se prepara una vez, con su silueta ----------
 const F = new Map();
 function borda(im, [x, y, w, h, ox, oy], k) {
   const P = 8, W = w + P * 2, H = h + P * 2, nuevo = () => Object.assign(document.createElement('canvas'), { width: W, height: H }), sil = nuevo(), s = sil.getContext('2d'), c = nuevo(), g = c.getContext('2d');
   s.drawImage(im, x, y, w, h, P, P, w, h); s.globalCompositeOperation = 'source-in'; s.fillStyle = PAPEL; s.fillRect(0, 0, W, H);
-  for (let i = 0; i < 12; i++) g.drawImage(sil, Math.cos(i * Math.PI / 6) * 5, Math.sin(i * Math.PI / 6) * 5); g.drawImage(im, x, y, w, h, P, P, w, h); return { c, sil, ox: ox - P, oy: oy - P, k };
+  g.drawImage(im, x, y, w, h, P, P, w, h); return { c, sil, ox: ox - P, oy: oy - P, k };
 }
 const imagen = (f, ya) => { const im = new Image(); if (ya) im.fetchPriority = 'high'; im.src = assets.url(f); return im.decode().then(() => im); };
 function figura(c) {

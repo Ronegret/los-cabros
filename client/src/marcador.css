@@ -65,7 +65,7 @@
 .final .escena{position:absolute;inset:calc(var(--sa-t) + var(--u)*2) var(--sa-r) calc(var(--sa-b) + max(74px,var(--u)*9)) var(--sa-l);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*7)}
 .final .gan{width:calc(var(--u)*46);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .final .gan h1{position:relative;z-index:1;margin:0 0 calc(var(--u)*-2.5);width:96%;text-align:center;font:400 calc(var(--u)*6.4)/1 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--oro);-webkit-text-stroke:calc(var(--u)*1.1) #17101f;paint-order:stroke fill;animation:impacto .5s both}.final .gan h1 img{width:100%;display:block}
-.final .gan .pj,.final .panda img{filter:drop-shadow(3px 0 0 var(--crema)) drop-shadow(-3px 0 0 var(--crema)) drop-shadow(0 -3px 0 var(--crema))}
+
 .final .gan .pj{height:calc(var(--u)*34);min-height:0;flex:0 1 auto;transform-origin:50% 100%;animation:aparece .4s .15s both cubic-bezier(.2,1.4,.5,1),celebra 1s .6s infinite alternate ease-in-out}
 .final .gan .placa{position:relative;z-index:1;margin-top:calc(var(--u)*-2.6);min-width:88%;background:#17101f;border:calc(var(--u)*.4) solid var(--crema);transform:skewX(-8deg);padding:calc(var(--u)*.8) calc(var(--u)*2);text-align:center;animation:bote .3s .5s both}.final .gan .placa:empty{display:none}.final .gan .placa>*{transform:skewX(8deg)}
 .final .gan .placa b{display:block;font:400 calc(var(--u)*3)/1.15 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--oro)}.final .gan .placa p{margin:0;font:700 max(13px,calc(var(--u)*1.7))/1.25 "Barlow Semi Condensed",sans-serif}
