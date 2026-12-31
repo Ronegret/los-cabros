@@ -183,7 +183,7 @@ export const ANCHAS = [
     .zona(1040, 1780, [['borracho', 1], ['barra', 0]], [['barra', 1], ['barra', 0], ['borracho', 0.55]])
     // Los balcones y el primer ladrón
     .abuelo('agua', 2597, 300, 40).ch(1960, 60, 8, 40).cartel(2340, 'balcon').abuelo('agua', 2871, 420, 190).cartel(1960, 'aupa2').e('ladron', [2180, 90]).i('cerveza', 2300, 110).punto(2540).e('barril', [2620, 8], [2660, 12])
-    .zona(2760, 3500, [['ladron', 1], ['petardos', 0], ['barra', 1]], [['rico', 1], ['borracho', 0], ['cogotero', 0.5]]).reto('megas', { xs: [[2890, 2000], [3130, 11200], [3380, 5200]] }).abuelo('lejia', 3158, 420, 100).cartel(2800, 'megas').tapas(['aire', 2130, 60, 190], ['barril', 4300, 10], ['reto', 3130, 66])
+    .zona(2760, 3500, [['ladron', 1], ['petardos', 0], ['barra', 1]], [['rico', 1], ['borracho', 0], ['cogotero', 0.5]]).reto('megas', { xs: [[2890, 2000], [3130, 11200], [3380, 5200]] }).abuelo('lejia', 3158, 660, 100).cartel(2800, 'megas').tapas(['aire', 2130, 60, 190], ['barril', 4300, 10], ['reto', 3130, 66])
     // La avenida: coches, bombo y más balcones
     .cartel(3580, 'coches').e('rico', [3960, 40]).ch(3640, 100, 6).ch(3900, 24, 6).abuelo('agua', 3432, 320, 0).e('barra', [3880, 90], [3980, 110]).i('chupito', 4060, 16).abuelo('lejia', 4758, 380, 210).cartel(4080, 'ladron').cartel(4230, 'duo').e('borracho', [4260, 70]).e('barril', [4300, 10]).punto(4420).i('burger', 4460, 60)
     .zona(4560, 5320, [['maton', 1], ['barra', 0], ['barra', 0.3]], [['bombo', 1], ['cadena', 0], ['ladron', 0.6]], [['rico', 0], ['guardaespaldas', 1], ['petardos', 0], ['heredero', 1]]).abuelo('agua', 5032, 400, 60)
@@ -262,86 +262,85 @@ export const ANCHAS = [
     .es({ mundo: 'torre2', de: 'torre', musica: 'select', libera: 'isa', fin: '¡Cuenta saldada!', limpia: '¡PLANTA LIMPIA!', hoyo: '¡AL HUECO!' })
     .cosa('ficus', 271, 1869, 2949, 4029, 5649).cosa('catenaria', 1070, 3230, 5390).cosa('fuente', 1358, 3518),
 ];
-// Lugares nuevos, sin jefe ni preso: se acaban con una pelea grande. tras: detrás de qué calle van
+// Lugares nuevos, sin jefe ni preso: se acaban con una pelea grande. Van entre dos calles con jefe y son más cortos. Cada pareja lleva su propio orden para no repetir el de las calles: mercado y puerto empiezan por el encargo, estadio y disco lo dejan para el final, cerro y nieve son una carrera entre lo que cruza. El fondo se repite cada 2160 px: lo que va pegado a un dibujo solo se mueve de 2160 en 2160. tras: detrás de qué calle van
 const LUGARES = [
   // El mercado: puestos de fruta, carros cuesta abajo y un puesto que defender
-  new Obra('mercado2', 'El mercado, a lo ancho', 'Han venido a llevarse la caja y la fruta. De aquí no sale ni un tomate.', 6640).ancha()
+  new Obra('mercado2', 'El mercado, a lo ancho', 'Han venido a llevarse la caja y la fruta. De aquí no sale ni un tomate.', 4240).ancha()
     .calle([-1600, 8400])
-    .tira(['platano', 520, 90], ['botella', 940, 20], ['platano', 1540, 60], ['barril', 2080, 100], ['jamon', 2580, 30], ['sorpresa', 3180, 60], ['platano', 3660, 104], ['cohete', 4120, 20], ['jamon', 4680, 80], ['barril', 5040, 30], ['platano', 5480, 100], ['vaso', 5620, 40])
-    .ch(420, 40, 5).ch(560, 104, 4).e('ladron', [780, 60]).e('borracho', [880, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'carro').cartel(1080, 'doradas').cruza('carro', 880, 400, 200)
-    .zona(1080, 1820, [['ladron', 1], ['barra', 0], ['cogotero', 1]], [['maton', 1], ['senora', 0], ['ladron', 1]])
-    .ch(1960, 60, 8, 40).cruza('carro', 2260, 320, 60).e('senora', [2240, 60]).e('petardos', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
-    .zona(2660, 3420, [['ladron', 1], ['ladron', 0]], [['cogotero', 1], ['barra', 0]], [['cadena', 1], ['ladron', 0]]).reto('puesto', { x: 3195 }).cartel(2700, 'puesto').tapas(['aire', 1950, 60, 190], ['barril', 4240, 10], ['reto', 3040, 80])
-    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('carro', 3820, 280, 0).e('barra', [3780, 70]).e('petardos', [3960, 24]).e('rico', [4060, 90]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
-    .zona(4480, 5260, [['cogotero', 1], ['petardos', 0], ['ladron', 1]], [['jefa', 1], ['barra', 0], ['maton', 1]]).cruza('carro', 4870, 440, 200)
-    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['maton', 1], ['cadena', 0], ['ladron', 1]], [['cadena', 1], ['maton', 0], ['petardos', 1], ['cogotero', 0]], [['maton', 1], ['cadena', 0], ['maton', 0], ['cadena', 1]])
+    .tira(['platano', 420, 90], ['jamon', 560, 20], ['barril', 1420, 100], ['cohete', 1660, 20], ['platano', 1980, 60], ['vaso', 2300, 40], ['sorpresa', 2560, 60], ['platano', 2960, 104], ['barril', 3180, 20], ['jamon', 3420, 80], ['vaso', 3800, 40])
+    // Nada más entrar ya están saqueando el puesto
+    .ch(280, 60, 5).cartel(420, 'puesto')
+    .zona(500, 1260, [['ladron', 1], ['ladron', 0]], [['cogotero', 1], ['ladron', 0]], [['cadena', 1], ['ladron', 0]]).reto('puesto', { x: 1035 }).tapas(['aire', 1950, 60, 190], ['barril', 3000, 12], ['reto', 880, 80])
+    .cartel(1340, 'carro').ch(1360, 24, 6).ch(1400, 108, 6).e('barril', [1520, 8], [1560, 12]).cruza('carro', 1700, 250, 60).e('senora', [1640, 60], [1800, 90]).e('borracho', [1900, 30]).i('burger', 1980, 100).punto(2020)
+    .zona(2140, 2880, [['maton', 1], ['senora', 0], ['ladron', 1]], [['jefa', 1], ['ladron', 0], ['cogotero', 1]]).cruza('carro', 2510, 360, 120)
+    .ch(2940, 40, 8, 40).i('semilla', 3080, 40).i('burger', 3140, 90).punto(3160).cruza('carro', 3060, 260, 0).e('barril', [3000, 12]).e('ladron', [3080, 70])
+    .final(3300, 4040, [['ladron', 1], ['ladron', 0], ['ladron', 0.5]], [['cadena', 1], ['maton', 0], ['petardos', 1]], [['jefa', 1], ['cadena', 0], ['maton', 1], ['cogotero', 0]])
     .es({ mundo: 'mercado2', tras: 'calle', musica: 'w0', fin: '¡Mercado a salvo!', limpia: '¡PASILLO LIMPIO!', hoyo: '¡A LA ZANJA!' })
-    .cosa('m_cajas', 260, 1000, 1890, 2560, 3560, 4420, 5300, 5660).cosa('m_hielo', 700, 2300, 4000, 5420),
+    .cosa('m_cajas', 180, 1400, 2020, 2940, 4160).cosa('m_hielo', 1760, 3160),
   // La discoteca: torres de sonido sobre ruedas y altavoces que desenchufar
-  new Obra('disco2', 'La discoteca, a lo ancho', 'Lista cerrada, copas a veinte y los pijos en el reservado. Hoy se apaga la música.', 6640).ancha()
+  new Obra('disco2', 'La discoteca, a lo ancho', 'Lista cerrada, copas a veinte y los pijos en el reservado. Hoy se apaga la música.', 4640).ancha()
     .calle([-1600, 8400])
-    .tira(['botella', 520, 90], ['taburete', 960, 20], ['vaso', 1540, 70], ['vino', 2060, 100], ['cohete', 2600, 30], ['sorpresa', 3200, 60], ['botella', 3680, 100], ['barril', 4120, 20], ['taburete', 4680, 80], ['botella', 5040, 40], ['barril', 5500, 20], ['botella', 5620, 100])
-    .ch(420, 40, 5).ch(560, 104, 4).e('borracho', [780, 50], [880, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'bafle').cartel(1080, 'doradas').cruza('bafle', 880, 360, 200)
+    .tira(['botella', 520, 90], ['taburete', 960, 20], ['vaso', 1540, 70], ['vino', 2060, 100], ['vaso', 2360, 30], ['cohete', 3540, 100], ['sorpresa', 3640, 40], ['vaso', 3820, 20], ['botella', 4020, 80], ['taburete', 4280, 40])
+    .ch(420, 40, 5).ch(560, 104, 4).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'bafle').cruza('bafle', 880, 360, 200).e('borracho', [780, 50], [880, 100])
     .zona(1080, 1820, [['portero', 1], ['borracho', 0], ['pituca', 1]], [['heredero', 1], ['borracho', 0], ['portero', 1]])
-    .ch(1960, 60, 8, 40).cruza('bafle', 2260, 300, 60).e('altavoz', [2240, 60]).e('borracho', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
-    .zona(2660, 3420, [['portero', 1], ['borracho', 0]], [['pituca', 1], ['guardaespaldas', 0]], [['heredero', 1], ['borracho', 0]]).reto('altavoces').cartel(2700, 'altavoces').tapas(['aire', 4180, 60, 190], ['barril', 2590, 14], ['reto', 3040, 66])
-    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('bafle', 3820, 260, 0).e('ladron', [3780, 70]).e('pituca', [3960, 40]).e('altavoz', [4060, 100]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
-    .zona(4480, 5260, [['guardaespaldas', 1], ['borracho', 0], ['pituca', 1]], [['portero', 1], ['rico', 0], ['heredero', 1]]).cruza('bafle', 4870, 420, 200)
-    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['pituca', 1], ['portero', 0], ['borracho', 1]], [['heredero', 1], ['guardaespaldas', 0], ['borracho', 1]], [['pituca', 1], ['heredero', 0], ['guardaespaldas', 1], ['portero', 0]])
+    .ch(1960, 60, 8, 40).cruza('bafle', 2260, 300, 60).e('altavoz', [2240, 60]).e('pituca', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['portero', 1], ['borracho', 0]], [['pituca', 1], ['guardaespaldas', 0]], [['heredero', 1], ['borracho', 0]]).reto('altavoces').cartel(2700, 'altavoces').tapas(['aire', 1950, 60, 190], ['barril', 2590, 14], ['reto', 3040, 66])
+    .punto(3480).i('semilla', 3520, 40).i('burger', 3580, 90)
+    .final(3700, 4440, [['pituca', 1], ['pituca', 0], ['borracho', 1]], [['altavoz', 0.3], ['altavoz', 0.7], ['portero', 1], ['heredero', 0]], [['rico', 1], ['heredero', 0], ['guardaespaldas', 1], ['portero', 0]])
     .es({ mundo: 'disco2', tras: 'feria2', musica: 'arena', fin: '¡Se acabó la noche!', limpia: '¡PISTA LIBRE!', hoyo: '¡AL FOSO!' })
-    .cosa('m_cordon', 300, 1960, 3520, 5380).cosa('m_mesa', 720, 1000, 2440, 4180, 5600),
+    .cosa('m_cordon', 300, 1960, 3540).cosa('m_mesa', 720, 1000, 2440, 4540),
   // La nieve: el suelo resbala y bajan bolas por la pista. hielo: al andar cuesta arrancar y pararse
-  new Obra('nieve2', 'La nieve, a lo ancho', 'Pista negra, suelo helado y gente que no paga el forfait. Agarraos.', 6640).ancha()
+  new Obra('nieve2', 'La nieve, a lo ancho', 'Pista negra, suelo helado y gente que no paga el forfait. Agarraos.', 4640).ancha()
     .calle([-1600, 8400])
-    .tira(['taburete', 520, 90], ['barril', 960, 20], ['vaso', 1540, 70], ['barril', 2060, 100], ['vino', 2600, 30], ['sorpresa', 3200, 60], ['barril', 3680, 100], ['jamon', 4120, 20], ['cohete', 4680, 80], ['vino', 5040, 40], ['barril', 5500, 20], ['taburete', 5620, 100])
-    .ch(420, 40, 5).ch(560, 104, 4).e('esquiador', [820, 60]).e('borracho', [900, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(300, 'hielo').cartel(620, 'bolanieve').cartel(1080, 'doradas').cruza('bolanieve', 880, 400, 200)
-    .zona(1080, 1820, [['esquiador', 1], ['borracho', 0]], [['heredero', 1], ['esquiador', 0], ['borracho', 1]])
-    .ch(1960, 60, 8, 40).cruza('bolanieve', 2260, 320, 60).e('rico', [2360, 40]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
-    .zona(2660, 3420, [['borracho', 1], ['esquiador', 0]], [['guardaespaldas', 1], ['borracho', 0]]).reto('avalancha').cartel(2700, 'avalancha').tapas(['aire', 1950, 60, 190], ['barril', 4240, 10], ['reto', 3040, 66])
-    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('bolanieve', 3820, 280, 0).e('ladron', [3780, 70]).e('esquiador', [4000, 40]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
-    .zona(4480, 5260, [['pituca', 1], ['esquiador', 0], ['borracho', 1]], [['guardaespaldas', 1], ['esquiador', 0], ['heredero', 1]]).cruza('bolanieve', 4870, 440, 200)
-    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['esquiador', 1], ['borracho', 0], ['esquiador', 0]], [['guardaespaldas', 1], ['esquiador', 0], ['pituca', 1]], [['esquiador', 1], ['esquiador', 0], ['heredero', 1], ['guardaespaldas', 0]])
+    .tira(['taburete', 520, 90], ['barril', 900, 20], ['vaso', 1180, 70], ['barril', 1700, 100], ['cohete', 2080, 30], ['vino', 2360, 90], ['sorpresa', 3640, 60], ['barril', 3820, 20], ['jamon', 4020, 80], ['cohete', 4280, 40])
+    .cartel(300, 'hielo')
+    // De un tirón: lo que baja no para y los malos salen al paso
+    .cartel(420, 'bolanieve').ch(420, 40, 5).ch(620, 104, 5).cruza('bolanieve', 760, 260, 200).e('esquiador', [840, 60]).e('borracho', [900, 100]).e('barril', [1000, 12]).i('burger', 1040, 100)
+    .ch(1100, 20, 6).cruza('bolanieve', 1300, 260, 70).e('esquiador', [1260, 30], [1420, 90]).punto(1500).ch(1560, 108, 6).i('chupito', 1640, 16)
+    .cruza('bolanieve', 1880, 260, 130).e('heredero', [1840, 60]).e('esquiador', [2020, 90]).e('rico', [2280, 40]).ch(1960, 60, 8, 40).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['borracho', 1], ['esquiador', 0]], [['guardaespaldas', 1], ['borracho', 0]]).reto('avalancha').cartel(2700, 'avalancha').tapas(['aire', 1950, 60, 190], ['barril', 1000, 12], ['reto', 3040, 66])
+    .punto(3480).i('semilla', 3520, 40).i('burger', 3580, 90)
+    .final(3700, 4440, [['esquiador', 1], ['esquiador', 0], ['esquiador', 0.5]], [['guardaespaldas', 1], ['pituca', 0], ['borracho', 1]], [['heredero', 1], ['heredero', 0], ['esquiador', 1], ['guardaespaldas', 0]])
     .es({ mundo: 'nieve2', tras: 'metro2', musica: 'w1', hielo: 1, fin: '¡Pista cerrada!', limpia: '¡PISTA LIMPIA!', hoyo: '¡A LA GRIETA!' })
-    .cosa('m_valla', 260, 1920, 3500, 5340).cosa('m_troncos', 720, 2500, 4400).cosa('m_trineo', 1020, 3640, 5560),
+    .cosa('m_valla', 260, 1920, 3500).cosa('m_troncos', 720, 2500, 4560).cosa('m_trineo', 1020),
   // El estadio: un balón gigante suelto y cinco goles que meter entre la barra brava
-  new Obra('estadio2', 'El estadio, a lo ancho', 'La barra ha saltado al campo. Aquí se gana a goles y a golpes.', 6640).ancha()
+  new Obra('estadio2', 'El estadio, a lo ancho', 'La barra ha saltado al campo. Aquí se gana a goles y a golpes.', 4640).ancha()
     .calle([-1600, 8400])
-    .tira(['botella', 520, 90], ['taburete', 960, 20], ['barril', 1540, 70], ['vaso', 2060, 100], ['platano', 2600, 30], ['sorpresa', 3640, 60], ['barril', 4120, 20], ['botella', 4680, 80], ['cohete', 5040, 40], ['bocata', 5500, 20], ['barril', 5620, 100])
-    .ch(420, 40, 5).ch(560, 104, 4).e('barra', [800, 60], [880, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'balonazo').cartel(1080, 'doradas').cruza('balonazo', 880, 380, 200)
-    .zona(1080, 1820, [['barra', 1], ['barra', 0], ['petardos', 1]], [['bombo', 1], ['barra', 0]])
-    .ch(1960, 60, 8, 40).cruza('balonazo', 2260, 290, 60).e('barra', [2240, 60]).e('ladron', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
-    .zona(2660, 3420, [['barra', 1], ['barra', 0]], [['maton', 1], ['barra', 0]]).reto('gol', { x: 3040 }).cartel(2700, 'gol').tapas(['aire', 1950, 60, 190], ['barril', 4240, 10], ['reto', 3040, 80])
-    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('balonazo', 3820, 260, 0).e('petardos', [3780, 70]).e('barra', [3960, 30], [4060, 96]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
-    .zona(4480, 5260, [['bombo', 1], ['barra', 0], ['barra', 1]], [['jefa', 1], ['petardos', 0], ['barra', 1]]).cruza('balonazo', 4870, 420, 200)
-    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['barra', 1], ['barra', 0], ['petardos', 1]], [['jefa', 1], ['maton', 0], ['barra', 1]], [['bombo', 1], ['bombo', 0], ['barra', 1], ['petardos', 0]])
+    .tira(['botella', 520, 90], ['taburete', 960, 20], ['barril', 1540, 70], ['vaso', 2060, 100], ['platano', 2360, 30], ['cohete', 3540, 100], ['sorpresa', 3640, 40], ['barril', 3820, 20], ['botella', 4020, 80], ['cohete', 4280, 40])
+    .ch(420, 40, 5).ch(560, 104, 4).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'balonazo').cruza('balonazo', 880, 380, 200).e('barra', [800, 60], [880, 100])
+    .zona(1080, 1820, [['barra', 1], ['barra', 0], ['petardos', 1]], [['bombo', 1], ['barra', 0], ['barra', 1]])
+    .ch(1960, 60, 8, 40).cruza('balonazo', 2260, 290, 60).e('barra', [2240, 60]).e('bombo', [2380, 40]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['barra', 1], ['barra', 0]], [['maton', 1], ['barra', 0]]).reto('gol', { x: 3040 }).cartel(2700, 'gol').tapas(['aire', 1950, 60, 190], ['barril', 2590, 14], ['reto', 3040, 80])
+    .punto(3480).i('semilla', 3520, 40).i('burger', 3580, 90)
+    .final(3700, 4440, [['barra', 1], ['barra', 0], ['barra', 0.5], ['petardos', 1]], [['bombo', 1], ['bombo', 0], ['jefa', 1]], [['barra', 1], ['barra', 0], ['maton', 1], ['petardos', 0], ['barra', 0.5]])
     .es({ mundo: 'estadio2', tras: 'mercado2', musica: 'arena', fin: '¡Pitido final!', limpia: '¡CAMPO LIMPIO!', hoyo: '¡AL FOSO!' })
-    .cosa('m_conos', 260, 1960, 3560, 5360).cosa('m_banquillo', 700, 2340, 4060, 5600),
+    .cosa('m_conos', 260, 1960, 3560).cosa('m_banquillo', 700, 2340, 4560),
   // El puerto: contenedores colgados de la grúa y cajas con mecha que hay que tirar al agua
-  new Obra('puerto2', 'El puerto, a lo ancho', 'Contrabando de petardos en el muelle. El Capitán vigila desde el yate.', 6640).ancha()
+  new Obra('puerto2', 'El puerto, a lo ancho', 'Contrabando de petardos en el muelle. El Capitán vigila desde el yate.', 4240).ancha()
     .calle([-1600, 8400])
-    .tira(['barril', 520, 90], ['botella', 960, 20], ['vino', 1540, 70], ['barril', 2060, 100], ['cohete', 2600, 30], ['sorpresa', 3640, 60], ['jamon', 4120, 20], ['barril', 4680, 80], ['vino', 5040, 40], ['vaso', 5500, 20], ['barril', 5620, 100])
-    .ch(420, 40, 5).ch(560, 104, 4).e('ladron', [800, 60]).e('maton', [900, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'contenedor').cartel(1080, 'doradas').cruza('contenedor', 880, 420, 200)
-    .zona(1080, 1820, [['cadena', 1], ['ladron', 0], ['borracho', 1]], [['guardaespaldas', 1], ['ladron', 0], ['cadena', 1]])
-    .ch(1960, 60, 8, 40).cruza('contenedor', 2260, 330, 60).e('petardos', [2240, 60]).e('borracho', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
-    .zona(2660, 3420, [['ladron', 1], ['borracho', 0]], [['cadena', 1], ['ladron', 0]]).reto('agua').cartel(2700, 'agua').tapas(['aire', 4180, 60, 190], ['barril', 2590, 14], ['reto', 3040, 80])
-    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('contenedor', 3820, 300, 0).e('heredero', [3780, 70]).e('ladron', [3960, 30]).e('borracho', [4060, 96]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
-    .zona(4480, 5260, [['guardaespaldas', 1], ['petardos', 0], ['maton', 1]], [['capitan', 1], ['cadena', 0], ['ladron', 1]]).cruza('contenedor', 4870, 460, 200)
-    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['maton', 1], ['cadena', 0], ['petardos', 1]], [['guardaespaldas', 1], ['guardaespaldas', 0], ['ladron', 1]], [['capitan', 1], ['maton', 0], ['cadena', 1], ['guardaespaldas', 0]])
+    .tira(['barril', 420, 90], ['vino', 1420, 20], ['cohete', 1640, 100], ['barril', 1960, 60], ['vaso', 2300, 100], ['cohete', 2620, 30], ['sorpresa', 2960, 60], ['barril', 3180, 20], ['vino', 3420, 80], ['jamon', 3820, 40])
+    // Las cajas ya están encendidas al llegar al muelle
+    .ch(280, 60, 5).cartel(420, 'agua')
+    .zona(500, 1260, [['ladron', 1], ['borracho', 0]], [['cadena', 1], ['ladron', 0]]).reto('agua').tapas(['aire', 1950, 60, 190], ['barril', 3000, 12], ['reto', 880, 80])
+    .cartel(1340, 'contenedor').ch(1360, 24, 6).ch(1400, 108, 6).e('barril', [1520, 8], [1560, 12]).cruza('contenedor', 1700, 300, 60).e('petardos', [1660, 60]).e('maton', [1840, 90]).e('borracho', [1940, 24]).i('burger', 1980, 100).punto(2020)
+    .zona(2140, 2880, [['guardaespaldas', 1], ['petardos', 0], ['cadena', 1]], [['capitan', 1], ['maton', 0], ['borracho', 1]]).cruza('contenedor', 2510, 420, 120)
+    .ch(2940, 40, 8, 40).i('semilla', 3080, 40).i('burger', 3140, 90).punto(3160).cruza('contenedor', 3060, 300, 0).e('barril', [3000, 12]).e('cadena', [3080, 70])
+    .final(3300, 4040, [['guardaespaldas', 1], ['guardaespaldas', 0]], [['maton', 1], ['cadena', 0], ['petardos', 1]], [['capitan', 1], ['capitan', 0], ['cadena', 1], ['guardaespaldas', 0]])
     .es({ mundo: 'puerto2', tras: 'poligono2', musica: 'w2', fin: '¡Muelle despejado!', limpia: '¡MUELLE LIMPIO!', hoyo: '¡AL AGUA!' })
-    .cosa('m_bidones', 260, 1020, 1960, 3560, 4420, 5360).cosa('m_cuerda', 640, 2300, 4040, 5620),
+    .cosa('m_bidones', 180, 1400, 2020, 3000, 4160).cosa('m_cuerda', 1760, 3180),
   // El cerro: el funicular baja sin freno por la calle y otro que hay que subir a golpe de manivela
-  new Obra('cerro2', 'El cerro, a lo ancho', 'Casas de colores, cuestas y vecinos que riegan las macetas por la ventana, con maceta.', 6640).ancha()
+  new Obra('cerro2', 'El cerro, a lo ancho', 'Casas de colores, cuestas y vecinos que riegan las macetas por la ventana, con maceta.', 4640).ancha()
     .calle([-1600, 8400])
-    .tira(['platano', 520, 90], ['vino', 960, 20], ['taburete', 1540, 70], ['botella', 2060, 100], ['barril', 2600, 30], ['sorpresa', 3640, 60], ['vino', 4120, 20], ['platano', 4680, 80], ['jamon', 5040, 40], ['cohete', 5500, 20], ['vaso', 5620, 100])
-    .ch(420, 40, 5).ch(560, 104, 4).e('cogotero', [800, 60]).e('senora', [900, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'cabina').cartel(1080, 'doradas').cruza('cabina', 880, 400, 200)
-    .zona(1080, 1820, [['cogotero', 1], ['senora', 0], ['ladron', 1]], [['cadena', 1], ['cogotero', 0], ['senora', 1]])
-    .ch(1960, 60, 8, 40).cruza('cabina', 2260, 310, 60).e('ladron', [2240, 60]).e('cogotero', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
-    .zona(2660, 3420, [['cogotero', 1], ['ladron', 0]], [['senora', 1], ['cogotero', 0]], [['cadena', 1], ['ladron', 0]]).reto('manivela', { x: 3040 }).cartel(2700, 'manivela').tapas(['aire', 1950, 60, 190], ['barril', 4240, 10], ['reto', 3040, 80])
-    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('cabina', 3820, 280, 0).e('senora', [3780, 70]).e('petardos', [3960, 30]).e('cogotero', [4060, 96]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
-    .zona(4480, 5260, [['cogotero', 1], ['cadena', 0], ['ladron', 1]], [['maton', 1], ['senora', 0], ['cogotero', 1]]).cruza('cabina', 4870, 440, 200)
-    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['cogotero', 1], ['cogotero', 0], ['ladron', 1]], [['cadena', 1], ['maton', 0], ['petardos', 1]], [['maton', 1], ['cogotero', 0], ['cadena', 0], ['cogotero', 1]])
+    .tira(['platano', 520, 90], ['vino', 900, 20], ['taburete', 1180, 70], ['botella', 1700, 100], ['cohete', 2080, 30], ['vaso', 2360, 90], ['sorpresa', 3640, 60], ['platano', 3820, 20], ['jamon', 4020, 80], ['cohete', 4280, 40])
+    // De un tirón: lo que baja no para y los malos salen al paso
+    .cartel(420, 'cabina').ch(420, 40, 5).ch(620, 104, 5).cruza('cabina', 760, 250, 200).e('cogotero', [820, 60]).e('senora', [900, 96]).e('barril', [1000, 12]).i('burger', 1040, 100)
+    .ch(1100, 20, 6).cruza('cabina', 1300, 250, 70).e('ladron', [1240, 90]).e('cogotero', [1400, 30], [1440, 90]).punto(1500).ch(1560, 108, 6).i('chupito', 1640, 16)
+    .cruza('cabina', 1880, 250, 130).e('cadena', [1840, 60]).e('senora', [2000, 24]).e('petardos', [2240, 70]).ch(1960, 60, 8, 40).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['cogotero', 1], ['ladron', 0]], [['senora', 1], ['cogotero', 0]], [['cadena', 1], ['ladron', 0]]).reto('manivela', { x: 3040 }).cartel(2700, 'manivela').tapas(['aire', 1950, 60, 190], ['barril', 1000, 12], ['reto', 3040, 80])
+    .punto(3480).i('semilla', 3520, 40).i('burger', 3580, 90)
+    .final(3700, 4440, [['cogotero', 1], ['cogotero', 0], ['cogotero', 0.5]], [['senora', 1], ['senora', 0], ['cadena', 1], ['petardos', 0]], [['maton', 1], ['maton', 0], ['cogotero', 1], ['cadena', 0]])
     .es({ mundo: 'cerro2', tras: 'paseo2', musica: 'w1', fin: '¡Cerro conquistado!', limpia: '¡CUESTA LIMPIA!', hoyo: '¡CUESTA ABAJO!' })
-    .cosa('m_macetas', 260, 1000, 1960, 3560, 4420, 5360).cosa('m_banco', 640, 2300, 4040).cosa('m_catalejo', 780, 2480, 4200, 5600),
+    .cosa('m_macetas', 260, 1000, 1960, 3560).cosa('m_banco', 640, 2300, 4540).cosa('m_catalejo', 780, 2480),
 ];
 for (const E of LUGARES) ANCHAS.splice(ANCHAS.findIndex(q => q.id === E.tras) + 1, 0, E);
 export const etapa = id => ETAPAS.find(e => e.id === id) || ANCHAS.find(e => e.id === id);

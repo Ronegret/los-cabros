@@ -5,7 +5,7 @@ import { assets } from '../assets.js';
 import { ANIM } from '../lucha/anim.js';
 import { Vista } from '../lucha/vista.js';
 import { mueve } from '../lucha/movimiento.js';
-import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K, KP, CICLO, PASOS, MALOS, ORO, FUEGOS, ANDA, BANDA } from './hoja.js';
+import { HOJA, COSTA, FERIA, METRO, TORRE, CALLE, CALLE2, CRUCES, K, KP, CICLO, PASOS, MALOS, ORO, FUEGOS, ANDA, BANDA, OBJETOS_NUEVOS } from './hoja.js';
 import { FICHAS as DE_BANDA } from '../../../shared/aventura/banda.js';
 
 const t2 = t => t * 22, lim = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, k) => a + (b - a) * k, NADIE = { e: '', x: 1e9 };
@@ -89,7 +89,7 @@ Suelto.prototype.salta = function (f) { this.h0 = this.h1 = (f.ho || 0) / 100; V
 const MARCA = { embiste: [40, 26, 900], licua: [44, 26, 900], punetazo: [30, 26, 170], pica: [32, 26, 285], cajonazo: [32, 26, 260], helada: [42, 42, 215], aspira: [36, 50, 420], pez: [44, 20, 900], multas: [34, 20, 900], discos: [36, 20, 700], silbato: [42, 20, 460, 2], grito: [42, 20, 460, 2] }, CAE = { salton: 40, pisoton: 40, sello: 40 };
 const AVISO = { embiste: 40, punetazo: 32, salton: 40, helada: 42, pez: 42, cubitos: 30, alioli: 34, coletazo: 40, aspira: 36, pisoton: 40, discos: 36, graves: 44, pista: 40, licua: 44, multas: 34, pica: 32, silbato: 42, cuelga: 30, cajonazo: 32, monedas: 34, sello: 40, carriles: 30, abanico: 40, corro: 42 }, GOLPE = { rico: 'rico_cansa' }, ZANCADA = { jamon: 17, portero: 19, sandia: 17, forzudo: 19, pulpo: 14, altavoz: 14, churro: 14, mochila: 17, senora: 12, musico: 12, corbata: 17, hucha: 17, datafono: 13, borracho: 15, barra: 15, bombo: 17, ladron: 21, rico: 15 }, CANSA = new Set([...Object.keys(PASOS), ...Object.keys(ANDA), 'paloma', 'patinete', 'jamon', 'portero', 'cangrejo', 'pulpo', 'medusa', 'sandia', 'churro', 'altavoz', 'forzudo', 'musico', 'mochila', 'datafono', 'corbata', 'hucha', 'dron', 'borracho', 'barra', 'bombo', 'ladron', 'rico']); // tics en que el jefe prepara el golpe
 // Cada etapa trae su hoja: la común (cosas) y, si la tiene, la suya
-const HOJAS = [['av_oro', ORO], ['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2], ['av_cosas9', CRUCES], ['av_fuegos', FUEGOS], ...[...Object.entries(MALOS), ...Object.entries(BANDA)].map(([k, H]) => [`av_${k}`, H])], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
+const HOJAS = [['av_cosas10', OBJETOS_NUEVOS], ['av_oro', ORO], ['av_cosas', HOJA], ['av_cosas3', COSTA], ['av_cosas4', FERIA], ['av_cosas5', METRO], ['av_cosas6', TORRE], ['av_cosas7', CALLE], ['av_cosas8', CALLE2], ['av_cosas9', CRUCES], ['av_fuegos', FUEGOS], ...[...Object.entries(MALOS), ...Object.entries(BANDA)].map(([k, H]) => [`av_${k}`, H])], DE = {}; for (const [t, H] of HOJAS) for (const n in H) DE[n] ??= [t, H[n]];
 export function hojas(g) { for (const [t, H] of HOJAS) { if (!g.textures.exists(t)) continue; const T = g.textures.get(t); for (const n in H) if (!T.has(n)) T.add(n, 0, ...H[n].slice(0, 4)); } }
 const VUELTA = [0, 0, 0, 0, 1, 2, 3, 5, 6, 7];
 export const giro = t => `oro${VUELTA[Math.floor(t * 10) % 10]}`; // la moneda, dando vueltas: todas a la vez y nunca de canto
