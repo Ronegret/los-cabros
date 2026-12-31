@@ -95,7 +95,6 @@ const VUELTA = [0, 0, 0, 0, 1, 2, 3, 5, 6, 7];
 export const giro = t => `oro${VUELTA[Math.floor(t * 10) % 10]}`; // la moneda, dando vueltas: todas a la vez y nunca de canto
 export const talla = n => (DE[n][0] === 'av_oro' ? 0.23 : DE[n][0] === 'av_fuegos' ? 1.1 : /cosas7|malos|banda/.test(DE[n][0]) ? 1 / KP : 1 / K); // los de la calle vienen pintados a otra resolución
 export function cosa(g, n, x, y, d = 15, k = 1) { const i = g.add.image(x, y, DE[n][0], n); return pon(i, n).setDepth(d).setScale(k * talla(n)); }
-export const orla = i => i; // sin línea de color alrededor (Rodrigo, 31-12-2026)
 export function pon(i, n) { const [t, h] = DE[n]; return i.setTexture(t, n).setOrigin(h[4] / h[2], h[5] / h[3]); }
 export class Bicho {
   constructor(g, e) {
