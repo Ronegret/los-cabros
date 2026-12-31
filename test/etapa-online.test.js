@@ -38,7 +38,7 @@ test('si el anfitrión se cae, quien lleva la sala termina la etapa pero no pued
 });
 test('la calle ancha también llega al final con cinco, retraso y un corte', async () => {
   const { MODES } = await import('../shared/modes.js'), L = MODES.etapas.stages; if (!L.some(e => e.id === 'calle')) L.push({ id: 'calle', name: 'calle' });
-  const { sala, G } = await partida('calle', [[1200, 2], [1800, 2, 1]]); assert.equal(sala.state, 'result'); assert.ok(G.every(c => c.fin?.level === 'calle')); assert.equal(sala.result.next, 'poligono2');
+  const { sala, G } = await partida('calle', [[1200, 2], [1800, 2, 1]]); assert.equal(sala.state, 'result'); assert.ok(G.every(c => c.fin?.level === 'calle')); assert.equal(sala.result.next, 'mercado2');
   assert.ok(sala.result.unlocked.includes(CHARACTERS.findIndex(c => c.id === 'tono')), 'la calle también libera a Toño');
 });
 test('lo conseguido en las calles anchas se guarda y se recupera entero', () => {

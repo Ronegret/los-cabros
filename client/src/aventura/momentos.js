@@ -1,5 +1,5 @@
 // Lo que se ve de los momentos propios de las etapas a lo ancho y de sus chapas doradas. Las reglas, en shared/aventura/momentos.js.
-import { TABLERO, encendidas, casilla, orilla, marea, MAREA, REMOLQUE, PLACAS, placas, vistas } from '../../../shared/aventura/momentos.js';
+import { TABLERO, encendidas, casilla, orilla, marea, MAREA, REMOLQUE, PLACAS, placas, vistas, metemano, CABLE, BAFLES } from '../../../shared/aventura/momentos.js';
 import { cosa, capa } from './vistas.js';
 
 const SUELO = 16.1, ORO = 0xffcd46, TINTA = 0x1c0d10, VERDE = 0x8dff7a;
@@ -21,6 +21,15 @@ export const MOMENTO = {
   remolca: {
     monta(g, R) { const a = R.z.reto.a, h = REMOLQUE.ho; R.v = cosa(g, 'averiado', a, h / 100 + 14, capa(h) + 0.02); R.f = cosa(g, 'flecha', a, 0, 23, 2); R.m = g.add.rectangle(R.z.reto.b + 170, 84, 6, 62, VERDE).setOrigin(0.5, 0).setDepth(SUELO).setAlpha(0.8); },
     pinta(g, R, s, on, t, hecho) { if (on) R.x = R.z.reto.a + s.rq / 100; else if (hecho) R.x = R.z.reto.b; const x = R.x ?? R.z.reto.a, d = x - (R.v0 ?? x); R.v0 = x; R.v.setPosition(x, REMOLQUE.ho / 100 + 14 + (Math.abs(d) > 0.05 ? Math.sin(t * 40) * 0.8 : 0)); R.f.setVisible(on).setPosition(x - 40 + Math.sin(t * 7) * 6, REMOLQUE.ho / 100 - 60); R.m.setVisible(on); },
+  },
+  avalancha: { monta() {}, pinta() {} },
+  puesto: { // las cajas de fruta del puesto: si alguien mete mano, tiemblan y la flecha se enciende
+    monta(g, R) { const x = R.z.reto.x; R.f = cosa(g, 'flecha', x, 0, 23, 2.2).setAngle(90); R.c = [-52, 52].map(d => g.add.image(x + d, 6, 'av_m_cajas').setOrigin(0.5, 1).setScale(0.45).setDepth(-9)); },
+    pinta(g, R, s, on, t) { const roban = on && metemano(s, R.z).length > 0; R.f.setVisible(on).setY(-128 + Math.sin(t * (roban ? 16 : 6)) * 6).setTint(roban ? 0xff8a6a : 0xffffff); R.c.forEach((o, i) => o.setAngle(roban ? Math.sin(t * 34 + i * 2) * 2.5 : 0)); },
+  },
+  altavoces: { // solo suena uno: vibra y lleva la flecha. Los apagados se quedan oscuros
+    monta(g, R) { R.L = BAFLES.map(([u, ho]) => { const x = R.z.x0 + (R.z.x1 - R.z.x0) * u, y = ho / 100; return { x, y, i: g.add.image(x, y - 4, 'av_m_altavoz').setOrigin(0.5, 1).setScale(0.45).setDepth(capa(ho) - 0.05) }; }); R.f = cosa(g, 'flecha', 0, 0, 23, 2).setAngle(90); R.b = g.add.rectangle(0, 0, 84, 12, TINTA).setDepth(23); R.q = g.add.rectangle(0, 0, 80, 8, VERDE).setOrigin(0, 0.5).setDepth(23.1); },
+    pinta(g, R, s, on, t, hecho) { const a = on ? s.rt % BAFLES.length : -1; R.L.forEach((o, i) => { const suena = i === a, off = hecho || on && i < s.rt; o.i.setTint(off ? 0x6a6478 : 0xffffff).setScale(0.45 * (suena ? 1 + Math.abs(Math.sin(t * 12)) * 0.05 : 1), 0.45 * (suena ? 1 + Math.abs(Math.sin(t * 12 + 1)) * 0.05 : 1)); }); const o = R.L[a], u = on ? s.rq / CABLE.tira : 0; R.f.setVisible(!!o); R.b.setVisible(!!o && u > 0); R.q.setVisible(!!o && u > 0); if (!o) return; R.f.setPosition(o.x, o.y - 158 + Math.sin(t * 7) * 5); R.b.setPosition(o.x, o.y - 134); R.q.setPosition(o.x - 40, o.y - 134).setScale(Math.max(0.01, u), 1); },
   },
   placas: {
     monta(g, R) { R.L = [0, 1, 2].map(() => ({ b: g.add.rectangle(0, 0, PLACAS.x / 50, PLACAS.ho / 50, 0x59647c, 0.9).setStrokeStyle(4, TINTA).setDepth(SUELO), c: g.add.rectangle(0, 0, PLACAS.x / 50 - 14, PLACAS.ho / 50 - 12, ORO).setDepth(SUELO + 0.05), f: cosa(g, 'flecha', 0, 0, 23, 1.6).setAngle(90) })); },
