@@ -159,8 +159,9 @@ def pasos(dib, sale, clips, meta, ref):
         for j, (f, _) in enumerate(S): E((limpia if 'm' in os.path.basename(f)[-7:-4] else lambda i: i)(encaja(Image.open(f))), Q[j]).save(f'{sale}/{c}_{j:02d}.png'); meta[f'{c}_{j:02d}'] = ref
         S = list(zip([f for f, _ in S], reparte([p for _, p in S], z)))
         fijo = json.load(open(f'{d}/medidas.json')).get(c) if os.path.exists(f'{d}/medidas.json') else None  # paso de lado, sin cruzar los pies: no hay pie que medir
-        if fijo: z = fijo['z'] * 7; S = [(f, z * i / len(S)) for i, (f, _) in enumerate(S)]
-        clips[c] = dict(n=len(S), p=None, d=.55, l=1, z=round(z / 7), ph=[round(p / z, 3) for _, p in S]); print(c, len(S), 'dibujos; avanza', clips[c]['z'], clips[c]['ph'])
+        if fijo and 'p' in fijo: z = fijo['z'] * 7; S = list(zip([f for f, _ in S], reparte([p * 7 for p in fijo['p']], z)))  # medido a mano siguiendo el pie que apoya, que aquí llega más atrás de lo que ve pisa()
+        elif fijo: z = fijo['z'] * 7; S = [(f, z * i / len(S)) for i, (f, _) in enumerate(S)]
+        clips[c] = dict(n=len(S), p=None, d=.55, l=1, z=round(z / 7), ph=[round(p / z % 1, 3) for _, p in S]); print(c, len(S), 'dibujos; avanza', clips[c]['z'], clips[c]['ph'])
 
 def carrera(dib, sale, clips, meta, ref, vuelo=1.7):
     """Correr con las dos piernas (corre/): 0 y 4 cae el pie de delante, 1 y 5 el peso encima, 2 y 6 empuja el de detrás, 3 y 7 en el aire. Sustituye a dash, con ph y z como pasos().
