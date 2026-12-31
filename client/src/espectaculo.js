@@ -201,6 +201,7 @@ export class Espectaculo {
       const k = `e_${n}_${z}`, t = g.textures.get(k); if (!t.has(0)) for (let i = 0; i < c * f; i++) t.add(i, 0, i % c * w, Math.floor(i / c) * h, w, h);
       if (!g.anims.exists(k)) g.anims.create({ key: k, frames: [...Array(c * f)].map((_, i) => ({ key: k, frame: i })), frameRate: n === 'expl' ? 30 : n === 'salpica' ? 20 : n === 'llama' ? 16 : 12, repeat: n === 'llama' ? -1 : 0 });
     }
+    g.anims.resumeAll(); g.anims.globalTimeScale = 1; // son de todo el juego: si se sale de otro modo en pausa o a cámara lenta, aquí seguirían paradas
     this.colores('rodrigo'); g.events.on('update', this.paso, this); g.events.once('shutdown', () => g.events.off('update', this.paso, this));
   }
   colores(id) { this.id = id; this.c = PODERES[id].c; this.s = PODERES[id].s; this.e = this.c; }

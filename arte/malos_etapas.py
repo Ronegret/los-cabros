@@ -13,7 +13,7 @@ if A and A[0] != '--solo':
 QUIEN = dict(bombona=('', 74, 415, 5, 260), croqueta=('', 64, 395, 5, 220), rata=('', 74, 445, 5, 290), paloma=('', 44, 305, 2, 0),
              gamba=('3', 74, 445, 5, 300), cangrejo=('3', 58, 311, 4, 190), altavoz=('4', 86, 435, 5, 260), peluche=('4', 86, 450, 5, 300),
              musico=('5', 92, 422, 5, 280), maleta=('5', 54, 310, 4, 220), moneda=('6', 64, 402, 5, 200), corbata=('6', 102, 468, 5, 335),
-             portero=('', 126, 459, 4, 219), jamon=('', 112, 426, 4, 200), patinete=('', 86, 458, 2, 0), pulpo=('3', 88, 391, 4, 190), medusa=('3', 70, 366, 4, 0), sandia=('3', 96, 414, 4, 201),
+             portero=('', 126, 459, 4, 219), jamon=('', 112, 426, 4, 200), patinete=('', 86, 458, 2, 0), pulpo=('3', 88, 391, 4, 244), medusa=('3', 70, 366, 4, 0), sandia=('3', 96, 414, 4, 201),
              churro=('4', 88, 478, 4, 171), forzudo=('4', 122, 443, 4, 222), senora=('5', 88, 414, 4, 238), mochila=('5', 122, 462, 4, 211), dron=('6', 52, 229, 2, 0), datafono=('6', 96, 432, 4, 147), hucha=('6', 80, 335, 4, 80))
 MEDIO = dict(patinete=300)  # los que no vienen centrados en x=400
 POSE = dict(avisa='aviso', ataca='ataque', dano='golpeado', cansa='cansado')
@@ -57,7 +57,7 @@ for i, l in enumerate(L):
     f = AV / f'{VIEJAS[m[1]]}.webp'; a = Image.open(f).convert('RGBA'); im, N = coloca({n: (a.crop((v[0], v[1], v[0] + v[2], v[1] + v[3])), v[4], v[5]) for n, v in queda.items()}, a.width)
     im.save(f, quality=92, method=6); print(f.name, a.size, '->', im.size); L[i] = f'export const {m[1]} = {json.dumps({n: N[n] for n in queda}, separators=(",", ":"))};'
 # Cuándo entra cada dibujo en la vuelta (de 0 a 1), medido por el pie que apoya: a partes iguales patinan
-REPARTO = {"corbata": [0, 0.08, 0.3, 0.38, 0.46], "musico": [0, 0.08, 0.38, 0.46, 0.54], "peluche": [0, 0.08, 0.42, 0.5, 0.6], "altavoz": [0, 0.08, 0.5, 0.6, 0.68], "gamba": [0, 0.08, 0.38, 0.46, 0.54], "bombona": [0, 0.08, 0.3, 0.38, 0.46], "moneda": [0, 0.08, 0.44, 0.78, 0.88], "rata": [0, 0.1, 0.44, 0.52, 0.76], "croqueta": [0, 0.18, 0.36, 0.54, 0.64],
+REPARTO = {"pulpo": [0, 0.225, 0.45, 0.975], "corbata": [0, 0.08, 0.3, 0.38, 0.46], "musico": [0, 0.08, 0.38, 0.46, 0.54], "peluche": [0, 0.08, 0.42, 0.5, 0.6], "altavoz": [0, 0.08, 0.5, 0.6, 0.68], "gamba": [0, 0.08, 0.38, 0.46, 0.54], "bombona": [0, 0.08, 0.3, 0.38, 0.46], "moneda": [0, 0.08, 0.44, 0.78, 0.88], "rata": [0, 0.1, 0.44, 0.52, 0.76], "croqueta": [0, 0.18, 0.36, 0.54, 0.64],
   "churro": [0, 0.09, 0.335, 0.745], "senora": [0, 0.13, 0.435, 0.755], "portero": [0, 0.055, 0.355, 0.8], "jamon": [0, 0.05, 0.325, 0.7], "datafono": [0, 0.13, 0.38, 0.75], "mochila": [0, 0.09, 0.355, 0.74], "sandia": [0, 0.115, 0.455, 0.84], "forzudo": [0, 0.1, 0.41, 0.81]}
 PASOS = {q: [n, round(av * alto / px, 1)] + ([REPARTO[q]] if q in REPARTO else []) for q, (_, alto, px, n, av) in QUIEN.items() if av}
 H.write_text('\n'.join(L + [f'export const PASOS = {json.dumps(PASOS, separators=(",", ":"))}; // dibujos al andar y lo que avanza cada vuelta', f'export const MALOS = {json.dumps(SALE, separators=(",", ":"))};']) + '\n'); print(PASOS)

@@ -19,7 +19,7 @@ const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a
 const ESCALA = [100, 100, 100, 92, 84, 77, 70, 64, 58, 53, 48];
 export const OBJETOS = {
   semilla: { nombre: 'Semilla del ermitaño', txt: 'Ki a tope', ki: 10000, hp: 400 }, burger: { nombre: 'Hamburguesa', txt: '+30 % de Ki', ki: 3000, hp: 200 },
-  cerveza: { nombre: 'Cerveza', trago: 480 }, chupito: { nombre: 'Chupito', trago: 660 }, agua: { nombre: 'Agua', txt: 'Te despeja, pero quita Ki', ki: -3000, seco: 1 }, chapa: { nombre: 'Chapa' },
+  cerveza: { nombre: 'Cerveza', trago: 480 }, chupito: { nombre: 'Chupito', trago: 660 }, agua: { nombre: 'Agua', txt: 'Te despeja, pero quita Ki', ki: -3000, seco: 1 }, chapa: { nombre: 'Moneda' }, billete: { nombre: 'Billete', vale: 5 }, lingote: { nombre: 'Lingote', vale: 10 },
 };
 export const COPAS = [null, { id: 'salto', nombre: 'Piernas de muelle' }, { id: 'lento', nombre: 'Resaca exprés' }, { id: 'borracho', nombre: 'Efecto borrachera' }, { id: 'amigos', nombre: 'Mal beber: pegas a tus amigos' }, { id: 'frio', nombre: 'Tiritando: vas lento' }];
 export const TIRO_E = { papel: { r: 13, d: 75, g: 17, flojo: 1 }, regalo: { r: 10, d: 50, g: 26, flojo: 1 }, onda: { r: 15, d: 90, g: 0, vida: 95, suelo: 1 }, cartel: { r: 24, d: 100, g: 46 }, llave: { r: 11, d: 65, g: 17, flojo: 1 }, cubito: { r: 13, d: 70, g: 17, flojo: 1 }, pez: { r: 12, d: 105, g: 0, vida: 90 },
@@ -307,7 +307,7 @@ function muere(s, e) {
   if (ENEMIGOS[e.k].revienta) { boom(s, e, 1); return; } e.e = 'muere'; e.t = 0; e.vx = 0; ev({ t: 'muere', e: e.id, k: e.k, x: e.x, y: e.y }); premio(s, e); const p = s.a.find(q => q.pid === e.o); if (p) p.ba++;
 }
 function suelta1(s, k, x, y, vx = 0, vy = 0, ho = 0) { s.ob.push({ id: s.id++, k, x, y, vx, vy, t: 0, ho }); }
-function premio(s, e) { const D = ENEMIGOS[e.k]; let n = D.chapas || 0; if (D.suelta) { const k = D.suelta[e.id % 4 === 1 && s.a.some(p => p.hp < cab(p).vida * 0.5) ? 0 : azar(s, 4)]; if (k === 'chapas') n = 5; else suelta1(s, k, e.x, e.y + 2000, 0, 560, e.ho); } else if (azar(s, 100) < (D.grande ? 100 : 9)) suelta1(s, 'burger', e.x, e.y + 2000, 0, 620, e.ho); for (let i = 0; i < n; i++) suelta1(s, 'chapa', e.x, e.y + 2400, (i - (n - 1) / 2) * 130, 560 + azar(s, 5) * 60, e.ho); }
+function premio(s, e) { const D = ENEMIGOS[e.k]; let n = D.chapas || 0; if (D.suelta) { const k = D.suelta[e.id % 4 === 1 && s.a.some(p => p.hp < cab(p).vida * 0.5) ? 0 : azar(s, 4)]; if (k === 'chapas') n = 5; else suelta1(s, k, e.x, e.y + 2000, 0, 560, e.ho); } else if (azar(s, 100) < (D.grande ? 100 : 9)) suelta1(s, 'burger', e.x, e.y + 2000, 0, 620, e.ho); for (const [k, v] of [['lingote', 10], ['billete', 5]]) if (n > v + 1) { n -= v; suelta1(s, k, e.x, e.y + 2400, v === 5 ? 90 : -90, 700, e.ho); } for (let i = 0; i < n; i++) suelta1(s, 'chapa', e.x, e.y + 2400, (i - (n - 1) / 2) * 130, 560 + azar(s, 5) * 60, e.ho); }
 
 // ---------- Enemigos ----------
 function mueveE(s, e) {
@@ -432,12 +432,12 @@ function moja(s, p, T) {
 // ---------- Objetos y chapas ----------
 function objetos(s) {
   const E = etapa(s.et), toca = (p, x, y, ho = 0) => Math.abs(p.x - x) < 3400 && y > p.y - 1500 && y < p.y + 10500 && Math.abs(p.ho - ho) < 2600;
-  for (const o of s.ob) { o.t++; if (o.t < 9000) { const y0 = o.y; o.vy = Math.max(-1200, o.vy - 44); o.y += o.vy; o.x += o.vx; const h = debajo(s, o.x, y0); if (h !== null && o.y < h) { o.y = h; o.vy = o.vy < -260 ? ent(-o.vy * 0.45) : 0; o.vx = ent(o.vx * 0.6); } } const p = o.t > 16 && s.a.find(q => vivo(q) && toca(q, o.x, o.y + 1000, o.ho)); if (p) { coge(s, p, o.k, o.x, o.y); o.fin = 1; } else if (o.t > 900 || o.y < HOYO) o.fin = 1; else if (o.k === 'chapa' && o.t > 24) { const q = cerca(s, o.x); if (q && Math.abs(q.x - o.x) < 11000 && Math.abs(q.y - o.y) < 9000) { o.x += ent((q.x - o.x) / 9); o.y += ent((q.y + 3000 - o.y) / 9); o.ho += ent((q.ho - o.ho) / 9); o.vy = 44; } } }
+  for (const o of s.ob) { o.t++; if (o.t < 9000) { const y0 = o.y; o.vy = Math.max(-1200, o.vy - 44); o.y += o.vy; o.x += o.vx; const h = debajo(s, o.x, y0); if (h !== null && o.y < h) { o.y = h; o.vy = o.vy < -260 ? ent(-o.vy * 0.45) : 0; o.vx = ent(o.vx * 0.6); } } const p = o.t > 16 && s.a.find(q => vivo(q) && toca(q, o.x, o.y + 1000, o.ho)); if (p) { coge(s, p, o.k, o.x, o.y); o.fin = 1; } else if (o.t > 900 || o.y < HOYO) o.fin = 1; else if ((o.k === 'chapa' || OBJETOS[o.k].vale) && o.t > 24) { const q = cerca(s, o.x); if (q && Math.abs(q.x - o.x) < 11000 && Math.abs(q.y - o.y) < 9000) { o.x += ent((q.x - o.x) / 9); o.y += ent((q.y + 3000 - o.y) / 9); o.ho += ent((q.ho - o.ho) / 9); o.vy = 44; } } }
   if (s.ob.some(o => o.fin)) s.ob = s.ob.filter(o => !o.fin);
   for (const p of s.a) { if (!vivo(p)) continue; E.chapas.forEach(([x, y], i) => { const k = ent(i / 30), m = 1 << (i % 30); if (!(s.cg[k] & m) && (HO ? toca(p, x * 100, p.y, y * 100) : toca(p, x * 100, y * 100))) { s.cg[k] |= m; coge(s, p, 'chapa', x * 100, HO ? 1000 : y * 100); } }); E.items.forEach((q, i) => { if (!(s.ig & (1 << i)) && (HO ? toca(p, q.x * 100, 1000, q.y * 100) : toca(p, q.x * 100, q.y * 100 + 1000))) { s.ig |= 1 << i; coge(s, p, q.k, q.x * 100, HO ? 0 : q.y * 100); } }); }
 }
 function coge(s, p, k, x, y) {
-  if (k === 'chapa') { p.cp++; if (++s.ch % 50 === 0) { for (const q of s.a) if (vivo(q)) q.hp = Math.min(cab(q).vida, q.hp + 300); ev({ t: 'cincuenta', x, y }); } ev({ t: 'coge', p: p.pid, k, x, y }); return; }
+  const v = k === 'chapa' ? 1 : OBJETOS[k].vale; if (v) { p.cp += v; s.ch += v; if (s.ch % 50 < v) { for (const q of s.a) if (vivo(q)) q.hp = Math.min(cab(q).vida, q.hp + 300); ev({ t: 'cincuenta', x, y }); } ev({ t: 'coge', p: p.pid, k, x, y }); return; }
   const O = OBJETOS[k]; let al = 0; if (O.ki) p.ki = lim(p.ki + O.ki, 0, MAX); if (O.hp) p.hp = Math.min(cab(p).vida, p.hp + O.hp * (p.c === 'charles' ? 1.5 : 1)); if (O.seco) p.al = p.alt = 0; if (O.trago) { al = 1 + azar(s, s.a.length > 1 ? 4 : 3); p.al = al; p.alt = O.trago; p.ki = Math.min(MAX, p.ki + 800); }
   ev({ t: 'coge', p: p.pid, k, x, y, n: al });
 }
