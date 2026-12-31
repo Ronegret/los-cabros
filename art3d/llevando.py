@@ -5,6 +5,15 @@ CINTURA = {'rodrigo': 486, 'charles': 492, 'tono': 483, 'carreno': 482, 'isa': 4
 BAJO = {'charles': (497, 480, (498, 492, 498, 500)), 'tono': (481, 464, (497, 487, 486, 485))}
 # Palma de la mano de delante en «lleva» (lienzo de 720): ahí se apoya lo que carga
 PALMA = {'rodrigo': (486, 307), 'charles': (480, 270), 'tono': (457, 283), 'carreno': (470, 302), 'isa': (448, 288), 'migue': (474, 228), 'luis': (470, 250)}
+# Remiendos a mano donde asoma la camisa de las piernas por debajo de la costura: (color, puntos del lienzo de 720) y al final la línea de fuera
+def remienda(o, id_, k, q):
+    if (id_, k) != ('luis', 6): return o
+    from PIL import ImageDraw
+    V = lambda P: [((260 + x / 6.25) * q * 4, (400 + y / 6.25) * q * 4) for x, y in P]; n = o.shape[0]; borra = Image.new('L', (n * 4, n * 4)); ImageDraw.Draw(borra).polygon(V([(225, 345), (312, 345), (296, 400), (290, 480), (225, 480)]), fill=255)
+    o = o.copy(); o[..., 3] *= 1 - np.asarray(borra.resize((n, n), Image.BOX)) / 255; C = Image.new('RGBA', (n * 4, n * 4)); d = ImageDraw.Draw(C)
+    d.polygon(V([(316, 362), (548, 366), (548, 490), (330, 520), (300, 440)]), fill=(214, 200, 165, 255)); d.polygon(V([(738, 366), (842, 366), (842, 400), (795, 448), (775, 448)]), fill=(214, 200, 165, 255))
+    d.polygon(V([(314, 350), (400, 350), (350, 400), (360, 480), (372, 525), (330, 525), (302, 440)]), fill=(158, 134, 124, 255)); d.line(V([(322, 300), (309, 350), (300, 400), (303, 450), (318, 505), (330, 535)]), fill=(20, 12, 16, 255), width=round(2.6 * q * 4), joint='curve')
+    c = np.asarray(C.resize((n, n), Image.BOX)).astype('f4'); a = c[..., 3:] / 255; o[..., :3] = o[..., :3] * (1 - a) + c[..., :3] * a / np.maximum(a, .001) * a; o[..., 3] = np.maximum(o[..., 3], c[..., 3]); return o
 def borde(A, y, x):  # tramo opaco de esa fila que pasa por x
     v = A[y, :, 3] > 128; a = b = x
     while v[a - 1]: a -= 1
@@ -27,7 +36,7 @@ def cose(sale, id_, clips, meta):
                  if mejor is None or e < mejor[0]: mejor = (e, dx, dy)
         e, dx, dy = mejor; U = np.roll(T, (dy, dx), (0, 1)); y = c + dy; o = R.copy(); o[:y] = U[:y]
         for j in range(3): w = (j + 1) / 4; o[y - 1 + j] = U[y - 1 + j] * (1 - w) + R[y - 1 + j] * w
-        Image.fromarray(o.clip(0, 255).astype('u1')).save(f'{sale}/llevanda_{k:02d}.png'); meta[f'llevanda_{k:02d}'] = [PALMA[id_][0] * q + dx, PALMA[id_][1] * q + dy]; os.remove(f'{sale}/retro_{k:02d}.png'); del meta[f'retro_{k:02d}']; print('llevanda', k, dx, dy, round(float(e), 1))
+        o = remienda(o, id_, k, q); Image.fromarray(o.clip(0, 255).astype('u1')).save(f'{sale}/llevanda_{k:02d}.png'); meta[f'llevanda_{k:02d}'] = [PALMA[id_][0] * q + dx, PALMA[id_][1] * q + dy]; os.remove(f'{sale}/retro_{k:02d}.png'); del meta[f'retro_{k:02d}']; print('llevanda', k, dx, dy, round(float(e), 1))
     for k in list(meta):
         if k in ('lleva_00', 'tira_00'): meta[k] = [v * q for v in PALMA[id_]]
     clips['llevanda'] = clips.pop('retro')  # andar hacia atrás es el andar de siempre al revés: así ningún pie resbala

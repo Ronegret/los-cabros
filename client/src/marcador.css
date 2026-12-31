@@ -183,6 +183,9 @@ body:has(.capa .p-menu) .prueba{visibility:hidden}
 .capa{z-index:20}
 /* Empate: sin nadie a quien enseñar, el rótulo va centrado */
 .final .gan:not(:has(img)){justify-content:center;gap:calc(var(--u)*2)}.final .gan:not(:has(img)) h1{margin-bottom:0}
+/* De pie y con teclado: los avisos van abajo, en una línea, lejos del número de golpes */
+.mk.duelo .mio b{white-space:nowrap}
+@media(max-aspect-ratio:9/10){.mk.duelo .mio,.mk.duelo.par .mio{position:fixed;top:auto;bottom:calc(14px + var(--sa-b,0px));left:12px;max-width:none}}
 /* Torneo: el cuadro entre peleas */
 .cuadro{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(6px,1.8vh,16px);overflow:auto;padding:calc(10px + var(--sa-t)) calc(14px + var(--sa-r)) calc(10px + var(--sa-b)) calc(14px + var(--sa-l));background:radial-gradient(circle at 50% 35%,#5a1a22,#1a0c12 75%);color:var(--papel);text-align:center;animation:cuadro-entra .22s both;pointer-events:auto}.cuadro.sale{animation:cuadro-entra .24s reverse both}@keyframes cuadro-entra{from{opacity:0}}
 .cuadro h2{margin:0;font-size:clamp(26px,7vh,62px);line-height:1.05;color:var(--ambar)}.cuadro .fr{margin:0;font-size:clamp(16px,3.2vh,24px);font-weight:700}.cuadro .ct{margin:0;font-size:clamp(18px,4vh,34px)}.cuadro .ct b{color:var(--ambar)}
