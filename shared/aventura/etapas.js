@@ -199,7 +199,7 @@ export const ANCHAS = [
     .zona(2660, 3420, [['portero', 1], ['rata', 0]], [['barra', 1], ['barra', 0], ['bombona', 1]], [['portero', 0], ['ladron', 1], ['rata', 1]]).cartel(2600, 'portero')
     .ch(3500, 24, 6).ch(3520, 108, 6).e('ladron', [3760, 70]).e('patinete', [3900, 30]).cruza('toro', 3800, 300, 0).e('rata', [4060, 100], [4120, 20]).i('chupito', 4000, 16).e('barril', [4260, 10]).punto(4360).i('burger', 4400, 60)
     .zona(4480, 5260, [['patinete', 1], ['patinete', 0], ['rata', 1]], [['portero', 1], ['bombona', 0], ['bombona', 1]], [['barra', 1], ['barra', 0], ['portero', 1], ['rata', 0], ['bombona', 1]]).cruza('toro', 4870, 520, 200)
-    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).cartel(5420, 'super').jefe('frigotron', 5700, 6440)
+    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).cartel(5420, 'frigotron2').jefe('frigotron', 5700, 6440)
     .casa(['nave', 30], ['after', 560], ['contenedores', 1060], ['taller', 1720], ['nave', 2300], ['desguace', 2880], ['fabrica', 3560], ['after', 4170], ['muelle', 4700], ['taller', 5310], ['camara', 6090], ['nave', 6900])
     .es({ mundo: 'poligono2', de: 'poligono', musica: 'w2', libera: 'carreno', fin: '¡Polígono despejado!', limpia: '¡NAVE LIMPIA!', hoyo: '¡A LA ZANJA!' })
     .cosa('foco', 260, 1000, 1660, 2260, 2840, 3500, 4640, 5250).cosa('bidones', 540, 3460, 4120).cosa('pale', 1300, 3140, 5000),
