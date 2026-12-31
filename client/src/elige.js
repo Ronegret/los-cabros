@@ -31,11 +31,11 @@ function borda(im, [x, y, w, h, ox, oy], k) {
   s.drawImage(im, x, y, w, h, P, P, w, h); s.globalCompositeOperation = 'source-in'; s.fillStyle = PAPEL; s.fillRect(0, 0, W, H);
   for (let i = 0; i < 12; i++) g.drawImage(sil, Math.cos(i * Math.PI / 6) * 5, Math.sin(i * Math.PI / 6) * 5); g.drawImage(im, x, y, w, h, P, P, w, h); return { c, sil, ox: ox - P, oy: oy - P, k };
 }
-const imagen = f => { const im = new Image(); im.src = assets.url(f); return im.decode().then(() => im); };
+const imagen = (f, ya) => { const im = new Image(); if (ya) im.fetchPriority = 'high'; im.src = assets.url(f); return im.decode().then(() => im); };
 function figura(c) {
   let f = F.get(c); if (f) return f; F.set(c, f = { q: null, m: null });
-  imagen(`sala/${c}.webp`).then(im => { f.q = borda(im, [0, 0, im.width, im.height, -im.width / 2, -im.height], 1); }).catch(() => F.delete(c));
-  const M = MUEVE[c]; if (M && has(`sala/mueve-${c}.webp`)) f.carga = () => { f.carga = null; imagen(`sala/mueve-${c}.webp`).then(async im => { const m = {}; for (const a of ['reposo', 'golpe', 'gana']) { m[a] = []; for (const q of M[a]) { m[a].push(borda(im, q, M.k)); await new Promise(requestAnimationFrame); } } f.m = m; }).catch(() => {}); };
+  const antes = imagen(`sala/${c}.webp`, true).then(im => { f.q = borda(im, [0, 0, im.width, im.height, -im.width / 2, -im.height], 1); }).catch(() => F.delete(c));
+  const M = MUEVE[c]; if (M && has(`sala/mueve-${c}.webp`)) f.carga = () => { f.carga = null; antes.then(() => imagen(`sala/mueve-${c}.webp`).then(async im => { const m = {}; for (const a of ['reposo', 'golpe', 'gana']) { m[a] = []; for (const q of M[a]) { m[a].push(borda(im, q, M.k)); await new Promise(requestAnimationFrame); } } f.m = m; })).catch(() => {}); };
   return f;
 }
 const toma = (f, a, t, paso, vuelve) => { const L = f.m[a], n = Math.max(0, Math.floor(t / paso)); return L[vuelve ? n % L.length : Math.min(n, L.length - 1)]; };

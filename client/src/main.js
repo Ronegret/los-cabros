@@ -10,7 +10,7 @@ import { entrada as entraEtapa } from './aventura/entrada.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
 import { MODES } from '../../shared/modes.js';
-import { loadManifest, assets } from './assets.js';
+import { loadManifest, assets, has } from './assets.js';
 import { ANIM } from './lucha/anim.js';
 import { CHARACTERS } from '../../shared/config.js';
 import { unlock, play, sfx } from './audio.js';
@@ -45,6 +45,8 @@ for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passiv
 game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, false); for (const [k, S] of new Map(Object.values(NUEVOS))) game.scene.add(k, S, false);
 
 const ui = new UI(document.getElementById('ui'), act);
+// Mientras se mira la portada llegan las caras y los rótulos de las dos pantallas siguientes: si no, salen de color liso
+setTimeout(() => vienen.set('caras', ['sala/rodrigo', ...CHARACTERS.map(c => `sala/cab-${c.id}`), 'titulos/elige-tu-cabro', 'titulos/a-que-jugamos', 'titulos/arena', 'titulos/duelo', 'titulos/aventura'].filter(k => has(`${k}.webp`)).map(k => trae(`${k}.webp`))), 300);
 const scene = (on, d) => { for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
 const inGame = () => PELEAS.some(k => game.scene.isActive(k) || game.scene.getScene(k)?.sys.settings.status === Phaser.Scenes.LOADING);
 
@@ -62,7 +64,7 @@ function pelea(n, l) {
 const vienen = new Map();
 const trae = f => { const i = new Image(); i.src = assets.url(f); return i; };
 function adelanta(r) {
-  if (r.step !== 'modo') { if (!vienen.has('carteles')) { vienen.set('carteles', 1); setTimeout(() => vienen.set('carteles', ['noche', 'cartel-bronca', 'cartel-lucha', 'cartel-etapas'].map(k => trae(`sala/${k}.webp`))), 1200); } return; }
+  if (r.step !== 'modo') { if (!vienen.has('carteles')) { vienen.set('carteles', 1); setTimeout(() => { vienen.set('carteles', ['noche', 'cartel-bronca', 'cartel-lucha', 'cartel-etapas'].map(k => trae(`sala/${k}.webp`))); window.__PIDE__?.().catch(() => {}); }, 1500); } return; }
   if (input.control === 'tactil') setTimeout(() => { for (const m of r.members) { const id = CHARACTERS[m.ch].id; if (ANIM[id] && !vienen.has(id)) vienen.set(id, [...Array(ANIM[id].hojas)].map((_, h) => trae(`lucha/${ANIM[id].de || id}-${h}.webp`))); } }, 1500); // un respiro para que la pantalla de modos salga entera antes
 }
 function wire(n) {
