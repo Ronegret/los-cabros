@@ -13,7 +13,7 @@ export const FICHAS = {
   revisor: { nombre: 'EL REVISOR', sub: 'Su billete. Y el de su madre', vida: 4700, an: 30, al: 156, peso: 3, vel: 1.8, d: 125, dura: 500, jefe: 1, grande: 1, chapas: 0, caja: [-22, 74, -4, 116], pega: [['pica', 34, 54], ['cuelga', 44, 999]], ko: '¡FIN DE TRAYECTO!' },
   // La torre
   moneda: { nombre: 'Moneda suelta', vida: 85, an: 18, al: 42, peso: 0.8, vel: 2.1, d: 60, avisa: 26, ataca: 170, recoge: 40, chapas: 3, salta: 1, caja: [-16, 20, 0, 40] },
-  datafono: { nombre: 'Datáfono', vida: 165, an: 20, al: 82, peso: 1.1, vel: 1.4, d: 90, avisa: 36, ataca: 30, recoge: 62, chapas: 3, caja: [10, 178, 69, 88], pega: [['ataca', 2, 16]] },
+  datafono: { nombre: 'Datáfono', vida: 165, an: 20, al: 82, peso: 1.1, vel: 1.4, d: 90, avisa: 36, ataca: 30, recoge: 62, chapas: 3, caja: [10, 178, 69, 88], pega: [['ataca', 2, 12]] },
   corbata: { nombre: 'Asesor financiero', vida: 430, an: 25, al: 104, peso: 1.6, vel: 1.25, d: 115, avisa: 34, ataca: 26, recoge: 72, dura: 200, guardia: 1, chapas: 6, grande: 1, caja: [-4, 62, 10, 90], pega: [['ataca', 2, 18]] },
   hucha: { nombre: 'Hucha cabreada', vida: 540, an: 34, al: 84, peso: 1.8, vel: 1, d: 135, avisa: 44, ataca: 120, recoge: 88, dura: 190, chapas: 16, grande: 1, caja: [-30, 32, -6, 66] },
   dron: { nombre: 'Dron de seguridad', vida: 90, an: 22, al: 34, peso: 0.8, vel: 2.4, vuela: 1, d: 80, avisa: 48, ataca: 16, recoge: 96, chapas: 3, flojo: 1 },

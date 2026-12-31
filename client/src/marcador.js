@@ -107,7 +107,7 @@ export function finalEtapa(R, E, reloj, host) {
   const U = (R.unlocked || []).map(i => CHARACTERS[i]), N = U[0], n = v => Math.round(v || 0), cuerpo = (id, i) => `<img style="--i:${i}" src="${has(`sala/${id}.webp`) ? assets.url(`sala/${id}.webp`) : pose(id, 'win')}" alt="">`;
   return marco({
     color: N ? COLOR[N.id] : '#12a5a0', clase: 'coop', izq: `<h1>${E.fin}</h1><div class="panda de${R.rows.length}">${R.rows.map((r, i) => cuerpo(cid(r), i)).join('')}</div><div class="placa">${N ? `<b>¡${U.map(c => c.name).join(' y ')} se ${U.length > 1 ? 'unen' : 'une'} a la pandilla!</b>` : ''}<p>${E.nombre}, en ${reloj}${R.record ? '. ¡Récord!' : ''}</p></div>`,
-    donde: esc(E.nombre), filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(n(r.kills), 'tumbado', 'tumbados')}, ${n1(n(r.chapas), 'chapa', 'chapas')}`, eu: '0 €', color: COLOR[cid(r)] })), total: 0, sello: 'INVITA LA CASA',
+    donde: esc(E.nombre), filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(n(r.kills), 'tumbado', 'tumbados')}, ${n1(n(r.chapas), 'moneda', 'monedas')}`, eu: '0 €', color: COLOR[cid(r)] })), total: 0, sello: 'INVITA LA CASA',
     botones: host ? `<button class="btn pri gor" data-k="${R.next ? 'sigue' : 'otra'}">${R.next ? 'Siguiente etapa' : 'Jugar otra vez'}</button><button class="btn" data-k="modalidad">${window.__ETAPA__ ? 'Elegir etapa' : 'Otro juego'}</button>${otras([R.next && ['otra', 'Repetir esta etapa'], !window.__ETAPA__ && ['guardar', 'Guardar partida'], !window.__ETAPA__ && ['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
   });
 }

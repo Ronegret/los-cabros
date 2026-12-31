@@ -201,6 +201,7 @@ export class Espectaculo {
       const k = `e_${n}_${z}`, t = g.textures.get(k); if (!t.has(0)) for (let i = 0; i < c * f; i++) t.add(i, 0, i % c * w, Math.floor(i / c) * h, w, h);
       if (!g.anims.exists(k)) g.anims.create({ key: k, frames: [...Array(c * f)].map((_, i) => ({ key: k, frame: i })), frameRate: n === 'expl' ? 30 : n === 'salpica' ? 20 : n === 'llama' ? 16 : 12, repeat: n === 'llama' ? -1 : 0 });
     }
+    g.anims.resumeAll(); g.anims.globalTimeScale = 1; // son de todo el juego: si se sale de otro modo en pausa o a cámara lenta, aquí seguirían paradas
     this.colores('rodrigo'); g.events.on('update', this.paso, this); g.events.once('shutdown', () => g.events.off('update', this.paso, this));
   }
   colores(id) { this.id = id; this.c = PODERES[id].c; this.s = PODERES[id].s; this.e = this.c; }
@@ -292,7 +293,7 @@ export class Espectaculo {
   }
   tiembla(k, ms) { if (!calma) this.g.cameras.main.shake(ms, k / 1000 * .9, true); }
   // Congela el dibujo un instante para que el golpe pese
-  pausa(ms) { if (!ms || calma || !this.enActo) return; const g = this.g; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = .04; this.quieto = true; clearTimeout(this.tp); this.tp = setTimeout(() => { if (!g.sys?.isActive()) return; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = 1; this.quieto = false; }, ms); }
+  pausa(ms) { if (!ms || calma || !this.enActo) return; const g = this.g; g.tweens.timeScale = g.time.timeScale = g.anims.globalTimeScale = .04; this.quieto = true; clearTimeout(this.tp); this.tp = setTimeout(() => { g.anims.globalTimeScale = 1; if (!g.sys?.isActive()) return; g.tweens.timeScale = g.time.timeScale = 1; this.quieto = false; }, ms); }
   blanco(ms) { this.ui.blanco(ms); }
   gris(on) { if (on) { const v = this.g.cameras.main.worldView; this.gr = this.g.add.rectangle(v.centerX, v.centerY, v.width * 2, v.height * 2, 0x0a0718, .74).setDepth(17); } else { this.gr?.destroy(); this.gr = null; } }
   dentro(x, w) { const v = this.g.cameras.main.worldView, m = w / 2 + 8; return w + 16 > v.width ? v.centerX : Math.max(v.x + m, Math.min(v.right - m, x)); } // ningún rótulo se sale por los lados
