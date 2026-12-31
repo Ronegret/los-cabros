@@ -47,7 +47,7 @@ export class Detalles {
   }
   noria() {
     const { g } = this; this.globos = []; if (calma) return;
-    this.luces = Array.from({ length: 10 }, () => this.mundo(g.add.image(0, 15, 'e_luz').setTint(0xffd9a0).setBlendMode(1).setScale(0.2), -9.9));
+    this.luces = Array.from({ length: 10 }, () => this.mundo(g.add.image(0, 15, 'e_luz').setTint(0xffd9a0).setBlendMode(1).setScale(0.18).setAlpha(0.7), -9.9));
     this.humo = Array.from({ length: 5 }, (_, i) => { const h = this.mundo(g.add.image(350, -96, 'd_nube').setTint(0xa695b4), -10.2); h.q = i / 5; return h; });
     const c = this.mundo(g.add.graphics(), -9.8); c.fillStyle(TN).fillRoundedRect(312, -113, 76, 18, 4).fillStyle(0x4f7278).fillRoundedRect(314.5, -110.5, 71, 13, 2.5); this.mundo(g.add.text(350, -104, 'COMPLETOS', { fontFamily: 'Anton', fontSize: 10, color: '#eadcc0', resolution: 4 }).setOrigin(0.5), -9.7);
     this.hilos = g.add.graphics(); this.L.add(this.hilos); this.volantines = VOLANTINES.map(([x, y, n, px, py]) => Object.assign(this.pon(`d_volantin${n}`, x, y, 62), { px: px - 1200, py: py - 675, x0: x - 1200, y0: y - 675, f: n * 2.6 }));
@@ -82,7 +82,7 @@ export class Detalles {
       if (p.v < 0) { if (!calma) p.setRotation(Math.sin(t * 0.9 + p.x0) > 0.93 ? 0.22 : 0); continue; } p.v += dt; const s = p.v - p.d, vuelve = 9 + p.d * 6, q = s < 0 ? 0 : s < 4 ? s : Math.max(0, vuelve + 2 - p.v), ida = s < 4; if (p.v > vuelve + 2) { p.v = -1; p.setTexture('d_paloma0').setPosition(p.x0, p.y0).setScale(p.e).setVisible(true); continue; }
       if (s < 0) continue; if (q > 3.4 || !ida && p.v < vuelve) { p.setVisible(false); continue; } p.setVisible(true).setTexture(Math.floor(t * 9 + p.d * 40) % 2 ? 'd_paloma1' : 'd_paloma2').setFlipX(p.dir * (ida ? 1 : -1) < 0).setRotation(0).setScale(p.e * (1 + q * 0.18)).setPosition(p.x0 + p.dir * (60 * q + 95 * q * q) * p.r, p.y0 - (190 * q + 26 * q * q) * p.r - Math.sin(q * 7) * 8);
     }
-    (this.luces || []).forEach((l, i) => l.setX(-401 + 20.5 * ((i * 4 + Math.floor(t * 7)) % 40)));
+    (this.luces || []).forEach((l, i) => l.setX(-401 + 20.5 * ((i * 4 + Math.floor(t * 3.5)) % 40)));
     for (const h of this.humo || []) { h.q = (h.q + dt * 0.16) % 1; const q = h.q; h.setPosition(358 + Math.sin(q * 5 + t * 0.4) * 9 + q * 26, -112 - q * 125).setScale(0.12 + q * 0.34).setAlpha(0.42 * Math.min(1, q * 6) * (1 - q)).setRotation(q * 1.4); }
     if (this.hilos) { const c = this.hilos.clear(); for (const v of this.volantines) { const a = t * 0.7 + v.f, x = v.x0 + Math.sin(a) * 70 + Math.sin(a * 2.3) * 16, y = v.y0 + Math.cos(a * 1.4) * 34; v.setPosition(x, y).setRotation(Math.sin(a + 0.8) * 0.28); c.lineStyle(2, 0xcbbdc8, 0.4).beginPath().moveTo(x, y); for (let i = 1; i <= 8; i++) { const q = i / 8; c.lineTo(x + (v.px - x) * q, y + (v.py - y) * q + 60 * q * (1 - q)); } c.strokePath().lineStyle(4, 0x9a86a8, 0.95).beginPath().moveTo(x, y + 30); for (let i = 1; i <= 7; i++) c.lineTo(x + Math.sin(a * 5 - i * 0.9) * i * 2.4 - Math.cos(a) * i * 4, y + 30 + i * 11); c.strokePath(); } }
     if (this.globos?.length) this.globos = this.globos.filter(b => { b.y -= b.vy * dt; b.x = b.x0 + Math.sin(t * 1.3 + b.f) * 12; b.setRotation(Math.sin(t * 1.3 + b.f + 0.7) * 0.12); if (b.y > -900) return true; this.todo = this.todo.filter(o => o !== b); b.destroy(); return false; });
