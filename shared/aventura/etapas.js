@@ -28,6 +28,7 @@ class Obra {
   reto(k, o = {}) { this.zonas.at(-1).reto = { k, ...o }; return this; } // la última emboscada lleva encargo: retos.js
   secreto(k, c, x, y, o) { this.sec = { k, c, x, y, o }; return this; } // un cabro escondido, con su juego: secretos.js
   tapas(...l) { this.oros = l.map(([k, x, y, alto]) => ({ k, x, y, alto })); return this; } // las tres chapas doradas: momentos.js
+  final(x0, x1, ...olas) { this.zonas.push({ x0, x1, olas, fin: 1 }); return this; } // etapa sin jefe: al limpiar la última emboscada, ganáis
   jefe(k, x0, x1) { this.zonas.push({ x0, x1, jefe: k, olas: [[[k, 0.78]]] }); return this; }
   // Calle con profundidad (calle.js): la segunda medida de lo que se pone en ella es lo cerca que está de la pantalla
   ancha() { this.hondo = HONDO; this.abuelos = []; return this; }
@@ -261,4 +262,43 @@ export const ANCHAS = [
     .es({ mundo: 'torre2', de: 'torre', musica: 'select', libera: 'isa', fin: '¡Cuenta saldada!', limpia: '¡PLANTA LIMPIA!', hoyo: '¡AL HUECO!' })
     .cosa('ficus', 271, 1869, 2949, 4029, 5649).cosa('catenaria', 1070, 3230, 5390).cosa('fuente', 1358, 3518),
 ];
-export const etapa = id => ETAPAS.find(e => e.id === id) || ANCHAS.find(e => e.id === id);
+// Lugares nuevos que aún no salen en los menús: les faltan los dibujos. Al llegar, la etapa pasa a ANCHAS. fin: se acaban sin jefe, con una pelea grande
+export const PROXIMAS = [
+  // El mercado: puestos de fruta, carros cuesta abajo y un puesto que defender
+  new Obra('mercado2', 'El mercado, a lo ancho', 'Han venido a llevarse la caja y la fruta. De aquí no sale ni un tomate.', 6640).ancha()
+    .calle([-1600, 8400])
+    .tira(['platano', 520, 90], ['botella', 940, 20], ['platano', 1540, 60], ['barril', 2080, 100], ['jamon', 2580, 30], ['sorpresa', 3180, 60], ['platano', 3660, 104], ['vino', 4120, 20], ['jamon', 4680, 80], ['barril', 5040, 30], ['platano', 5480, 100], ['botella', 5620, 40])
+    .ch(420, 40, 5).ch(560, 104, 4).e('ladron', [780, 60]).e('borracho', [880, 96]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'carro').cartel(1080, 'doradas').cruza('carro', 880, 400, 200)
+    .zona(1080, 1820, [['ladron', 1], ['barra', 0], ['cogotero', 1]], [['maton', 1], ['senora', 0], ['ladron', 1]])
+    .ch(1960, 60, 8, 40).cruza('carro', 2260, 320, 60).e('senora', [2240, 60]).e('petardos', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['ladron', 1], ['ladron', 0]], [['cogotero', 1], ['barra', 0]], [['cadena', 1], ['ladron', 0]]).reto('puesto', { x: 3040 }).cartel(2700, 'puesto').tapas(['aire', 3700, 40, 190], ['barril', 4240, 10], ['reto', 3040, 80])
+    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('carro', 3820, 280, 0).e('barra', [3780, 70]).e('petardos', [3960, 24]).e('rico', [4060, 90]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
+    .zona(4480, 5260, [['cogotero', 1], ['petardos', 0], ['ladron', 1]], [['jefa', 1], ['barra', 0], ['maton', 1]]).cruza('carro', 4870, 440, 200)
+    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['maton', 1], ['cadena', 0], ['ladron', 1]], [['cadena', 1], ['maton', 0], ['petardos', 1], ['cogotero', 0]], [['maton', 1], ['cadena', 0], ['maton', 0], ['cadena', 1]])
+    .es({ mundo: 'mercado2', musica: 'w0', fin: '¡Mercado a salvo!', limpia: '¡PASILLO LIMPIO!', hoyo: '¡A LA ZANJA!' }),
+  // La discoteca: focos que queman barriendo la pista y altavoces que desenchufar
+  new Obra('disco2', 'La discoteca, a lo ancho', 'Lista cerrada, copas a veinte y los pijos en el reservado. Hoy se apaga la música.', 6640).ancha()
+    .calle([-1600, 8400])
+    .tira(['botella', 520, 90], ['taburete', 960, 20], ['botella', 1540, 70], ['vino', 2060, 100], ['taburete', 2600, 30], ['sorpresa', 3200, 60], ['botella', 3680, 100], ['barril', 4120, 20], ['taburete', 4680, 80], ['botella', 5040, 40], ['barril', 5500, 20], ['botella', 5620, 100])
+    .ch(420, 40, 5).ch(560, 104, 4).e('borracho', [780, 50], [880, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(600, 'foco').cartel(1080, 'doradas').cruza('foco', 880, 360, 200)
+    .zona(1080, 1820, [['portero', 1], ['borracho', 0], ['pituca', 1]], [['heredero', 1], ['borracho', 0], ['portero', 1]])
+    .ch(1960, 60, 8, 40).cruza('foco', 2260, 300, 60).e('altavoz', [2240, 60]).e('borracho', [2380, 30]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['portero', 1], ['borracho', 0]], [['pituca', 1], ['guardaespaldas', 0]], [['heredero', 1], ['borracho', 0]]).reto('altavoces').cartel(2700, 'altavoces').tapas(['aire', 4180, 60, 190], ['barril', 2590, 14], ['reto', 3040, 66])
+    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('foco', 3820, 260, 0).e('ladron', [3780, 70]).e('pituca', [3960, 40]).e('altavoz', [4060, 100]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
+    .zona(4480, 5260, [['guardaespaldas', 1], ['borracho', 0], ['pituca', 1]], [['portero', 1], ['rico', 0], ['heredero', 1]]).cruza('foco', 4870, 420, 200)
+    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['pituca', 1], ['portero', 0], ['borracho', 1]], [['heredero', 1], ['guardaespaldas', 0], ['borracho', 1]], [['pituca', 1], ['heredero', 0], ['guardaespaldas', 1], ['portero', 0]])
+    .es({ mundo: 'disco2', musica: 'arena', fin: '¡Se acabó la noche!', limpia: '¡PISTA LIBRE!', hoyo: '¡AL FOSO!' }),
+  // La nieve: el suelo resbala y bajan bolas por la pista. hielo: al andar cuesta arrancar y pararse
+  new Obra('nieve2', 'La nieve, a lo ancho', 'Pista negra, suelo helado y gente que no paga el forfait. Agarraos.', 6640).ancha()
+    .calle([-1600, 8400])
+    .tira(['taburete', 520, 90], ['barril', 960, 20], ['botella', 1540, 70], ['barril', 2060, 100], ['vino', 2600, 30], ['sorpresa', 3200, 60], ['barril', 3680, 100], ['jamon', 4120, 20], ['taburete', 4680, 80], ['vino', 5040, 40], ['barril', 5500, 20], ['taburete', 5620, 100])
+    .ch(420, 40, 5).ch(560, 104, 4).e('esquiador', [820, 60]).e('borracho', [900, 100]).e('barril', [940, 12]).i('burger', 980, 100).cartel(300, 'hielo').cartel(620, 'bolanieve').cartel(1080, 'doradas').cruza('bolanieve', 880, 400, 200)
+    .zona(1080, 1820, [['esquiador', 1], ['borracho', 0]], [['heredero', 1], ['esquiador', 0], ['borracho', 1]])
+    .ch(1960, 60, 8, 40).cruza('bolanieve', 2260, 320, 60).e('rico', [2360, 40]).i('cerveza', 2400, 110).punto(2480).e('barril', [2540, 10], [2590, 14])
+    .zona(2660, 3420, [['borracho', 1], ['esquiador', 0]], [['guardaespaldas', 1], ['borracho', 0]]).reto('avalancha').cartel(2700, 'avalancha').tapas(['aire', 1950, 60, 190], ['barril', 4240, 10], ['reto', 3040, 66])
+    .ch(3500, 24, 6).ch(3520, 108, 6).cruza('bolanieve', 3820, 280, 0).e('ladron', [3780, 70]).e('esquiador', [4000, 40]).i('chupito', 4060, 16).e('barril', [4240, 10]).punto(4360).i('burger', 4400, 60)
+    .zona(4480, 5260, [['pituca', 1], ['esquiador', 0], ['borracho', 1]], [['guardaespaldas', 1], ['esquiador', 0], ['heredero', 1]]).cruza('bolanieve', 4870, 440, 200)
+    .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).final(5700, 6440, [['esquiador', 1], ['borracho', 0], ['esquiador', 0]], [['guardaespaldas', 1], ['esquiador', 0], ['pituca', 1]], [['esquiador', 1], ['esquiador', 0], ['heredero', 1], ['guardaespaldas', 0]])
+    .es({ mundo: 'nieve2', musica: 'w1', hielo: 1, fin: '¡Pista cerrada!', limpia: '¡PISTA LIMPIA!', hoyo: '¡A LA GRIETA!' }),
+];
+export const etapa = id => ETAPAS.find(e => e.id === id) || ANCHAS.find(e => e.id === id) || PROXIMAS.find(e => e.id === id);

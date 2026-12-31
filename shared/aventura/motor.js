@@ -109,7 +109,7 @@ function oleadas(s) {
   if (!HO) for (const p of s.a) if (vivo(p) && (p.x < z.x0 * 100 || p.x > z.x1 * 100) && s.ze < 0) { p.x = (z.x0 + 90) * 100; p.y = 26000; p.gr = 0; p.vx = p.vy = 0; pasa(p, 'salto'); p.inv = 40; }
   if (z.reto) { if (!encargo(s, z, MR)) return; ev({ t: 'cumplido' }); premiada(s, E, MR); for (const e of s.en) if (e.z && e.hp > 0) { e.hp = 0; if (ENEMIGOS[e.k].quieto) e.q = 9; else if (!ENEMIGOS[e.k].revienta) muere(s, e); else e.q = 9; } for (const p of s.a) if (vivo(p)) p.hp = Math.min(cab(p).vida, p.hp + 200); s.zh |= 1 << s.zo; s.zo = -1; s.rt = s.rq = 0; ev({ t: 'sigue' }); suelta1(s, 'burger', z.x1 * 100 - 6000, 12000, 0, 0, HO / 2); return; }
   if (--s.ze !== 0 && s.en.some(e => e.z)) return; if (s.ze > 0) return;
-  if (s.ze < 0) { if (s.ol >= z.olas.length) { s.zh |= 1 << s.zo; s.zo = -1; if (z.jefe) gana(s); else { ev({ t: 'sigue' }); suelta1(s, 'burger', z.x1 * 100 - 6000, 12000, 0, 0, HO / 2); } return; } s.ze = 34; return; }
+  if (s.ze < 0) { if (s.ol >= z.olas.length) { s.zh |= 1 << s.zo; s.zo = -1; if (z.jefe || z.fin) gana(s); else { ev({ t: 'sigue' }); suelta1(s, 'burger', z.x1 * 100 - 6000, 12000, 0, 0, HO / 2); } return; } s.ze = 34; return; }
   const n = s.a.length, O = z.olas[s.ol++], L = [...O]; if (!z.jefe) for (let i = HO ? 1 : 2; i < n; i++) L.push(O[i % O.length]); /* a lo ancho caben más: un malo más por cada compañero */
   ev({ t: 'ola', k: s.ol, n: z.olas.length }); L.forEach((q, i) => refuerzo(s, z, q, i)); }
 function refuerzo(s, z, [k, d], i) { const D = ENEMIGOS[k], borde = d === 0 || d === 1, x = d === 0 ? z.x0 - 50 - i * 34 : d === 1 ? z.x1 + 50 + i * 34 : z.x0 + (z.x1 - z.x0) * d, q = nace(s, k, x, D.jefe ? 0 : D.vuela ? 260 : borde ? 0 : 330, d === 0 ? 1 : -1, 1, D.vuela ? 'anda' : 'entra'); if (D.jefe) { q.gr = 1; if (s.jv) q.hp = Math.min(q.mx, s.jv); } else if (!borde && !HO) q.e = D.vuela ? 'anda' : 'cae'; if (HO) { q.ho = D.jefe ? HO / 2 : borde ? 1400 + (i * 4 + s.ol * 3 + s.zo) % 11 * 1000 : 0; if (!borde) { q.y = 0; q.gr = 1; } } }
@@ -154,7 +154,7 @@ function mueve(s, f) {
   if (f.ob && ['dano', 'vuela', 'tirado', 'ko'].includes(f.e)) sueltaCosa(s, f);
   if (f.inv > 0) f.inv--; if (f.cq > 0) f.cq--; if (f.fu > 0) f.fu--; if (f.ct > 0 && --f.ct === 0) f.c1 = f.c2 = f.c3 = 0; if (f.baj > 0) f.baj--; if (f.rap > 0) { if (--f.rap === 0 && C.trago.baja) f.rap = -C.trago.baja; } else if (f.rap < 0) f.rap++;
   if (f.al && --f.alt <= 0) { if (f.al !== 5) ev({ t: 'sobrio', p: f.pid }); f.al = f.alt = 0; } if (f.cxt > 0 && --f.cxt === 0) f.cx = 0; if (f.ki < 3000 && s.n % 8 === 0) f.ki += 16;
-  const suela = f.gr && !['ko', 'tirado'].includes(f.e);
+  const suela = f.gr && !['ko', 'tirado'].includes(f.e); const v0 = f.vx, piso0 = f.gr;
   switch (f.e) {
     case 'quieto': case 'anda': case 'cubre':
       if (s.fase === 'fin') { f.vx = 0; if (s.ft > 60) pasa(f, 'victoria'); break; }
@@ -187,6 +187,8 @@ function mueve(s, f) {
     case 'victoria': f.vx = 0; break;
     default: pasa(f, 'quieto');
   }
+  // Suelo helado: al andar cuesta arrancar, girar y pararse. Los golpes y las esquivas mandan igual
+  if (HO && piso0 && f.gr && ['quieto', 'anda'].includes(f.e) && s.fase === 'juega' && etapa(s.et).hielo) f.vx = v0 + lim(f.vx - v0, -20, 20);
   // Por la calle: hacia el fondo y hacia la pantalla. Al pegar, el cuerpo se arrima un poco a la línea de quien tiene delante
   if (HO) {
     if (f.e === 'golpe') { const g = gol(f), e = f.gr && f.t <= g.i + 1 && f.m !== 'super' && g.gs?.length && delante(s, f); f.vh = e ? lim(e.ho - f.ho, -190, 190) : f.gr && LIGERO.has(f.m) ? ent(c2(C.anda * 0.3) * dz) : f.gr ? 0 : ent(c2(C.anda * 0.4) * dz); }

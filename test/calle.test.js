@@ -1,7 +1,7 @@
 // La calle ancha: subir y bajar, pegar solo en la misma línea, malos nuevos y grupo siempre junto
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ANCHAS } from '../shared/aventura/etapas.js';
+import { ANCHAS, PROXIMAS } from '../shared/aventura/etapas.js';
 import { crea, entra, paso, empaca, desempaca } from '../shared/aventura/motor.js';
 import { HONDO, caera } from '../shared/aventura/calle.js';
 import { mente, piensaCabro } from '../shared/aventura/colega.js';
@@ -135,4 +135,21 @@ test('las doradas: en lo alto con un salto doble, al romper el barril y sin caí
 });
 test('si cae alguien durante el momento, no sale la tercera dorada', () => {
   const s = enMomento('paseo2', 2); for (let i = 0; i < 400 && s.zo < 0; i++) paso(s, [2, 2], []); for (let i = 0; i < 60; i++) paso(s, [0, 0], []); Object.assign(s.a[1], { hp: 0, e: 'ko', rev: 400 }); paso(s, [0, 0], []); assert.equal(s.mal, 1); s.rt = 4; paso(s, [0, 0], []); assert.equal(s.orv & 4, 0);
+});
+
+// ---------- Los lugares nuevos, sin jefe ----------
+test('los lugares nuevos se terminan sin jefe, con su momento propio, y viajan enteros por la red', () => {
+  assert.equal(new Set([...ANCHAS, ...PROXIMAS].map(E => E.zonas.find(z => z.reto).reto.k)).size, ANCHAS.length + PROXIMAS.length);
+  for (const E of PROXIMAS) for (const n of [1, 5]) {
+    assert.ok(E.zonas.at(-1).fin && !E.zonas.some(z => z.jefe), E.id); const b = E.oros[1]; assert.ok(E.enemigos.some(e => e.k === 'barril' && e.x === b.x && e.y === b.y), E.id);
+    const s = crea(E.id, 9 + n); ['rodrigo', 'charles', 'carreno', 'isa', 'migue'].slice(0, n).forEach((c, i) => entra(s, i + 1, c)); const m = s.a.map((_, i) => mente(i + 4)); let ok = 0;
+    for (let i = 0; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map(p => piensaCabro(s, p.pid, m[p.pid - 1], p.pid === 1)), L); ok ||= L.some(e => e.t === 'cumplido');
+      for (const p of [...s.a, ...s.en, ...s.pr]) if (!Number.isInteger(p.ho) || !Number.isInteger(p.x) || !Number.isInteger(p.y) || !Number.isInteger(p.vx)) assert.fail(`${E.id}: ${p.k} con decimales`);
+      if (i % 200 === 0) { const c = desempaca(JSON.parse(JSON.stringify(empaca(s)))); for (const k of ['a', 'en', 'pr', 'cs', 'ob', 'rt', 'rq']) assert.deepEqual(c[k], JSON.parse(JSON.stringify(s[k])), `${E.id} ${k}`); } }
+    assert.ok(ok, `${E.id}: el momento`); assert.equal(s.fase, 'fin', `${E.id} con ${n}`);
+  }
+});
+test('en la nieve cuesta arrancar y pararse; en el barrio, no', () => {
+  const frena = id => { const s = crea(id, 5); entra(s, 1, 'rodrigo'); s.fase = 'juega'; s.zh = 31; s.en = []; const f = s.a[0], mira = b => { s.en = []; s.pr = []; paso(s, [b], []); return f.vx; }; mira(BTN.R); const a = f.vx; for (let i = 0; i < 60; i++) mira(BTN.R); mira(0); return [a, f.vx]; };
+  assert.equal(frena('calle')[1], 0); const [a, b] = frena('nieve2'); assert.equal(a, 20); assert.ok(b > 100, `${b}`);
 });

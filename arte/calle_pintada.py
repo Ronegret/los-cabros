@@ -30,11 +30,6 @@ def chorro(m):
     d.ellipse([k * 336, k * 164, k * 366, k * 202], fill='#241018'); m = m.copy(); m.alpha_composite(L.resize(m.size, Image.LANCZOS)); return m
 
 
-def tinte(m, gira):  # otro color de carrocería: solo cambia lo rojo
-    a = np.asarray(m.convert('RGB').convert('HSV')).astype(int).copy(); rojo = ((a[..., 0] < 14) | (a[..., 0] > 240)) & (a[..., 1] > 120); a[..., 0] = np.where(rojo, (a[..., 0] + gira) % 256, a[..., 0]); a[..., 2] = np.where(rojo, a[..., 2] * .84, a[..., 2])
-    o = Image.fromarray(a.astype('uint8'), 'HSV').convert('RGB').convert('RGBA'); o.putalpha(m.getchannel('A')); return o
-
-
 D = {}  # nombre: (dibujo, escala, punto de apoyo)
 for q, (n, e) in QUIEN.items():
     for i in range(8): D[f'{q}_anda{i + 1}'] = (lee(f'{n}-andar-{i}'), e, (312, 563))
@@ -44,8 +39,8 @@ for q, (n, e) in QUIEN.items():
 e = QUIEN['borracho'][1]; D['borracho_nausea'] = (lee('borracho-vomita'), e, (312, 563)); D['borracho_vomita'] = (chorro(lee('borracho-vomita')), e, (312, 563))
 for a in ('abuela', 'abuelo'):
     for i, p in enumerate(('quieto', 'aviso', 'ataque')): D[f'{a}{i + 1}'] = (lee(f'{a}-{p}'), .163, (372, 676))
-for v, gira in enumerate((0, 32, 126)):
-    for i in range(3): D[f'coche{v}{i}'] = (tinte(lee(f'coche-{i}'), gira) if gira else lee(f'coche-{i}'), .21, (500, 402))
+for v in range(3):  # con conductor: repintados por diseño (diseno/objetos/calle)
+    for i in range(3): D[f'coche{v}{i}'] = (lee(f'coche-{v}-{i}'), .21, (500, 402))
 
 I = {}
 for n, (m, e, (ox, oy)) in D.items():
