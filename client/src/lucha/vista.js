@@ -65,7 +65,7 @@ export class Vista {
   estado(s, f, r, d) {
     const D = this.A.clips; if (f.e !== 'quieto' && f.e !== 'anda') this.bl = null;
     if (s.fase === 'intro' && s.ronda === 1 && f.e === 'quieto' && s.ft < 104) { this.pon('burla', s.ft / 104); return; }
-    if (f.e === 'quieto' && (this.ex === 'corre' || this.ex === 'dash')) this.gesto('frenazo', 0.11); this.ez = this.ex; this.ex = f.e;
+    if (f.e === 'quieto' && (this.ex === 'corre' || this.ex === 'dash')) this.gesto('frenazo', 0.13); this.ez = this.ex; this.ex = f.e;
     if (this.gt > this.t && f.e === 'quieto') { this.pon(this.gc, 1 - (this.gt - this.t) / this.gd); return; } this.gt = 0;
     if (f.ob && D.lleva && !SUELTO[f.e]) { this.foto('lleva', 0); return; }
     switch (f.e) {
@@ -73,7 +73,7 @@ export class Vista {
         const at = f.vx * f.f < 0, D2 = f.ob && D.llevanda ? D.llevanda : D.anda, ob = D2 !== D.anda; if (this.ez !== 'anda' && D.anda.ph) this.paso = ob ? 0 : at ? 0.45 : 0.1; this.paso += (at === ob ? d : -d) / (D2.z || 74);
         this.libre(ob ? 'llevanda' : this.suave(at && this.alerta(s, f, r) ? 'cubre' : 'anda')); break; }
       case 'cubre': if (this.viene(s, f, r)) this.pon('cubrebajo', 0); else this.pon('agachado', f.t / 5); break;
-      case 'corre': case 'dash': this.paso += d / (D.dash.z || 118); this.pon('dash', this.paso); break;
+      case 'corre': case 'dash': if (this.ez !== 'corre' && this.ez !== 'dash') this.paso = D.dash.ph ? D.dash.ph[2] - 0.02 : 0; /* arranca empujando con el pie de detrás */ this.paso += d / (D.dash.z || 118); this.pon('dash', this.paso); break;
       case 'rueda': this.pon('rueda', f.t / 28); break;
       case 'atras': this.pon('atras', f.t / 18); break;
       case 'salto': if (f.sa && f.t < 20) this.pon('doble', f.t / 20); else if (f.da && f.t < 11) this.pon('impulso', f.t / 11); else this.pon('salto', 0.5 - f.vy / 2700); break;

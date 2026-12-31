@@ -138,3 +138,5 @@ body:has(.chuleta) .mk.duelo .mio{opacity:0}
 @media(max-aspect-ratio:9/10){.cuadro .fases{grid-template-columns:minmax(0,440px)}.cuadro h2{font-size:min(10vw,7vh);white-space:nowrap}.cuadro .pt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}.cuadro .q{font-size:15px;gap:6px}.cuadro .q :is(img,i){width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.cuadro,.cuadro.sale{animation:none}}
 .acabado>:is(.marcador,.ronda-t,.combo){visibility:hidden}.final .campeon{color:var(--ambar);font-size:max(20px,calc(var(--u)*3))!important}
+/* En vertical el aviso del trago va debajo de todas las barras: encima tapaba el nombre */
+@media(max-aspect-ratio:9/10){.mk.duelo .duelista .trg{position:fixed;top:calc(134px + var(--sa-t,0px))}.mk.duelo.par .duelista .trg{top:calc(164px + var(--sa-t,0px))}.mk.duelo .duelista.i .trg{left:12px}.mk.duelo .duelista.d .trg{right:12px}}
