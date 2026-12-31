@@ -10,6 +10,9 @@ import { finalEtapa } from '../marcador.js';
 export const cara = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f ? assets.url(f) : face(id); };
 const nom = id => CHARACTERS.find(c => c.id === id).name, T = k => `<kbd>${tecla(k)}</kbd>`;
 const PISTA = {
+  ancha: () => `${tecla('mover') === 'A D' ? '<kbd>W A S D</kbd>' : T('mover')} te mueves también hacia el fondo y hacia ti. Dos empujones en cualquier dirección esquivan`, linea: () => `Solo das a quien está en tu misma línea. Súbete o bájate hasta la suya, y ${T('golpe')}`,
+  balcon: () => 'Los abuelos tiran cubos desde el balcón. Sal del redondel. La lejía deja charco', ladron: () => 'El de la capucha te quita lo que lleves en la mano y sale corriendo. Dale antes de que se escape y lo suelta',
+  coches: () => 'La franja roja es un coche que viene por ahí. Apártate hacia arriba o hacia abajo: también atropella a los malos',
   mover: () => `${T('mover')} te mueves. ${T('salto')} saltas y, otra vez en el aire, doble salto`, golpe: () => `${tecla('golpe') === tecla('patada') ? `${T('golpe')} pega, y si repites encadena puños y patadas` : `${T('golpe')} puño y ${T('patada')} patada`}. Junto a un barril o un taburete, ${T('golpe')} lo coge y lo tira`,
   salto: () => `Zanjas a la vista: ${T('salto')} y otra vez en el aire. Los andamios se suben saltando desde abajo`, poder: () => `${T('poder')} especial, gasta Ki. ${T('cubre')} justo antes del golpe y se lo devuelves`, super: () => `Con el Ki lleno, ${T('super')} suelta el súper. A Don Promesas pégale cuando se quede sin aliento`,
   bombona: () => 'Las bombonas explotan. Dales antes de que se pongan rojas y revientan encima de los malos', portero: () => `El portero para los golpes de frente. Pégale por detrás, con ${T('sello')}, o cuando falle el puñetazo`,

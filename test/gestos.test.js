@@ -53,3 +53,11 @@ test('cayendo fuera del tejado, el Especial solo ya es el golpe que te salva', (
   const [s, , p] = arena(); Object.assign(s.a[0], { x: -(B.borde(s, 1)[1] + 9000), y: -3000, vy: 0, g: 0, e: 'salto' }); const y = z => ({ ...yoB(z), cae: 1 });
   assert.equal(poder(y(s)), 'cae'); const q = juega([s, y, p], 200, { 0: (g, i, t) => { g.mueve(R | AB, i, t); g.baja('poder', i, t); }, 100: g => g.sube('poder') }); assert.equal(q.golpes[0], 'eb');
 });
+test('calle con profundidad: dos empujones arriba o abajo esquivan; andar hacia abajo no convierte el Especial en Trago', () => {
+  const h = { hondo: true, ki: 20, tn: 1 }, { U, DASH, SPEC, ATK, PATADA } = BTN;
+  for (const k of [U, AB, L, R]) { const g = new Gestos(); g.mueve(k, h, 0); g.mueve(0, h, 70); g.mueve(k, h, 150); assert.equal(g.lee(h, 151), k | DASH); }
+  for (const k of [U, AB]) { const g = new Gestos(); g.mueve(k, { ki: 0 }, 0); g.mueve(0, null, 70); g.mueve(k, { ki: 0 }, 150); assert.ok(!(g.lee({ ki: 0 }, 151) & DASH)); }
+  const pide = [], g = new Gestos(k => pide.push(k)); g.mueve(AB, h, 0); g.baja('poder', h, 300); assert.deepEqual(pide, []); assert.ok(g.lee(h, 301) & SPEC);
+  g.sube('poder'); g.mueve(0, h, 900); g.mueve(AB, h, 2000); g.baja('poder', h, 2050); assert.deepEqual(pide, ['trago']);
+  const c = new Gestos(); c.mueve(U, h, 0); c.baja('golpe', h, 500); c.lee(h, 501); c.sube('golpe'); c.baja('golpe', h, 700); assert.equal(c.lee(h, 701), U | PATADA); assert.ok(!(c.lee(h, 702) & ATK));
+});
