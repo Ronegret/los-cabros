@@ -9,17 +9,13 @@ else: lucha.instala(id_)
 if Q and not Q.get('solo'):  # clips dibujados (dibujados.py): traen sus propios fotogramas y tramos
     for c, q in Q.items(): A.CLIPS[c] = (q['n'], *(A.CLIPS[c][1:] if c in A.CLIPS else (q['d'], q['l'], None))); A.FASES.pop(c, None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
 meta = {}; [meta.update(json.load(open(f))) for f in glob.glob(f'{src}/meta*.json')]
-FILO = 5 if id_ in ('tono', 'charles', 'migue', 'sammy') else 0  # los que van de negro llevan un filo de luz por fuera de la línea: sin él se pierden en los escenarios oscuros
+# Sin filo de luz ni contorno por fuera de la línea negra: Rodrigo lo veía como un margen gris (31-12-2026)
 from brasa import punta; brasas = {}
-def filo(a):
-    import cv2; r = FILO; b = np.pad(a, ((r, r), (r, r), (0, 0))); A3 = b[..., 3]; k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r - 1, 2 * r - 1))
-    L = cv2.GaussianBlur(cv2.dilate(A3, k), (0, 0), .9).astype("f4") * .8 / 255; t = A3.astype('f4') / 255; o = t + L * (1 - t); c = (b[..., :3] * t[..., None] + np.array([196, 206, 222.]) * (L * (1 - t))[..., None]) / np.maximum(o, 1e-3)[..., None]
-    return np.dstack([c, o * 255]).clip(0, 255).round().astype('u1')
 fr = []
 for c, (n, dur, bucle, _) in A.CLIPS.items():
     for i in range(n):
         k = f'{c}_{i:02d}'; im = Image.open(f'{src}/{k}.png').convert('RGBA'); a = np.array(im); a[a[..., 3] < 6] = 0; ys, xs = np.nonzero(a[..., 3]); N = im.width
-        x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1; t = a[y0:y1, x0:x1]; brasas[k] = punta(t) if id_ == 'tono' else None; fr.append([k, filo(t) if FILO else t, x0 - FILO, y0 - FILO, N])
+        x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1; t = a[y0:y1, x0:x1]; brasas[k] = punta(t) if id_ == 'tono' else None; fr.append([k, t, x0, y0, N])
 from estudio_medidas import PIE
 N = fr[0][4]; q = N / 480; fx, fy = N / 2, PIE * q; T3 = lambda n: -(-n // 3) * 3  # todo en múltiplos de 3: la hoja ligera es exactamente 2/3 de la nítida
 LADO = 3072  # nítida de 3072 (cabe en cualquier ordenador) y ligera de 2048 (cabe en cualquier móvil); lo que no entra pasa a otra hoja
@@ -34,7 +30,7 @@ for k, a, x0, y0, _ in sorted((f for f in fr if copia[f[0]] == f[0]), key=lambda
 altos.append(y + alto + 3); hojas = [np.zeros((H, LADO, 4), 'u1') for H in altos]
 clips = {c: dict(d=d, l=b, f=[], **({'p': A.FASES[c]} if c in A.FASES else {})) for c, (n, d, b, _) in A.CLIPS.items()}
 for k, a, x0, y0, _ in fr:
-    h, w = a.shape[:2]; X, Y, P = sitio[copia[k]]; hojas[P][Y:Y + h, X:X + w] = a; m = meta[k]; clips[k[:-3]]['f'].append([X, Y, T3(w), T3(h), int(fx - x0), int(round(fy - y0)), round(m[0] - fx), round(m[1] - fy), P] + ([] if not brasas[k] else [round(brasas[k][0] + FILO + x0 - fx), round(brasas[k][1] + FILO + y0 - fy)]))
+    h, w = a.shape[:2]; X, Y, P = sitio[copia[k]]; hojas[P][Y:Y + h, X:X + w] = a; m = meta[k]; clips[k[:-3]]['f'].append([X, Y, T3(w), T3(h), int(fx - x0), int(round(fy - y0)), round(m[0] - fx), round(m[1] - fy), P] + ([] if not brasas[k] else [round(brasas[k][0] + x0 - fx), round(brasas[k][1] + y0 - fy)]))
 # Largo del paso: cuánto avanza un ciclo entero (dos pasos) para que el pie que apoya no patine. 100 unidades = N * 700 / 1440; un zapato mide unas 22
 def zancada(c, vuelo):
     m = 0
