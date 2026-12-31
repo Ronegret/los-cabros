@@ -2,7 +2,7 @@
 import json,subprocess,sys,os,io,pathlib
 from PIL import Image
 R=pathlib.Path(__file__).resolve().parent;SAL=R.parent/'client/assets/aventura';TMP=pathlib.Path(os.environ.get('TMP_ARTE','/tmp/arte-aventura'));TMP.mkdir(parents=True,exist_ok=True);SAL.mkdir(parents=True,exist_ok=True)
-sys.path.insert(0,str(R));QUE=sys.argv[1:] or ['bichos','costa','feriantes','viajeros','cobradores','barrio2','calle','poligono','paseo','feria','metro','torre','ancha','frente','mapa']
+sys.path.insert(0,str(R));QUE=sys.argv[1:] or ['bichos','costa','feriantes','viajeros','cobradores','barrio2','cruces','calle','poligono','paseo','feria','metro','torre','ancha','frente','mapa']
 font=(R.parent/'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2').resolve()
 def pinta(D): # D: {nombre: (ancho px, alto px, svg)}
     L=[{'n':n,'w':w,'h':h} for n,(w,h,s) in D.items()]
@@ -45,6 +45,7 @@ if 'cobradores' in QUE:from torre_bichos import Z as ZT,JEFE as J6;apunta('TORRE
 if 'barrio2' in QUE:
     from calle_bichos import Z as ZB
     GENTE=lambda n:n.split('_')[0] in('borracho','barra','bombo','ladron','rico');apunta('CALLE',hoja({n:v for n,v in ZB.items() if GENTE(n)},'cosas7'));apunta('CALLE2',hoja({n:v for n,v in ZB.items() if not GENTE(n)},'cosas8'))
+if 'cruces' in QUE:from cruces_bichos import Z as ZX;apunta('CRUCES',hoja(ZX,'cosas9'))
 # Lo que está encendido en cada casa, en las medidas de su dibujo: [x, y, ancho, alto, fuerza]. El resto lo oscurece la noche.
 LUCES=dict(bar=[(104,662,512,256,.7),(76,446,1288,88,.7)],carnes=[(104,662,812,256,.7),(70,430,1330,120,.6)],kebab=[(362,652,516,266,.7),(330,400,960,130,.8)],plaza=[(480,220,1340,300,.7)],
     nave=[(150,330,1200,170,.8)],after=[(180,190,1050,240,.8),(560,620,290,390,.7),(1010,560,290,380,.5)],taller=[(130,590,820,420,.8),(180,340,1260,150,.6)],fabrica=[(400,350,1000,130,.8)],camara=[(740,170,800,200,.9)],

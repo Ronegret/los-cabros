@@ -28,6 +28,7 @@ const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign;
 export function piensa(s, e, M) {
   const D = ENEMIGOS[e.k], N = nivel(s), aviso = ent(D.avisa * N.aviso); if (D.quieto) return; let p = s.a.find(q => q.pid === e.o && q.hp > 0 && q.e !== 'ko'); if (!p || (e.e === 'anda' && s.n % 60 === e.id % 60)) { p = M.cerca(s, e.x); e.o = p ? p.pid : 0; }
   if (!p) { e.vx = 0; if (!['anda', 'entra'].includes(e.e)) M.pasa(e, 'anda'); return; }
+  if (M.hondo() && !D.calle && !D.jefe && e.e === 'anda' && Math.abs(p.ho - e.ho) > 1700) e.t = Math.min(e.t, 24); // en la calle ancha, primero a tu línea y luego el golpe
   if (NUEVOS[e.k]) { NUEVOS[e.k](s, e, p, D, M, N, aviso); return; }
   if (D.jefe) { (e.k === 'frigotron' ? frigotron : promesas)(s, e, p, D, M, N); return; }
   const dx = p.x - e.x, ad = Math.abs(dx), dy = p.y - e.y, d = sg(dx) || 1, libre = () => s.en.filter(q => q !== e && q.o === e.o && (q.e === 'avisa' || q.e === 'ataca')).length < N.juntos && !['tirado', 'levanta', 'ko', 'vuela'].includes(p.e);
