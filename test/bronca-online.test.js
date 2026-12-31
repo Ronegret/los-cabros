@@ -28,3 +28,7 @@ test('cinco con retraso y cortes, en los tres escenarios y con los doce: todas l
 test('los botones salen más tarde solo si la conexión lo pide', () => {
   const media = r => r.C.reduce((n, o) => n + o.c.retraso, 0) / 5; assert.ok(media(juega(1, { fijo: 0, varia: 0, corte: 0, dura: 0 }, 32)) <= 1); assert.ok(media(juega(1, { fijo: 9, varia: 4, corte: 0, dura: 0 }, 32)) >= 2);
 });
+test('mandar el estado entero no se come lo que pasa en esos tics', () => {
+  const oye = pide => { const E = [], T = new BroncaSim('azotea', { semilla: 3 }); [1, 2].forEach(p => T.addPlayer(p, 0, T0[p - 1], true)); const c = new Sesion({ manda: () => {}, suceso: (e, firme) => firme && E.push(e.t) }); for (let t = 0; t < 7000; t++) { T.step(); if (t % 2) { if (pide) T.pide = true; c.llega(structuredClone(T.paquete()), 9); c.tic(0); } } return E; }, T0 = ['rodrigo', 'charles'];
+  const a = oye(false); assert.ok(a.includes('ko')); const cuenta = L => L.filter(t => ['ko', 'nace', 'ya', 'llega'].includes(t)).length; assert.equal(cuenta(oye(true)), cuenta(a));
+});

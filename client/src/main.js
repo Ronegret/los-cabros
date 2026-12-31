@@ -89,8 +89,9 @@ async function duelo(ch, level, donde = 'bar', forma = 0) {
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', ['lucha', 'parejas', 'torneo'][forma]); await n.ask('char', ch); for (let k = forma === 2 ? 3 : 1; k--;) await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !forma; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la arena nueva: tu cabro, los rivales y a pelear
-async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0) { // eq: equipo de cada uno, tú el primero. fiesta: las tres pruebas en vez de la pelea
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'bronca'); await n.ask('char', ch); pid = r.pid;
+async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0, guia = null) { // guia: la primera partida guiada; si se salta, se llama a guia()
+  // eq: equipo de cada uno, tú el primero. fiesta: las tres pruebas en vez de la pelea
+  net?.close(); const n = new Local(); pid = 0; wire(n); n.escuela = !!guia; n.salta = guia; const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'bronca'); await n.ask('char', ch); pid = r.pid;
   for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); if (fiesta) await n.ask('reparto', 'fiesta'); if (eq) { const R = n.room, va = R.start.bind(R); R.start = id => { va(id); R.sim.o.eq = Object.fromEntries(R.members.map((m, i) => [m.pid, eq[i]])); }; } const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la aventura nueva
