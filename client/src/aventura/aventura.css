@@ -100,6 +100,7 @@
 @media (max-height: 620px) and (orientation: landscape) { .eligeetapa h1 img { height: 40px; } .eligeetapa .ee-ancha { padding: 7px 14px 11px; } .eligeetapa .ee-ancha > span { display: none; } .eligeetapa .ee-ancha .btn { min-height: 66px; padding: 4px; } .eligeetapa[data-paso="1"] { gap: 7px; } .eligeetapa .ee-ancha { margin-bottom: 8px; } }
 /* Mientras cruza el retrato de un súper, la frase del jefe espera; de pie, los rótulos grandes van bajo la cuenta de golpes. Tumbado, un velo separa los marcadores de los letreros de las tiendas */
 .et-super.et-super .et-dice { visibility: hidden; }
+@media (max-aspect-ratio: 9/10) { :has(> .et-super) .combo { visibility: hidden; } }
 @media (max-aspect-ratio: 9/10) { [data-modo=etapas] .big { top: 42%; } }
 @media (min-aspect-ratio: 9/10) { .etapa::before { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--e) * 9); background: linear-gradient(#140a18d9, #140a1899 55%, #140a1800); z-index: -1; pointer-events: none; } }
 @media (max-aspect-ratio: 9/10) { body:has(.gira) [data-modo=etapas] .big, [data-modo=etapas]:has(.gira) .big { top: 30%; } }

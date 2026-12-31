@@ -11,6 +11,7 @@ import { COMPAS, enCompas } from '../../../shared/lucha/propios.js';
 import { ENCARGOS } from '../../../shared/aventura/retos.js';
 import { COSAS } from '../../../shared/cosas.js';
 import { AZOTEA, FRASES, TIROS_CALLE, caera } from '../../../shared/aventura/calle.js';
+import { FRASES as BANDA } from '../../../shared/aventura/banda.js';
 import { ALTO, chorro, rompe, vive } from '../agua.js';
 import { LEJOS, Cabro, Suelto, capa, sellos, Bicho, POSES, JEFE, dibujado, cosa, pon, talla, giro, orla } from './vistas.js';
 import { borde, COGE, PICA } from '../bordes.js';
@@ -20,6 +21,8 @@ import { MUNDOS } from './mundos.js';
 import { apuntaPrueba, apuntaDoradas, deprueba } from './mapa.js';
 import { cuantas } from '../../../shared/aventura/momentos.js';
 import { cierra, cuenta } from './vinetas.js';
+// El barril de la calle, sacado de la hoja para poder ponerle borde
+const dePie = g => { if (g.textures.exists('o_cosa_barrilpie')) return true; const f = g.textures.exists('av_cosas') && g.textures.get('av_cosas').has('barril') && g.textures.getFrame('av_cosas', 'barril'); if (!f) return false; const t = g.textures.createCanvas('o_cosa_barrilpie', f.cutWidth, f.cutHeight); t.getContext().drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight); t.refresh(); return true; };
 const CRUZA = { toro: 2, ola: 2, auto: 6, monedaza: 1, coche: 6 }, dibujaCruce = (p, n) => (p.k === 'monedaza' ? 'monedaza' : p.k === 'auto' ? `auto${p.id % 4}${n}` : CRUZA[p.k] === 6 ? `${p.k}${p.m}${n}` : `${p.k === 'ola' ? 'olon' : p.k}${n}`), AVISA = { coche: '¡COCHE!', toro: '¡CARRETILLA!', ola: '¡OLA!', auto: '¡COCHE DE CHOQUE!', convoy: '¡EL EXPRESO!', expreso: '¡QUE VIENE EL TREN!', monedaza: '¡MONEDÓN!' };
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,7 +46,7 @@ export class EtapaScene extends Phaser.Scene {
   create() {
     cierra();
     for (const id in ANIM) if (this.textures.exists(`r_${id}`)) this.textures.get(`r_${id}`).lucha = 1;
-    sellos(this); this.mundo = new Mundo(this, this.E); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.X.ui.subeCombo = true; /* de pie, sobre el consejo y el aviso de girar */ this.pista = null; this.marca?.quita(); this.marca = new Marca(this.ui, this.pid, this.levelId);
+    sellos(this); this.mundo = new Mundo(this, this.E); this.X = new Espectaculo(this); { const X = this.X, G = X.golpe; X.golpe = (...a) => { const n = this.now, U = X.ult = (X.ult || []).filter(t => n - t < 0.22); U.push(n); const t = X.tam; X.tam = t * [1, 1, 0.75, 0.55][Math.min(3, U.length)]; try { return G.apply(X, a); } finally { X.tam = t; } }; } /* varios golpes a la vez: estallidos más pequeños, que se vea quién pelea */ this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.X.ui.subeCombo = true; /* de pie, sobre el consejo y el aviso de girar */ this.pista = null; this.marca?.quita(); this.marca = new Marca(this.ui, this.pid, this.levelId);
     Object.assign(this, { v: new Map(), bs: new Map(), tiros: new Map(), obs: new Map(), cosas: new Map(), cam: { x: 200, y: -90, z: 0, a: null, b: null }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, hudT: 1, foco: null, lema: 0, zonaI: -1 });
     this.G = this.add.graphics().setDepth(27); this.S = this.add.graphics().setDepth(16.3); /* lo que se pinta en el suelo, bajo los pies */ input.pelea = true; input.weapon = 1; play([this.levelId, this.E.de, this.E.musica].filter(Boolean)); this.calienta(); this.cameras.main.setVisible(false).setBackgroundColor(MUNDOS[this.E.mundo].fondo);
     this.events.once('shutdown', () => { this.dead = true; this.lista = false; this.ses = null; this.marca?.quita(); this.marca = null; }); window.__etapa = this; this.cuenta = cuenta; this.lista = true;
@@ -68,6 +71,7 @@ export class EtapaScene extends Phaser.Scene {
     const k = this.acc / TIC, s = S.s, G = this.G.clear(), HO = this.E.hondo; this.S.clear(); if (!s.a.length) return;
     for (const p of s.a) { const v = this.v.get(p.pid); if (!v) continue; v.dibuja(s, p, k, dt); v.im.setDepth(HO ? capa(p.ho) + 0.03 + v.i * 0.001 : p.pid === this.pid ? 21 : 20 + v.i * 0.1); if (HO && p.pid === this.pid && s.a.length > 1 && p.e !== 'ko') this.S.lineStyle(3.2, PODERES[p.c].c[1], 0.9).strokeEllipse(v.x, v.hv - 1, 58, 17); if (p.c === 'migue' && p.pid === this.pid && p.e !== 'ko' && s.fase === 'juega') this.compas(s, p, v, HO ? v.hv - 1 : p.gr ? v.y + 2 : null, HO ? this.S : G); if (p.e === 'ko') this.levanta(G, v, p); if (s.a.length > 1 && p.pid === this.pid && p.e !== 'ko') { const y = v.y - (p.ob ? 166 : 118) + Math.sin(this.now * 4) * 2; G.fillStyle(0x1c0d10).fillTriangle(v.x - 8, y - 7, v.x + 8, y - 7, v.x, y + 6).fillStyle(PODERES[p.c].c[1]).fillTriangle(v.x - 5, y - 5, v.x + 5, y - 5, v.x, y + 2.6); } }
     for (const e of s.en) this.bs.get(e.id)?.dibuja(s, e, k, dt, G);
+    this.presenta(s);
     this.dibujaTiros(s, k, dt, G); this.dibujaObjetos(s, k); this.dibujaCosas(s, k, dt); this.mundo.k = k; this.camara(s, dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marca.pinta(s, this.room().members); this.ui.manos.ver(); }
   }
   // El aro de Migue late a su compás: golpear cuando se pone dorado pega más
@@ -104,7 +108,7 @@ export class EtapaScene extends Phaser.Scene {
       case 'cubre': X.onda(x, y, 34 + e.g * 10, 200, 1, AZUL); X.estrella(x, y, 40 + e.g * 14, AZUL); v.sq = 0.06; sfx('block', az(0.92, 1.08)); this.sacude(1 + e.g * 1.5); break;
       case 'para': X.golpe(x, y, 1, 2, AZUL); X.destello(x, y, 170, AZUL); this.rotulo(x, y - 60, '¡CLAVADO!', '#8fdcff'); sfx('parry'); this.golpeZ = 0.05; if (yo) vibra(60, 0.5); break;
       case 'aguanta': X.onda(x, y, 60, 220, 1, col); this.rotulo(x, y - 60, '¡NI SE INMUTA!', '#ffe08a'); sfx('block', 0.7); break;
-      case 'rota': X.golpe(x, y, 1, 2, AZUL); this.rotulo(x, y - 24, '¡ATURDIDO, DALE!', '#8fdcff'); sfx('crash'); this.sacude(6); break;
+      case 'rota': X.golpe(x, y, 1, 2, AZUL); if (!(this.now - this.rotaT < 0.7)) this.rotaT = this.now, this.rotulo(x, y - 24, '¡ATURDIDO, DALE!', '#8fdcff'); sfx('crash'); this.sacude(6); break;
       case 'cine': this.cine(v, yo); break;
       case 'sinki': if (yo) { this.rotulo(v.x, v.y - 116, 'SIN KI', '#ff8a6a'); sfx('block', 1.5, 0.5); } break;
       case 'salto': v.sq = -0.1; if (e.n === 1) { X.humo(x, y - 4, 20, 0xe8d8cc); sfx('jump', 1, yo ? 0.8 : 0.3); } else if (e.n === 2) { X.onda(x, y, 40, 220, 0.35, [0xb8a898, 0xffffff, 0xffffff]); sfx('jump2', 1.1, yo ? 0.8 : 0.3); } else { X.humo(x, y - 4, 34, 0xe8d8cc); sfx('jump', 1.2); } break;
@@ -242,7 +246,13 @@ export class EtapaScene extends Phaser.Scene {
   migas(x, y) { for (let i = 0; i < 9; i++) { const vx = az(-170, 170), vy = az(-260, -60), o = this.add.image(x, y, 's_miga').setTint([0xd98a2e, 0xfff3d2, 0xb5661d][i % 3]).setScale(az(0.09, 0.2)).setDepth(26); this.X.cuenta(620, q => { const t = q * 0.62; o.setPosition(x + vx * t, y + vy * t + 480 * t * t).setAlpha(1 - q); }).then(() => o.destroy()); } }
   // Lo que se lee en el mundo no se sale por los lados de lo que se ve
   cabe(x, w) { const m = this.cameras.main.width / this.cam.z / 2 - w / 2 - 6; return m > 0 ? lim(x, this.cam.x - m, this.cam.x + m) : this.cam.x; }
-  rotulo(x, y, s, c) { const t = this.add.text(x, y, s, { fontFamily: 'Anton', fontSize: 20, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 3 }).setOrigin(0.5).setDepth(36).setScale(1.5); t.x = this.cabe(x, t.width * 1.5); this.tweens.add({ targets: t, scale: 1, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 620, duration: 260, onComplete: () => t.destroy() }); }
+  rotulo(x, y, s, c) { const R = this.rots ??= []; for (let i = R.length - 1; i >= 0; i--) if (!R[i].active || Math.abs(R[i].x - x) < 130 && Math.abs(R[i].ry - y) < 60 || R.length > 3 && i === 0) { if (R[i].active) { this.tweens.killTweensOf(R[i]); R[i].destroy(); } R.splice(i, 1); } /* el aviso nuevo quita al que pisaría */ const t = this.add.text(x, y, s, { fontFamily: 'Anton', fontSize: 20, color: c, stroke: '#12060a', strokeThickness: 6, resolution: 3 }).setOrigin(0.5).setDepth(36).setScale(1.5); t.x = this.cabe(x, t.width * 1.5); t.ry = y; R.push(t); this.tweens.add({ targets: t, scale: 1, duration: 110 }); this.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 620, duration: 260, onComplete: () => t.destroy() }); }
+  // La primera vez que se ve de cerca a uno de los nuevos, suelta su frase; y si ese tipo de malo es nuevo para quien juega, sale cómo se le gana
+  presenta(s) {
+    if (s.n % 10 || s.fase !== 'juega' || s.pausa) return; const w = this.cameras.main.width / this.cam.z / 2 - 50;
+    for (const e of s.en) { const b = this.bs.get(e.id); if (!b || e.hp <= 0 || Math.abs(e.x / 100 - this.cam.x) > w) continue; this.marca.conoce(e.k, s);
+      if (BANDA[e.k] && !b.dijo && !this.globo && !(this.now - this.diceT < 5)) { b.dijo = 1; this.diceT = this.now; const F = BANDA[e.k]; this.bocadillo({ get x() { return b.im?.x ?? e.x / 100; }, get y() { return ((e.ho || 0) - e.y) / 100 + 58; } }, F[e.id % F.length]); } }
+  }
   bocadillo(o, s) { this.globo?.destroy(); const t = this.add.text(0, 0, s, { fontFamily: 'Anton', fontSize: 15, color: '#1c0d10', resolution: 3, align: 'center', wordWrap: { width: 130 } }).setOrigin(0.5), w = t.width + 22, h = t.height + 14, g = this.add.graphics(); g.fillStyle(0xfff6e2).lineStyle(2.6, 0x1c0d10).fillRoundedRect(-w / 2, -h / 2, w, h, 9).strokeRoundedRect(-w / 2, -h / 2, w, h, 9); if (o.lado) { const m = -o.lado * w / 2, q = m - o.lado * 11; g.fillTriangle(m + o.lado * 2, -6, m + o.lado * 2, 6, q, 2).lineBetween(m, -6, q, 2).lineBetween(m, 6, q, 2); } else g.fillTriangle(-7, h / 2 - 2, 7, h / 2 - 2, 0, h / 2 + 11).lineBetween(-7, h / 2, 0, h / 2 + 11).lineBetween(7, h / 2, 0, h / 2 + 11); const C = this.globo = this.add.container(o.x, o.y - 178, [g, t]).setDepth(37).setScale(0.3); C.o = o; this.tweens.add({ targets: C, scale: 1, duration: 170, ease: 'Back.out' }); this.time.delayedCall(1500, () => { if (this.globo === C) this.globo = null; C.destroy(); }); }
   dice(s) { this.ui.hudEl.querySelector('.et-dice')?.remove(); const d = document.createElement('div'); d.className = 'et-dice'; d.textContent = s; this.marca.el.append(d); setTimeout(() => d.remove(), 3400); }
   // Lo guardado más lo de esta etapa, que en la sala se apunta un poco después
@@ -298,7 +308,7 @@ export class EtapaScene extends Phaser.Scene {
   dibujaCosas(s, k, dt) {
     const hay = new Set(), yo = this.yo(s); let cerca = null;
     for (const p of s.cs) {
-      hay.add(p.id); const T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, S = (p.ho || 0) / 100, HO = this.E.hondo, y = S - p.y / 100 + T.r - T.h / 2 + ((p.vh || 0) - p.vy) / 100 * q, d = HO ? capa(p.ho) : 17, r = 0; if (!o) this.cosas.set(p.id, o = { i: this.X.obj('cosa_' + p.k, x, y, T.h).setTexture(borde(this, 'o_cosa_' + p.k, COGE)), g: 0 }); const i = o.i; let h = T.h * i.height / (i.height - 40);
+      hay.add(p.id); const pie = p.k === 'barril' && p.e !== 3 && dePie(this), T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, S = (p.ho || 0) / 100, HO = this.E.hondo, y = S - p.y / 100 + T.r - T.h / 2 + ((p.vh || 0) - p.vy) / 100 * q, d = HO ? capa(p.ho) : 17, r = 0; if (!o) this.cosas.set(p.id, o = { i: this.X.obj('cosa_' + p.k, x, y, T.h).setTexture(borde(this, 'o_cosa_' + p.k, COGE)), g: 0 }); const i = o.i; if (p.k === 'barril') { const n = borde(this, pie ? 'o_cosa_barrilpie' : 'o_cosa_barril', COGE); if (i.texture.key !== n) i.setTexture(n); } /* de pie es un barril de verdad; la tapa redonda, solo cuando rueda */ let h = T.h * i.height / (i.height - 56);
       if (p.e === 0) r = Math.sin(this.now * 7) * 0.2; else if (p.e === 1) { y -= (Math.sin(this.now * 4 + p.id) + 1) * 1.4; if (yo && !yo.ob && cogible(s, yo) && Math.abs(yo.x - p.x) < 4200 && Math.abs(yo.y - p.y) < 5000 && (!HO || Math.abs(yo.ho - p.ho) < 2800)) cerca = [x, HO ? S + 15 : y - h / 2 - 13]; }
       else if (p.e === 4) { if (!o.c) { o.c = 1; i.setTexture('o_cosa_cascara'); } h = 16; y = S - p.y / 100 - 7; }
       else if (p.e === 2) { const f = s.a.find(a => a.pid === p.p), v = this.v.get(p.p); if (!f || !v) continue; const sube = v.A?.clips?.lleva ? (o.alza = lerp(o.alza || 0, f.e === 'quieto' || f.m === 'tira' ? 1 : 0, 1 - Math.exp(-dt * 24))) : 0, a = Math.max(sube, f.e === 'golpe' && f.m.startsWith('tira') ? Math.min(1, f.t / 6) : 0); x = v.x + v.face * lerp(28, 2, a); y = v.y - lerp(54, 112, a) + Math.sin(this.now * 7) * (f.e === 'quieto' ? 1 : 2.4); r = v.face * lerp(0.2, -0.5, a); d = v.im.depth + 0.02; }
