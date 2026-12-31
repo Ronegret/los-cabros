@@ -4,7 +4,8 @@ import charles from './anim-charles.js';
 import tono from './anim-tono.js';
 import carreno from './anim-carreno.js';
 import isa from './anim-isa.js';
+import migue from './anim-migue.js';
 import { LISTOS } from '../../../shared/lucha/golpes.js';
 import { figurin, NUEVE } from './nueve/clips.js';
-const TODOS = { rodrigo, charles, tono, ...Object.fromEntries(NUEVE.map((id, i) => [id, i % 2 ? figurin('charles', charles) : figurin('rodrigo', rodrigo)])), carreno, isa };
+const TODOS = { rodrigo, charles, tono, ...Object.fromEntries(NUEVE.map((id, i) => [id, i % 2 ? figurin('charles', charles) : figurin('rodrigo', rodrigo)])), carreno, isa, migue };
 export const ANIM = Object.fromEntries(Object.keys(LISTOS).map(id => [id, TODOS[id]])); // los provisionales no se cargan

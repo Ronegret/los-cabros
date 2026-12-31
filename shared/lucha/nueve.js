@@ -23,7 +23,7 @@ export function nueve(G, cuerpo) {
   return {
     // Ritmo: a compás pega más (medio segundo por tiempo, en propios.js)
     migue: {
-      prov: 1, vida: 1000, anda: 3.6, atras: 2.8, corre: 8.4, salto: 11.4, avance: 4, peso: 1, ancho: 23, alto: 92,
+      vida: 1000, anda: 3.6, atras: 2.8, corre: 8.4, salto: 11.4, avance: 4, peso: 1, ancho: 23, alto: 92,
       trago: { nombre: 'Tequila', ki: 30, compas: 300 },
       golpes: {
         ...cuerpo({ d: 93 }), ...manos({ d: 92 }, {
@@ -100,10 +100,10 @@ export function nueve(G, cuerpo) {
     },
     // Defensa y ayudantes: lento, con escudo, y los gatos hacen lo que quieren
     isa: {
-      vida: 1080, anda: 3.1, atras: 2.6, corre: 7.8, salto: 11, avance: 3.7, peso: 1.1, ancho: 25, alto: 92,
+      vida: 1000, anda: 3.1, atras: 2.6, corre: 7.8, salto: 11, avance: 3.7, peso: 1.1, ancho: 25, alto: 92,
       trago: { nombre: 'Cerveza', ki: 30, rojo: 1, doble: 300 },
       golpes: {
-        ...cuerpo({ d: 108, l: 3 }), ...manos({ d: 108, l: 3 }, {
+        ...cuerpo({ d: 98, l: 3 }), ...manos({ d: 98, l: 3 }, {
           g2: G(7, 4, 12, [4, 68, 30, 84], { clip: 'zarpazo', or: 2, d: 56, p: 10, at: 23, cu: 15, em: 3, g: 9, peso: 1, mov: [[3, 3], [8, 0]] }),
           g3: G(11, 5, 21, [0, 74, 10, 88], { clip: 'escudazo', or: 3, d: 92, p: 14, at: 28, cu: 19, em: 9.6, vy: 4.8, pared: 1, g: 22, peso: 2, mov: [[5, 5], [14, 0]] }),
         }),

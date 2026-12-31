@@ -36,7 +36,7 @@ export const PODERES = {
     a.y = y0; for (let i = 0; i < 5; i++) X.rayo(b.x + az(-60, 60), y1 - 330, b.x + az(-10, 10), y1 - 30, 5); X.explota(b.x, y1 - 40, 120); X.columna(b.x, y1, 330, 110, 700); X.grieta(b.x, y1, 360); X.blanco(130); da(3); await X.t(650); a.clip?.('victoria', 500); } },
   migue: { n: 'ÚLTIMA CANCIÓN', c: [0xff4a00, 0xff9a3a, 0xfff2c0], s: [0xff2a6a, 0xff9020, 0xfff2c0], tiro: 'migue_notas', mot: 'migue_sombrero', async acto(X, a, b, da) {
     X.aura(a, X.s, 2600, 1.2); for (let i = 0; i < 3; i++) { a.clip?.('golpe'); X.onda(a.x + a.face * 20, a.y - 55, 90 + i * 40, 300); await X.t(170); }
-    a.clip?.('suelta'); X.haz(a.x + a.face * 34, a.y - 56, a.face, 420, 74, 1150); for (let i = 0; i < 9; i++) { const n = X.obj('migue_notas', a.x + a.face * 40, a.y - 56, 50); X.a(n, { x: a.x + a.face * 430, y: a.y - 56 + Math.sin(i * 1.7) * 46, angle: az(-40, 40) }, 420).then(() => n.destroy()); if (i % 2) da(1); await X.t(115); }
+    X.haz(a.x + a.face * 34, a.y - 56, a.face, 420, 74, 1150); for (let i = 0; i < 9; i++) { if (!(i % 3)) a.clip?.('rasguea', 340); const n = X.obj('migue_notas', a.x + a.face * 40, a.y - 56, 50); X.a(n, { x: a.x + a.face * 430, y: a.y - 56 + Math.sin(i * 1.7) * 46, angle: az(-40, 40) }, 420).then(() => n.destroy()); if (i % 2) da(1); await X.t(115); }
     const s = X.obj('migue_sombrero', b.x, b.y - 420, 190); await X.a(s, { y: b.y - 60 }, 230, 'Quad.in'); X.grieta(b.x, b.y, 300); da(3); await X.t(420); X.a(s, { alpha: 0 }, 200).then(() => s.destroy()); await X.t(250); } },
   polonio: { n: '¡ERROR FATAL!', c: [0xe08a00, 0xffc21a, 0xfffbd0], s: [0x00a83a, 0x3dff7a, 0xeaffea], tiro: 'polonio_ventanas', mot: 'polonio_ventanas', async acto(X, a, b, da) {
     const p = X.obj('polonio_portatil', a.x + a.face * 34, a.y - 62, 46); X.aura(a, X.s, 2700, 1.1); await X.t(260); const V = [];
@@ -139,9 +139,9 @@ class Capa extends Phaser.Scene {
   combo(n, col, lado) {
     const W = this.scale.width, H = this.scale.height, u = W > H ? this.u : W / 52, x = lado > 0 ? (W > H ? W * .15 : W * .24) : (W > H ? W * .85 : W * .76), y = H * (W > H ? .3 : .24); [...this.cb || [], ...this.cbv || []].forEach(o => { this.tweens.killTweensOf(o); o.setVisible(false); }); this.cbv = null; const pal = n >= 12 ? '¡ANIMALADA!' : n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : '';
     const a = this.letra(String(n), u * 11, '#fff8d0', '#ffb21e').setPosition(x, y).setVisible(true), b = this.letra(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4).setVisible(true); this.cb = [a, b]; if (pal) this.cb.push(this.letra(pal, u * 3.4, '#ffffff', '#' + col[1].toString(16).padStart(6, '0')).setPosition(x, y + u * 11.6).setVisible(true));
-    a.setScale(1.7).setAngle(-6); this.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cbv = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
+    a.setScale(1.35).setAngle(-6).setY(y - u * 1.9); this.tweens.add({ targets: a, scale: 1, y, duration: 110, ease: 'Quad.out' }); this.tcb?.remove(); this.tcb = this.time.delayedCall(1300, () => { const c = this.cbv = this.cb; this.cb = null; this.tweens.add({ targets: c, alpha: 0, x: x - lado * u * 10, duration: 220, onComplete: () => c?.forEach(o => o.setVisible(false)) }); });
   }
-  blanco(ms, c = 0xffffff, a = .9) { const r = this.add.rectangle(0, 0, this.scale.width, this.scale.height, c, a).setOrigin(0); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }
+  blanco(ms, c = 0xffffff, a = .9) { if (this.bl?.active) { if (this.bl.alpha >= a) return; this.tweens.killTweensOf(this.bl); this.bl.destroy(); } const r = this.bl = this.add.rectangle(0, 0, this.scale.width, this.scale.height, c, a).setOrigin(0); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }
 }
 
 export class Espectaculo {
