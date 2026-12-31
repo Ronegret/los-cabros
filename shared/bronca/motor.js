@@ -17,7 +17,7 @@ export const vivo = f => !MUERTO.has(f.e);
 export const amigo = (a, b) => a !== b && a.eq === b.eq, gana = (s, f) => s.gana >= 0 && f.eq === s.a[s.gana].eq;
 export const enActo = (s, f) => !!s.acto && (s.acto.p === f.i || s.acto.q === f.i);
 
-export const nuevo = (i, c, x, eq = i) => ({ i, c, eq, ido: 0, rab: 0, x: x * 100, y: 0, vx: 0, vy: 0, f: x > 0 ? -1 : 1, e: 'quieto', t: 0, m: null, g: 1, pc: 0, vi: VIDAS, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, re: 0, le: 0, li: 0, ba: 0, gi: 0, co: 0, ca: 0, cx: 0, inv: 0, ar: 0, rap: 0, fue: 0, sin: 0, di: 0, de: -1, dt: 0, by: -1, bt: 0, dtot: 0, pag: 0, kos: 0, cai: 0, beb: 0, max: 0, sal: 0, su: 0, de2: -1, lo: 0, deu: 0, cob: -99, la: 0, ...campos(), tn: LUCHADOR[c].tragos || 1 });
+export const nuevo = (i, c, x, eq = i) => ({ i, c, eq, ido: 0, rab: 0, x: x * 100, y: 0, vx: 0, vy: 0, f: x > 0 ? -1 : 1, e: 'quieto', t: 0, m: null, g: 1, pc: 0, vi: VIDAS, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, re: 0, le: 0, li: 0, ba: 0, gi: 0, co: 0, ca: 0, cx: 0, inv: 0, ar: 0, rap: 0, fue: 0, sin: 0, di: 0, de: -1, dt: 0, by: -1, bt: 0, dtot: 0, pag: 0, kos: 0, cai: 0, beb: 0, max: 0, sal: 0, su: 0, de2: -1, lo: 0, deu: 0, cob: -99, la: 0, ay: 0, ...campos(), tn: LUCHADOR[c].tragos || 1 });
 // eq: equipo de cada uno (0 o 1), o nada si es todos contra todos. El equipo con menos gente sale con una vida más, media barra y con rabia (RABIA)
 // fiesta: las tres pruebas de fiesta.js en vez de la pelea
 export function crea(ids, esc = 'azotea', sem = 1, eq = null, fiesta = 0) {
@@ -38,7 +38,7 @@ export const cubierto = f => (f.e === 'cubre' && f.t > 1) || f.e === 'guarda';
 // En cada tic empieza uno distinto: si dos se pegan a la vez, no gana siempre el mismo
 const ronda = s => { const n = s.n % s.a.length; return n ? [...s.a.slice(n), ...s.a.slice(0, n)] : s.a; };
 export function paso(s, B, ev = []) {
-  s.n++; const solo = s.fi && ['intro', 'lucha', 'corte'].includes(s.fase) ? ~(BTN.SPEC | BTN.BURLA) : -1; s.a.forEach((f, i) => lee(f, mando(f, (B[i] || 0) & solo))); // en la fiesta basta con moverse, saltar y pegar
+  s.n++; const solo = s.fi && ['intro', 'lucha', 'corte'].includes(s.fase) ? ~(BTN.SPEC | BTN.BURLA) : -1; s.a.forEach((f, i) => { const b = (B[i] || 0) & solo; lee(f, f.ay && s.fase === 'lucha' ? socorro(s, f, mando(f, b)) : mando(f, b)); }); // en la fiesta basta con moverse, saltar y pegar
   if (s.fase === 'fin') { s.ft++; return ev; }
   if (s.acto) { const c = s.acto.c; acto(s, ev); if (c || s.a.length < 3) return ev; } // de tres en adelante el súper es cosa de dos: el resto sigue peleando
   if (s.pausa > 0) { s.pausa--; return ev; }
@@ -97,6 +97,11 @@ function lee(f, b) {
 // ---------- Decisiones ----------
 export function golpe(s, f, m, ev) { f.e = 'golpe'; f.m = m; f.t = 0; f.gi = 0; f.co = 0; f.ca = 0; f.ar = gol(f).arm ? 1 : 0; empieza(s, f); ev.push({ t: 'golpe', p: f.i, k: m }); return true; }
 const cerca = (s, f, d, q) => s.a.find(r => r !== f && r.eq !== f.eq && vivo(r) && r.inv <= 0 && r.g === f.g && f.g && (r.x - f.x) * f.f > -800 && Math.abs(r.x - f.x) < d && q(r));
+// Ayuda de la dificultad fácil para quien juega (f.ay): fuera del tejado y cayendo, vuelve solo con lo que le quede: salto, especial hacia arriba y esquiva
+function socorro(s, f, b) {
+  const l = Math.abs(f.x) - E(s).x * 100; if (f.g || l < 500 || f.vy > 100 || !['salto', 'golpe'].includes(f.e) || b & BTN.D) return b; const casa = f.x > 0 ? BTN.L : BTN.R, k = casa | (b & (BTN.U | BTN.ATK | BTN.PATADA)); if (f.e === 'golpe') return casa;
+  if (f.y > (l > 9000 ? 9000 : 0) || f.pb & (BTN.JUMP | BTN.SPEC | BTN.DASH)) return k; if (!f.sa) return casa | BTN.JUMP; if (f.y < -5000 && !(f.re & 1)) return casa | BTN.U | BTN.SPEC; return l > 14000 && !f.da ? casa | BTN.DASH : k;
+}
 const PIE = new Set(['p1', 'p2', 'p3', 'abajo']), MANO = new Set(['g1', 'g2', 'g3', 'b1', 'agarre']);
 const sello = f => (f.b & BTN.D ? 'mano2' : dir(f) ? 'pies' : 'cab');
 // or: orden del golpe que se cancela (0 si está libre). En el aire los especiales de lado y arriba salen una vez por salto
@@ -214,8 +219,8 @@ function agarraBorde(s, f, d, ev) {
 
 function fisica(s, f, ev) {
   if (['cuelga', 'trepa', 'preso'].includes(f.e)) return; const S = E(s), L = S.x * 100, w = cab(f).ancho * 100, g = f.e === 'golpe' && gol(f);
-  if (f.g) { // en el suelo: quien pega o recibe un golpe flojo no se cae del borde; quien corre, sí
-    const [a, b] = borde(s, f.g); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) f.x = lim(f.x, a, b); else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
+  if (f.g) { // en el suelo: quien pega o recibe un golpe flojo no se cae del borde; quien corre, sí (menos con la ayuda de fácil)
+    const [a, b] = borde(s, f.g); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || f.ay && f.g === 1 && !(f.b & BTN.D) && ['anda', 'corre'].includes(f.e) || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) f.x = lim(f.x, a, b); else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
     if (f.vy > 0) f.g = 0; else if (f.g) { f.y = alto(s, f.g); return; } else return;
   } else f.x += f.vx;
   if (!(g && g.cae && f.t <= g.cae.en)) f.vy -= f.e === 'vuela' ? GRAV - 8 : GRAV;

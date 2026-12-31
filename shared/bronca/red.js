@@ -16,7 +16,7 @@ export class BroncaSim {
   removePlayer(pid) { const i = this.orden.indexOf(pid); if (!this.s) { this.players.delete(pid); if (i >= 0) this.orden.splice(i, 1); return; } if (i < 0) { this.players.delete(pid); return; } if (!this.done) { retira(this.s, i); this.ult[i] = 0; this.cola[i].clear(); this.pide = true; } this.idos = (this.idos || new Set()).add(pid); }
   empieza() {
     const sem = this.o.semilla ?? 1 + Math.floor(Math.random() * 1e9), P = this.orden.map(k => this.players.get(k)); this.s = crea(P.map(p => p.c), this.esc, sem, this.o.eq ? this.orden.map(k => (this.o.eq[k] ? 1 : 0)) : null, this.o.fiesta || 0);
-    this.m = P.map((p, i) => mente(sem + p.id * 31 + i * 17)); this.cola = P.map(() => new Map()); this.ult = P.map(() => 0); this.mudo = P.map(() => 0); P.forEach((p, i) => { if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); });
+    if (this.nivel === 1 && !this.o.fiesta && P.some(p => p.bot)) P.forEach((p, i) => { if (!p.bot) this.s.a[i].ay = 1; }); const gente = P.reduce((g, p, i) => g | (p.bot ? 0 : 1 << i), 0); this.m = P.map((p, i) => mente(sem + p.id * 31 + i * 17, gente)); this.cola = P.map(() => new Map()); this.ult = P.map(() => 0); this.mudo = P.map(() => 0); P.forEach((p, i) => { if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); });
   }
   // d: [tic del primero, botones, botones...] o 'E' para pedir el estado entero
   input(pid, d) {
