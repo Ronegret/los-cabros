@@ -4,8 +4,8 @@ const K = 100 / 230, PIES = 1587, CAPAS = ['fondo', 'publico-1', 'publico-2', 'b
 // sy: donde empieza el suelo alargado (scripts/suelo-alto.py). suelo y cielo: color que sigue más allá del dibujo. Los demás son tintes para que los luchadores destaquen; foco: luz a sus pies
 const LUGAR = {
   bar: { sy: 1777, suelo: 0x2e2623, cielo: 0x2c2125, fondo: [0xc4bcd6, 0xd8ccd6], quieto: 0x968dae, fiesta: 0xb0a4bc, barra: 0xe4dcec, primer: 0x5a4c60, cuelga: 0xa698b4, foco: '255,206,132' },
-  playa: { sy: 1819, suelo: 0x362119, cielo: 0x4f3f7c, fondo: [0xb4a8cc, 0xe0ccd4], quieto: 0xc4b4cc, fiesta: 0xdccce0, barra: 0xb8a8bc, primer: 0xffffff, cuelga: 0xd8c8d8, foco: '255,196,120' },
-  feria: { sy: 1784, suelo: 0x21162a, cielo: 0x1c1748, fondo: [0xd8d0f0, 0xc8bcd8], quieto: 0xe0d8f0, fiesta: 0xffffff, barra: 0xbcb0cc, primer: 0xffffff, cuelga: 0xd8d0e4, foco: '255,214,150' },
+  playa: { sy: 1826, suelo: 0x231919, cielo: 0x493474, fondo: [0xb4a8cc, 0xe0ccd4], quieto: 0xc4b4cc, fiesta: 0xdccce0, barra: 0xb8a8bc, primer: 0xffffff, cuelga: 0xd8c8d8, foco: '255,196,120' },
+  feria: { sy: 1805, suelo: 0x2c2132, cielo: 0x15143e, fondo: [0xd8d0f0, 0xc8bcd8], quieto: 0xe0d8f0, fiesta: 0xffffff, barra: 0xbcb0cc, primer: 0xffffff, cuelga: 0xd8d0e4, foco: '255,214,150' },
 };
 export const cual = id => LUGAR[id] ? id : 'bar';
 export const ANCHO = 3280 * K / 2; // media anchura en unidades del mundo
