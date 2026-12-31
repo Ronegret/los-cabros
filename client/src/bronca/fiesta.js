@@ -60,7 +60,7 @@ export class Fiesta {
     this.maq.setTexture(`o_tragaperras${g > 0.05 ? 1 + Math.floor(this.t * 20) % 2 : Math.floor(this.t * 2) % 2 * 2}`).setPosition(F.z + (calma ? 0 : Math.sin(this.t * 70) * g * 5), -caer * caer * 620).setScale(0.56 * (1 + g * 0.12 + sq * 0.12), 0.56 * (1 - g * 0.1 - sq * 0.16)).setRotation(calma ? 0 : Math.sin(this.t * 50) * g * 0.07);
   }
   // Medio ancho que tiene que verse siempre: las dos salidas del simpa o las seis calles del agua; con el móvil de pie, el escenario entero. 0: sigue a los cabros
-  ancho(s, alto) { const k = prueba(s).k; return k === 'simpa' ? 556 : k === 'agua' ? 476 : !alto || k === 'mesa' ? 0 : k === 'barriles' ? 485 : s.esc === 'noria' ? 462 : 476; }
+  ancho(s, alto) { const k = prueba(s).k; return k === 'simpa' ? 556 : k === 'agua' ? 476 : !alto ? 0 : k === 'mesa' ? 400 : /* las dos mesas siempre a la vista */ k === 'barriles' ? 485 : s.esc === 'noria' ? 462 : 476; }
   // Una flecha junto a tu cabro hacia su destino y otra encima del destino
   flechas(s) {
     const F = s.fi, P = prueba(s).k, f = s.a[this.g.ses.lado], v = this.g.v[this.g.ses.lado], b = calma ? 0 : Math.abs(Math.sin(this.t * 5)) * 10, n = 0.42 * (this.g.leer || 1); let x = null, y = 0;
@@ -84,7 +84,7 @@ export class Fiesta {
   paso(s, dt) {
     this.t += dt; this.cartel(s); this.sitios(s); this.regaderas(s); this.maquina(s, dt); this.flechas(s); const F = s.fi, v = s.fase === 'lucha' && prueba(s).k === 'cuenta' && F.de >= 0 && this.g.v[F.de]; this.nota.setVisible(!!v && !v.fuera); this.luz.setVisible(this.nota.visible); const cerca = !!v && !v.fuera && F.q < 150 && s.a.length > 2; this.onda.setVisible(cerca); if (!v) return; if (cerca) this.onda.setPosition(v.x, v.y - 50).setAlpha(calma ? 0.8 : 0.55 + 0.45 * Math.sin(this.t * 18)); // lo que alcanza al explotar
     // Cuanto menos queda, más deprisa late y pita
-    const k = Math.max(0, Math.min(1, 1 - F.q / 420)), w = Math.sin(this.t * (6 + k * 26)), n = 0.6 * Math.max(1, this.g.leer || 1) * (1 + (calma ? 0 : w * 0.08 * (1 + k))); const ny = v.nom && v.tag?.text.length > 1 ? v.tag.y - v.tag.displayHeight - 34 : v.y - 156; this.nota.setPosition(this.g.X.dentro(v.x, 96 * n), ny).setScale(n).setRotation(calma ? 0 : w * 0.12 * (0.4 + k)).setTint(k > 0.6 && w > 0 ? 0xff9a7a : 0xffffff); this.luz.setPosition(v.x, ny).setScale(0.6 + k * 0.6).setAlpha(0.25 + k * 0.4 + w * 0.1);
+    const k = Math.max(0, Math.min(1, 1 - F.q / 420)), w = Math.sin(this.t * (6 + k * 26)), n = 0.6 * Math.max(1, this.g.leer || 1) * (1 + (calma ? 0 : w * 0.08 * (1 + k))); const ny0 = v.nom && v.tag?.text.length > 1 ? v.tag.y - v.tag.displayHeight - 34 : v.y - 156, tope = techo(this, this.g.cameras.main.worldView) + 62 * n; let nx = v.x, ny = ny0; if (ny0 < tope) { ny = tope; nx += (F.de === this.g.ses.lado && this.guia.visible ? this.guia.x < v.x : v.x < this.g.cameras.main.worldView.centerX) ? 76 * n : -76 * n; } /* arriba del todo se pone al lado: ni tras las cuentas ni encima de la cara */ this.nota.setPosition(this.g.X.dentro(nx, 96 * n), ny).setScale(n).setRotation(calma ? 0 : w * 0.12 * (0.4 + k)).setTint(k > 0.6 && w > 0 ? 0xff9a7a : 0xffffff); this.luz.setPosition(nx, ny).setScale(0.6 + k * 0.6).setAlpha(0.25 + k * 0.4 + w * 0.1);
     if ((this.pita -= dt) <= 0) { this.pita = 0.75 - k * 0.6; sfx('block', 1.7 + k * 0.5, 0.18 + k * 0.3); }
   }
   // true: ya está contado aquí y la arena no tiene que decir nada
@@ -92,7 +92,7 @@ export class Fiesta {
     const g = this.g, X = g.X, mio = e.p === yo;
     switch (e.t) {
       case 'ya': g.ui.big('¡YA!', 700); sfx('campana', 1, 0.6); return true;
-      case 'euros': g.rotulo(x, y - 30, `${e.n > 0 ? '+' : '-'}${Math.abs(e.n)} €`, e.n > 0 ? '#ff8a6a' : '#8dff7a'); if (e.n < 0) { X.destello(x, y + 50, 90, [0xc87a10, 0xffc43a, 0xfff6d8]); sfx('drink', e.n < -5 ? 1.3 : 1, mio ? 0.7 : 0.3); } else { if (e.k === 'agua' && mio) g.rotulo(x, y - 66, '¡REMOJÓN!', '#9fdcff'); if (e.k === 'onda') g.rotulo(x, y - 66, '¡POR ESTAR CERCA!', '#ffb08a'); if (e.k === 'pillado') g.rotulo(x, y - 66, '¡TE HE VISTO!', '#ff8a6a'); sfx('arena-cobra', 1, mio ? 0.7 : 0.35); if (mio) vibra(60, 0.6); } return true;
+      case 'euros': g.rotulo(x, y - 30, `${e.n > 0 ? '+' : '-'}${Math.abs(e.n)} €`, e.n > 0 ? '#ff8a6a' : '#8dff7a'); if (e.n < 0) { X.destello(x, y + 50, 90, [0xc87a10, 0xffc43a, 0xfff6d8]); sfx('drink', e.n < -5 ? 1.3 : 1, mio ? 0.7 : 0.3); } else { if (e.k === 'agua' && mio) g.rotulo(x, y - 66, '¡REMOJÓN!', '#9fdcff'); if (e.k === 'onda' && mio) g.rotulo(x, y - 66, '¡POR ESTAR CERCA!', '#ffb08a'); if (e.k === 'pillado') g.rotulo(x, y - 66, '¡TE HE VISTO!', '#ff8a6a'); sfx('arena-cobra', 1, mio ? 0.7 : 0.35); if (mio) vibra(60, 0.6); } return true;
       case 'mesa': X.onda(x, y, 110, 320, 0.5, [0xffd23a, 0xfff6d8, 0xffffff]); sfx('campana', 1.5, 0.35); return true;
       case 'camarero': if (e.n === 1) { g.ui.big('¡OJO!', 450); sfx('resbala', 1.2, 0.5); } else if (e.n === 2) { g.ui.big('¡QUIETOS!', 700); sfx('campana', 0.7, 0.6); vibra(60, 0.5); } else { g.ui.big('¡CORRE!', 500); sfx('jump2', 1.2, 0.5); } return true;
       case 'ojoagua': sfx('resbala', 1.3, 0.35); return true;
@@ -101,8 +101,8 @@ export class Fiesta {
       case 'premio': this.golpeada = 1; X.estrella(x + g.v[e.p].face * -22, y + 30, 46, [0xc87a10, 0xffc43a, 0xffffff]); sfx('metal', 1.1, mio ? 0.7 : 0.4); sfx('arena-cobra', 1.4, mio ? 0.45 : 0.2); if (mio) vibra(30, 0.4); return true;
       case 'gordo': X.explota(x, y, 120, [0xe8641e, 0xffc43a, 0xffffff]); X.pixeles(x, y, 16, [0xffd040, 0xff5a3a, 0xfff6e0, 0x8aff6a]); g.rotulo(x, y - 70, '¡PREMIO GORDO!', '#ffe08a'); sfx('boom', 1.1, 0.8); sfx('win', 1.2, 0.5); g.son.aplaude(0.6); g.sacude(12); return true;
       case 'toca': g.rotulo(x, y - 60, '¡TE TOCA!', '#ff8a6a'); X.destello(x, y + 30, 130, FUEGO); sfx('resbala', 0.8, 0.5); if (mio) vibra(120, 0.8); return true;
-      case 'pasa': g.rotulo(x, y - 150, '¡TOMA, PAGA TÚ!', '#ffe08a'); X.onda(x, y + 40, 60, 240, 1, FUEGO); sfx('puno', 1.3, 0.6); g.son.grita(0.3); if (e.q === yo) vibra(120, 0.8); return true;
-      case 'explota': X.explota(x, y, 130, FUEGO); X.onda(x, y, 170, 380, 1, FUEGO); for (let i = 0; i < 6; i++) X.pixeles(x, y - 20, 6, [0xfff6e0, 0xffe0a0, 0xd8331f]); sfx('boom', 1, 0.9); g.son.aplaude(0.5); g.sacude(12); if (mio) vibra(250, 1); return true;
+      case 'pasa': g.rotulo(x, y - 150, '¡TOMA, PAGA TÚ!', '#ffe08a'); this.toma = g.dichos.find(u => u.s === '¡TOMA, PAGA TÚ!')?.t; X.onda(x, y + 40, 60, 240, 1, FUEGO); sfx('puno', 1.3, 0.6); g.son.grita(0.3); if (e.q === yo) vibra(120, 0.8); return true;
+      case 'explota': this.toma?.active && this.toma.setVisible(false); X.explota(x, y, 130, FUEGO); X.onda(x, y, 170, 380, 1, FUEGO); for (let i = 0; i < 6; i++) X.pixeles(x, y - 20, 6, [0xfff6e0, 0xffe0a0, 0xd8331f]); sfx('boom', 1, 0.9); g.son.aplaude(0.5); g.sacude(12); if (mio) vibra(250, 1); return true;
       case 'ko': g.son.fuera(y > 300, false); g.ui.feed(mio ? 'Te caes a la calle: +10 €' : `${v.nom} se cae a la calle: +10 €`); g.sacude(8); return true;
       case 'corte': g.ui.big('¡TIEMPO!', 900); sfx('campana', 0.9, 0.7); g.son.aplaude(0.6); return true;
       case 'llueve': case 'prueba': return true;
