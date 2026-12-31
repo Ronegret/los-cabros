@@ -44,13 +44,16 @@ export class Fiesta {
       const dib = [x => { pinta('#f2a21e', () => c.roundRect(x - 12, 118, 24, 32, 4)); pinta('#ffffff', () => c.roundRect(x - 14, 110, 28, 12, 6)); }, x => { c.fillStyle = '#d8331f'; c.font = '46px Anton, sans-serif'; c.fillText('7', x, 149); }, x => { pinta('#8a4a28', () => c.ellipse(x, 131, 15, 20, 0, 0, 7)); c.beginPath(); c.moveTo(x - 14, 131); c.lineTo(x + 14, 131); c.stroke(); }]; [56, 104, 152].forEach((x, i) => dib[(i * (n === 1 ? 1 : 2) + n) % 3](x));
       pinta('#3a1c14', () => c.roundRect(44, 196, 120, 46, 8)); for (let i = 0; i < 7; i++) { c.fillStyle = (i + n) % 2 ? '#fff0a8' : '#ff8a1f'; c.beginPath(); c.arc(38 + i * 22, 182, 6, 0, 7); c.fill(); }
     });
-    const im = (k, d, s) => G.add.image(0, 0, k).setDepth(d).setScale(s).setVisible(false); this.cama = im('o_camarero0', -8.5, 0.5).setOrigin(0.5, 1).setPosition(180, 0); this.sal = [-1, 1].map(d => im('o_salida', -8.4, 0.5).setPosition(d * 440, -150)); this.res = im('o_reserva', 17, 0.5); this.brillo = im('e_luz', 16.8, 1).setTint(0xffc43a).setBlendMode(1); this.borde = G.add.rectangle(0, 0, 10, 12).setStrokeStyle(4, 0xffd23a).setDepth(17).setVisible(false);
+    const im = (k, d, s) => G.add.image(0, 0, k).setDepth(d).setScale(s).setVisible(false); this.cama = im('o_camarero0', -8.5, 0.5).setOrigin(0.5, 1).setPosition(180, 0); this.sal = [-1, 1].map(d => im('o_salida', -8.4, 0.5).setPosition(d * 412, -150)); this.res = im('o_reserva', 17, 0.5); this.brillo = im('e_luz', 16.8, 1).setTint(0xffc43a).setBlendMode(1); this.borde = G.add.rectangle(0, 0, 10, 12).setStrokeStyle(4, 0xffd23a).setDepth(17).setVisible(false);
     this.calles = Array.from({ length: CALLES }, (_, i) => { const x = (i - (CALLES - 1) / 2) * ANCHO / 100; return { x, roja: G.add.rectangle(x, 0, ANCHO / 100 - 4, 10, 0xff3a1e).setOrigin(0.5, 0).setDepth(-7).setVisible(false), pie: G.add.rectangle(x, 1, ANCHO / 100 - 6, 11, 0xff3a1e).setStrokeStyle(3, 0x240f08).setDepth(16.7).setVisible(false), agua: im('o_chorro', 24, 1).setOrigin(0.5, 0), cubo: im('o_cubo', 25, 0.62), cuerda: G.add.rectangle(x, 0, 7, 10, 0xd9b27c).setStrokeStyle(3, 0x240f08).setOrigin(0.5, 1).setDepth(24.9).setVisible(false) }; });
+    // Flecha que dice adónde ir sin leer nada: apunta a la derecha y se gira
+    hoja('o_flecha', 120, 110, (c, pinta) => { pinta('#ffd23a', () => { c.moveTo(8, 38); c.lineTo(56, 38); c.lineTo(56, 10); c.lineTo(112, 55); c.lineTo(56, 100); c.lineTo(56, 72); c.lineTo(8, 72); }); c.fillStyle = '#fff6d8'; c.fillRect(16, 43, 44, 7); });
+    this.guia = im('o_flecha', 35, 0.4); this.meta = im('o_flecha', 35, 0.4).setRotation(Math.PI / 2);
     this.maq = im('o_tragaperras0', 16.9, 0.56).setOrigin(0.45, 1); this.golpeada = 0; this.caeAgua = 0;
   }
   // Calles rojas mientras avisan, cubo asomado arriba y chorro al caer
   regaderas(s) {
-    const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(V.y, this.g.cameras.main.height > this.g.cameras.main.width ? -430 : -500); // de pie, por debajo de las cuentas
+    const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(this.techo(V) + 6, -500); // siempre por debajo de las cuentas
     this.calles.forEach((q, i) => {
       const va = on && !!(F.m && F.z >> i & 1), k = F.m === 1 ? Math.max(0, 1 - F.q / 50) : 1, cae = va && F.m === 2, p = cae ? Math.min(1, (20 - F.q) / 7) : 0; q.roja.setVisible(va && !cae).setPosition(q.x, V.y - 10).setSize(ANCHO / 100 - 4, Math.max(10, 10 - V.y)).setAlpha(0.16 + 0.2 * k + (calma ? 0 : 0.07 * Math.sin(this.t * 16))); q.pie.setVisible(va);
       q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 22) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); q.agua.setVisible(cae).setPosition(q.x, alto + 60).setScale(ANCHO / 100 / 200, Math.max(0.05, (-alto - 60) * p / 256)); q.cuerda.setVisible(va).setPosition(q.x, q.cubo.y).setSize(7, Math.max(10, q.cubo.y - V.y + 40)).setOrigin(0.5, 1);
@@ -60,8 +63,25 @@ export class Fiesta {
     const F = s.fi, on = prueba(s).k === 'tragaperras' && s.fase === 'lucha' && F.b > 0 && (F.m > 0 || F.q > 0); this.maq.setVisible(on); if (!on) return; this.golpeada = Math.max(0, this.golpeada - dt * 5); const g = this.golpeada, caer = F.q / 48, sq = Math.max(0, this.posada || 0); this.posada = sq - dt * 5;
     this.maq.setTexture(`o_tragaperras${g > 0.05 ? 1 + Math.floor(this.t * 20) % 2 : Math.floor(this.t * 2) % 2 * 2}`).setPosition(F.z + (calma ? 0 : Math.sin(this.t * 70) * g * 5), -caer * caer * 620).setScale(0.56 * (1 + g * 0.12 + sq * 0.12), 0.56 * (1 - g * 0.1 - sq * 0.16)).setRotation(calma ? 0 : Math.sin(this.t * 50) * g * 0.07);
   }
+  // Medio ancho que tiene que verse siempre: las dos salidas del simpa o las seis calles del agua; con el móvil de pie, el escenario entero. 0: sigue a los cabros
+  ancho(s, alto) { const k = prueba(s).k; return k === 'simpa' ? 482 : k === 'agua' ? 476 : !alto || k === 'mesa' ? 0 : k === 'barriles' ? 485 : s.esc === 'noria' ? 440 : 476; }
+  // Hasta dónde llega por arriba la franja de las cuentas, en unidades del escenario (0 en ordenador: allí van abajo)
+  techo(V) {
+    if (this.t - (this.mira ?? -9) > 1) { this.mira = this.t; const b = Math.max(0, ...[...this.g.ui.hudEl.querySelectorAll('.cuentas .cuenta')].map(q => q.getBoundingClientRect().bottom)); this.franja = b < innerHeight * 0.5 ? b / innerHeight : 0; }
+    return V.y + this.franja * V.height;
+  }
+  // Una flecha junto a tu cabro hacia su destino y otra encima del destino
+  flechas(s) {
+    const F = s.fi, P = prueba(s).k, f = s.a[this.g.ses.lado], v = this.g.v[this.g.ses.lado], b = calma ? 0 : Math.abs(Math.sin(this.t * 5)) * 10, n = 0.42 * (this.g.leer || 1); let x = null, y = 0;
+    if (s.fase === 'lucha' && f && v && !['fuera', 'ko'].includes(f.e)) {
+      if (P === 'simpa' && F.m === 0) { x = -f.la * 412; y = -178; } else if (P === 'mesa' && F.z >= 0 && f.g !== F.z + 2) { const [a, c, h] = tablasEn(s.esc, 0)[F.z]; x = (a + c) / 200; y = -h / 100 - 150; } else if (P === 'tragaperras' && F.m > 0 && F.q <= 0) { x = F.z; y = -166; }
+      else if (P === 'cuenta' && F.de === f.i) { const r = s.a.map((q, i) => [q, this.g.v[i]]).filter(([q, w]) => q !== f && !w.fuera && !['fuera', 'ko', 'baja'].includes(q.e)).sort((p, q) => Math.abs(p[1].x - v.x) - Math.abs(q[1].x - v.x))[0]; if (r) { x = r[1].x; y = r[1].y - 150; } }
+    }
+    this.meta.setVisible(x !== null); this.guia.setVisible(x !== null && Math.abs(x - v.x) > 130); if (x === null) return; const d = x > v.x ? 1 : -1;
+    this.meta.setPosition(x, y - 18 - b).setScale(n); this.guia.setPosition(v.x + d * (62 + b), v.y - 62).setScale(n).setRotation(d > 0 ? 0 : Math.PI);
+  }
   sitios(s) {
-    const F = s.fi, P = prueba(s).k, si = P === 'simpa' && ['intro', 'lucha', 'corte'].includes(s.fase), me = P === 'mesa' && F.z >= 0 && s.fase === 'lucha', yo = s.a[this.g.ses.lado], w = calma ? 0 : Math.sin(this.t * 7); this.cama.setVisible(si).setTexture(`o_camarero${si ? F.m : 0}`); this.sal.forEach((o, i) => { const mia = yo && s.fase === 'lucha' && yo.la === (i ? -1 : 1); o.setVisible(si).setAlpha(mia ? 1 : 0.45).setScale(mia ? 0.56 + w * 0.03 : 0.46); });
+    const F = s.fi, P = prueba(s).k, si = P === 'simpa' && ['intro', 'lucha', 'corte'].includes(s.fase), me = P === 'mesa' && F.z >= 0 && s.fase === 'lucha', yo = s.a[this.g.ses.lado], w = calma ? 0 : Math.sin(this.t * 7); this.cama.setVisible(si).setTexture(`o_camarero${si ? F.m : 0}`); this.sal.forEach((o, i) => { const mia = yo && s.fase === 'lucha' && yo.la === (i ? -1 : 1); o.setVisible(si).setAlpha(mia ? 1 : 0.8).setTint(mia ? 0xffffff : 0x8c8c9c).setScale(mia ? 0.62 + w * 0.03 : 0.46); });
     for (const o of [this.res, this.brillo, this.borde]) o.setVisible(me && !(F.q < 90 && F.q % 16 < 6)); if (me) { const [a, b, y] = tablasEn(s.esc, 0)[F.z], x = (a + b) / 200, h = -y / 100; this.res.setPosition(F.z === 2 ? b / 100 + 66 : x, h + (F.z === 2 ? 4 : 34)); this.brillo.setPosition(x, h - 20).setScale((b - a) / 100 / 150, 0.9).setAlpha(0.5 + w * 0.12); this.borde.setPosition(x, h + 5).setSize((b - a) / 100, 14); }
   }
   cartel(s) {
@@ -71,9 +91,9 @@ export class Fiesta {
     else E.hidden = true;
   }
   paso(s, dt) {
-    this.t += dt; this.cartel(s); this.sitios(s); this.regaderas(s); this.maquina(s, dt); const F = s.fi, v = s.fase === 'lucha' && prueba(s).k === 'cuenta' && F.de >= 0 && this.g.v[F.de]; this.nota.setVisible(!!v && !v.fuera); this.luz.setVisible(this.nota.visible); if (!v) return;
+    this.t += dt; this.cartel(s); this.sitios(s); this.regaderas(s); this.maquina(s, dt); this.flechas(s); const F = s.fi, v = s.fase === 'lucha' && prueba(s).k === 'cuenta' && F.de >= 0 && this.g.v[F.de]; this.nota.setVisible(!!v && !v.fuera); this.luz.setVisible(this.nota.visible); if (!v) return;
     // Cuanto menos queda, más deprisa late y pita
-    const k = Math.max(0, Math.min(1, 1 - F.q / 420)), w = Math.sin(this.t * (6 + k * 26)), n = 0.42 * (1 + (calma ? 0 : w * 0.08 * (1 + k))); const ny = v.nom && v.tag?.text.length > 1 ? v.tag.y - v.tag.displayHeight - 22 : v.y - 142; this.nota.setPosition(v.x, ny).setScale(n).setRotation(calma ? 0 : w * 0.12 * (0.4 + k)).setTint(k > 0.6 && w > 0 ? 0xff9a7a : 0xffffff); this.luz.setPosition(v.x, ny).setScale(0.6 + k * 0.6).setAlpha(0.25 + k * 0.4 + w * 0.1);
+    const k = Math.max(0, Math.min(1, 1 - F.q / 420)), w = Math.sin(this.t * (6 + k * 26)), n = 0.6 * Math.max(1, this.g.leer || 1) * (1 + (calma ? 0 : w * 0.08 * (1 + k))); const ny = v.nom && v.tag?.text.length > 1 ? v.tag.y - v.tag.displayHeight - 34 : v.y - 156; this.nota.setPosition(this.g.X.dentro(v.x, 96 * n), ny).setScale(n).setRotation(calma ? 0 : w * 0.12 * (0.4 + k)).setTint(k > 0.6 && w > 0 ? 0xff9a7a : 0xffffff); this.luz.setPosition(v.x, ny).setScale(0.6 + k * 0.6).setAlpha(0.25 + k * 0.4 + w * 0.1);
     if ((this.pita -= dt) <= 0) { this.pita = 0.75 - k * 0.6; sfx('block', 1.7 + k * 0.5, 0.18 + k * 0.3); }
   }
   // true: ya está contado aquí y la arena no tiene que decir nada
@@ -90,7 +110,7 @@ export class Fiesta {
       case 'premio': this.golpeada = 1; X.estrella(x + g.v[e.p].face * -22, y + 30, 46, [0xc87a10, 0xffc43a, 0xffffff]); sfx('metal', 1.1, mio ? 0.7 : 0.4); sfx('arena-cobra', 1.4, mio ? 0.45 : 0.2); if (mio) vibra(30, 0.4); return true;
       case 'gordo': X.explota(x, y, 120, [0xe8641e, 0xffc43a, 0xffffff]); X.pixeles(x, y, 16, [0xffd040, 0xff5a3a, 0xfff6e0, 0x8aff6a]); g.rotulo(x, y - 70, '¡PREMIO GORDO!', '#ffe08a'); sfx('boom', 1.1, 0.8); sfx('win', 1.2, 0.5); g.son.aplaude(0.6); g.sacude(12); return true;
       case 'toca': g.rotulo(x, y - 60, '¡TE TOCA!', '#ff8a6a'); X.destello(x, y + 30, 130, FUEGO); sfx('resbala', 0.8, 0.5); if (mio) vibra(120, 0.8); return true;
-      case 'pasa': g.rotulo(x, y - 60, '¡TOMA, PAGA TÚ!', '#ffe08a'); X.onda(x, y + 40, 60, 240, 1, FUEGO); sfx('puno', 1.3, 0.6); g.son.grita(0.3); if (e.q === yo) vibra(120, 0.8); return true;
+      case 'pasa': g.rotulo(x, y - 150, '¡TOMA, PAGA TÚ!', '#ffe08a'); X.onda(x, y + 40, 60, 240, 1, FUEGO); sfx('puno', 1.3, 0.6); g.son.grita(0.3); if (e.q === yo) vibra(120, 0.8); return true;
       case 'explota': X.explota(x, y, 130, FUEGO); X.onda(x, y, 170, 380, 1, FUEGO); for (let i = 0; i < 6; i++) X.pixeles(x, y - 20, 6, [0xfff6e0, 0xffe0a0, 0xd8331f]); sfx('boom', 1, 0.9); g.son.aplaude(0.5); g.sacude(12); if (mio) vibra(250, 1); return true;
       case 'ko': g.son.fuera(y > 300, false); g.ui.feed(mio ? 'Te caes a la calle: +10 €' : `${v.nom} se cae a la calle: +10 €`); g.sacude(8); return true;
       case 'corte': g.ui.big('¡TIEMPO!', 900); sfx('campana', 0.9, 0.7); g.son.aplaude(0.6); return true;
