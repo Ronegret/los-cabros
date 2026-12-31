@@ -33,8 +33,9 @@ const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaS
 const PELEAS = ['juego', ...new Set(Object.values(NUEVOS).map(q => q[0]))], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
-  scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { antialias: true, antialiasGL: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
+  scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { pixelArt: false, roundPixels: false, antialias: true, antialiasGL: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, input: { keyboard: false, mouse: false, touch: false }, audio: { noAudio: true }, scene: [],
 });
+// pixelArt en falso a propósito: con densidad mayor que 1 Phaser lo enciende solo, mueve la cámara a saltos de un punto y quita el suavizado
 // El tamaño en pantalla se escribe siempre a mano: Phaser no lo toca cuando la densidad es 1 y dejaba el lienzo más grande que la ventana
 const resize = () => {
   const a = dpr(), g = game.scene.getScene('juego'), l = PELEAS.slice(1).filter(k => game.scene.isActive(k)).map(k => game.scene.getScene(k))[0]; fluidez.pantalla(window.devicePixelRatio || 1); if (g?.zoomNow) g.zoomNow *= dpr() / a; if (l?.cam) l.cam.z *= dpr() / a;
