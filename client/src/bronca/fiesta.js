@@ -1,12 +1,13 @@
 // La fiesta en pantalla: cartel de cada prueba, la cuenta que va de mano en mano, los euros que suben y bajan, y el recuento
 import { tablasEn } from '../../../shared/bronca/datos.js';
 import { ANCHO, CALLES, ONDA, RONDAS, mesas, orden, prueba } from '../../../shared/bronca/fiesta.js';
-import { aguas, techo } from './sucesos.js';
+import { rompe } from '../agua.js';
+import { aguas, cayendo, techo } from './sucesos.js';
 import { sfx } from '../audio.js';
 import { vibra } from '../input.js';
 import { esc } from '../comun.js';
 
-const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, AGUA = [0x3a9ade, 0xa8def8, 0xffffff], FUEGO = [0xff5a1e, 0xffc43a, 0xffffff], NUM = ['Primera', 'Segunda', 'Tercera'];
+const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, FUEGO = [0xff5a1e, 0xffc43a, 0xffffff], NUM = ['Primera', 'Segunda', 'Tercera'];
 export class Fiesta {
   constructor(g) {
     this.g = g; this.t = 0; this.vista = ''; this.pita = 0; this.papel(); this.decorado(); this.luz = g.add.image(0, 0, 'e_luz').setTint(0xff5a2a).setBlendMode(1).setDepth(21.6).setVisible(false); this.nota = g.add.image(0, 0, 'o_cuenta').setDepth(21.8).setVisible(false);
@@ -41,7 +42,7 @@ export class Fiesta {
       pinta('#3a1c14', () => c.roundRect(44, 196, 120, 46, 8)); for (let i = 0; i < 7; i++) { c.fillStyle = (i + n) % 2 ? '#fff0a8' : '#ff8a1f'; c.beginPath(); c.arc(38 + i * 22, 182, 6, 0, 7); c.fill(); }
     });
     const im = (k, d, s) => G.add.image(0, 0, k).setDepth(d).setScale(s).setVisible(false); this.cama = im('o_camarero0', -8.5, 0.5).setOrigin(0.5, 1).setPosition(180, 0); this.sal = [-1, 1].map(d => im('o_salida', -8.4, 0.5).setPosition(d * 412, -150)); this.mesas = [0, 1].map(() => ({ res: im('o_reserva', 17, 0.5), brillo: im('e_luz', 16.8, 1).setTint(0xffc43a).setBlendMode(1), borde: G.add.rectangle(0, 0, 10, 12).setStrokeStyle(4, 0xffd23a).setDepth(17).setVisible(false) })); this.onda = G.add.circle(0, 0, ONDA / 100, 0xff3a1e, 0.16).setStrokeStyle(4, 0xff5a3a).setDepth(16.6).setVisible(false);
-    this.calles = Array.from({ length: CALLES }, (_, i) => { const x = (i - (CALLES - 1) / 2) * ANCHO / 100; return { x, roja: G.add.rectangle(x, 0, ANCHO / 100 - 4, 10, 0xff3a1e).setOrigin(0.5, 0).setDepth(-7).setVisible(false), pie: G.add.rectangle(x, 1, ANCHO / 100 - 6, 11, 0xff3a1e).setStrokeStyle(3, 0x240f08).setDepth(16.7).setVisible(false), agua: im('o_chorro', 24, 1).setOrigin(0.5, 0), cubo: im('o_cubo', 25, 0.62), cuerda: G.add.rectangle(x, 0, 7, 10, 0xd9b27c).setStrokeStyle(3, 0x240f08).setOrigin(0.5, 1).setDepth(24.9).setVisible(false) }; });
+    this.calles = Array.from({ length: CALLES }, (_, i) => { const x = (i - (CALLES - 1) / 2) * ANCHO / 100; return { x, roja: G.add.rectangle(x, 0, ANCHO / 100 - 4, 10, 0xff3a1e).setOrigin(0.5, 0).setDepth(-7).setVisible(false), pie: G.add.rectangle(x, 1, ANCHO / 100 - 6, 11, 0xff3a1e).setStrokeStyle(3, 0x240f08).setDepth(16.7).setVisible(false), agua: im('av_agua', 24, 1), cubo: im('o_cubo', 25, 0.62), cuerda: G.add.rectangle(x, 0, 7, 10, 0xd9b27c).setStrokeStyle(3, 0x240f08).setOrigin(0.5, 1).setDepth(24.9).setVisible(false) }; });
     // Flecha que dice adónde ir sin leer nada: apunta a la derecha y se gira
     hoja('o_flecha', 120, 110, (c, pinta) => { pinta('#ffd23a', () => { c.moveTo(8, 38); c.lineTo(56, 38); c.lineTo(56, 10); c.lineTo(112, 55); c.lineTo(56, 100); c.lineTo(56, 72); c.lineTo(8, 72); }); c.fillStyle = '#fff6d8'; c.fillRect(16, 43, 44, 7); });
     this.guia = im('o_flecha', 35, 0.4); this.meta = im('o_flecha', 35, 0.4).setRotation(Math.PI / 2);
@@ -51,8 +52,8 @@ export class Fiesta {
   regaderas(s) {
     const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(techo(this, V) + 6, -500); // siempre por debajo de las cuentas
     this.calles.forEach((q, i) => {
-      const va = on && !!(F.m && F.z >> i & 1), k = F.m === 1 ? Math.max(0, 1 - F.q / 50) : 1, cae = va && F.m === 2, p = cae ? Math.min(1, (20 - F.q) / 7) : 0; q.roja.setVisible(va && !cae).setPosition(q.x, V.y - 10).setSize(ANCHO / 100 - 4, Math.max(10, 10 - V.y)).setAlpha(0.16 + 0.2 * k + (calma ? 0 : 0.07 * Math.sin(this.t * 16))); q.pie.setVisible(va);
-      q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 22) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); q.agua.setVisible(cae).setPosition(q.x, alto + 60).setScale(ANCHO / 100 / 200, Math.max(0.05, (-alto - 60) * p / 256)); q.cuerda.setVisible(va).setPosition(q.x, q.cubo.y).setSize(7, Math.max(10, q.cubo.y - V.y + 40)).setOrigin(0.5, 1);
+      const va = on && !!(F.m && F.z >> i & 1), k = F.m === 1 ? Math.max(0, 1 - F.q / 50) : 1, cae = va && F.m === 2, p = cae ? (20 - F.q) / 7 : 0; q.roja.setVisible(va && !cae).setPosition(q.x, V.y - 10).setSize(ANCHO / 100 - 4, Math.max(10, 10 - V.y)).setAlpha(0.16 + 0.2 * k + (calma ? 0 : 0.07 * Math.sin(this.t * 16))); q.pie.setVisible(va);
+      q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 22) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); if (q.agua.setVisible(cae).visible) cayendo(q.agua, q.x, alto + 60, p, ANCHO / 100, this.t); q.cuerda.setVisible(va).setPosition(q.x, q.cubo.y).setSize(7, Math.max(10, q.cubo.y - V.y + 40)).setOrigin(0.5, 1);
     });
   }
   maquina(s, dt) {
@@ -96,7 +97,7 @@ export class Fiesta {
       case 'mesa': X.onda(x, y, 110, 320, 0.5, [0xffd23a, 0xfff6d8, 0xffffff]); sfx('campana', 1.5, 0.35); return true;
       case 'camarero': if (e.n === 1) { g.ui.big('¡OJO!', 450); sfx('resbala', 1.2, 0.5); } else if (e.n === 2) { g.ui.big('¡QUIETOS!', 700); sfx('campana', 0.7, 0.6); vibra(60, 0.5); } else { g.ui.big('¡CORRE!', 500); sfx('jump2', 1.2, 0.5); } return true;
       case 'ojoagua': sfx('resbala', 1.3, 0.35); return true;
-      case 'agua': sfx('water', 0.9, 0.7); g.sacude(4); for (const [i, q] of this.calles.entries()) if (e.n >> i & 1) g.time.delayedCall(110, () => { if (g.dead) return; X.salpica(q.x, -14, i % 2 ? 1 : -1, 74, AGUA); X.humo(q.x - 40, -4, 26, 0xc8ecff); X.humo(q.x + 40, -4, 26, 0xc8ecff); }); return true;
+      case 'agua': sfx('water', 0.9, 0.7); g.sacude(4); for (const [i, q] of this.calles.entries()) if (e.n >> i & 1) g.time.delayedCall(110, () => { if (g.dead) return; rompe(g, q.x, 0, 'agua', 24, 1.05); }); return true;
       case 'maquina': this.posada = 1; X.humo(x - 40, -4, 32, 0xe8d8cc); X.humo(x + 40, -4, 32, 0xe8d8cc); g.sacude(7); sfx('slam', 1, 0.7); sfx('campana', 1.6, 0.3); return true;
       case 'premio': this.golpeada = 1; X.estrella(x + g.v[e.p].face * -22, y + 30, 46, [0xc87a10, 0xffc43a, 0xffffff]); sfx('metal', 1.1, mio ? 0.7 : 0.4); sfx('arena-cobra', 1.4, mio ? 0.45 : 0.2); if (mio) vibra(30, 0.4); return true;
       case 'gordo': X.explota(x, y, 120, [0xe8641e, 0xffc43a, 0xffffff]); X.pixeles(x, y, 16, [0xffd040, 0xff5a3a, 0xfff6e0, 0x8aff6a]); g.rotulo(x, y - 70, '¡PREMIO GORDO!', '#ffe08a'); sfx('boom', 1.1, 0.8); sfx('win', 1.2, 0.5); g.son.aplaude(0.6); g.sacude(12); return true;

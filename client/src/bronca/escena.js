@@ -23,6 +23,7 @@ import { Guia } from './guia.js';
 import { Salidas } from './salidas.js';
 import { SonidoArena } from './sonido.js';
 import { medidor } from '../medidor.js';
+import { cargaAgua } from '../agua.js';
 import { Escenario, preload as cargaEscenario } from './escenario.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +49,7 @@ export class BroncaScene extends LuchaScene {
     for (const id of usan) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${ANIM[id].de || id}-${h}.webp`);
     for (const id of this.elenco) if (ANIM[id]) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
     for (const id of this.elenco) if (!ANIM[id]) { const k = `r_${id}`; if (this.textures.exists(k) && !this.textures.get(k).busto) this.textures.remove(k); pon(k, `lucha/busto/${id}.webp`); }
-    this.esc = ESCENARIOS[this.levelId] ? this.levelId : 'azotea'; for (const e of input.fiesta ? Object.keys(ESCENARIOS) : [this.esc]) cargaEscenario(this, e); cargaPoderes(this, this.elenco); cargaCabrotiti(this, assets.url); for (const id of this.elenco) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
+    this.esc = ESCENARIOS[this.levelId] ? this.levelId : 'azotea'; for (const e of input.fiesta ? Object.keys(ESCENARIOS) : [this.esc]) cargaEscenario(this, e); if (this.esc === 'azotea' || input.fiesta) cargaAgua(this); cargaPoderes(this, this.elenco); cargaCabrotiti(this, assets.url); for (const id of this.elenco) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`); for (const k of [...Object.values(COSA).map(q => q[0]), 'cosa_cascara', 'cosa_tabla', 'cosa_botella', 'rodrigo_lata_rota']) pon(`o_${k}`, `poderes/obj/${k}.webp`);
   }
   create() {
     for (const id of this.elenco) this.textures.get(`r_${id}`)[ANIM[id] ? 'lucha' : 'busto'] = 1; this.telita();
@@ -152,7 +153,7 @@ export class BroncaScene extends LuchaScene {
       case 'nace': X.destello(x, y - 40, 200, col); sfx('check', 0.8, 0.5); break;
       case 'tiempo': this.ui.big('¡TIEMPO!', 1300); sfx('down'); break;
       case 'final': X.ui.blanco(220, 0xffffff, 0.8); this.sacude(12); sfx('ko'); if (e.p >= 0) this.time.delayedCall(250, () => !this.dead && this.ui.big('K.O.', 1300)); break;
-      case 'gana': this.ui.big(s.eqs ? s.a[Math.max(0, yo)].eq === s.a[e.p].eq && yo >= 0 ? '¡GANÁIS VOSOTROS!' : `¡GANA EL EQUIPO ${EQUIPOS[s.a[e.p].eq].nom}!` : v.nom === 'Tú' ? '¡GANAS TÚ!' : `¡GANA ${v.nom.toUpperCase()}!`, s.a.length > 2 ? 1400 : 2200); this.callan = this.time.now + 1300; X.destello(v.x, v.y - 60, 220, col); this.fin = { v, k: 0 }; sfx('win'); this.son.aplaude(); this.fiesta(v, col); break;
+      case 'gana': this.ui.big(s.eqs ? s.a[Math.max(0, yo)].eq === s.a[e.p].eq && yo >= 0 ? '¡GANÁIS VOSOTROS!' : `¡GANA EL EQUIPO ${EQUIPOS[s.a[e.p].eq].nom}!` : v.nom === 'Tú' ? '¡GANAS TÚ!' : `¡GANA ${v.nom.toUpperCase()}!`, s.a.length > 2 ? 1400 : 2200); this.callan = this.time.now + 1300; X.destello(v.x, v.y - 60, 220, col); this.fin = { v, k: 0 }; sfx('win'); this.son.aplaude(); this.fiesta(v, col); this.bar.gana(); break;
       case 'fin': if (input.control !== 'tactil') setTimeout(() => { const b = document.querySelector('[data-k="otra"]'); if (b && document.activeElement === document.body) b.focus({ preventScroll: true }); }, 2600); break; // con teclado, Intro es la revancha
       case 'jalea': this.jalea(v, this.v[e.q], e.k); break;
       case 'remate': X.sombra(x, 0, 70, 700); sfx('hyper', 0.7, 0.6); break;
@@ -172,7 +173,7 @@ export class BroncaScene extends LuchaScene {
   }
   pegado(e, x, y) {
     const X = this.X, r = this.v[e.q], v = this.v[e.p], col = v ? PODERES[v.id].c : NARANJA, n = Math.min(3, e.u ? 3 : e.g), mio = e.p === this.ses.lado, ami = e.q === this.ses.lado, cerca = mio || ami || this.v.length < 3; r.luz = 0.045 + n * 0.012; r.bajo = r.y - y < 42; r.donde = r.y - y < 72 ? 'danobarriga' : 'danocara'; r.sq = -0.05; X.e = col;
-    this.chispa(x, y, e.f, n, col); this.son.golpe(this.ses.s, e, n, cerca ? 1 : 0.5);
+    this.bar.sacude(n / 3, x); this.chispa(x, y, e.f, n, col); this.son.golpe(this.ses.s, e, n, cerca ? 1 : 0.5);
     this.sacude((1.5 + n * 3.2) * (cerca ? 1 : 0.5)); if (e.c && cerca && !this.fie) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.u && !this.cine) { X.onda(x, y, 120, 320, 1, col); if (cerca) this.golpeZ = 0.05; }
     this.salidas?.golpe(e, r, col, cerca);
     if (mio && e.n > 1) this.cuentaGolpes(e.n, col); if (ami) vibra(25 + n * 20, 0.3 + n * 0.2); else if (mio) vibra(10 + n * 8, 0.15 + n * 0.1);
@@ -190,7 +191,7 @@ export class BroncaScene extends LuchaScene {
     this.son.fuera(abajo, ult); this.sacude(13);
   }
   alVacio(e, x, y) {
-    const v = this.v[e.p]; if (!this.aparte) this.salidas?.paga(x, y); if (!this.aparte) this.estalla(x, y, e.by >= 0 ? this.v[e.by] : v, e.l === 0); if (e.p === this.ses.lado) vibra(200, 1);
+    const v = this.v[e.p]; if (!this.aparte) this.salidas?.paga(x, y); if (!this.aparte) { this.estalla(x, y, e.by >= 0 ? this.v[e.by] : v, e.l === 0); this.bar.caido(x); } if (e.p === this.ses.lado) vibra(200, 1);
     const q = this.v[e.by]; const yo = this.ses.lado; this.ui.feed(e.p === yo ? (q ? `${q.nom} te manda a la calle` : 'Te caes tú solo') : e.by === yo ? `Mandas a ${v.nom} a la calle` : q ? `${q.nom} manda a ${v.nom} a la calle` : `${v.nom} se cae solo`); if (e.l === 0 && this.v.length > 2) this.time.delayedCall(200, () => !this.dead && this.ses?.s.fase === 'lucha' && this.ui.big(e.p === yo ? '¡HAS PAGADO!' : `${v.nom.toUpperCase()} HA PAGADO`, 1100));
     this.ui.gesto?.(this.orden[e.p], 'hit');
   }
