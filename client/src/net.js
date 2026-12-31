@@ -28,12 +28,14 @@ export class Online extends Bus {
 // Partida en solitario: la MISMA sala y simulación del servidor, corriendo dentro del navegador.
 export class Local extends Bus {
   constructor() {
-    super(); this.local = true;
+    super(); this.local = true; this.ata = -1e9;
     const saves = { save: async (code, data) => { if (!store.set('solo', data)) throw new Error('almacenamiento bloqueado'); return code || 'SOLO'; } };
     this.room = new Room('SOLO', (_, ev, d) => this.fire(ev, d), saves); this.room.esperaCarga = true; this.room.libre = !!window.__DEMO__; // en la página de prueba, todas las etapas abiertas
     let last = performance.now(), acc = 0;
-    this.timer = setInterval(() => { const n = performance.now(); acc = Math.min(120, acc + n - last); last = n; while (acc >= 1000 / TICK) { acc -= 1000 / TICK; if (!this.paused) this.room.tick(); } }, 8);
+    this.timer = setInterval(() => { const n = performance.now(); acc = Math.min(120, acc + n - last); last = n; while (acc >= 1000 / TICK) { acc -= 1000 / TICK; if (!this.paused && !document.hidden && n - this.ata > 250) this.room.tick(); } }, 8);
   }
+  // La pelea en pantalla marca el paso; el reloj de arriba solo lleva la sala, las cargas y las esperas
+  paso() { this.ata = performance.now(); queueMicrotask(() => { if (!this.paused) this.room.tick(); }); }
   async ask(ev, d) {
     if (ev === 'create') return this.room.join('yo', d.name, 'solo');
     if (ev === 'load') { const s = store.get('solo'); if (!s) return { error: 'No hay partida guardada en este navegador.' }; this.room.restore('SOLO', s); return this.room.join('yo', d.name, 'solo'); }

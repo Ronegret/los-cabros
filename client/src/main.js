@@ -61,6 +61,7 @@ function home(msg) { cierra();
 // Prepara la escena para una pelea. En un torneo se hace una vez por duelo, detrás del cuadro
 function pelea(n, l) {
   const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
+  if (ses) { ses.suave = !n.local; if (n.local) { const S = ses, tic = S.tic.bind(S); S.tic = b => { const r = tic(b); n.paso(); return r; }; } } // jugando solo, la sala da un paso por cada paso de la pantalla: dos relojes sueltos se corregían el uno al otro y todo temblaba
   if (ses) ses.escena = g; scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); return g;
 }
 // Mientras el grupo elige a qué jugar, el móvil ya va bajando los dibujos de quienes están en la sala

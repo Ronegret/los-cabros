@@ -77,11 +77,11 @@ export class LuchaScene extends Phaser.Scene {
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta(); if (!this.v.length) return;
     const quieto = !!(this.ui.paused && this.net.local); if (quieto !== this.quieto) this.para(quieto); if (quieto) { this.acc = 0; this.son.paso(S.s, dt, this.bar.animo, false, true); return; }
-    this.acc = Math.min(0.1, this.acc + ms / 1000);
+    this.acc = Math.min(0.1, this.acc + ms / 1000 * (S.prisa || 1));
     while (this.acc >= TIC) {
-      this.acc -= TIC; this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.tic(b)) { this.par?.toma(S.s); this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
+      this.acc -= TIC; this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; this.parado = !S.tic(b); if (!this.parado) { this.par?.toma(S.s); this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
     }
-    const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => v.dibuja(s, s.a[i], s.a[1 - i], k, dt)); this.par?.dibuja(s, k, dt); this.aros?.dibuja(s); if (this.v[0].im.depth) this.capas(s);
+    const k = this.parado ? 1 : this.acc / TIC, s = S.s; this.v.forEach((v, i) => v.dibuja(s, s.a[i], s.a[1 - i], k, dt)); this.par?.dibuja(s, k, dt); this.aros?.dibuja(s); if (this.v[0].im.depth) this.capas(s);
     if (s.fase !== 'ko') for (const v of this.v) v.fijo = 0; this.extra?.paso(s); this.remate(s); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); this.son.paso(s, dt, this.bar.animo, this.cine && !this.cine.ya, this.ui.paused); this.escuela?.paso(s); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
   }
   // La pausa para también lo que lleva el reloj de Phaser: el súper, el CABROTITI y los efectos

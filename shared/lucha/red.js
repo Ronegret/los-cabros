@@ -83,10 +83,12 @@ export class Sesion {
     if (r === this.retraso || btn !== this.ultMio || this.s.n - (this.cambio ?? -999) < 120) return;
     for (let n = this.s.n + 1 + this.retraso; n < this.s.n + 1 + r; n++) this.mios.set(n, btn); this.retraso = r; this.cambio = this.s.n;
   }
+  // Con suave, en vez de saltarse un tic o dar dos, el reloj de la escena va un poco más deprisa o más despacio: no se nota ningún tirón
+  get prisa() { const m = this.margen; return !this.suave || this.lado < 0 ? 1 : m < 2 ? 1 + Math.min(0.12, 0.03 + (2 - m) * 0.06) : m > 5 ? 1 - Math.min(0.08, 0.02 + (m - 5) * 0.03) : 1; }
   // Un tic del navegador. Devuelve cuántos ha avanzado: acelera o espera un poco para llegar al servidor justo a tiempo
   tic(btn) {
     if (!this.s || this.quieta) return 0; let veces = 1;
-    if (this.lado >= 0) { this.ritmo += this.margen < 2 ? 0.12 : this.margen > 5 ? -0.06 : 0; if (this.ritmo >= 1) { this.ritmo--; veces = 2; } else if (this.ritmo <= -1) { this.ritmo++; veces = 0; } }
+    if (this.suave && this.lado >= 0) this.ritmo = 0; else if (this.lado >= 0) { this.ritmo += this.margen < 2 ? 0.12 : this.margen > 5 ? -0.06 : 0; if (this.ritmo >= 1) { this.ritmo--; veces = 2; } else if (this.ritmo <= -1) { this.ritmo++; veces = 0; } }
     else { const d = this.conf.n - this.s.n; veces = d > 8 ? 2 : d < 2 ? 0 : 1; }
     if (this.s.n - this.conf.n > LEJOS) return 0;
     for (let k = 0; k < veces; k++) {

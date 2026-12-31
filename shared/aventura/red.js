@@ -40,8 +40,10 @@ export class SesionEtapa {
     for (const [n, ev] of m.v) this.avisa(ev, n, true); this.s = s; if (this.vistos.size > 400) for (const [k, n] of this.vistos) if (n < s.n - 60) this.vistos.delete(k);
     for (const [, b] of this.pend) this.un(s, b); this.s = s;
   }
+  // Con suave, en vez de saltarse un tic o dar dos, el reloj de la escena va un poco más deprisa o más despacio: no se nota ningún tirón
+  get prisa() { const m = this.margen; return !this.suave ? 1 : m < 0.6 ? 1 + Math.min(0.1, 0.04 + (0.6 - m) * 0.1) : m > 4 ? 1 - Math.min(0.08, 0.02 + (m - 4) * 0.03) : 1; }
   tic(btn) {
-    if (!this.s) return 0; let v = 1; this.ritmo += this.margen < 0.6 ? 0.1 : this.margen > 4 ? -0.08 : 0; if (this.ritmo >= 1) { this.ritmo--; v = 2; } else if (this.ritmo <= -1) { this.ritmo++; v = 0; } if (this.pend.length > ESPERA) { // sin respuesta: se insiste con los más recientes. Si se perdieron en un corte, sin esto la partida no volvería a moverse
+    if (!this.s) return 0; let v = 1; this.ritmo += this.suave ? 0 : this.margen < 0.6 ? 0.1 : this.margen > 4 ? -0.08 : 0; if (this.ritmo >= 1) { this.ritmo--; v = 2; } else if (this.ritmo <= -1) { this.ritmo++; v = 0; } if (this.pend.length > ESPERA) { // sin respuesta: se insiste con los más recientes. Si se perdieron en un corte, sin esto la partida no volvería a moverse
       if (++this.sin % 6 === 0) { const l = this.pend.slice(-3); this.manda([l[0][0], ...l.map(q => q[1])]); } return 0; }
     for (let i = 0; i < v; i++) { this.pend.push([++this.sec, btn]); const l = this.pend.slice(-3); this.manda([l[0][0], ...l.map(q => q[1])]); this.un(this.s, btn); } return v;
   }

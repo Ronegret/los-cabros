@@ -67,9 +67,9 @@ export class EtapaScene extends Phaser.Scene {
   yo(s = this.ses?.s) { return s && (s.a.find(p => p.pid === this.pid) || s.a[0]); }
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; const vela = this.ui.tapa > performance.now(); if (vela !== this.vela) { this.vela = vela; this.marca?.el.classList.toggle('et-super', vela); } if (vela) for (const o of [...this.X.ui.cb || [], ...this.X.ui.cbv || []]) o.setVisible(false); /* el retrato cruza por encima del contador */ if (!S?.s) return; if (!this.v.size) this.situa();
-    this.acc = Math.min(0.1, this.acc + ms / 1000);
-    while (this.acc >= TIC) { this.acc -= TIC; if (this.ui.paused && this.net.local) continue; this.mando(S.s); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.tic(b)) { this.situa(); this.mira(S.s); } }
-    const k = this.acc / TIC, s = S.s, G = this.G.clear(), HO = this.E.hondo; this.S.clear(); if (!s.a.length) return;
+    this.acc = Math.min(0.1, this.acc + ms / 1000 * (S.prisa || 1));
+    while (this.acc >= TIC) { this.acc -= TIC; if (this.ui.paused && this.net.local) continue; this.mando(S.s); const b = input.active && !this.ui.paused ? readButtons() : 0; this.parado = !S.tic(b); if (!this.parado) { this.situa(); this.mira(S.s); } }
+    const k = this.parado ? 1 : this.acc / TIC, s = S.s, G = this.G.clear(), HO = this.E.hondo; this.S.clear(); if (!s.a.length) return;
     for (const p of s.a) { const v = this.v.get(p.pid); if (!v) continue; v.dibuja(s, p, k, dt); v.im.setDepth(HO ? capa(p.ho) + 0.03 + v.i * 0.001 : p.pid === this.pid ? 21 : 20 + v.i * 0.1); if (HO && p.pid === this.pid && s.a.length > 1 && p.e !== 'ko') this.S.lineStyle(3.2, PODERES[p.c].c[1], 0.9).strokeEllipse(v.x, pie(this, v.x, v.hv) - 1, 58, 17); if (p.c === 'migue' && p.pid === this.pid && p.e !== 'ko' && s.fase === 'juega') this.compas(s, p, v, HO ? pie(this, v.x, v.hv) - 1 : p.gr ? v.y + 2 : null, HO ? this.S : G); if (p.e === 'ko') this.levanta(G, v, p); if (s.a.length > 1 && p.pid === this.pid && p.e !== 'ko') { const y = v.y - (p.ob ? 166 : 118) + Math.sin(this.now * 4) * 2; G.fillStyle(0x1c0d10).fillTriangle(v.x - 8, y - 7, v.x + 8, y - 7, v.x, y + 6).fillStyle(PODERES[p.c].c[1]).fillTriangle(v.x - 5, y - 5, v.x + 5, y - 5, v.x, y + 2.6); } }
     for (const e of s.en) this.bs.get(e.id)?.dibuja(s, e, k, dt, G);
     this.presenta(s);

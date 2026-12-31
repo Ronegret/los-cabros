@@ -76,12 +76,14 @@ export class Sesion {
   }
   avanza(s, ev) { const n = s.n + 1, B = s.a.map((_, i) => { const b = this.boton(i, n); this.usa.set(n * N + i, b); return b; }); paso(s, B, ev); }
   repite() { this.sucia = false; const hasta = Math.max(this.s.n, this.conf.n + (this.salto || 0)), s = copia(this.conf); this.rebobina = hasta - s.n; this.peor = Math.max(this.peor, this.rebobina); while (s.n < hasta) { const ev = []; this.avanza(s, ev); this.avisa(ev, s.n, false); } this.s = s; this.salto = 0; }
+  // Con suave, en vez de saltarse un tic o dar dos, el reloj de la escena va un poco más deprisa o más despacio: no se nota ningún tirón
+  get prisa() { const m = this.margen; return !this.suave || this.lado < 0 ? 1 : m < 2 ? 1 + Math.min(0.12, 0.03 + (2 - m) * 0.06) : m > 5 ? 1 - Math.min(0.08, 0.02 + (m - 5) * 0.03) : 1; }
   // Un tic del navegador. Acelera o espera un poco para que los botones lleguen al servidor justo a tiempo
   tic(btn) {
     if (!this.s) return 0; let veces = 1;
     // Con mala conexión los botones propios salen hasta tres tics más tarde: a cambio, lo que se ve de los demás se corrige menos. Jugando solo, nada
     if (this.lado >= 0 && ++this.cada % 30 === 0) { this.dist += (this.s.n - this.conf.n - this.dist) * 0.3; const d = this.dist + this.retraso, q = d < 5 ? 0 : d < 8 ? 1 : d < 12 ? 2 : 3; if (q > this.retraso || q < this.retraso && d < [5, 8, 12][q] - 1) this.retraso += Math.sign(q - this.retraso); }
-    if (this.lado >= 0) { this.ritmo += this.margen < 2 ? 0.12 : this.margen > 5 ? -0.06 : 0; if (this.ritmo >= 1) { this.ritmo--; veces = 2; } else if (this.ritmo <= -1) { this.ritmo++; veces = 0; } }
+    if (this.suave && this.lado >= 0) this.ritmo = 0; else if (this.lado >= 0) { this.ritmo += this.margen < 2 ? 0.12 : this.margen > 5 ? -0.06 : 0; if (this.ritmo >= 1) { this.ritmo--; veces = 2; } else if (this.ritmo <= -1) { this.ritmo++; veces = 0; } }
     else { const d = this.conf.n - this.s.n; veces = d > 8 ? 2 : d < 2 ? 0 : 1; }
     if (this.s.n - this.conf.n > LEJOS) return 0;
     for (let k = 0; k < veces; k++) {

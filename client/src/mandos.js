@@ -2,9 +2,10 @@
 import { BTN } from '../../shared/config.js';
 
 // Palanca (dedo o mando) a direcciones. Manda el ángulo: andar con el pulgar algo torcido no bloquea ni agacha.
-export function direcciones(x, y, min, hondo) {
+// ya: lo que estaba puesto. Soltar una dirección pide girar algo más que ponerla, para que el temblor del pulgar no la encienda y apague
+export function direcciones(x, y, min, hondo, ya = 0) {
   const d = Math.hypot(x, y); if (d < min) return 0;
-  const a = Math.abs(x) / d, v = y / d; if (hondo) return (a > 0.38 ? (x > 0 ? BTN.R : BTN.L) : 0) | (v < -0.38 ? BTN.U : v > 0.38 ? BTN.D : 0); // calle con profundidad: ocho direcciones iguales
+  const a = Math.abs(x) / d, v = y / d; const u = b => (ya & b ? 0.3 : ya ? 0.44 : 0.38); if (hondo) return (a > u(x > 0 ? BTN.R : BTN.L) ? (x > 0 ? BTN.R : BTN.L) : 0) | (v < -u(BTN.U) ? BTN.U : v > u(BTN.D) ? BTN.D : 0); // calle con profundidad: ocho direcciones iguales
   return (a > 0.38 ? (x > 0 ? BTN.R : BTN.L) : 0) | (v < -0.55 ? BTN.U : 0) | (v > 0.68 ? BTN.D : 0);
 }
 
