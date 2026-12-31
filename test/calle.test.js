@@ -11,7 +11,7 @@ import { BTN } from '../shared/config.js';
 const lista = (n = 1, df) => { const s = crea('calle', 5, df); ['rodrigo', 'charles', 'carreno', 'isa', 'migue'].slice(0, n).forEach((c, i) => entra(s, i + 1, c)); while (s.fase !== 'juega') paso(s, s.a.map(() => 0), []); for (let i = 0; i < 60; i++) paso(s, s.a.map(() => 0), []); return s; };
 const anda = (s, b, n) => { const L = []; for (let i = 0; i < n; i++) paso(s, [b, ...s.a.slice(1).map(() => 0)], L); return L; };
 // Trae a un malo de una partida de verdad
-const con = (k, n = 1) => { const s = lista(n); const m = s.a.map((_, i) => mente(3 + i)); for (let i = 0; i < 60 * 200; i++) { const e = s.en.find(q => q.k === k && q.hp > 0 && q.e === 'anda'); if (e) { s.en = [e]; s.pr = []; return [s, e]; } paso(s, s.a.map(p => piensaCabro(s, p.pid, m[p.pid - 1], p.pid === 1)), []); } throw new Error(`no sale ${k}`); };
+const con = (k, n = 1) => { for (let v = 3; v < 9; v++) { const s = lista(n); const m = s.a.map((_, i) => mente(v + i)); for (let i = 0; i < 60 * 200; i++) { const e = s.en.find(q => q.k === k && q.hp > 0 && q.e === 'anda'); if (e) { s.en = [e]; s.pr = []; return [s, e]; } paso(s, s.a.map(p => piensaCabro(s, p.pid, m[p.pid - 1], p.pid === 1)), []); } } throw new Error(`no sale ${k}`); };
 
 test('se sube y se baja por la calle sin salirse', () => {
   const s = lista(), f = s.a[0]; anda(s, BTN.D, 300); assert.equal(f.ho, HONDO); assert.equal(f.y, 0); anda(s, BTN.U, 300); assert.equal(f.ho, 0);

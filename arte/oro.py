@@ -12,5 +12,7 @@ def junta(L, W, sale, marca):
 def tira(f, n): m = Image.open(f).convert('RGBA'); w = m.width // n; return [m.crop((i * w, 0, i * w + w, m.height)) for i in range(n)]
 L = [(f'oro{i}', m, 60, 60) for i, m in enumerate(tira(A / 'oro/moneda.webp', 8))] + [(f'brillo{i}', m, 60, 60) for i, m in enumerate(tira(A / 'oro/destello.webp', 4))]
 for n in ('billete', 'lingote', 'saco'): m = Image.open(A / f'oro/{n}.webp').convert('RGBA'); L.append((n, m, m.width // 2, m.height // 2))
+for n, f, h in (('burger', 'burger', 128), ('agua', 'agua_botella', 150), ('chupito', 'chupito_rojo', 116)):  # apoyados abajo; h, alto en la hoja
+    m = Image.open(A / f'oro/{f}.webp').convert('RGBa'); m = m.resize((round(m.width * h / m.height), h), Image.LANCZOS).convert('RGBA'); L.append((n, m, m.width // 2, h - 4))
 junta(L, 1024, 'oro', 'ORO')
 G = 332; junta([(f'fuego_{c}{i}', m.convert('RGBa').resize((G, G), Image.LANCZOS).convert('RGBA'), G // 2, G // 2) for c in ('oro', 'rojo', 'verde', 'azul') for i, m in enumerate(tira(A / f'fuegos/fuego-{c}.webp', 9))], 2048, 'fuegos', 'FUEGOS')

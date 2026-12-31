@@ -4,7 +4,8 @@ import { aliento, nivel } from './dificultad.js';
 import { NUEVOS as DOS, FICHAS, FRASES, prisa } from './costa-feria.js';
 import { NUEVOS as TRES, FICHAS as F3, FRASES as L3 } from './metro-torre.js';
 import { NUEVOS as CALLE, FICHAS as F4, FRASES as L4, HONDO, pideCoche, DE_CALLE, jefeCalle } from './calle.js';
-const NUEVOS = { ...DOS, ...TRES, ...CALLE };
+import { NUEVOS as BANDA, FICHAS as F5, FRASES as L5 } from './banda.js';
+const NUEVOS = { ...DOS, ...TRES, ...CALLE, ...BANDA };
 
 export const ENEMIGOS = {
   barril: { nombre: 'Barril', vida: 1, an: 20, al: 50, peso: 9, quieto: 1, suelta: ['burger', 'chapas', 'cerveza', 'chapas'] },
@@ -19,9 +20,9 @@ export const ENEMIGOS = {
   portero: { nombre: 'Portero de after', vida: 430, an: 26, al: 112, peso: 1.7, vel: 1.05, d: 135, avisa: 34, ataca: 24, recoge: 70, dura: 210, guardia: 1, chapas: 6, grande: 1 },
   promesas: { nombre: 'DON PROMESAS', sub: 'Candidato a todo, culpable de nada', vida: 3300, an: 28, al: 142, peso: 2.4, vel: 2, d: 120, dura: 420, jefe: 1, grande: 1, chapas: 0, pega: [['embiste', 40, 999]], ko: '¡DIMITE!' },
   frigotron: { nombre: 'FRIGOTRÓN', sub: 'Consumo G, mala leche A+++', vida: 3700, an: 36, al: 150, peso: 3, vel: 1.5, d: 130, dura: 460, jefe: 1, grande: 1, chapas: 0, pega: [['punetazo', 34, 48], ['salton', 56, 999]], ko: '¡DESENCHUFADO!' },
-  ...FICHAS, ...F3, ...F4,
+  ...FICHAS, ...F3, ...F4, ...F5,
 };
-export const LEMAS = { ...FRASES, ...L3, ...L4, frigotron: ['¡Cierra la puerta!', '¡Se rompe la cadena de frío!', '¡Caduca hoy!', '¡Consumir preferentemente!', '¿Garantía? ¡Ja!'], promesas: ['¡Bajaré los impuestos!', '¡Wifi en las playas!', '¡Puentes de cinco días!', '¡Cañas a un euro!', '¡Yo no conozco a ese señor!'] };
+export const LEMAS = { ...FRASES, ...L3, ...L4, ...L5, frigotron: ['¡Cierra la puerta!', '¡Se rompe la cadena de frío!', '¡Caduca hoy!', '¡Consumir preferentemente!', '¿Garantía? ¡Ja!'], promesas: ['¡Bajaré los impuestos!', '¡Wifi en las playas!', '¡Puentes de cinco días!', '¡Cañas a un euro!', '¡Yo no conozco a ese señor!'] };
 const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign;
 
 // M: herramientas del motor { azar, pasa, tira, cerca, suelo, ev }

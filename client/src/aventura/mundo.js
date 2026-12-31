@@ -5,7 +5,8 @@ import { prensa, zona } from '../../../shared/aventura/motor.js';
 import { ahora, baldosa, chorro, laser, LASER, LUZ, REBOTA, tren } from '../../../shared/aventura/decorado.js';
 import { BAILE, MAREA, PISO, doradas, marea, peso } from '../../../shared/aventura/retos.js';
 import { cosa, pon, talla, hojas, capa, giro } from './vistas.js';
-import { MALOS } from './hoja.js';
+import { MALOS, BANDA } from './hoja.js';
+import { FICHAS as DE_BANDA } from '../../../shared/aventura/banda.js';
 import { cargaAgua } from '../agua.js';
 import { MUNDOS } from './mundos.js';
 import { Escondite, precarga } from './escondite.js';
@@ -16,7 +17,7 @@ const ANCHO = { barca: 150, boya: 90, gondola: 120, tren: 420, vagon: 300, pelda
 const dibujo = q => q.k + (['andamio', 'tejado'].includes(q.k) ? q.x1 - q.x0 : q.k === 'caja' ? 1 + (Math.round(q.x0 / 10) & 1) : '');
 export function piezas(E) { const M = MUNDOS[E.mundo], P = E.pisos.filter(q => q.k !== 'suelo'); return [...new Set([...(M.pintada ? [...M.pintada.dibujos, ...(M.azotea ? [M.azotea.k] : []), ...(M.pintada.lejos ? [M.lejos] : []), ...(M.pintada.via ? [M.suelo] : [])] : [M.suelo, M.lejos]), M.borde, ...(M.frente ? [M.frente] : []), ...P.map(dibujo), ...P.flatMap(q => ({ balcon: ['baranda'], tejado: ['chimenea'] })[q.k] || []), ...(E.prensas.length ? ['guia'] : []), ...(E.vigas.length ? ['viga'] : []), ...(P.some(q => q.mv?.b) ? ['portal5'] : []), ...(P.some(q => q.k === 'peldano') ? ['mecanica'] : []), ...(E.zonas.some(z => z.reto?.k === 'peso') ? ['plantas'] : []), ...(E.zonas.some(z => z.reto?.k === 'carga') ? ['camion'] : []), ...(E.cruces?.some(c => c.k === 'expreso') ? ['tren'] : []), ...E.cosas.map(c => c.k), ...(M.pintada ? [] : E.casas).map(c => `casa_${c.k}`)])]; }
 export function preload(g, E) {
-  const L = (k, f) => g.textures.exists(k) || g.load.image(k, assets.url(f)); L('av_cosas', 'aventura/cosas.webp'); L('av_malos', 'aventura/malos.webp'); L('av_oro', 'aventura/oro.webp'); if (E.hondo) L('av_fuegos', 'aventura/fuegos.webp'); if (E.abuelos?.length) cargaAgua(g); const H = MUNDOS[E.mundo].hoja; for (const h of [H || []].flat()) { L(`av_${h}`, `aventura/${h}.webp`); const m = h.replace('cosas', 'malos'); if (MALOS[m]) L(`av_${m}`, `aventura/${m}.webp`); } L(`av_cielo_${E.mundo}`, MUNDOS[E.mundo].cielo); if (MUNDOS[E.mundo].azotea?.cielo) L(`av_cielo2_${E.mundo}`, MUNDOS[E.mundo].azotea.cielo);
+  const L = (k, f) => g.textures.exists(k) || g.load.image(k, assets.url(f)); L('av_cosas', 'aventura/cosas.webp'); L('av_malos', 'aventura/malos.webp'); L('av_oro', 'aventura/oro.webp'); if (E.hondo) L('av_fuegos', 'aventura/fuegos.webp'); { const sale = JSON.stringify(E); for (const h in BANDA) if (Object.keys(DE_BANDA).some(k => `${k}_anda1` in BANDA[h] && sale.includes(`"${k}"`))) L(`av_${h}`, `aventura/${h}.webp`); } if (E.abuelos?.length) cargaAgua(g); const H = MUNDOS[E.mundo].hoja; for (const h of [H || []].flat()) { L(`av_${h}`, `aventura/${h}.webp`); const m = h.replace('cosas', 'malos'); if (MALOS[m]) L(`av_${m}`, `aventura/${m}.webp`); } L(`av_cielo_${E.mundo}`, MUNDOS[E.mundo].cielo); if (MUNDOS[E.mundo].azotea?.cielo) L(`av_cielo2_${E.mundo}`, MUNDOS[E.mundo].azotea.cielo);
   for (const p of piezas(E)) L(`av_${p}`, `aventura/${p}.webp`); for (const p of ['idle', 'win']) L(`p_${E.libera}_${p}`, `characters/${E.libera}/${p}.webp`); precarga(g, E, L);
 }
 const im0 = (g, k, x, y) => g.add.image(x, y, `av_${k}`).setOrigin(0, 0).setScale(S).setDepth(-21);
@@ -103,7 +104,7 @@ export class Mundo {
     for (const a of this.abuelos) { const p = s.pr.find(p => p.m === a.m && (p.k === 'agua' || p.k === 'lejia')), n = a.n + (!p ? 1 : p.w > 0 ? 2 : p.t < 24 ? 3 : 1); if (a.v.frame.name !== n) pon(a.v, n); if (p) a.v.setScale((p.vx < 0 ? -1 : 1) * talla(n), talla(n)); a.v.y = a.by + (p?.w > 0 ? Math.sin(this.t * 40) : Math.sin(this.t * 2.2 + a.m) * 1.5); }
     if (this.az) { this.sube(s.fase === 'fin' || !!zona(s)?.jefe, this.arriba === undefined); if (this.telon) this.baja(this.telon, dt, cam); }
     for (const c of this.casas) c.setVisible(!c.az === !this.alto && c.x < x + w / 2 + 20 && c.x + c.displayWidth > x - w / 2 - 20);
-    for (const c of this.chapas) { const ve = !(s.cg[Math.floor(c.i / 30)] & (1 << (c.i % 30))); c.setVisible(ve); if (ve) { const n = giro(this.t + c.i * 0.09); if (c.frame.name !== n) pon(c, n); c.y = c.by + Math.sin(this.t * 3 + c.i * 0.5) * 2; } }
+    for (const c of this.chapas) { const ve = !(s.cg[Math.floor(c.i / 30)] & (1 << (c.i % 30))); c.setVisible(ve); if (ve) { const n = giro(this.t); if (c.frame.name !== n) pon(c, n); c.y = c.by + Math.sin(this.t * 3 + c.i * 0.5) * 2; } }
     for (const o of this.items) { o.setVisible(!(s.ig & (1 << o.i))); o.y = o.by + Math.sin(this.t * 3 + o.i) * 3; }
     this.esc?.paso(s, dt, x, w); this.pintaReto(s); this.oros?.paso(s, dt, this.t, x, w); this.maquinas(s, x, w); if (this.M.celda !== 'hielo' && !this.libre) { const a = Math.sin(this.t * 2) * 1.2; this.jaula.setAngle(a); this.preso.setAngle(a); }
   }

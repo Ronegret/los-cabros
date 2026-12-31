@@ -31,11 +31,12 @@ export const TIROS_CALLE = {
 };
 export const COCHE = { avisa: 74, lejos: 88000, vel: 1500 }, AZOTEA = { alto: 21400, espera: 40, vuela: 36 };
 
-const libre = (s, e, p, N) => s.en.filter(q => q !== e && q.o === e.o && ['avisa', 'ataca', 'nausea', 'vomita'].includes(q.e)).length < N.juntos && !SUELO.includes(p.e);
+const OCUPA = new Set(['avisa', 'ataca', 'nausea', 'vomita', 'carga', 'fuerte', 'gira', 'swing', 'cuelga']);
+const libre = (s, e, p, N) => s.en.filter(q => q !== e && q.o === e.o && OCUPA.has(q.e)).length < N.juntos && !SUELO.includes(p.e);
 // Ir hacia un punto de la calle, sin correr más en diagonal. Devuelve lo que falta
-function ve(e, x, h, v) { const dx = x - e.x, dh = h - e.ho, L = Math.hypot(dx, dh * 1.4) || 1, k = Math.min(1, L / (v * 6)); e.vx = ent(dx / L * v * k); e.vh = ent(dh * 1.4 / L * v * 0.75 * k); return L; }
+export function ve(e, x, h, v) { const dx = x - e.x, dh = h - e.ho, L = Math.hypot(dx, dh * 1.4) || 1, k = Math.min(1, L / (v * 6)); e.vx = ent(dx / L * v * k); e.vh = ent(dh * 1.4 / L * v * 0.75 * k); return L; }
 // Lo común de los de a pie: rodear a su presa por los dos lados, esperar turno un poco lejos y ponerse en su línea para pegar
-function ronda(s, e, p, D, M, N, lejos, margen = 1400, turno = true) {
+export function ronda(s, e, p, D, M, N, lejos, margen = 1400, turno = true) {
   if (e.e === 'entra') { const Z = M.zona(s), dentro = !Z || e.x > (Z.x0 + 30) * 100 && e.x < (Z.x1 - 30) * 100; e.vx = dentro ? 0 : c2(D.vel * 1.4) * e.f; e.vh = e.ho < 2600 ? 130 : 0; if (e.t > 16 && dentro && e.ho >= 2400 || e.t > 160) M.pasa(e, 'anda'); return true; }
   if (e.e === 'recoge') { e.vx = ent(e.vx * 0.86); e.vh = 0; if (e.t >= D.recoge) M.pasa(e, 'anda'); return true; }
   if (e.e !== 'anda') return false;
@@ -45,7 +46,7 @@ function ronda(s, e, p, D, M, N, lejos, margen = 1400, turno = true) {
   if (toca && Math.abs(p.x - e.x) < lejos && Math.abs(p.ho - e.ho) < margen && Math.abs(p.y - e.y) < 7000) { M.pasa(e, 'avisa'); e.vx = e.vh = 0; e.n = 0; M.ev({ t: 'avisa', e: e.id, k: e.k }); }
   return true;
 }
-const grita = (e, M) => M.ev({ t: 'grita', e: e.id, k: e.k });
+export const grita = (e, M) => M.ev({ t: 'grita', e: e.id, k: e.k });
 export function pideCoche(s, e, M, x, ho, lado, w = COCHE.avisa, k = 'coche') { const T = TIROS_CALLE[k], q = M.tira(s, e, k, 0, 0, -(T.vel || COCHE.vel) * lado, 0, w); if (T.fijo) ho = T.fijo; q.x = x + lado * COCHE.lejos; q.y = 3000; q.ho = lim(ho, 2600, HONDO); q.vh = 0; q.m = s.id % 3; M.ev({ t: 'claxon', k, x, y: 0, ho: q.ho, f: lado }); return q; }
 
 export const NUEVOS = {
@@ -125,7 +126,7 @@ export const caera = p => { const t = AZOTEA.vuela - p.t; return { x: p.x + p.vx
 
 // ---------- La máquina en la calle ancha ----------
 // Ataques que siguen una línea: con cambiar de línea basta. Los que van en redondo se saltan o se dejan lejos
-const LINEA = { embiste: 26000, licua: 26000, helada: 23000, aspira: 42000, lengua: 48000, pez: 40000, multas: 40000, discos: 40000, pica: 16000, cajonazo: 16000, punetazo: 12000 }, CARGA = { patinete: 16000, sandia: 16000, maleta: 13000, datafono: 19000, corbata: 9000, portero: 9000, moneda: 9000, barra: 7000 };
+const LINEA = { embiste: 26000, licua: 26000, helada: 23000, aspira: 42000, lengua: 48000, pez: 40000, multas: 40000, discos: 40000, pica: 16000, cajonazo: 16000, punetazo: 12000 }, CARGA = { patinete: 16000, sandia: 16000, maleta: 13000, datafono: 19000, corbata: 9000, portero: 9000, moneda: 9000, barra: 7000, maton: 8000, cadena: 13500, jefa: 24000, guardaespaldas: 18000, esquiador: 30000, pituca: 9000 };
 function apuro(s, f, m, M, b, huye, va, pulsa) {
   const { vivo, az } = M; if (f.e === 'golpe') return null; const fuera = h => b | (huye(h) > 0 ? BTN.D : BTN.U), salta = () => { if (f.gr) { if (s.n % 5 < 3) b |= BTN.JUMP; } else b |= BTN.JUMP; return b; };
   const cuenta = s.en.find(q => q.e === 'escote' && q.t > 8); if (cuenta) { const i = s.a.indexOf(f); return lleva(b, cuenta.st + ((i % 3) - 1) * 2200 - f.x, cuenta.ho + ((i % 2) * 2 - 1) * 1400 - f.ho, f); }
@@ -141,7 +142,7 @@ function apuro(s, f, m, M, b, huye, va, pulsa) {
     if (q.k === 'dron' && (q.e === 'avisa' && q.t > 26 || q.e === 'ataca') && ad < 3800 && dh < 3000) return fuera(q.ho);
     if (q.k === 'medusa' && q.e === 'ataca' && ad < 6500 && dh < 2800) return fuera(q.ho);
   }
-  const t = s.pr.find(p => !p.p && ['onda', 'plato', 'lazo', 'disco', 'multa', 'tarjeta', 'pez'].includes(p.k) && Math.abs(p.x - f.x) < 12000 && sg(f.x - p.x) === sg(p.vx) && Math.abs(p.ho - f.ho) < 2700); if (t) return t.k === 'onda' && Math.abs(t.x - f.x) < 5000 ? salta() : fuera(t.ho);
+  const t = s.pr.find(p => !p.p && ['onda', 'plato', 'lazo', 'disco', 'multa', 'tarjeta', 'pez', 'bengala', 'bola', 'corcho'].includes(p.k) && Math.abs(p.x - f.x) < 12000 && sg(f.x - p.x) === sg(p.vx) && Math.abs(p.ho - f.ho) < 2700); if (t) return t.k === 'onda' && Math.abs(t.x - f.x) < 5000 ? salta() : fuera(t.ho);
   const cae = s.pr.find(p => (p.k === 'cartel' || p.k === 'monedon') && Math.abs(p.x - f.x) < 4200 && Math.abs(p.ho - f.ho) < 2800 && p.w < 30); if (cae) return fuera(cae.ho);
   const J = s.en.find(q => q.e === 'pista' && q.t > 40), Z = M.zona(s); if (J && Z) { const w = (Z.x1 - Z.x0) / 7, u = (f.x / 100 - Z.x0) / w, i = Math.floor(u), v = baldosa(J.t - 40, i); if (v) { b |= (u - i > 0.5 && i < 6) || i <= 0 ? BTN.R : BTN.L; if ((J.t - 40) % LUZ.turno > LUZ.pega - 12) return salta(); return b; } }
   return null;
@@ -153,10 +154,11 @@ export function piensaCalle(s, f, m, solo, M) {
   const huye = h => (h > HONDO / 2 ? h - f.ho > 0 || f.ho > HONDO - 1200 ? -1 : 1 : f.ho - h >= 0 || f.ho < 1200 ? 1 : -1);
   // Peligros: el coche de mi línea, el cubo que me va a caer, el bombazo y los charcos
   const car = s.pr.find(p => TIROS_CALLE[p.k]?.coche && p.w < 44 && Math.abs(p.ho - f.ho) < TIROS_CALLE[p.k].wh + 1100 && (p.w > 0 || (f.x - p.x) * sg(p.vx) > -6000)); if (car && f.gr) { const L = s.pr.filter(p => p.k === car.k && Math.abs(p.t - car.t) < 2 && Math.abs(p.w - car.w) < 2); if (L.length > 1) { const h = FRANJAS.find(h => L.every(p => Math.abs(p.ho - h) > 2000)); if (h !== undefined) { va(0, h - f.ho); return b; } } b |= huye(car.ho) > 0 ? BTN.D : BTN.U; if (car.w < 14 && s.n % 9 < 2) b |= BTN.DASH; return b; }
-  const cubo = s.pr.map(p => (p.k === 'agua' || p.k === 'lejia') && caera(p)).find(q => q && Math.abs(q.x - f.x) < 5200 && Math.abs(q.ho - f.ho) < 3200); if (cubo && f.gr) { va((f.x - cubo.x || 1) * 99, 0); return b; }
+  if (f.so) return s.n % 8 < 4 ? BTN.ATK : 0; // lo tienen agarrado: a machacar
+  const cubo = s.pr.map(p => (p.k === 'agua' || p.k === 'lejia') ? caera(p) : p.k === 'mecha' && p).find(q => q && Math.abs(q.x - f.x) < 5200 && Math.abs(q.ho - f.ho) < 3200); if (cubo && f.gr) { va((f.x - cubo.x || 1) * 99, 0); return b; }
   const bum = s.en.find(e => e.k === 'bombo' && e.hp > 0 && (e.e === 'avisa' && e.t > 38 || e.e === 'ataca' && (e.t < 5 || e.t > 24 && e.t < 36)) && Math.abs(e.x - f.x) < 14000); if (bum) { if (f.gr) pulsa(BTN.JUMP); else b |= BTN.JUMP; return b; }
   const mal = apuro(s, f, m, M, b, huye, va, pulsa); if (mal !== null) return mal;
-  const mancha = s.pr.find(p => (p.k === 'vomito' || p.k === 'charcolejia' || p.k === 'charco') && Math.abs(p.x - f.x) < 4600 && Math.abs(p.ho - f.ho) < 2200);
+  const mancha = s.pr.find(p => (p.k === 'vomito' || p.k === 'charcolejia' || p.k === 'charco' || p.k === 'espuma') && Math.abs(p.x - f.x) < 4600 && Math.abs(p.ho - f.ho) < 2200);
   const L = s.en.filter(e => e.hp > 0 && !BICHOS[e.k].quieto && Math.abs(e.x - f.x) < (e.z ? 90000 : 34000)).map(e => ({ e, n: Math.abs(e.x - f.x) + Math.abs(e.ho - f.ho) * 1.4 + (e.k === 'ladron' && e.e === 'huye' ? -9000 : 0) + otros.filter(q => Math.abs(q.x - e.x) < 7000).length * 3500 })).sort((p, q) => p.n - q.n), e = L[0]?.e;
   // El momento de la etapa: quien tiene sitio en él va, y los demás lo cubren
   const A = Z?.reto && s.ze < 0 && !(caido && !e) ? ayudaAncha(s, Z, f) : null; if (A && (A.ya || !e || L[0].n > 9000)) {
