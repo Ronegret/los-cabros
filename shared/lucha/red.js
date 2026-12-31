@@ -5,7 +5,7 @@ import { LISTOS, CABROS } from './golpes.js';
 import { compa } from './parejas.js';
 import { mente, piensa } from './cpu.js';
 
-const ADELANTO = 4, GUARDA = 240, LEJOS = 30; // tics que piensa por delante la máquina, historial y predicción máxima
+const ADELANTO = 4, GUARDA = 240, LEJOS = 60; // tics que piensa por delante la máquina, historial y predicción máxima
 export const BOTONES = 2047;
 
 // ---------- Servidor (o navegador, si se juega solo) ----------

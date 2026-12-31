@@ -40,13 +40,14 @@ export class Vista {
   // Lo que ha dicho el motor en este tic. corrige: el rebobinado ha movido el muñeco y se disimula deslizándolo
   toma(f, corrige) {
     const x = f.x / 100, y = -f.y / 100;
-    if (corrige) { const dx = this.b.x - x, dy = this.b.y - y; this.off.x += dx; this.off.y += dy; this.a.x -= dx; this.a.y -= dy; if (Math.hypot(this.off.x, this.off.y) > 160) this.off.x = this.off.y = 0; } else { this.a.x = this.b.x; this.a.y = this.b.y; }
+    if (corrige) { const dx = this.b.x - x, dy = this.b.y - y; this.off.x += dx; this.off.y += dy; this.a.x -= dx; this.a.y -= dy; if (Math.hypot(this.off.x, this.off.y) > 380) this.off.x = this.off.y = 0; } else { this.a.x = this.b.x; this.a.y = this.b.y; }
     this.b.x = x; this.b.y = y;
   }
   salta(f) { this.a.x = this.b.x = f.x / 100; this.a.y = this.b.y = -f.y / 100; this.off.x = this.off.y = this.fijo = 0; }
 
   dibuja(s, f, r, k, dt) {
-    const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
+    // Lo que corrige el online se reparte: cuanto más lejos, más deprisa, pero nunca a más de 1.800 px por segundo
+    const l = Math.hypot(this.off.x, this.off.y), m = l > 0.1 ? Math.min(1 - Math.exp(-dt * 13), dt * 1800 / l) : 1, x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
     if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x + this.fijo; this.y = Math.min(0, lerp(this.a.y, this.b.y, k) + this.off.y); this.face = f.f; }
     this.sq *= Math.exp(-dt * 13); this.giro = 1; this.bote = 0; if (this.tb && f.e !== 'victoria') { this.tb = 0; this.ang = 0; } const o = this.orden;
     if (o) { o.t += dt; const C = this.A.clips[o.c]; if (!C.l && o.t > o.d + 0.12) this.orden = null; else this.pon(o.c, C.l && !(o.d > 900 && QUIETOS.has(o.c)) ? o.t / C.d : o.t / o.d); }
