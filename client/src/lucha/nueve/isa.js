@@ -6,7 +6,7 @@ export default {
   // Su baile, zarpazos de gato de la suerte y se agacha a acariciar a Michi
   baile: [['baile', 0, 0, 0], ['baile', 1, 0, 0], ['baile', 2, 0, 0], ['baile', 3, 0, 0], ['zarpazoalto', 1, 0, 1], ['agachado', 1, 0, 0], ['baile', 0, 1, 0], ['baile', 1, 1, 0], ['baile', 2, 1, 0], ['baile', 3, 1, 0], ['zarpazoalto', 1, 1, 1], ['victoria', 1, 1, 0]],
   async remate(C, X, a, b) {
-    const o = C.o, d = a.face, x = lim(b.x + d * 34, 390), oculto = (k, h, z) => X.obj(k, x, -900, h).setDepth(z).setVisible(false);
+    const o = C.o, d = a.face, x = lim(b.x + d * 34, 530), oculto = (k, h, z) => X.obj(k, x, -900, h).setDepth(z).setVisible(false);
     const esc = oculto('isa_escudo', 50, 21.9), nar = oculto('isa_gato_naranja', 46, 22).setFlipX(d < 0), neg = oculto('isa_gato_negro', 50, 22).setFlipX(d > 0), gor = oculto('isa_gato_gordo', 58, 22).setFlipX(d > 0), ovi = oculto('isa_gato_ovillo', 36, 21.4).setFlipX(d > 0), pan = oculto('isa_gato_pan', 50, 21.3).setFlipX(d < 0), culo = oculto('isa_gato_culo', 66, 21.6), cola = oculto('isa_cola', 50, 21.7).setOrigin(0.62, 0.92);
     const salta = (i, x0, y0, x1, y1, h, ms) => { i.setPosition(x0, y0).setVisible(true); return X.cuenta(ms, q => i.setPosition(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q - Math.sin(q * PI) * h)); };
     const posa = (sale, queda, px, y) => { sale.setVisible(false); queda.setPosition(px, y).setVisible(true); const s = queda.scale; X.cuenta(200, q => { const k = Math.sin(q * PI * 2) * (1 - q) * 0.3; queda.setScale(s * (1 + k), s * (1 - k)); }); b.sq = 0.3; };

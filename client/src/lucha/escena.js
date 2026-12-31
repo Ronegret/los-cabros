@@ -66,12 +66,12 @@ export class LuchaScene extends Phaser.Scene {
       this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.tic(b)) { this.par?.toma(S.s); this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
     }
     const k = this.acc / TIC, s = S.s; this.v.forEach((v, i) => v.dibuja(s, s.a[i], s.a[1 - i], k, dt)); this.par?.dibuja(s, k, dt); this.aros?.dibuja(s); if (this.v[0].im.depth) this.capas(s);
-    this.extra?.paso(s); this.remate(s); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); this.son.paso(s, dt, this.bar.animo, this.cine && !this.cine.ya, this.ui.paused); this.escuela?.paso(s); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
+    if (s.fase !== 'ko') for (const v of this.v) v.fijo = 0; this.extra?.paso(s); this.remate(s); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); this.son.paso(s, dt, this.bar.animo, this.cine && !this.cine.ya, this.ui.paused); this.escuela?.paso(s); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
   }
   // El que pega va delante
   capas(s) { const q = s.a.findIndex(f => f.e === 'golpe'); if (q >= 0) this.v.forEach((v, i) => v.im.setDepth(i === q ? 20.5 : 20)); }
   // Lo que los controles necesitan saber del muñeco propio para el súper y el trago de un botón
-  mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && { ki: f.ki / 100, tn: f.tn, gr: f.y === 0 && f.e !== 'golpe', stun: S.s.fase !== 'lucha' || S.s.pausa || S.s.acto || (ocupado(f) && !(f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, guia: this.escuela ? 1 : 0, aire: f.y > 0, f: f.f, ob: f.ob, da: f.e === 'golpe' && f.co === 1 && f.y === 0, corre: f.e === 'anda' && !!(f.b & (f.f > 0 ? 2 : 1)) && Math.abs(S.s.a[1 - S.lado].x - f.x) > 22000, rem: S.s.fase === 'remate' && S.s.gana === S.lado && !S.s.acto, co: S.s.eq ? (puedeAyuda(S.s, S.lado) ? 1 : 0) + (puedeRelevo(S.s, S.lado) ? 2 : 0) : -1, fx: [0, 0, 0, 0, 0, 0] }; }
+  mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && { ki: f.ki / 100, tn: f.tn, gr: f.y === 0 && f.e !== 'golpe', stun: S.s.fase !== 'lucha' || S.s.pausa || S.s.acto || (ocupado(f) && !(f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, guia: this.escuela ? 1 : 0, aire: f.y > 0, f: f.f, ob: f.ob, da: f.e === 'golpe' && f.co === 1 && f.y === 0, corre: f.e === 'anda' && !!(f.b & (f.f > 0 ? 2 : 1)) && Math.abs(S.s.a[1 - S.lado].x - f.x) > 22000, cab: f.c, rem: S.s.fase === 'remate' && S.s.gana === S.lado && !S.s.acto, co: S.s.eq ? (puedeAyuda(S.s, S.lado) ? 1 : 0) + (puedeRelevo(S.s, S.lado) ? 2 : 0) : -1, fx: [0, 0, 0, 0, 0, 0] }; }
   // Rastros que dependen del momento exacto del golpe
   mira(s) {
     s.a.forEach((f, i) => { const v = this.v[i], g = f.e === 'golpe' && CABROS[f.c].golpes[f.m];
@@ -182,9 +182,10 @@ export class LuchaScene extends Phaser.Scene {
     const X = this.X; this.fin = null; this.sinEscena = false; this.escena = { a, b };
     try { this.escena.hecha = await cabrotiti(this, a, b); } catch (err) { if (!this.dead) console.warn('cabrotiti', err); }
   }
-  acabaRemate() { if (!this.escena) return; const X = this.X; const { b, hecha } = this.escena; if (!hecha) this.sinEscena = true; this.escena = null; X.gris(false); X.e = X.c; this.sueltaDobles(hecha && b); } // si ha terminado, el rival se queda como lo ha dejado el remate
+  acabaRemate() { if (!this.escena) return; const X = this.X; const { b, hecha } = this.escena; if (!hecha) this.sinEscena = true; this.escena = null; X.gris(false); X.e = X.c; this.sueltaDobles(hecha && b, hecha); } // si ha terminado, el rival se queda como lo ha dejado el remate
   // El motor ya ha dado el remate: cada muñeco vuelve a su sitio deslizándose
-  sueltaDobles(menos) { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto || v === menos) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
+  // queda: tras el remate entero, el que gana baila donde ha acabado la escena, sin cruzar el barril ni la caja
+  sueltaDobles(menos, queda) { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto || v === menos) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); if (queda) v.fijo = x - v.b.x; else v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
   ko(v) { const X = this.X; X.ui.blanco(220, 0xffffff, 0.85); this.fin = { v, t: 0, k: 0 }; if (!v.suelto) this.chispa(v.x, v.y - 50, -v.face, 3, PODERES[this.v[1 - v.i].id].c); this.bar.sacude(1, v.x); this.bar.animo = 4; this.sacude(14); sfx('ko'); vibra(200, 1); this.time.delayedCall(350, () => !this.dead && this.ui.big('K.O.', 1500)); }
 
   // ---------- Proyectiles ----------
@@ -241,8 +242,9 @@ export class LuchaScene extends Phaser.Scene {
     let x = (a.x + b.x) / 2, y = -H / z * (suelo - 0.5) - Math.max(0, sube - 150) * 0.45 - (vuelo ? Math.max(0, -Math.min(a.y, b.y) - 20) * 0.95 : 0); const m = 1 - Math.exp(-dt * (vuelo ? 16 : 8)); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
     const C = this.cine, F = this.fin; if (C?.k > 0 && !calma) { z *= 1 + 0.3 * C.k; x = lerp(x, C.v.x + C.v.face * 30, C.k * 0.8); y = lerp(y, C.v.y - 62, C.k * 0.7); }
     if (F) { F.t += dt; F.k = lerp(F.k, F.t < (F.dura || 1.1) ? 1 : 0, 1 - Math.exp(-dt * (F.t < (F.dura || 1.1) ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + (F.z || 0.25) * F.k; x = lerp(x, F.v.x, F.k * (F.z ? 0.95 : 0.3)); y = lerp(y, F.v.y - (F.z ? 74 : 55), F.k * (F.z ? 0.9 : 0.4)); }
-    this.golpeZ *= Math.exp(-dt * 10); z *= 1 + this.golpeZ; const vw = W / z, vh = H / z; const M = ANCHO - 6; x = vw < M * 2 ? lim(x, vw / 2 - M, M - vw / 2) : 0; if (!alto) y = Math.min(y, 110 - vh / 2); this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla;
-    this.bar.primer.setVisible(!alto); this.bar.paso(dt, x); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
+    this.golpeZ *= Math.exp(-dt * 10); z *= 1 + this.golpeZ; this.libre = this.X.f && !calma ? lerp(this.libre || 0, 1, 1 - Math.exp(-dt * 8)) : lerp(this.libre || 0, 0, 1 - Math.exp(-dt * 22)); const M = ANCHO - 6 + 150 * this.libre; z = Math.max(z, W / (2 * M)); const vw = W / z, vh = H / z; // con el fondo del súper no se ve el decorado: la cámara puede centrar a los dos aunque estén contra la pared
+    x = vw < M * 2 ? lim(x, vw / 2 - M, M - vw / 2) : 0; if (!alto) y = Math.min(y, 110 - vh / 2); this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla;
+    this.bar.primer.setVisible(!alto && !this.X.f); this.bar.paso(dt, x); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
   }
 
   // ---------- Marcador ----------

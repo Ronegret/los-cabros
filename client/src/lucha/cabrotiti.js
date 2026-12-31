@@ -4,7 +4,7 @@
 import { sfx } from '../audio.js';
 import { REMATES } from './nueve/index.js';
 const Phaser = window.Phaser, PI = Math.PI, INK = 0x240f08, az = (a, b) => a + Math.random() * (b - a), calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ORO = [0xe88c14, 0xffcd46, 0xfffaeb], TINTO = [0x7c1638, 0xb3284f, 0xff9db4];
+const PARED = 500, ORO = [0xe88c14, 0xffcd46, 0xfffaeb], TINTO = [0x7c1638, 0xb3284f, 0xff9db4];
 export const COSAS = ['platano', 'cascara', 'barril', 'vino', 'sorpresa', 'botella', 'jamon', 'taburete', 'bocata', 'tabla'].map(n => 'cosa_' + n);
 const PIEZAS = [...COSAS, 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_unicornio', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_espuma', 'jarra_cristal'];
 // url: función que da la dirección de poderes/obj/<nombre>.webp
@@ -29,6 +29,8 @@ export class Cabrotiti {
   pose(v, c, n = 0) { const C = v.A.clips[c]; if (!C) { v.clip('reposo', 9e8); return; } n = Math.min(n, C.f.length - 1); v.suelto = true; v.orden = { c, t: (n + 0.5) / C.f.length * 1e9, d: 1e9 }; }
   guarda(i) { return i; }
   limpia() { this.para = true; this.cosas.forEach(i => i.active && i.destroy()); this.cosas = []; this.jarra?.fin(); this.dialogo?.destroy(); this.titulo?.destroy(); const b = this.b; if (b?.im.active) { b.k = this.k0; b.gris = 0; b.ang = 0; b.im.setVisible(true).clearTint(); b.som.setVisible(true); this.X.gris(false); if (this.X.ti) this.X.tinieblas(this.a, false); } this.b = null; }
+  // Sombra de lo que se queda en el suelo
+  suelo(x, w) { const e = this.g.add.ellipse(x, 1, w, w * 0.17, 0x120a10, 0.42).setDepth(16.6); this.cosas.push(e); return e; }
   bote(v) { v.sq = 0.16; }
   trozos(x, y, n) { for (let i = 0; i < n; i++) this.X.trozo('cosa_tabla', x + az(-20, 20), y - az(0, 30), 13); }
   moja(x, y, d, r, col = ORO) { const X = this.X, e = X.dibujo('salpica', x, y, col, 36).setScale(r / 100 * d, r / 100); e.list.forEach(s => s.setOrigin(0.42, 0.57)); e.last.once('animationcomplete', () => e.destroy()); }
@@ -52,15 +54,18 @@ export class Cabrotiti {
   // ---------- Remates ----------
   async remate(a, b) {
     const X = this.X; this.para = false; this.jarra?.fin(); X.colores(a.id); X.e = X.s; a.suelto = b.suelto = true; a.y = b.y = 0; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; this.k0 = b.k; this.a = a; this.b = b;
-    X.ui.blanco(150, 0xffffff, 0.8); this.o.son('hyper'); this.o.son('uh'); this.o.anima(9); this.cartel(TITULO[a.id] || 'CABROTITI', 1000, 0.29, 9); await (REMATES[a.id] ? REMATES[a.id].remate(this, X, a, b) : this[a.id] ? this[a.id](a, b) : this.rodrigo(a, b)); X.e = X.c; this.fin = true;
+    X.ui.blanco(150, 0xffffff, 0.8); this.o.son('hyper'); this.o.son('uh'); this.o.anima(9); this.cartel(TITULO[a.id] || 'CABROTITI', 1000, 0.29, 9); 
+    // Contra la pared no caben el barril ni la caja: los dos se apartan un poco, tapados por el destello
+    const P = b.x - Phaser.Math.Clamp(b.x, -PARED, PARED); if (P) { X.a(a, { x: a.x - P }, 150, 'Quad.out'); await X.a(b, { x: b.x - P }, 150, 'Quad.out'); }
+    await (REMATES[a.id] ? REMATES[a.id].remate(this, X, a, b) : this[a.id] ? this[a.id](a, b) : this.rodrigo(a, b)); X.e = X.c; this.fin = true;
   }
   // La última ronda: gancho al techo, barril abajo, espera con la lata en la mano y el rival cae de cabeza dentro
   async rodrigo(a, b) {
-    const X = this.X, o = this.o, d = a.face, x = Phaser.Math.Clamp(b.x, -430, 430); a.clip('dash', 400); await X.a(a, { x: b.x - d * 56 }, 170, 'Quad.out'); this.pose(a, 'cubrebajo'); this.bote(a); await X.t(230);
+    const X = this.X, o = this.o, d = a.face, x = b.x; a.clip('dash', 400); await X.a(a, { x: b.x - d * 56 }, 170, 'Quad.out'); this.pose(a, 'cubrebajo'); this.bote(a); await X.t(230);
     this.pose(a, 'gancho', 1); X.arco(b.x - d * 10, -60, -1.35 * d, 170, d); X.golpe(b.x, -84, d, 2); o.sacude(16); o.son('boom'); this.pose(b, 'vuela', 1); X.pausa(110); X.traza?.({ get x() { return b.x; }, get y() { return b.y - 50; } }, 260); X.a(b, { y: -640, ang: -d * PI * 4 }, 420, 'Quad.out'); await X.t(460); b.im.setVisible(false); b.som.setVisible(false);
     // el barril
-    X.sombra(x, 2, 130, 260); await X.t(120); const boca = this.guarda(X.obj('cabro_barril_boca', x, -420, 27).setDepth(19)), bar = this.guarda(X.obj('cabro_barril', x, -420, 92).setDepth(21.5)); const cae = y => { bar.setPosition(x, y - 42); boca.setPosition(x, y - 79); };
-    this.pose(a, 'aterriza', 0); X.a(a, { x: x - d * 104 }, 300); await X.cuenta(230, q => cae(-420 * (1 - q * q))); X.grieta(x, 0, 190); o.sacude(12); o.son('slam'); this.moja(x, -84, 1, 60); await X.cuenta(150, q => cae(-Math.sin(q * PI) * 9)); cae(0);
+    X.sombra(x, 2, 130, 260); await X.t(120); const boca = this.guarda(X.obj('cabro_barril_boca', x, -420, 25).setDepth(19)), bar = this.guarda(X.obj('cabro_barril', x, -420, 92).setDepth(21.5)); const cae = y => { bar.setPosition(x, y - 42); boca.setPosition(x, y - 79); };
+    this.pose(a, 'aterriza', 0); X.a(a, { x: x - d * 104 }, 300); await X.cuenta(230, q => cae(-420 * (1 - q * q))); this.suelo(x, 112); X.grieta(x, 0, 190); o.sacude(12); o.son('slam'); this.moja(x, -84, 1, 60); await X.cuenta(150, q => cae(-Math.sin(q * PI) * 9)); cae(0);
     // se saca una lata y mira el techo
     this.pose(a, 'lanzalata', 0); this.bote(a); X.rotuloMundo('¿Y…?', a.x + d * 14, -124); await X.t(600); this.bote(a); X.sombra(x, -78, 60, 400); await X.t(380);
     b.x = x; b.ang = PI; b.face = d; b.im.setVisible(true); this.pose(b, 'salto', 1); o.son('vuela'); const Y1 = -127; b.y = -640; await X.a(b, { y: Y1 }, 260, 'Quad.in');
@@ -69,22 +74,23 @@ export class Cabrotiti {
     this.pose(a, 'lanzalata', 1); o.son('throw'); await X.tiraLata(a, { x, y: Y1 + 34 }, 210); o.son('hit'); this.cartel('¡INVITA LA CASA!', 1000, 0.24, 7); await X.t(780);
   }
   // Las piernas fuera del barril siguen moviéndose hasta que se limpia; en el baile llevan el ritmo
-  patalea(b, y) { const e = this.g.time.addEvent({ delay: 16, loop: true, callback: () => { if (this.roto() || !b.im.active) { e.remove(); return; } const t = this.g.time.now / (this.fin ? 234 : 90); b.y = y + Math.sin(t * PI) * 2; b.ang = PI + Math.sin(t * PI) * 0.09; if (Math.floor(t) !== b.pat) { b.pat = Math.floor(t); this.pose(b, 'salto', b.pat % 2 ? 1 : 2); } } }); }
+  // Lo que queda por debajo de la boca no asoma por los lados
+  patalea(b, y) { const m = this.g.make.graphics({ add: false }).fillStyle(0xffffff).fillRect(b.x - 200, y - 200, 400, y * -1 + 200 - 84).fillEllipse(b.x, -82, 92, 22); b.im.setMask(m.createGeometryMask()); const quita = this.limpia; this.limpia = () => { if (b.im.active) b.im.clearMask(true); quita.call(this); }; const e = this.g.time.addEvent({ delay: 16, loop: true, callback: () => { if (this.roto() || !b.im.active) { e.remove(); return; } const t = this.g.time.now / (this.fin ? 234 : 90); b.y = y + Math.sin(t * PI) * 2; b.ang = PI + Math.sin(t * PI) * 0.09; if (Math.floor(t) !== b.pat) { b.pat = Math.floor(t); this.pose(b, 'salto', b.pat % 2 ? 1 : 2); } } }); }
 
   // Partida borrada: pausa, «¿borrar?», SÍ o SÍ, y el rival en pequeño acaba guardado en la caja
   async charles(a, b) {
-    const X = this.X, o = this.o, d = a.face, g = this.g, u = X.ui, x1 = Phaser.Math.Clamp(a.x + d * 112, -470, 470); if (Math.abs(b.x - a.x) < 80 || Math.abs(b.x - a.x) > 170) { a.clip('dash', 400); await X.a(a, { x: b.x - d * 118 }, 190, 'Quad.out'); }
+    const X = this.X, o = this.o, d = a.face, g = this.g, u = X.ui; if (Math.abs(b.x - a.x) < 80 || Math.abs(b.x - a.x) > 170) { a.clip('dash', 400); await X.a(a, { x: b.x - d * 118 }, 190, 'Quad.out'); }
     this.pose(a, 'pausa', 0); await X.t(330); this.pose(a, 'pausa', 1); this.bote(a); o.son('ui', 0.8); X.onda(b.x, -52, 90, 240); this.titulo?.destroy(); X.gris(true); b.im.setTint(0x8a96b4); this.pose(b, 'dano', 0); b.gris = 1;
     // la ventana
     const W = u.scale.width, H = u.scale.height, alto = H > W, w = Math.min(W * 0.86, H * 0.72), h = w * 0.34, C = u.add.container(W / 2, H * (alto ? 0.3 : 0.33)), n = o.nombre(b.id).toUpperCase(), G = u.add.graphics(); G.fillStyle(INK).fillRoundedRect(-w / 2 - 6, -h / 2 - 6, w + 18, h + 18, 12).fillStyle(0xfff1cf).fillRoundedRect(-w / 2, -h / 2, w, h, 8).fillStyle(0x2c5fa8).fillRect(-w / 2, -h / 2, w, h * 0.36);
-    const T = (x, y, s, px, c) => u.add.text(x, y, s, { fontFamily: 'Anton, Impact, sans-serif', fontSize: Math.round(px), color: c, padding: { x: 4, y: 4 } }).setOrigin(0.5); const op = [T(-w * 0.2, h * 0.2, 'SÍ', h * 0.27, '#240f08'), T(w * 0.2, h * 0.2, 'SÍ', h * 0.27, '#240f08')], tit = T(0, -h * 0.31, `¿BORRAR A ${n}?`, h * 0.22, '#fff'), m = u.add.graphics(); if (tit.width > w * 0.92) tit.setScale(w * 0.92 / tit.width);
+    const T = (x, y, s, px, c) => u.add.text(x, y, s, { fontFamily: 'Anton, Impact, sans-serif', fontSize: Math.round(px), color: c, padding: { x: 4, y: 4 } }).setOrigin(0.5); const op = [T(-w * 0.2, h * 0.2, 'SÍ', h * 0.27, '#240f08'), T(w * 0.2, h * 0.2, 'SÍ', h * 0.27, '#240f08')], tit = T(0, -h * 0.31, `¿BORRAR A ${n}?`.replace('A EL ', 'AL '), h * 0.22, '#fff'), m = u.add.graphics(); if (tit.width > w * 0.92) tit.setScale(w * 0.92 / tit.width);
     const marca = (i, c = 0xffc52e) => m.clear().fillStyle(INK).fillRoundedRect((i ? 0.2 : -0.2) * w - w * 0.13, h * 0.02, w * 0.26, h * 0.37, 8).fillStyle(c).fillRoundedRect((i ? 0.2 : -0.2) * w - w * 0.13 + 4, h * 0.02 + 4, w * 0.26 - 8, h * 0.37 - 8, 6); this.dialogo = C; C.add([G, m, tit, ...op]).setScale(0.2); marca(0); u.tweens.add({ targets: C, scale: 1, duration: 150, ease: 'Back.out' }); await X.t(620);
     for (let i = 1; i < 4; i++) { marca(i % 2); o.son('ui', 1 + i * 0.1); this.bote(a); await X.t(170); } marca(1, 0x8dff7a); o.son('check'); u.tweens.add({ targets: op[1], scale: 1.5, duration: 90, yoyo: true }); await X.t(170); u.tweens.add({ targets: C, scaleY: 0, duration: 110, onComplete: () => C.destroy() }); X.gris(false); b.im.clearTint(); b.gris = 0;
     // se encoge a saltos de píxel
     for (const k of [0.8, 0.6, 0.42]) { X.pixeles(b.x, -50 * k, 12, X.s); b.k = this.k0 * k; b.sq = 0.3; o.son('jump2', 1.5 - k * 0.6); o.sacude(3); await X.t(75); }
     b.face = -d; X.rotuloMundo('¡OYE!', b.x, -66); for (let i = 0; i < 2; i++) { this.pose(b, 'salto', 2); await X.a(b, { y: -22 }, 75, 'Quad.out'); await X.a(b, { y: 0 }, 75, 'Quad.in'); }
     // la caja espera; panzazo y a rebotar
-    const cx = Phaser.Math.Clamp(b.x + d * 118, -520, 520), caja = this.guarda(X.obj('cosa_sorpresa', cx, -320, 66).setDepth(19.8)); X.a(caja, { y: -30 }, 170, 'Quad.in').then(() => { X.humo(cx, -4, 34, 0xe8d8cc); o.son('slam', 1.2); o.sacude(5); }).catch(() => {}); a.clip('dash', 300); await X.a(a, { x: b.x - d * 44 }, 150);
+    const cx = b.x + d * 118, caja = this.guarda(X.obj('cosa_sorpresa', cx, -320, 66).setDepth(19.8)); X.a(caja, { y: -30 }, 170, 'Quad.in').then(() => { this.suelo(cx, 86); X.humo(cx, -4, 34, 0xe8d8cc); o.son('slam', 1.2); o.sacude(5); }).catch(() => {}); a.clip('dash', 300); await X.a(a, { x: b.x - d * 44 }, 150);
     this.pose(a, 'barrigazo', 1); this.bote(a); X.golpe(b.x, -26, d, 1); o.sacude(12); o.son('boom', 1.2); b.ang = 0; this.pose(b, 'vuela', 2); const V = [[b.x + d * 70, -210], [b.x - d * 120, -110], [cx, -200], [cx, -50]]; let g0 = 0; for (const [vx, vy] of V) { g0 += d * 3.6; await X.a(b, { x: vx, y: vy, ang: g0 }, 130); if (vy !== -50) { X.estrella(vx, vy, 32, X.s); o.son('hit', az(1.2, 1.6)); o.sacude(4); } }
     b.im.setVisible(false); b.som.setVisible(false); const s0 = caja.scale; o.son('check', 0.8); X.pixeles(cx, -50, 16, X.s); await X.cuenta(240, q => { const k = Math.sin(q * PI * 3) * (1 - q) * 0.3; caja.setScale(s0 * (1 + k), s0 * (1 - k)).setY(-30 + s0 * k * 90); }); this.tiembla(caja, s0); this.cartel('PARTIDA GUARDADA', 1000, 0.24, 7); this.pose(a, 'victoria', 1); this.bote(a); await X.t(800);
   }

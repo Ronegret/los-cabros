@@ -55,7 +55,7 @@ function pintaBanca(mk, E, i) {
 const trago = (el, m, p) => txt(el, p.u.tr > 0 && m ? `${CABROS[cid(m)].pelea?.trago.nombre || ''} ${p.u.tr}` : '');
 // Lo que solo le importa a quien juega: su trago disponible, el súper y los efectos del alcohol
 export function pintaMio(mk, m, me, P) {
-  input.colega = P?.u.as || 0; if (!m) return; const T = CABROS[cid(m)].pelea?.trago, dedo = input.control === 'tactil'; // en el móvil ya lo dicen los propios botones
+  input.colega = P?.u.as || 0; if (!m) return; const T = CABROS[me.cab || cid(m)].pelea?.trago, dedo = input.control === 'tactil'; // en el móvil ya lo dicen los propios botones
   txt(mk.querySelector('.t1'), !dedo && T && me.tn > 0 && P?.s === 0 ? `${tecla('trago')}: ${T.nombre.toLowerCase()}${me.tn > 1 ? ` x${me.tn}` : ''}` : '');
   txt(mk.querySelector('.t2'), !dedo && me.ki >= 99.5 ? `${tecla('super')}: ¡súper listo!` : '');
   if (me.co >= 0) { txt(mk.querySelector('.t3'), dedo || !me.co ? '' : [me.co & 1 && `${tecla('compa')}: ayuda`, me.co & 2 && `mantén ${tecla('compa')}: relevo`].filter(Boolean).join(' · ')); return; }
