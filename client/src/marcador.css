@@ -231,3 +231,7 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 /* Al subir la cuenta, el número salta hacia la derecha: hacia arriba tapaba el nombre y hacia abajo lo corta la barra */
 .mk.bronca .cuenta .e{transform-origin:0 62%}@keyframes salta-euros{40%{transform:scale(1.22,1.08);filter:brightness(1.5)}}
 .mk.bronca .cuenta.sube .e{animation-name:salta-euros}
+/* Elegir cabro con seis o más: nombres en una línea y retratos a la medida de la tarjeta */
+.eligearena.p2 .dos b{white-space:nowrap}
+@media(min-aspect-ratio:9/10){.eligearena.p2 .dos img{height:min(40vh,19vw,420px)}.eligearena.p2 .dos b{font-size:clamp(16px,2.35vw,40px)}}
+@media(max-aspect-ratio:9/10){.eligearena.p2 .dos img{height:min(19.5vh,40vw)}}
