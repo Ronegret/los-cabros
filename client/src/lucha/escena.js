@@ -16,6 +16,7 @@ import { Sonido, COSA } from './sonido.js';
 import { Escuela } from './escuela.js';
 import { Relevos, Aros } from './relevos.js';
 import { puedeAyuda, puedeRelevo, compa } from '../../../shared/lucha/parejas.js';
+import { COGE, PICA, borde } from '../bordes.js';
 import { Bar, ANCHO, preload as cargaBar } from './bar.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,6 +45,7 @@ export class LuchaScene extends Phaser.Scene {
     cargaBar(this, this.levelId); cargaPoderes(this, Object.keys(ANIM), true, van); for (const id in ANIM) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`);
   }
   create() {
+    for (const k of [...Object.keys(COSAS), 'cascara']) for (const c of [COGE, PICA]) borde(this, 'o_cosa_' + k, c); // hechos ya, para no fabricarlos en mitad de un golpe
     for (const id of this.van) this.textures.get(`r_${id}`).lucha = 1;
     this.quieto = this.tweens.paused = this.time.paused = false; this.anims.resumeAll(); this.bar = new Bar(this, this.levelId); this.son = new Sonido();
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
@@ -232,8 +234,9 @@ export class LuchaScene extends Phaser.Scene {
     const hay = new Set(); let coger = 0;
     for (const p of s.cs) {
       hay.add(p.id); const T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, y = -(p.y / 100) + T.r - T.h / 2 - p.vy / 100 * q;
-      if (!o) { o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), som: this.add.ellipse(x, 1, T.h * 0.9, 9, 0x120a10, 0.4).setDepth(16.4), n: 0 }; this.cosas.set(p.id, o); }
-      const i = o.i; if (o.e !== p.e) { if (p.e === 4) { i.setTexture('o_cosa_cascara'); o.h = 16; } o.e = p.e; o.t0 = this.now; } const h = o.h || T.h, esc = h / i.height; let d = 19, ang = 0, vis = true, sx = 1;
+      if (!o) { o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), k: 'o_cosa_' + p.k, som: this.add.ellipse(x, 1, T.h * 0.9, 9, 0x120a10, 0.4).setDepth(16.4), n: 0 }; o.alto = o.i.height; this.cosas.set(p.id, o); }
+      const i = o.i; if (o.e !== p.e) { if (p.e === 4) { o.k = 'o_cosa_cascara'; o.h = 16; o.alto = this.textures.get(o.k).getSourceImage().height; } i.setTexture(p.e === 2 ? o.k : borde(this, o.k, p.e > 2 ? PICA : COGE)); o.e = p.e; o.t0 = this.now; } const h = o.h || T.h, esc = h / o.alto; // dorado para coger, rojo si hace daño, sin borde en la mano; la escala, la del dibujo sin borde
+      let d = 19, ang = 0, vis = true, sx = 1;
       if (p.e === 0) { o.n += dt * (Math.abs(p.vx) + 40) * 0.02; ang = Math.sin(o.n * 6) * 0.25; }
       else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (Math.sin(this.now * 4 + p.id) + 1) * 1.6; vis = p.t < RITMO.espera - 120 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; }
       else if (p.e === 4) { y = -h / 2 + 1; d = 21; vis = p.t < T.vida - 120 || p.t % 12 < 7; }
@@ -241,7 +244,7 @@ export class LuchaScene extends Phaser.Scene {
         const f = s.a[p.p], v = this.v[p.p], I = v.im, g = MANOS[p.k]; // sobre la palma de la mano de delante, que viene medida en cada dibujo; al cogerlo sube desde el suelo hasta ella
         if (v.pa) { const G = v.cen && T.r >= 17 ? v.cen : [0, 0], X = (v.pa[0] + G[0] * v.q) * I.scaleX, Y = (v.pa[1] + G[1] * v.q) * I.scaleY, c = Math.cos(I.rotation), z = Math.sin(I.rotation); o.pal = [(I.x + X * c - Y * z - v.x) * v.face, I.y + X * z + Y * c - v.y]; if (v.cen || o.pl) { const L = o.pl || o.pal, u = 1 - Math.exp(-dt * 30); o.pl = o.pal = [lerp(L[0], o.pal[0], u), lerp(L[1], o.pal[1], u)]; } } // de la palma a las dos manos, sin salto
         const P = o.pal || (v.A.clips.lleva ? [34, -30] : [30, -56 + h / 2]); o.alza = lerp(o.alza || 0, v.pa || !v.A.clips.lleva ? 1 : 0.35, 1 - Math.exp(-dt * 26)); x = v.x + v.face * lerp(30, P[0], o.alza); y = v.y + lerp(-14, P[1], o.alza) - h / 2 + 3; ang = g ? 0 : v.face * 0.12; d = v.im.depth + 0.3; // siempre entero y por delante del que lo lleva: lo grande sobre la cabeza, lo pequeño en la palma
-      } else { const rueda = T.que === 'rueda' && p.y <= T.r * 100 + 50; o.g = (o.g || 0) + (rueda ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; ang = o.g; d = 21; if (!calma && s.n - (o.eco || 0) > 2) { o.eco = s.n; const g = this.add.image(i.x, i.y, i.texture.key).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(0xfff0c0).setAlpha(0.4).setDepth(18.9); this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() }); } if (rueda && s.n % 8 === 0) this.X.humo(x - Math.sign(p.vx) * 18, -4, 14, 0xe8d8cc); }
+      } else { const rueda = T.que === 'rueda' && p.y <= T.r * 100 + 50; o.g = (o.g || 0) + (rueda ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; ang = o.g; d = 21; if (!calma && s.n - (o.eco || 0) > 2) { o.eco = s.n; const g = this.add.image(i.x, i.y, o.k).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(0xfff0c0).setAlpha(0.4).setDepth(18.9); this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() }); } if (rueda && s.n % 8 === 0) this.X.humo(x - Math.sign(p.vx) * 18, -4, 14, 0xe8d8cc); }
       i.setPosition(x, y).setRotation(ang).setScale(esc * sx, esc / sx).setDepth(d).setVisible(vis);
       const alto = Math.max(0, -y - h / 2); o.som.setVisible(p.e !== 2).setPosition(x, 1).setScale(p.e === 0 && !o.toco ? 1.5 - Math.min(1, alto / 360) * 0.9 : 1 - Math.min(0.6, alto / 300)).setAlpha(p.e === 0 && !o.toco ? 0.75 : 0.4); if (p.e === 1) o.toco = 1;
       // flecha sobre el objeto cuando mi muñeco puede recogerlo
