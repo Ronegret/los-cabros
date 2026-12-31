@@ -12,7 +12,7 @@ const run = (s, n, b0 = 0, b1 = 0) => { for (let i = 0; i < n; i++) paso(s, type
 const son = (s, t) => s.log.filter(e => e.t === t), pulsa = (b, n = 3) => i => (i < n ? b : 0), falta = s => CABROS[s.a[1].c].vida - s.a[1].hp;
 const TRAGO = pulsa(BTN.D | BTN.SPEC), E = pulsa(BTN.SPEC), EA = pulsa(BTN.R | BTN.SPEC);
 
-const DIBUJADOS = ['carreno', 'isa', 'migue', 'luis', 'vegano', 'sammy', 'jano', 'polonio'];
+const DIBUJADOS = ['carreno', 'isa', 'migue', 'luis', 'vegano', 'sammy', 'jano', 'polonio', 'peter'];
 test('los nueve están, y solo se ofrecen los que ya tienen dibujos', () => { for (const c of NUEVE) { assert.ok(CABROS[c], c); assert.equal(!!LISTOS[c], DIBUJADOS.includes(c), c); } });
 test('su cadena de puños entra entera y todos sus golpes gastan lo mismo a los dos lados', () => {
   for (const c of NUEVE) { const H = [1, -1].map(m => { const s = lista(c); if (m < 0) { s.a.forEach(f => { f.x = -f.x; f.f = -f.f; }); } run(s, 70, i => (i % 8 < 4 ? BTN.ATK : 0)); assert.ok(son(s, 'da').length >= 3, `${c} ${son(s, 'da').length}`); assert.equal(['vuela', 'tirado', 'levanta'].includes(s.a[1].e), true, c); return s.a[1].hp; }); assert.equal(H[0], H[1], c); }

@@ -177,6 +177,7 @@ def carrera(dib, sale, clips, meta, ref, vuelo=1.7):
         if q > 8: I[k] = np.roll(I[k], -q, 0); print('carrera', k, 'sube', q)
     s = round(1258 * N / 1440); Q = cabeceo([altura(a, s) for a in I], 42 * N / 1440); print('carrera bote', round(min(Q), 3), round(max(Q), 3)); I = [np.array(estira(Image.fromarray(a), q, s)) for a, q in zip(I, Q)]
     for j, a in enumerate(I): Image.fromarray(a).save(f'{sale}/dash_{j:02d}.png'); meta[f'dash_{j:02d}'] = ref
+    if o < 840: o, P = 1190, [p / o * 1190 for p in P]  # con las piernas cortas no se encuentra bien el pie: la zancada, a ojo
     clips['dash'] = dict(n=8, p=None, d=.36, l=1, z=min(190, round(o / 7)), ph=[round(p / o, 3) for p in P]); print('carrera avanza', clips['dash']['z'], clips['dash']['ph'])
 
 if __name__ == '__main__':

@@ -109,3 +109,8 @@ test('Polonio: tres ventanas en abanico que dejan colgado y la salsa lanza hacia
   assert.equal(fila('polonio', 'e', [60000]).pr, 3); const a = fila('polonio', 'e'); assert.ok(a.L.some(q => q.t === 'parado' && q.k === 4)); const b = fila('polonio', 'ea', [4000], {}, 12); assert.ok(b.hp[0] < 900); assert.ok(b.s.en[0].x < b.f.x && b.s.en[0].vx < 0, 'no lo lanza atrás');
   const c = fila('polonio', 'eaL', [12000], { lar: 1 }, 40); assert.ok(c.hp[0] < 900); assert.equal(c.f.lar, 0);
 });
+test('Peter: la pasta deja un charco donde resbalan, la anestesia duerme y lleva dos copas', () => {
+  const a = fila('peter', 'e', [60000]), L = []; assert.ok(a.L.some(q => q.t === 'charco')); assert.equal(a.pr, 1);
+  const { s, f } = fila('peter', 'e', [60000], {}, 60), p = s.pr.find(q => q.k === 'pasta'), e = s.en[0]; assert.ok(p?.q); Object.assign(e, { x: p.x, ho: p.ho, y: p.y, gr: 1, e: 'anda', t: 0, hp: 900 }); for (let i = 0; i < 20; i++) paso(s, s.a.map(() => 0), L); assert.equal(L.filter(q => q.t === 'resbalon').length, 1); assert.ok(e.hp < 900 || s.en[0].hp < 900);
+  const b = fila('peter', 'ea', [7000]); assert.ok(b.L.some(q => q.t === 'parado' && q.k === 3)); assert.ok(f.tn >= 1);
+});

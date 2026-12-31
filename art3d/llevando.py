@@ -1,12 +1,12 @@
 """Andar con algo en alto: el tronco de «lleva» sobre las piernas de «retro», cosidos por la cintura. CINTURA: fila (lienzo de 720) donde acaba la ropa de arriba en «lleva»."""
 import os, glob, numpy as np; from PIL import Image
-CINTURA = {'rodrigo': 486, 'charles': 492, 'tono': 483, 'carreno': 482, 'isa': 482, 'migue': 460, 'luis': 478, 'vegano': 498, 'sammy': 437, 'jano': 468, 'polonio': 488}
+CINTURA = {'rodrigo': 486, 'charles': 492, 'tono': 483, 'carreno': 482, 'isa': 482, 'migue': 460, 'luis': 478, 'vegano': 498, 'sammy': 437, 'jano': 468, 'polonio': 488, 'peter': 506}
 # De negro sobre negro no hay costura que buscar: a mano, el bajo de la chaqueta en «lleva» y en los cuatro dibujos de «atras»
 BAJO = {'charles': (497, 480, (498, 492, 498, 500)), 'tono': (481, 464, (497, 487, 486, 485)), 'vegano': (498, 480, (503, 504, 488, 486)), 'sammy': (437, 436, (468, 463, 452, 451))}
 LOMO = {'vegano': -14, 'sammy': 2}  # se casan por la espalda, mirando esta fila respecto a la costura: la rodilla alta de delante no cuenta
 RODILLA = {'vegano': 26, 'sammy': 24}  # filas por encima de la costura donde se conserva la rodilla que sube
 # Palma de la mano de delante en «lleva» (lienzo de 720): ahí se apoya lo que carga
-PALMA = {'rodrigo': (486, 307), 'charles': (480, 270), 'tono': (457, 283), 'carreno': (470, 302), 'isa': (448, 288), 'migue': (474, 228), 'luis': (470, 250), 'vegano': (488, 288), 'sammy': (502, 232), 'jano': (501, 290), 'polonio': (506, 247)}
+PALMA = {'rodrigo': (486, 307), 'charles': (480, 270), 'tono': (457, 283), 'carreno': (470, 302), 'isa': (448, 288), 'migue': (474, 228), 'luis': (470, 250), 'vegano': (488, 288), 'sammy': (502, 232), 'jano': (501, 290), 'polonio': (506, 247), 'peter': (508, 292)}
 # Remiendos a mano donde asoma la camisa de las piernas por debajo de la costura: (color, puntos del lienzo de 720) y al final la línea de fuera
 def remienda(o, id_, k, q):
     if (id_, k) != ('luis', 6): return o
