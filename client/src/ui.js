@@ -74,7 +74,7 @@ export class UI {
   impact() { vibra(160, 1); this.go(this.hudEl.querySelector('.impacto')); }
   hurt() { vibra(35, 0.55); this.go(this.hudEl.querySelector('.golpeado')); }
   toast(a, b, c) { const t = this.hudEl.querySelector('.toast'); if (!t) return; t.style.setProperty('--c', c); t.firstChild.textContent = a; t.lastChild.textContent = b; this.go(t); }
-  big(s, ms) { const b = this.hudEl.querySelector('.big'); if (!b) return; b.textContent = s; this.go(b, ms); }
+  big(s, ms) { const b = this.hudEl.querySelector('.big'); if (!b) return; b.textContent = s; this.go(b, ms); const p = document.querySelector('.pista'); if (p) { p.style.visibility = 'hidden'; clearTimeout(this.tp); this.tp = setTimeout(() => { p.style.visibility = ''; }, ms + 250); } } // el consejo del móvil espera a que se vaya el rótulo
   feed(s) { const f = this.hudEl.querySelector('.feed'); if (!f) return; const e = document.createElement('span'); e.textContent = s; f.append(e); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => e.remove(), 4000); }
   combo(p, n, v) { const c = this.hudEl.querySelector('.combo'); if (!c || !v) return; c.className = `combo cx ${p === v.a ? 'i' : 'd'}`; const R = RACHA.find(q => n >= q[0]); c.innerHTML = `<b>${n}</b> GOLPES${R ? `<i>${R[1]}</i>` : ''}`; c.style.setProperty('--n', Math.min(1.5, 1 + n * 0.035)); this.go(c); clearTimeout(this.cT); this.cT = setTimeout(() => { c.textContent = ''; }, 1300); }
   // Reacción del retrato del marcador

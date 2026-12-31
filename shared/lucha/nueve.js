@@ -84,7 +84,7 @@ export function nueve(G, cuerpo) {
     },
     // Contraataque y suerte: cada chupito le da algo; con tres va en zigzag
     luis: {
-      prov: 1, vida: 950, anda: 3.6, atras: 3.1, corre: 8.6, salto: 11.8, avance: 4.2, peso: 0.95, ancho: 22, alto: 92,
+      vida: 950, anda: 3.6, atras: 3.1, corre: 8.6, salto: 11.8, avance: 4.2, peso: 0.95, ancho: 22, alto: 92,
       trago: { nombre: 'Chupito', ki: 18, chupito: 1 }, tragos: 3,
       golpes: {
         ...cuerpo({ d: 106, l: 6 }), ...manos({ d: 106, l: 4 }, {

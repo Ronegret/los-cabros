@@ -1,10 +1,10 @@
 """Andar con algo en alto: el tronco de «lleva» sobre las piernas de «retro», cosidos por la cintura. CINTURA: fila (lienzo de 720) donde acaba la ropa de arriba en «lleva»."""
 import os, glob, numpy as np; from PIL import Image
-CINTURA = {'rodrigo': 486, 'charles': 492, 'tono': 483, 'carreno': 482, 'isa': 482, 'migue': 460}
+CINTURA = {'rodrigo': 486, 'charles': 492, 'tono': 483, 'carreno': 482, 'isa': 482, 'migue': 460, 'luis': 478}
 # De negro sobre negro no hay costura que buscar: a mano, el bajo de la chaqueta en «lleva» y en los cuatro dibujos de «atras»
 BAJO = {'charles': (497, 480, (498, 492, 498, 500)), 'tono': (481, 464, (497, 487, 486, 485))}
 # Palma de la mano de delante en «lleva» (lienzo de 720): ahí se apoya lo que carga
-PALMA = {'rodrigo': (486, 307), 'charles': (480, 270), 'tono': (457, 283), 'carreno': (470, 302), 'isa': (448, 288), 'migue': (474, 228)}
+PALMA = {'rodrigo': (486, 307), 'charles': (480, 270), 'tono': (457, 283), 'carreno': (470, 302), 'isa': (448, 288), 'migue': (474, 228), 'luis': (470, 250)}
 def borde(A, y, x):  # tramo opaco de esa fila que pasa por x
     v = A[y, :, 3] > 128; a = b = x
     while v[a - 1]: a -= 1
