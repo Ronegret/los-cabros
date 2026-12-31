@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Room } from '../shared/room.js';
 import { MENU, MODES } from '../shared/modes.js';
+import { NIVELES } from '../shared/aventura/dificultad.js';
 import { LISTOS } from '../shared/lucha/golpes.js';
 import { CHARACTERS, TICK } from '../shared/config.js';
 
@@ -70,6 +71,10 @@ test('en el duelo se pueden sumar máquinas hasta cinco aunque solo haya dos cab
   assert.equal(new Set(r.members.map(m => m.ch)).size, 5); assert.ok((await r.H('a', 'start', 'bar')).ok);
 });
 
+test('arena recién abierta: con tres o más, todos contra todos mientras el Host no elija otra cosa', async () => {
+  const r = await sala(4, 'bronca'); await r.H('a', 'start', 'azotea'); ticks(r, 5 * TICK); assert.equal(r.eqs, null); assert.ok(!r.sim.o.eq);
+});
+
 test('arena por equipos: al azar quedan repartidos y contra la máquina las personas van juntas', async () => {
   const r = await sala(4, 'bronca'); assert.ok((await r.H('b', 'reparto', 'azar')).error, 'solo el Host'); assert.ok((await r.H('a', 'reparto', 'nada')).error);
   assert.ok((await r.H('a', 'reparto', 'azar')).ok); await r.H('a', 'start', 'azotea'); ticks(r, 5 * TICK); assert.deepEqual(Object.values(r.eqs).sort(), [0, 0, 1, 1]); assert.ok(r.sim.s.eqs);
@@ -98,4 +103,8 @@ test('la aventura guarda a quien se encuentra escondido y presta cabros solo si 
   const id = i => CHARACTERS[i].id, r = await sala(2, 'etapas'); assert.equal(r.chars().length, 2); assert.equal((await sala(5, 'etapas')).chars().length, 5);
   await r.H('a', 'start', 'barrio'); ticks(r, 300); r.sim.s.se = 2; r.finishEtapa();
   assert.deepEqual(r.result.unlocked.map(id), ['tono', 'migue']); await r.H('a', 'lobby', 'modo'); assert.ok(['rodrigo', 'charles', 'tono', 'migue'].every(k => r.chars().map(id).includes(k)));
+});
+test('cambiar la dificultad no toca el tipo de duelo ni los equipos, y contra la máquina sin máquinas es todos contra todos', async () => {
+  const r = await sala(4, 'lucha'); await r.H('a', 'doble', 'torneo'); await r.H('a', 'reparto', 'maquina'); await r.H('a', 'dif', Object.keys(NIVELES)[0]); assert.equal(r.doble, 'torneo'); assert.equal(r.reparto, 'maquina');
+  assert.equal(r.equipos(), null);
 });

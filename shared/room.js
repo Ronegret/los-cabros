@@ -15,7 +15,7 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').
 export const REPARTO = ['todos', 'azar', 'maquina', 'fiesta']; // arena: todos contra todos, equipos al azar o personas contra la máquina
 export class Room {
   constructor(code, send, store) {
-    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', botLevel: 2, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false });
+    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', reparto: 'todos', botLevel: 2, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false });
     this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {}, etapas: {} };
   }
   get size() { return this.members.length; }
@@ -148,7 +148,7 @@ export class Room {
         if (M.etapas && !this.libre && !abiertas(this.progress).includes(id)) return { error: 'Primero hay que superar la etapa anterior.' };
         this.start(id); return { ok: true };
       }
-      case 'dif': { if (!isHost || typeof data !== 'string' || !Object.hasOwn(NIVELES, data)) return { error: 'Solo el Host cambia la dificultad.' }; this.reparto = 'todos'; this.doble = false; this.eqs = null; this.dif = data; this.sync(); return { ok: true }; }
+      case 'dif': { if (!isHost || typeof data !== 'string' || !Object.hasOwn(NIVELES, data)) return { error: 'Solo el Host cambia la dificultad.' }; this.dif = data; this.sync(); return { ok: true }; }
       case 'doble': { if (!isHost) return { error: 'Solo el Host cambia el duelo.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.doble = data === 'torneo' ? data : data === true; this.fit(); this.sync(); return { ok: true }; }
       case 'reparto': { if (!isHost || !REPARTO.includes(data)) return { error: 'Solo el Host elige los equipos.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.reparto = data; this.sync(); return { ok: true }; }
       case 'mode': {
@@ -217,8 +217,8 @@ export class Room {
   }
   // Equipos de la arena: { pid: 0 o 1 }, o nada si es todos contra todos. Con menos de tres no hay equipos
   equipos() {
-    const L = this.members, hay = L.some(m => m.bot) && L.some(m => !m.bot); if (this.reparto === 'todos' || this.fiesta || L.length < 3) return null;
-    if (this.reparto === 'maquina' && hay) return Object.fromEntries(L.map(m => [m.pid, m.bot ? 1 : 0]));
+    const L = this.members, hay = L.some(m => m.bot) && L.some(m => !m.bot); if (this.reparto === 'todos' || this.fiesta || L.length < 3 || this.reparto === 'maquina' && !hay) return null;
+    if (this.reparto === 'maquina') return Object.fromEntries(L.map(m => [m.pid, m.bot ? 1 : 0]));
     const q = L.map(m => [Math.random(), m.pid]).sort((a, b) => a[0] - b[0]); return Object.fromEntries(q.map(([, pid], i) => [pid, i % 2]));
   }
   think() {
