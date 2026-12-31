@@ -265,7 +265,7 @@ export class BroncaScene extends LuchaScene {
     const U = this.X.ui, W = U.scale.width, H = U.scale.height, k = tecla('poder'), T = `${input.control === 'tactil' ? 'PULSA ESPECIAL' : `PULSA ${k}`}: ${this.v[q.i].nom.toUpperCase()} TE PRESTA UNA VIDA`; this.pide ||= U.txt(0, 0, T, 40); this.pide.setText(T).setVisible(true).setPosition(W / 2, H * 0.3); this.pide.setScale(Math.min(1, W * 0.86 / this.pide.width, H * 0.06 / this.pide.height * 1.4));
   }
   marcador(s) {
-    const tapa = !!(this.cine || this.escena || s.acto); if (tapa !== this.sinTeclas) { this.sinTeclas = tapa; document.querySelector('.chuleta')?.classList.toggle('tapa', tapa); } // las teclas no se pintan encima del súper
+    const tapa = !!(this.cine || this.escena || s.acto); if (tapa !== this.sinTeclas) { this.sinTeclas = tapa; for (const e of document.querySelectorAll('.chuleta,.facil .pista')) e.classList.toggle('tapa', tapa); } // las teclas no se pintan encima del súper
     if (!this.dado && s.fase === 'lucha') { this.dado = 1; this.time.delayedCall(950, () => document.querySelector('.chuleta')?.classList.add('ya')); } // las teclas salen cuando se va ¡A PELEAR!
     const p = s.a.map((f, i) => ({ id: this.orden[i], s: f.vi > 0 ? 0 : 2, u: { pct: s.fi ? f.deu : f.pc / 10, lives: s.fi ? 0 : f.vi, fi: s.fi ? (f.deu === Math.max(...s.a.map(q => q.deu)) && s.a.some(q => q.deu < f.deu) ? 2 : 1) : 0, tr: f.rap > 0 && s.fi?.de !== i ? Math.ceil(f.rap / 60) : 0 }, m: { 13: f.ki / 100 * KI_MAX / 100 } }));
     if (s.eqs) p.sort((a, b) => input.equipos.get(a.id) - input.equipos.get(b.id)); this.fiado(s);
