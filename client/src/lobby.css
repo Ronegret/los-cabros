@@ -201,3 +201,9 @@ body:has(:is(.sala, .cubre)) #juego canvas { visibility: hidden; }
 .lugares img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: var(--linea); } .lugares b { font-size: clamp(17px, 2.1vw, 21px); line-height: 1.1; padding: 6px 6px 0; } .lugares span { font-size: 15px; padding: 0 6px; }
 @media (max-height: 480px) and (orientation: landscape) { .lugares { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; } .capa.ancha .panel { gap: 6px; } .capa.ancha .acc .btn { min-height: 44px; padding-block: 4px; } }
 .lugares button[aria-pressed=true] { background: var(--ambar); } .lugares button:hover, .lugares button:focus-visible { outline: 4px solid var(--ambar); outline-offset: 0; }
+
+/* El nombre del sitio se toca y salen todos con su foto */
+.cual .todos { width: auto; height: auto; flex: 0 1 auto; color: inherit; font: inherit; gap: 4px; cursor: pointer; } .cual .todos span { font-size: max(15px, 24 * var(--u)); color: var(--tinta); background: var(--cana); border-radius: 99px; padding: 5px 14px; }
+.sitios .panel:has(> .hoja) { width: min(860px, 100%); } .sitios .lugares { overflow: visible; padding: 0; } .sitios .lugares span { padding-bottom: 2px; }
+@media (max-width: 480px) { .sitios .lugares { grid-template-columns: 1fr 1fr; gap: 10px; } }
+@media (max-height: 460px) and (orientation: landscape) { .sitios .panel:has(> .hoja) { width: min(620px, 100%); align-content: start; } }

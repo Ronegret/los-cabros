@@ -24,6 +24,7 @@ const retrato = id => { const f = ['busto', 'cara'].map(q => `lucha/${q}/${id}.w
 const cuerpo = (id, p = '') => { const f = [`sala/${id}${p}.webp`, `sala/${id}.webp`].find(has); return f ? assets.url(f) : pose(id, 'idle'); };
 // El cartel enseña el escenario elegido si tiene dibujo propio (sala/lugar-<id>.webp)
 const vista = (modo, id) => assets.url([modo === 'bronca' ? id !== 'azotea' && `lucha/${id}/mini.webp` : modo === 'etapas' ? `sala/lugar-etapa-${id}.webp` : `sala/lugar-${id}.webp`].find(q => q && has(q)) || `sala/cartel-${modo === 'parejas' ? 'lucha' : modo}.webp`);
+const chica = (modo, id) => { const f = `lucha/${id}/mini.webp`; return modo !== 'etapas' && has(f) ? assets.url(f) : vista(modo, id); };
 const liso = (modo, id) => { const f = `sala/lugar-etapa-${id}-liso.webp`; return modo === 'etapas' && has(f) ? assets.url(f) : vista(modo, id); };
 const MAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>';
 const FLE = d => `<svg viewBox="0 0 20 30" aria-hidden="true"><path d="${d < 0 ? 'M15 4 5 15l10 11' : 'M5 4l10 11L5 26'}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -64,6 +65,7 @@ export function lobby(ui, r, pid, local) {
     else if (d.abre !== undefined) { cierra(); ui.alLado = false; ui.para = +d.abre && +d.abre !== pid ? +d.abre : null; ui.eligiendo = true; otra(); }
     else if (d.voto) { sfx('puno', 1, .7); ui.act('vote', d.voto); if (solo) { ui.fase = true; if (r.votes[pid] === d.voto) otra(); } }
     else if (d.mapa) mueve(+d.mapa);
+    else if (d.lugar) { const L = lugares(r, r.mode).filter(q => q.id !== ui.stage[r.mode]); cierra(); ui.stage[r.mode] = d.lugar === 'azar' ? L[Math.floor(Math.random() * L.length)].id : d.lugar; otra(); }
     else if (d.reparto) ui.act('reparto', d.reparto); else if (d.doble) ui.act('doble', d.doble === 'torneo' ? d.doble : d.doble === 'si'); else if (d.dureza) ui.act('dif', d.dureza); else if (d.nivel) ui.act('bot', { level: +d.nivel });
     else if (d.quitar) { cierra(); ui.act('bot', { del: +d.quitar }); } else if (d.echar) echar(ui, +d.echar);
     else if (a === 'hecho') (d.foco === 'hecho' ? celebra(ui, hecho) : hecho());
@@ -125,6 +127,8 @@ function hoja(ui, r, me, host, local, toca) {
       h += '<hr>'; if ((r.mode === 'lucha' || r.mode === 'bronca') && local) h += fila('data-a="aprender"', 'Aprender a pelear'); if (M.etapas && r.dirty) h += fila('data-a="guardar"', 'Guardar partida'); if (local) h += fila('data-a="rivales"', 'Quién juega');
     } else { if (!local) h += fila('data-a="compartir"', `Invitar a la sala ${r.code}`) + fila('data-a="say"', 'Decir una frase'); if (r.step === 'modo') h += fila('data-a="cabro"', 'Cambiar de cabro'); }
     h += son; if (r.step === 'grupo' || !local) h += fila('data-a="salir"', 'Salir de la sala');
+  } else if (ui.hoja === 'lugares') { // todos los sitios de una vez, con su foto: con las flechas solas habría que pasar uno a uno
+    t = 'Elige el sitio'; h = `<div class="lugares">${lugares(r, r.mode).map(e => `<button data-lugar="${e.id}" aria-pressed="${e.id === ui.stage[r.mode]}"><img src="${chica(r.mode, e.id)}" alt="" loading="lazy"><b class="cx">${e.name}</b>${e.donde ? `<span>${e.donde}</span>` : ''}</button>`).join('')}</div>` + fila('data-lugar="azar"', 'Al azar');
   } else if (ui.hoja === 'libre') { t = 'Sitio libre'; h = fila('data-a="compartir"', 'Invitar a un amigo') + fila('data-a="bot"', 'Añadir máquina'); }
   else {
     const m = r.members.find(q => q.pid === +ui.hoja); if (!m) { ui.hoja = null; ui.layer(); return; } t = nom(m);
@@ -132,8 +136,8 @@ function hoja(ui, r, me, host, local, toca) {
     if (host && m !== me) h += (m.bot ? niveles(MODES[r.mode].niveles || 3) + '<hr>' : '') + fila(`${m.bot ? 'data-quitar' : 'data-echar'}="${m.pid}"`, 'Quitar de la sala');
   }
   const f = document.activeElement?.closest?.('.op') ? JSON.stringify(document.activeElement.dataset) : '';
-  ui.layer(`<div class="hoja"><h2 class="cx">${t}</h2>${h}<button class="btn pri" data-a="cierra" data-k="no">Listo</button></div>`);
-  const c = ui.top.querySelector('.capa'); c.classList.toggle('ya', ui.hoja === ui.hojaAntes); ui.hojaAntes = ui.hoja; if (f) [...c.querySelectorAll('.op')].find(e => JSON.stringify(e.dataset) === f)?.focus({ preventScroll: true });
+  ui.layer(`<div class="hoja"><h2 class="cx">${t}</h2>${h}<button class="btn pri" data-a="cierra" data-k="no">${ui.hoja === 'lugares' ? 'Volver' : 'Listo'}</button></div>`);
+  const c = ui.top.querySelector('.capa'); c.classList.toggle('ya', ui.hoja === ui.hojaAntes); c.classList.toggle('sitios', ui.hoja === 'lugares'); ui.hojaAntes = ui.hoja; if (f) [...c.querySelectorAll('.op')].find(e => JSON.stringify(e.dataset) === f)?.focus({ preventScroll: true });
   c.onclick = e => { const b = e.target.closest('button'); if (b) toca(b); else if (e.target === c) { ui.hoja = null; ui.layer(); } if (!ui.hoja) ui.hojaAntes = null; };
 }
 
@@ -168,7 +172,7 @@ function fase(ui, r, local) {
   const nota = r.doble === 'torneo' && id === 'lucha' ? `${r.members.length} cabros` : turno.length > 2 || turno.length && cambia.length ? `Pelean ${turno.slice(0, 2).map(con).join(' y ')}` : cambia.length ? cambia.map(m => `${nom(m)} jugará con ${CHARACTERS[m.ch].name}`).join(', ') : '';
   const resumen = id === 'bronca' ? fi ? 'La fiesta' : REPARTE[forma(r)] : id === 'lucha' ? (r.doble === 'torneo' ? 'Torneo' : r.doble ? 'Por parejas' : 'Uno contra uno') : `Dificultad: ${NIVELES[r.dif].nombre.toLowerCase()}`;
   return `<div class="sala fase m-${id}"><div class="vista">${dibujo(id, st.id)}</div><header class="cabeza">${atras('data-a="nofase"', 'Volver')}${letras(id)}${puntos}</header>
-    <div class="cual">${fi ? '<b class="an">Tres pruebas seguidas</b>' : `${L.length > 1 ? `<button data-mapa="-1" data-foco="menos" aria-label="Anterior">${FLE(-1)}</button>` : ''}<b class="an">${st.name}${M.etapas && estrellas(r.progress, st.id) ? `<small>${luces(estrellas(r.progress, st.id))}</small>` : ''}</b>${L.length > 1 ? `<button data-mapa="1" data-foco="mas" aria-label="Siguiente">${FLE(1)}</button>` : ''}`}</div>
+    <div class="cual">${fi ? '<b class="an">Tres pruebas seguidas</b>' : `${L.length > 1 ? `<button data-mapa="-1" data-foco="menos" aria-label="Anterior">${FLE(-1)}</button>` : ''}${L.length > 3 ? '<button class="todos" data-hoja="lugares" data-foco="todos" aria-haspopup="dialog">' : ''}<b class="an">${st.name}${M.etapas && estrellas(r.progress, st.id) ? `<small>${luces(estrellas(r.progress, st.id))}</small>` : ''}</b>${L.length > 3 ? `<span>${st.donde ? `${st.donde}. ` : ''}Ver los ${L.length} sitios</span></button>` : ''}${L.length > 1 ? `<button data-mapa="1" data-foco="mas" aria-label="Siguiente">${FLE(1)}</button>` : ''}`}</div>
     <p class="resumen">${resumen}${nota ? `. ${nota}` : ''}</p>
     <footer class="bajo">${sin ? '<button class="btn pri gor" data-a="bot" data-foco="ok">Añadir un rival</button>' : `<button class="btn pri gor juega" data-a="empezar" data-foco="ok" ${faltan.length ? 'disabled' : ''}>${faltan.length ? `Esperando a ${nom(faltan[0])}` : 'Jugar'}</button>`}</footer></div>`;
 }

@@ -4,7 +4,7 @@ import { ayudaAncha } from './momentos.js';
 import { BTN } from '../config.js';
 import { baldosa, LUZ } from './decorado.js';
 
-export const HONDO = 13200;
+import { HONDO } from './hondo.js'; export { HONDO };
 const c2 = v => Math.round(v * 100), ent = Math.trunc, sg = Math.sign, lim = (v, a, b) => (v < a ? a : v > b ? b : v);
 const SUELO = ['tirado', 'levanta', 'ko', 'vuela'];
 

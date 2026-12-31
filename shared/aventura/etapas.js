@@ -1,6 +1,6 @@
 // Etapas de la aventura. Medidas en px desde el principio de la calle; las alturas van hacia arriba y la acera está en 0.
 // Pisos: 'suelo' es la calle (los huecos son zanjas); los demás se atraviesan saltando desde abajo y se dejan con abajo + salto.
-import { HONDO } from './calle.js';
+import { HONDO } from './hondo.js';
 
 class Obra {
   constructor(id, nombre, frase, largo) { Object.assign(this, { id, nombre, frase, largo, pisos: [], prensas: [], chorros: [], luces: [], vigas: [], laseres: [], enemigos: [], items: [], chapas: [], puntos: [], zonas: [], carteles: [], tirables: [], casas: [], cosas: [], salida: 160 }); }
