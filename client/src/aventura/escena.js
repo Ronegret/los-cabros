@@ -84,10 +84,10 @@ export class EtapaScene extends Phaser.Scene {
     if (e.p !== undefined && !v) return; if (this.mundo.esc?.suceso(e, sfx)) return;
     switch (e.t) {
       case 'etapa': this.ui.big(this.E.nombre.toUpperCase(), 1700); this.dice(this.E.frase); sfx('check'); break;
-      case 'zona': this.marca.ve(false); if (e.j) { play('boss'); this.ui.big(ENEMIGOS[this.E.zonas[e.k].jefe].nombre, 1800); this.dice(ENEMIGOS[this.E.zonas[e.k].jefe].sub); sfx('rage'); } else { const R = this.E.zonas[e.k].reto; this.ui.big(R ? ENCARGOS[R.k].titulo : '¡EMBOSCADA!', R ? 1500 : 900); sfx('down', 1.3); } this.zonaI = e.k; break;
+      case 'zona': this.marca.ve(false); X.ui.bajaCombo = !!e.j; if (e.j) { play('boss'); this.ui.big(ENEMIGOS[this.E.zonas[e.k].jefe].nombre, 1800); this.dice(ENEMIGOS[this.E.zonas[e.k].jefe].sub); sfx('rage'); } else { const R = this.E.zonas[e.k].reto; this.ui.big(R ? ENCARGOS[R.k].titulo : '¡EMBOSCADA!', R ? 1500 : 900); sfx('down', 1.3); } this.zonaI = e.k; break;
       case 'ola': if (e.k > 1) { this.ui.big('¡VIENEN MÁS!', 700); sfx('weapon'); } break;
       case 'sigue': this.ui.big(this.E.limpia, 900); this.time.delayedCall(950, () => { if (this.ses?.s.zo < 0) this.marca?.ve(true); }); this.time.delayedCall(4200, () => this.marca?.ve(false)); sfx('win', 1.2, 0.5); break;
-      case 'punto': this.mundo.punto(e.k); this.rotulo(x, -120, '¡A SALVO!', '#ffcd46'); X.destello(x + 12, -90, 150, ORO); sfx('check'); break;
+      case 'punto': this.mundo.punto(e.k); this.rotulo(x, -80, '¡A SALVO!', '#ffcd46'); X.destello(x + 12, -90, 150, ORO); sfx('check'); break;
       case 'gana': if (window.__ETAPA__ && !this.E.de) apuntaPrueba(this.levelId, s.n / 60, s.se === 2); this.gana(); break;
       case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs?.length && cerca && Math.abs(v.x - this.cam.x) < 400) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, yo ? 0.45 : 0.22); if (v.id === 'carreno' && cerca) this.corriente(e.k, v); break; }
       case 'da': this.impacto(e, x, y, v, b, yo); break;
@@ -145,7 +145,7 @@ export class EtapaScene extends Phaser.Scene {
       // La calle ancha
       case 'claxon': this.rotulo(lim(x + e.f * 300, this.cam.x - 230, this.cam.x + 230), y - 60, AVISA[e.k], '#ff5a4a'); for (const m of [0, 190]) this.time.delayedCall(m, () => sfx(e.k === 'expreso' || e.k === 'convoy' ? 'bell' : e.k === 'ola' ? 'water' : 'block', e.k === 'coche' || e.k === 'toro' || e.k === 'auto' ? 0.45 : 1.2, 0.7)); break;
       case 'atropello': X.estrella(x, y, 90, ORO); X.humo(x, y, 40, 0xe8d8cc); if (e.e && this.now - (this.ultimoA || -9) > 1.2) { this.ultimoA = this.now; this.rotulo(x, y - 60, '¡ATROPELLADO!', '#8dff7a'); } sfx('crash', 1, 0.7); this.sacude(8); break;
-      case 'abuelo': { const a = this.mundo.abuelos[e.k]; if (a && Math.abs(x - this.cam.x) < 420) { if (e.n < 2 && !this.marca.pista) { const l = x > this.cam.x ? -1 : 1; this.bocadillo({ x: a.q.x + l * 112, y: a.by + 122, lado: l }, FRASES.abuelos[(e.n + e.k * 2) % FRASES.abuelos.length]); } /* al lado, sin taparle la cara */ sfx('down', 1.7, 0.4); } break; }
+      case 'abuelo': { const a = this.mundo.abuelos[e.k]; if (a && Math.abs(x - this.cam.x) < 420) { if (e.n < 2 && !this.marca.pista && Math.abs(a.q.x - this.cam.x) < (this.cam.w || 420) / 2) { const l = x > this.cam.x ? -1 : 1; this.bocadillo({ x: a.q.x + l * 112, y: a.by + 122, lado: l }, FRASES.abuelos[(e.n + e.k * 2) % FRASES.abuelos.length]); } /* al lado, sin taparle la cara */ sfx('down', 1.7, 0.4); } break; }
       case 'roba': X.estrella(x, y, 70, ORO); if (e.k) this.rotulo(x, y - 40, e.k === 'chapas' ? '¡TUS CHAPAS!' : '¡QUE SE LO LLEVA!', '#ff8a6a'); sfx('dash', 1.3); sfx('down', 1.4, 0.5); break;
       case 'recupera': X.destello(x, y, 110, ORO); this.rotulo(x, y - 50, '¡RECUPERADO!', '#8dff7a'); sfx('chapa', 0.8, 0.8); break;
       case 'escapa': if (e.n || e.k) this.rotulo(lim(x, this.cam.x - 230, this.cam.x + 230), -60, '¡SE HA ESCAPADO!', '#ff8a6a'); sfx('dash', 0.8); break;
@@ -203,7 +203,7 @@ export class EtapaScene extends Phaser.Scene {
     const P = Array.from({ length: N }, () => { const a = az(-0.75, 0.75) + (f < 0 ? Math.PI : 0), v = az(0.45, 1) * [150, 220, 300, 380][n]; return [Math.cos(a) * v, Math.sin(a) * v - 30, az(0.6, 1.2)]; });
     X.cuenta(260, q => { G.clear(); for (const [w, c] of [[5, 0x240f08], [2.4, col[2]]]) for (const [vx, vy, g] of P) { const t = q * 0.42, x1 = x + vx * t, y1 = y + vy * t + 240 * t * t; G.lineStyle(w * g * (1 - q), c, 1).lineBetween(x1, y1, x1 - vx * 0.075, y1 - vy * 0.075); } }).then(() => G.destroy());
   }
-  cine(v, yo) { const X = this.X, P = PODERES[v.id]; X.colores(v.id); X.aura(v, P.s, 1500, 1.4); X.destello(v.x, v.y - 58, 380, P.s); sfx('hyper'); this.sacude(7); this.foco = { v, t: 0, d: 0.75 }; if (yo || this.ses.s.a.length < 2) X.ui.retrato(v.id, P.s, 1); else this.rotulo(v.x, v.y - 120, P.n, hex(P.s[1])); }
+  cine(v, yo) { const X = this.X, P = PODERES[v.id]; X.colores(v.id); X.aura(v, P.s, 1500, 1.4); X.destello(v.x, v.y - 58, 380, P.s); sfx('hyper'); this.sacude(7); this.foco = { v, t: 0, d: 0.75 }; if (yo || this.ses.s.a.length < 2) this.ui.tapaBig(X.ui.retrato(v.id, P.s, 1)); else this.rotulo(v.x, v.y - 120, P.n, hex(P.s[1])); }
   coge(e, x, y, v, yo) { const X = this.X; if (e.k === 'chapa') { X.onda(x, y - 10, 20, 180, 1, ORO); sfx('chapa', 1, yo ? 0.6 : 0.25); return; } const O = OBJETOS[e.k]; X.destello(x, y - 14, 120, ORO); sfx(e.k === 'semilla' ? 'seed' : e.k === 'agua' ? 'water' : O.trago ? 'drink' : 'eat'); this.rotulo(x, y - 60, (e.n ? COPAS[e.n].nombre : O.txt || O.nombre).toUpperCase(), e.k === 'agua' ? '#8fdcff' : '#fff0a0'); }
   // El Carreño: rayos de los electrodos a los que tenga cerca y el fogonazo del selfi
   corriente(k, v) {
@@ -302,7 +302,7 @@ export class EtapaScene extends Phaser.Scene {
   encuadra(s, dt, x, y, z, vw, vh) {
     const c = this.cameras.main, C = this.cam, F = this.foco; if (F) { F.t += dt; const o = F.v || F.b, d = F.d || 1.6, k = o?.im?.scene ? Math.min(1, F.t / 0.12) * lim((d - F.t) / 0.25, 0, 1) : 0; if (F.t > d) this.foco = null; if (!calma) { z *= 1 + 0.32 * k; x = lerp(x, o?.x ?? x, k * 0.75); y = lerp(y, (o?.y ?? 0) - 60, k * 0.6); } }
     if (this.ganada && this.mundo.jx) { const t = this.ganada += dt, k = Math.min(1, t / 0.6) * lim((2.1 - t) / 0.7, 0, 1); x = lerp(x, lim(this.mundo.jx - 30, C.a + vw / 2, C.b - vw / 2), k * k * (3 - 2 * k)); } // primero la jaula y luego la pandilla
-    this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; if (this.globo) this.globo.setPosition(lim(this.globo.o.x, x - vw / 2 + 80, x + vw / 2 - 80), Math.max(this.globo.o.y - 178, y - vh / 2 + 74));
+    this.golpeZ *= Math.exp(-dt * 10); if (!calma) z *= 1 + this.golpeZ; this.tiembla *= Math.exp(-dt * 11); const T = this.tiembla; C.w = vw; const G = this.globo?.o; if (G?.lado) this.globo.setVisible(Math.abs(G.x - G.lado * 112 - x) < vw / 2); /* el del abuelo, solo si se le ve */ if (this.globo) this.globo.setPosition(lim(this.globo.o.x, x - vw / 2 + 80, x + vw / 2 - 80), Math.max(this.globo.o.y - 178, y - vh / 2 + 74));
     this.mundo.paso(s, dt, { x, y, w: vw, h: vh }); c.setVisible(true).setZoom(z).centerOn(x + az(-0.5, 0.5) * T, y + az(-0.5, 0.5) * T); c.preRender();
   }
 }
