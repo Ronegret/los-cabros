@@ -31,6 +31,11 @@ const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced
 const lerp = (a, b, k) => a + (b - a) * k, lim = Phaser.Math.Clamp, az = (a, b) => a + Math.random() * (b - a), hex = c => `#${c.toString(16).padStart(6, '0')}`;
 const LIBRES = new Set(['quieto', 'anda', 'corre', 'cubre']), AZUL = [0x1c4bff, 0x8fdcff, 0xffffff], NARANJA = [0xff9a2e, 0xffe08a, 0xffffff], VINO = [0x5a0a20, 0xa81c3c, 0xffb0b8], BIRRA = [0xc87a10, 0xffc43a, 0xfff6d8];
 // Objetos: textura, alto y dónde se llevan (en la mano o sobre la cabeza)
+// Lo que se puede coger lleva un borde dorado, y lo que hace daño, uno rojo: el decorado no lleva ninguno
+const COGE = '#ffd23a', PICA = '#ff3b1e', borde = (g, k, col) => {
+  const n = `${k}|${col}`, M = 20; if (g.textures.exists(n) || !g.textures.exists(k)) return n; const o = g.textures.get(k).getSourceImage(), W = o.width + M * 2, H = o.height + M * 2, s = document.createElement('canvas'); s.width = W; s.height = H; const q = s.getContext('2d'); for (let i = 0; i < 20; i++) q.drawImage(o, M + Math.cos(i * Math.PI / 10) * M * 0.9, M + Math.sin(i * Math.PI / 10) * M * 0.9); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, W, H);
+  const t = g.textures.createCanvas(n, W, H), c = t.getContext(); c.drawImage(s, 0, 0); c.drawImage(o, M, M); t.refresh(); return n;
+};
 const COSA = { jarra: ['sammy_jarra', 34], chupito: ['luis_chupito', 26], petaca: ['rodrigo_petaca', 32], platano: ['cosa_platano', 28, 1], barril: ['cosa_barril', 50], vino: ['cosa_vino', 44], sorpresa: ['cosa_sorpresa', 46], botella: ['cosa_botella', 38, 1], taburete: ['cosa_taburete', 50], jamon: ['cosa_jamon', 40, 1], bocata: ['cosa_bocata', 24] };
 const BEBE = { jarra: ['¡LA CUENTA BAJA 30 €!', '#ffe08a'], petaca: ['¡SÚPER LISTO!', '#8dff7a'], bocata: ['¡LA CUENTA BAJA 20 €!', '#8dff7a'], chupito: ['¡ACELERADO!', '#c8e4ff', '¡MÁS FUERTE!', '#ffb27a', '¡MÁS FUERTE!', '#ffb27a', '¡QUÉ MAREO!', '#d8a8ff'] };
 
@@ -57,7 +62,7 @@ export class BroncaScene extends LuchaScene {
     for (const id of this.elenco) this.textures.get(`r_${id}`)[ANIM[id] ? 'lucha' : 'busto'] = 1; this.telita();
     this.bar = new Escenario(this, this.esc); this.son = new SonidoArena(this.esc); this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; this.X.cielo = 1700; /* las columnas nacen de cerca y la cámara se aleja: que ni así se les vea el final */
     Object.assign(this, { v: [], tiros: new Map(), cosas: new Map(), cam: { x: 0, y: -150, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, fie: null, cuenta: null, escena: null, sinEscena: false, tapado: false, enR: 0, pide: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], lento: 0, letras: new Map(), golpes: { m: new Map(), u: 0 } }); this.cuentaGolpes(0);
-    input.pelea = true; input.weapon = 1; play(input.fiesta ? ['fiesta', 'arena'] : [`arena_${this.esc}`, 'arena']); this.calienta(); for (const [s, c] of [...AVISOS, ...this.elenco.flatMap(id => (ANIM[id] && AVISA[id]) || [])]) this.letrero(s, c); this.suc = input.fiesta ? null : new Sucesos(this, this.esc); this.cameras.main.setVisible(false);
+    input.pelea = true; input.weapon = 1; play(input.fiesta ? ['fiesta', 'arena'] : [`arena_${this.esc}`, 'arena']); this.calienta(); for (const [t] of Object.values(COSA)) for (const c of [COGE, PICA]) borde(this, `o_${t}`, c); borde(this, 'o_cosa_cascara', PICA); for (const [s, c] of [...AVISOS, ...this.elenco.flatMap(id => (ANIM[id] && AVISA[id]) || [])]) this.letrero(s, c); this.suc = input.fiesta ? null : new Sucesos(this, this.esc); this.cameras.main.setVisible(false);
     const enc = () => this.encuadra(); this.enc = null; this.scale.on('resize', enc); this.events.once('shutdown', () => { this.scale.off('resize', enc); this.son.fin(); this.fie?.fin(); this.guia?.fin(); this.guia = null; this.salidas = null; this.dead = true; input.solo = null; this.lista = false; this.ses = null; }); window.__bronca = this; this.lista = true; if (window.__ARENA__) { window.__mide ||= medidor(this.game) || 1; }
   }
   // Los letreros se dibujan una vez y se reutilizan: crear texto en mitad de un golpe para la imagen un instante
@@ -252,7 +257,8 @@ export class BroncaScene extends LuchaScene {
     const hay = new Set(); for (const p of s.ob) {
       hay.add(p.id); let o = this.cosas.get(p.id); const [t, h, mano] = COSA[p.k]; if (!o) { o = { i: this.X.obj(t, p.x / 100, -p.y / 100, h), a: 0 }; if (p.pa) sfx('arena-tela', az(0.95, 1.08), 0.5); if (p.pa) o.pa = this.add.image(0, 0, 'o_para').setScale(0.55).setDepth(20.9); this.cosas.set(p.id, o); }
       if (o.pa && !p.pa) { const q = o.pa; o.pa = null; this.tweens.add({ targets: q, alpha: 0, scaleY: 0.1, y: q.y + 46, duration: 260, onComplete: () => q.destroy() }); }
-      if (p.k === 'platano' && p.on && p.q && !o.piel) { o.piel = 1; o.i.setTexture('o_cosa_cascara').setScale(20 / this.textures.get('o_cosa_cascara').source[0].height); }
+      if (p.k === 'platano' && p.on && p.q && !o.piel) { o.piel = 1; o.i.setScale(20 / this.textures.get('o_cosa_cascara').source[0].height); }
+      const K = `o_${o.piel ? 'cosa_cascara' : t}`, B = p.p >= 0 ? K : borde(this, K, p.on ? PICA : COGE); if (o.i.texture.key !== B) o.i.setTexture(B);
       if (p.p >= 0) { const v = this.v[p.p], f = s.a[p.p], I = v.im, z = o.alza = lerp(o.alza || 0, mano ? 0 : v.pa ? 1 : 0.35, 1 - Math.exp(-dt * 26)); v.encima = !mano; v.carga = mano ? 0 : z * h; o.a = 0;
         // Lo grande, sobre las palmas, que vienen medidas en cada dibujo; al cogerlo sube desde el suelo hasta ellas
         if (v.pa) { const X = v.pa[0] * I.scaleX, Y = v.pa[1] * I.scaleY, c = Math.cos(I.rotation), q = Math.sin(I.rotation); o.pal = [(I.x + X * c - Y * q - v.x) * v.face, I.y + X * q + Y * c - v.y]; } const P = o.pal || [30, -91];

@@ -7,7 +7,7 @@ import { ESCENARIOS, tablasEn } from '../../../shared/bronca/datos.js';
 // lejos: alto y escala mínima del fondo, su tinte y el color que lo cierra por debajo. luz: [x, radio] de las luces cálidas sobre la pelea
 const PINTA = {
   azotea: { capas: ['cielo', 'ciudad', 'azotea'], tinte: 0x8c84ad, y: 130, bajo: 0x2d243c, luz: [[-240, 300], [0, 380], [240, 300]] },
-  noria: { capas: ['cielo', 'fondo', 'casa', 'rueda', 'cabina'], tinte: 0x9a90b8, y: 60, bajo: 0x1c1528, luz: [[-230, 300], [0, 360], [230, 300]] },
+  noria: { capas: ['cielo', 'fondo', 'casa', 'rueda', 'cabina'], tinte: 0x9a90b8, apaga: 0xcfc6da, y: 60, bajo: 0x1c1528, luz: [[-230, 300], [0, 360], [230, 300]] },
   bodega: { capas: ['cielo', 'fondo', 'casa'], tinte: 0xa598b0, y: 40, bajo: 0x1d1520, luz: [[-300, 280], [0, 360], [300, 280]] },
 };
 const EXTRAS = ['pintado', 'medio', 'delante'], hay = (e, c) => has(`lucha/${e}/${c}.webp`), VUELTA = Math.PI * 2 / 6400;
@@ -16,7 +16,7 @@ const lim = (v, m) => (v < -m ? -m : v > m ? m : v);
 export class Escenario {
   constructor(g, esc) {
     const P = PINTA[esc], [a, b, c] = P.capas; Object.assign(this, { g, P, esc, t: 0, avisa: 0, lado: 0, animo: 0 });
-    const pone = (n, d) => hay(esc, n) ? g.add.image(0, 0, `${esc}_${n}`).setDepth(d) : null; this.pintado = pone('pintado', -30); this.medio = pone('medio', -20); this.delante = pone('delante', 30);
+    const pone = (n, d) => hay(esc, n) ? g.add.image(0, 0, `${esc}_${n}`).setDepth(d) : null; this.pintado = pone('pintado', -30); if (P.apaga) this.pintado?.setTint(P.apaga); this.medio = pone('medio', -20); this.delante = pone('delante', 30);
     if (!this.pintado) { this.cielo = g.add.image(0, 0, `${esc}_${a}`).setDepth(-30); this.lejos = g.add.image(0, 0, `${esc}_${b}`).setDepth(-25).setTint(P.tinte); } if (P.bajo && !this.pintado) this.bajo = g.add.rectangle(0, 0, 10, 10, P.bajo).setOrigin(0.5, 0).setDepth(-25); this.casa = g.add.image(0, -330, `${esc}_${c}`, '__BASE').setOrigin(0.5, 0).setScale(0.5).setDepth(-10);
     // El edificio sigue hacia abajo (sus últimas filas, estiradas): en pantallas altas no se ve dónde acaba el dibujo. Solo el centro de la cuarta fila por abajo, que en los tres es pared lisa.
     // La casa pide '__BASE' a propósito: al añadir un trozo, Phaser lo toma por el dibujo entero la próxima vez
