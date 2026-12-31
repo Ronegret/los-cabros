@@ -57,7 +57,7 @@ export function paso(s, B, ev = []) {
     const q = s.a.filter(f => f.vi > 0), Q = [...new Set(q.map(f => f.eq))].map(e => { const L = q.filter(f => f.eq === e).sort(mejor); return { i: L[0].i, vi: L.reduce((n, f) => n + f.vi, 0), pc: L.reduce((n, f) => n + f.pc, 0) }; }); if (Q.length < 2) acaba(s, Q.length ? Q[0].i : -1, ev);
     else if (--s.reloj <= 0) { s.reloj = 0; ev.push({ t: 'tiempo' }); const [a, b] = Q.sort(mejor); acaba(s, a.vi === b.vi && a.pc === b.pc ? -1 : a.i, ev); }
   } else if (s.fase === 'remate') {
-    const r = s.a[s.reo]; if (r.e === 'vuela' || !vivo(r)) { s.fase = 'ko'; s.ft = 30; } else if (s.ft > remateDe(s)) { s.fase = 'ko'; s.ft = 30; suelta(s, r); Object.assign(r, { e: 'vuela', t: 0, m: null, st: 30, y: r.y + 1, g: 0, vy: 900, vx: -900 * r.f, by: -1 }); ev.push({ t: 'tarde', p: s.gana }); }
+    const r = s.a[s.reo]; if (r.e === 'vuela' || !vivo(r)) { s.fase = 'ko'; s.ft = 30; } else if (s.ft > remateDe(s)) { s.fase = 'ko'; s.ft = 30; suelta(s, r); Object.assign(r, { e: 'vuela', t: 0, m: null, st: 30, y: r.y + 1, g: 0, vy: 900, vx: (s.a.length > 2 ? -380 : -900) * r.f, by: -1 }); ev.push({ t: 'tarde', p: s.gana }); }
   } else if (s.fase === 'ko' && !s.hecho && s.gana >= 0 && s.ft >= (s.a.length > 2 ? 70 : 100) && (s.a[s.gana].g || s.ft > 220)) alremate(s, ev);
   else if (s.fase === 'ko' && s.ft === 50 && s.gana >= 0 && !s.a[s.gana].g) { // si ha ganado cayéndose, vuelve al tejado a bailar
     const f = s.a[s.gana]; entra(f, 'salto'); Object.assign(f, { x: lim(f.x, -30000, 30000), y: Math.max(f.y, 26000), vx: 0, vy: -500, sal: 0, hs: 0 });
@@ -105,7 +105,7 @@ export function golpe(s, f, m, ev) { f.e = 'golpe'; f.m = m; f.t = 0; f.gi = 0; 
 const cerca = (s, f, d, q) => s.a.find(r => r !== f && r.eq !== f.eq && vivo(r) && r.inv <= 0 && r.g === f.g && f.g && (r.x - f.x) * f.f > -800 && Math.abs(r.x - f.x) < d && q(r));
 // Ayuda para quien juega contra la máquina (f.ay: 1, encendida; 2, se enciende al perder la primera vida): fuera del tejado y cayendo, vuelve solo con lo que le quede: salto, especial hacia arriba y esquiva
 function socorro(s, f, b) {
-  const l = Math.abs(f.x) - E(s).x * 100; if (f.g || l < 500 || f.vy > 100 || !['salto', 'golpe'].includes(f.e) || b & BTN.D) return b; const casa = f.x > 0 ? BTN.L : BTN.R, k = casa | (b & (BTN.U | BTN.ATK | BTN.PATADA)); if (f.e === 'golpe') return casa;
+  const l = Math.abs(f.x) - E(s).x * 100; if (f.g || l < 500 || f.vy > 100 || !['salto', 'golpe'].includes(f.e) || b & BTN.D) return b; const casa = f.x > 0 ? BTN.L : BTN.R, k = casa | (b & (l > 3000 ? BTN.U : BTN.U | BTN.ATK | BTN.PATADA)); /* lejos del borde primero se vuelve y luego se pega: quien solo aporrea no volvía nunca */ if (f.e === 'golpe') return casa;
   if (f.y > (l > 9000 ? 9000 : 0) || f.pb & (BTN.JUMP | BTN.SPEC | BTN.DASH)) return k; if (!f.sa) return casa | BTN.JUMP; if (f.y < -5000 && !(f.re & 1)) return casa | BTN.U | BTN.SPEC; return l > 14000 && !f.da ? casa | BTN.DASH : k;
 }
 const PIE = new Set(['p1', 'p2', 'p3', 'abajo']), MANO = new Set(['g1', 'g2', 'g3', 'b1', 'agarre']);

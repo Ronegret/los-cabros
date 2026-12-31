@@ -68,7 +68,7 @@ export class Sucesos {
     switch (e.t) {
       case 'suceso': g.ui.big(e.k === 'noria' ? `¡COCHE POR LA ${e.n < 0 ? 'DERECHA' : 'IZQUIERDA'}!` : GRITO[e.k], 1000); sfx(e.k === 'azotea' ? 'resbala' : e.k === 'noria' ? 'arena-sirena' : 'madera', e.k === 'bodega' ? 0.6 : 1.2, 0.6); return true;
       case 'cubo': sfx('resbala', 1.3, 0.25); return true;
-      case 'cae': sfx('water', 0.9, 0.6); g.sacude(3); g.time.delayedCall(110, () => { if (g.dead) return; X.salpica(x, -14, e.n % 2 ? 1 : -1, 70, AGUA); X.humo(x - 36, -4, 24, 0xc8ecff); X.humo(x + 36, -4, 24, 0xc8ecff); }); return true;
+      case 'chorro': sfx('water', 0.9, 0.6); g.sacude(3); g.time.delayedCall(110, () => { if (g.dead || g.aparte) return; X.salpica(x, -14, e.n % 2 ? 1 : -1, 70, AGUA); X.humo(x - 36, -4, 24, 0xc8ecff); X.humo(x + 36, -4, 24, 0xc8ecff); }); return true;
       case 'mojado': g.rotulo(x, y - 50, e.c ? '¡AGUANTA!' : '¡REMOJÓN!', e.c ? '#8fdcff' : '#9fdcff'); X.salpica(x, y, 1, 50, AGUA); if (mio) vibra(60, 0.6); return true;
       case 'coche': sfx('arena-motor', 1.5, 0.6); sfx('campana', 1.4, 0.4); return true;
       case 'atropello': X.golpe(x, y, e.n, 2); g.rotulo(x, y - 60, e.c ? '¡AGUANTA!' : '¡ATROPELLO!', e.c ? '#8fdcff' : '#ff8a6a'); sfx('crash', 1, mio ? 0.8 : 0.5); g.sacude(6); if (mio) vibra(100, 0.8); return true;

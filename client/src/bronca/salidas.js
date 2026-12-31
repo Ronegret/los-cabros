@@ -36,6 +36,7 @@ export class Salidas {
   paso(s, dt) {
     const g = this.g, c = g.cameras.main, V = c.worldView, Z = c.zoom * g.game.scale.zoom, tapa = !!(g.escena || g.fin || g.cine?.k > 0) || s.fase !== 'lucha'; this.lazo.clear(); this.capa.clear();
     for (const q of this.L) {
+      if (g.aparte && !g.cine?.par?.includes(q.v)) { q.P.length = 0; q.mira = 0; q.som.setVisible(false); q.im.setVisible(false); continue; } // dentro del súper solo se ve a los dos
       const f = s.a[q.v.i], v = q.v, sp = Math.hypot(f.vx, f.vy), vuela = f.e === 'vuela' && !v.suelto;
       if (q.mira && f.hs <= 0) { if (vuela && f.vi > 0 && calle(s, f)) this.anuncia(q, f); q.mira = 0; }
       // Estela: una cinta que se afina, del color de quien ha pegado
