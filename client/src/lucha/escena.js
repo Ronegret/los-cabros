@@ -122,7 +122,7 @@ export class LuchaScene extends Phaser.Scene {
       case 'falla': X.haz(v.x + v.face * 30, v.y - 54, v.face, 300, 56, 420, X.s); sfx('beam'); this.rotulo(this.v[1 - e.p].x, v.y - 118, '¡CUBIERTO!', '#8fdcff'); break;
       case 'tiempo': this.ui.big('¡TIEMPO!', 1300); sfx('down'); break;
       case 'ko': this.ko(this.v[e.p]); break;
-      case 'perfecto': this.time.delayedCall(1300, () => !this.dead && this.ui.big('¡SIN DESPEINARSE!', 1300)); break;
+      case 'perfecto': this.time.delayedCall(1000, () => !this.dead && this.rotulo(v.x, v.y - 124, '¡SIN DESPEINARSE!', '#ffe23a')); break; // sobre el que gana y pequeño: el centro es para el KO y para el CABROTITI
       case 'gana': this.ui.big(`GANA ${nombre(v.id).toUpperCase()}`, 1500); X.destello(v.x, v.y - 60, 200, col); this.fin = { v, t: 0, k: this.fin?.k || 0, dura: 2.2, z: 0.35 }; sfx('win'); this.son.aplaude(); break;
       case 'cosa': sfx('flash', 1.3, 0.5); break;
       case 'bota': X.humo(x, y - 4, 22, 0xe8d8cc); sfx(SUENA[e.k] || 'slam', az(1.2, 1.4), 0.3); sfx(COSA[e.k] === 'cristal' || COSA[e.k] === 'resbala' ? 'madera' : COSA[e.k] || 'madera', az(1.25, 1.4), 0.3); break;
