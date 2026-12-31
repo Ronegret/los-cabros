@@ -14,21 +14,24 @@ def palmera(x,y,h,l,osc=0):
         dien=np.where(np.arange(n)%2,1.,.52)[:,None]*w[:,None];Q=np.r_[E+N*dien,(E-N*dien)[::-1]];o+=forma(Q,V,3,s=clip(Q,pol(np.r_[E,(E+N*h*.1)[::-1]] if a>-1.57 else np.r_[E,(E-N*h*.1)[::-1]],V2))+tinta(E,2.4))
     return o+''.join(forma(elipse(top[0]+q*h*.03,top[1]+h*.02,h*.03,h*.034,12),'#6a4032',2.8) for q in(-1,.9))
 def velero(x,y,e,c):return forma([(x-34*e,y-10*e),(x+36*e,y-10*e),(x+24*e,y+6*e),(x-24*e,y+6*e)],'#5a3550',2.6)+forma([(x+2*e,y-14*e),(x+2*e,y-96*e),(x+40*e,y-14*e)],c,2.6)+forma([(x-4*e,y-14*e),(x-4*e,y-80*e),(x-28*e,y-14*e)],'#fff0d8',2.6)
-def fondo():
+def fondo(parte=0):
     o=''
     for y0,y1,c in((0,330,'#5b3f86'),(330,560,'#8a4a92'),(560,730,'#c25a8c'),(730,870,'#ee7a72'),(870,985,'#fb9d5c'),(985,1130,'#ffc766')):o+=pol(rec(0,y0,W,y1-y0+2),c)
     sx=1640;o+=''.join(pol([(sx,1010),(sx+math.cos(a-.045)*2600,1010+math.sin(a-.045)*2600),(sx+math.cos(a+.045)*2600,1010+math.sin(a+.045)*2600)],'#fff2c0',.13) for a in np.linspace(math.pi,2*math.pi,17))
     o+=pol(elipse(sx,1000,250,250,40),'#ffe08a',.45)+forma(elipse(sx,1000,176,176,40),'#fff3c4',4)
     for x,y,e,c,c2 in((520,700,1.5,'#ff9f86','#ffc39a'),(1130,560,1.2,'#c8659a','#ec8b98'),(2210,650,1.6,'#f58d84','#ffb896'),(2850,820,1.3,'#ffb27a','#ffd79a'),(300,930,1.1,'#ffb67c','#ffdb9c'),(1290,860,.8,'#ffb680','#ffdb9c'),(2700,480,1.3,'#9a5aa0','#c36f9e'),(700,380,1.2,'#7a4c96','#9a5aa0')):o+=nube(x,y,e,c,c2)
+    if parte:o='' # solo lo de detrás del cielo (1: lejos, 2: cerca)
     # costa
     for P,c,c2 in(([(0,HOR),(0,960),(120,930),(260,985),(400,960),(560,1040),(760,1070),(900,HOR)],'#94578a','#7a4680'),([(2350,HOR),(2520,1060),(2680,1040),(2830,965),(2990,985),(3130,920),(3280,950),(3280,HOR)],'#94578a','#7a4680')):
         o+=forma(cr(P,6)[:],c,3.2,s=clip(cr(P,6),pol([(p[0]+60,p[1]+44) for p in P]+[(P[-1][0],HOR+90),(P[0][0],HOR+90)],c2)))
     for i,x in enumerate(list(range(2700,3000,44))):h=30+(i*29%34);o+=caja(x,1080-h,36,HOR-1080+h,['#f4d2b0','#f0b79a','#e8e0cc'][i%3],2.4,pol(rec(x+22,1080-h,14,120),'#a86a80',.45)+pol(rec(x+7,1080-h+10,8,10),'#7a4680'))
     o+=caja(330,1000,34,HOR-1000,'#fff0d8',2.8,pol(rec(330,1026,34,22),'#e0504a')+pol(rec(330,1072,34,22),'#e0504a')+pol(rec(352,1000,14,200),INK,.2))+caja(326,980,42,22,'#ffe08a',2.6)+forma([(322,980),(347,956),(372,980)],'#e0504a',2.6)
+    if parte==1:return o
     # mar
     o+=pol(rec(0,HOR,W,420),'#3f8f9e')+pol(rec(0,HOR,W,40),'#e59a72')+pol(rec(0,HOR+40,W,46),'#9a8f8c')+tinta(seg([(0,HOR),(W,HOR)],paso=100),3)
     for i in range(24):y=HOR+8+i*9;w=210*(1-i/60)*(.55+.45*math.sin(i*2.1)**2);o+=pol(cr([(sx-w,y),(sx,y-4),(sx+w,y),(sx,y+4)],5,True),CAL,.9)
     for _ in range(110):x=R.uniform(0,W);y=HOR+R.uniform(14,200);l=R.uniform(30,110);o+=tinta(cr([(x,y),(x+l*.3,y-5),(x+l*.6,y+1),(x+l,y-3)]),2.8,['#fff0c4','#2a6a80','#ffc79a'][R.integers(3)],op=.75)
+    if parte==2:o=''
     for x,y,e,c in((1010,HOR+26,1.15,'#ff7a5c'),(2230,HOR+16,.9,'#ffd45c'),(1905,HOR+10,.55,'#5bc0c0')):o+=velero(x,y,e,c)
     for x,y,e in((1330,760,1),(1420,800,.7),(1990,780,1.1),(2090,740,.8),(840,850,.9),(1500,700,.7)):o+=tinta(cr([(x-34*e,y-8*e),(x-18*e,y-16*e),(x,y),(x+18*e,y-16*e),(x+34*e,y-8*e)]),4.6*e)
     # arena y sombrillas detrás del público

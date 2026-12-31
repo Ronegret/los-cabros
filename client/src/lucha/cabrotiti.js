@@ -66,7 +66,7 @@ export class Cabrotiti {
     const X = this.X, o = this.o, d = a.face, x = b.x; a.clip('dash', 400); await X.a(a, { x: b.x - d * 56 }, 170, 'Quad.out'); this.pose(a, 'cubrebajo'); this.bote(a); await X.t(230);
     this.pose(a, 'gancho', 1); X.arco(b.x - d * 10, -60, -1.35 * d, 170, d); X.golpe(b.x, -84, d, 2); o.sacude(16); o.son('boom'); this.pose(b, 'vuela', 1); X.pausa(110); X.traza?.({ get x() { return b.x; }, get y() { return b.y - 50; } }, 260); X.a(b, { y: -640, ang: -d * PI * 4 }, 420, 'Quad.out'); await X.t(460); b.im.setVisible(false); b.som.setVisible(false);
     // el barril
-    X.sombra(x, 2, 130, 260); await X.t(120); const boca = this.guarda(X.obj('cabro_barril_boca', x, -420, 25).setDepth(19)), bar = this.guarda(X.obj('cabro_barril', x, -420, 92).setDepth(21.5)); const cae = y => { bar.setPosition(x, y - 42); boca.setPosition(x, y - 79); };
+    X.sombra(x, 2, 130, 260); await X.t(120); const boca = this.guarda(X.obj('cabro_barril_boca', x, -420, 12.9).setDepth(19)), bar = this.guarda(X.obj('cabro_barril', x, -420, 92).setDepth(21.5)); const cae = y => { bar.setPosition(x, y - 42); boca.setPosition(x, y - 81.5); };
     this.pose(a, 'aterriza', 0); X.a(a, { x: x - d * 104 }, 300); await X.cuenta(230, q => cae(-420 * (1 - q * q))); this.suelo(x, 112); X.grieta(x, 0, 190); o.sacude(12); o.son('slam'); this.moja(x, -84, 1, 60); await X.cuenta(150, q => cae(-Math.sin(q * PI) * 9)); cae(0);
     // se saca una lata y mira el techo
     this.pose(a, 'lanzalata', 0); this.bote(a); X.rotuloMundo('¿Y…?', a.x + d * 14, -124); await X.t(600); this.bote(a); X.sombra(x, -78, 60, 400); await X.t(380);

@@ -8,19 +8,22 @@ def altavoz(x,y,w,h):
     o=caja(x,y,w,h,'#2a2340',3.6,pol(rec(x+w*.78,y,w*.22,h),INK,.3));n=round(h/w)
     for i in range(n):cy=y+h*(i+.5)/n;o+=forma(elipse(x+w/2,cy,w*.36,w*.36,22),'#453a66',3)+forma(elipse(x+w/2,cy,w*.24,w*.24,18),'#171226',2.6)+forma(elipse(x+w/2,cy,w*.09,w*.09,12),'#ff5fa8',2)
     return o
-def fondo():
+def fondo(parte=0):
     o=cielo([(0,300,'#120f3a'),(300,520,'#1d1858'),(520,700,'#33217a'),(700,850,'#5a2d92'),(850,980,'#8e3f9c'),(980,1130,'#c9588f')])
     for _ in range(130):x,y=K.R.uniform(0,W),K.R.uniform(20,820);r=K.R.uniform(1.6,3.8);o+=pol([(x-r,y),(x,y-r*2),(x+r,y),(x,y+r*2)],'#fff6d8',K.R.uniform(.4,.95))
     o+=halo(2130,860,190,'#fff0c8',.12)+forma(elipse(2130,860,74,74,28),'#fff3d0',3.6,s=pol(elipse(2150,842,14,12),'#e6d2a8')+pol(elipse(2106,884,18,15),'#e6d2a8'))
+    if parte:o='' # solo lo de detrás del cielo (1: lejos, 2: cerca)
     # ciudad en la costa: dos torres gemelas, el hotel con forma de vela y la torre del teleférico del puerto
     o+=ciudad(1010,1080,[('#4a2f7c','#38235f'),('#573588','#41286a')],'#ffd27a',-20,1010,.5,(56,110))+ciudad(1040,1090,[('#4a2f7c','#38235f')],'#ffd27a',2500,W,.5,(56,110))
     o+=torre(560,770,92,'#5b3a92','#432a70','#ffdf96',pr=.55)+torre(672,756,92,'#51348a','#3b2566','#8fe3ff',pr=.5)
     V=cr([(890,1140),(884,960),(908,820),(960,716),(1012,672)],8);Q=np.r_[V,[(1030,1140)]];o+=forma(Q,'#7a55b8',4,s=clip(Q,pol([(985,660),(1040,660),(1040,1150),(972,1150)],'#573a92')+''.join(tinta(seg([(870,y),(1040,y)],paso=60),3,'#c9b2f4',op=.75) for y in range(730,1130,24))+''.join(pol(rec(900+(i*47)%110,736+(i*i*31)%380,16,12),'#ffe39a') for i in range(26))))
     for x in(2700,):
         o+=tinta([(x-46,1130),(x-16,800)],8)+tinta([(x+46,1130),(x+16,800)],8)+''.join(lin(x-46+i*3.6,1130-i*40,x+42-i*3.6,1090-i*40,3)+lin(x+46-i*3.6,1130-i*40,x-42+i*3.6,1090-i*40,3) for i in range(8))+caja(x-34,772,68,34,'#e06a5c',3.4)+tinta(cr([(x,776),(2990,850),(3290,872)]),3.4)+tinta(cr([(x,776),(2420,860),(2260,905)]),3.4)
+    if parte==1:return o
     o+=pol(rec(0,HOR,W,420),'#2b2b7c')+pol(rec(0,HOR,W,26),'#a0508f')+tinta(seg([(0,HOR),(W,HOR)],paso=100),3)
     for i in range(18):y=HOR+8+i*9;w=120*(1-i/40)*(.55+.45*math.sin(i*2.1)**2);o+=pol(cr([(2130-w,y),(2130,y-4),(2130+w,y),(2130,y+4)],5,True),'#fff0c8',.85)
     for _ in range(90):x=K.R.uniform(0,W);y=HOR+K.R.uniform(12,150);l=K.R.uniform(30,110);o+=tinta(cr([(x,y),(x+l*.3,y-5),(x+l*.6,y+1),(x+l,y-3)]),2.8,['#ff9ac8','#6a6ad8','#ffd48a'][K.R.integers(3)],op=.7)
+    if parte==2:o=''
     P=cr([(0,1256),(700,1240),(1640,1250),(2500,1238),(W,1254)],8);o+=forma(np.r_[P,[(W+9,1500),(-9,1500)]],'#6a4a86',3)
     # escenario del DJ: pantalla de barras, mesa, altavoces y cercha
     o+=caja(1268,884,744,320,'#1b1536',4.4)
