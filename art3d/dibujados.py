@@ -118,6 +118,8 @@ def pasos(dib, sale, clips, meta, ref):
             if os.path.exists(g): S.append((g, (P[k] + (P[k + 1] if k < n - 1 else z)) / 2))
         for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
         for j, (f, _) in enumerate(S): encaja(Image.open(f)).save(f'{sale}/{c}_{j:02d}.png'); meta[f'{c}_{j:02d}'] = ref
+        fijo = json.load(open(f'{d}/medidas.json')).get(c) if os.path.exists(f'{d}/medidas.json') else None  # paso de lado, sin cruzar los pies: no hay pie que medir
+        if fijo: z = fijo['z'] * 7; S = [(f, z * i / len(S)) for i, (f, _) in enumerate(S)]
         clips[c] = dict(n=len(S), p=None, d=.55, l=1, z=round(z / 7), ph=[round(p / z, 3) for _, p in S]); print(c, len(S), 'dibujos; avanza', clips[c]['z'], clips[c]['ph'])
 
 if __name__ == '__main__':

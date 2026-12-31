@@ -9,7 +9,7 @@ if __name__ == '__main__':
         K = [k for k in range(n) if os.path.exists(f'{src}/{c}_{k}.png')]
         for k in K: shutil.copy(f'{src}/{c}_{k}.png', f'{d}/{c}_{k:02d}.png')
         T += [(d, t, c, a, b, (.45, 60, 60)) for a, b in zip(K, K[1:] + K[:1])]
-    with Pool(4) as p:
+    with Pool(2) as p:
         for n, q in p.imap(R.uno, T):
             print(n, q)
             if n in ok: shutil.copy(f"{t}/{'' if q['vale'] else 'descartados/'}{n}.png", f'{d}/{n}.png')
