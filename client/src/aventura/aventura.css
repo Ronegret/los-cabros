@@ -75,3 +75,6 @@
 .et-reto span { max-width: 40vw; margin-inline: auto; } .et-reto i { flex: 0 1 auto; min-width: 3px; }
 [data-control=tactil] .etapa.etapa .et-dice.et-dice { max-width: 48vw; } @media (max-aspect-ratio: 9/10) { [data-control=tactil] .etapa.etapa .et-dice.et-dice { bottom: 36%; max-width: 88vw; } .et-ve { top: 46%; } }
 @media (min-aspect-ratio: 9/10) { .et-pista { max-width: min(62vw, 760px); top: 17%; } }
+/* Con once cabros caben todos sin bajar: de tres en tres y solo con el nombre */
+@media (min-height: 560px) and (max-height: 800px) and (orientation: landscape) { .ee-dos { grid-template-columns: repeat(3, 1fr); gap: 8px; } .ee-dos button { grid-template-columns: 42px 1fr; column-gap: 7px; min-height: 0; height: clamp(40px, calc((100vh - 474px) / 4), 60px); } .ee-dos img { width: 42px; height: 100%; min-height: 0; } .ee-dos b { font-size: 17px; align-self: center; grid-row: 1 / 3; } .ee-dos button span { display: none; } }
+@media (min-height: 560px) and (max-height: 700px) and (orientation: landscape) { .eligeetapa { grid-template-columns: minmax(0, min(56vw, 104vh)) minmax(300px, 400px); } .ee-ops { align-content: start; gap: 6px; } .ee-ops .btn { min-height: 38px; padding-block: 3px; } .ee-ficha { padding: 6px 12px; } .ee-dos { gap: 6px; } .ee-dos button { height: 40px; } .ee-dos b { font-size: 15px; white-space: nowrap; } }
