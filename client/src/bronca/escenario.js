@@ -5,7 +5,7 @@ import { ESCENARIOS, tablasEn } from '../../../shared/bronca/datos.js';
 // y delante.webp (siluetas del primer plano) tienen fondo transparente. Todos miden 2400x1350 y se mueven a su ritmo: 0,08, 0,35 y 1,25 veces la cámara
 // lejos: alto y escala mínima del fondo, su tinte y el color que lo cierra por debajo. luz: [x, radio] de las luces cálidas sobre la pelea
 const PINTA = {
-  azotea: { capas: ['cielo', 'ciudad', 'azotea'], tinte: 0x8c84ad, y: 130, luz: [[-240, 300], [0, 380], [240, 300]] },
+  azotea: { capas: ['cielo', 'ciudad', 'azotea'], tinte: 0x8c84ad, y: 130, bajo: 0x2d243c, luz: [[-240, 300], [0, 380], [240, 300]] },
   noria: { capas: ['cielo', 'fondo', 'casa', 'rueda', 'cabina'], tinte: 0x9a90b8, y: 60, bajo: 0x1c1528, luz: [[-230, 300], [0, 360], [230, 300]] },
   bodega: { capas: ['cielo', 'fondo', 'casa'], tinte: 0xa598b0, y: 40, bajo: 0x1d1520, luz: [[-300, 280], [0, 360], [300, 280]] },
 };
