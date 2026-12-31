@@ -48,7 +48,8 @@ export class Cabro extends Vista {
   pose(s, f, d) {
     if (f.e === 'ko') { this.pon('tirado', 1); return; }
     if (f.e === 'golpe') { const g = CABROS[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / this.A.clips.carga.d * 1.6); return; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : f.m === 'tira' && this.A.clips.tira ? 'tira' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r, f.gr && !g.echa); return; }
-    this.estado(s, f, NADIE, d);
+    this.par = f.e === 'anda' && d < 0.05 ? (this.par || 0) + 1 : 0; // andando contra el borde de la calle o una pared: se queda en guardia, no a medio paso
+    this.estado(s, this.par > 9 ? { ...f, e: 'quieto' } : f, NADIE, d);
   }
   color(f, dt) {
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; return; }

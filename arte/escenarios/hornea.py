@@ -9,9 +9,10 @@ for k in C:
     a=Image.open(f'{D}/{k}.png').convert('RGBA')
     b={'fondo':(0,0,3280,1845),'publico-1':(0,1040,3280,1345),'publico-2':(0,1040,3280,1345),'barra':(0,1228,3280,1845),'primer':(0,1209,3280,1845)}.get(k)
     if not b:
-        z=a.getbbox();m=max(90-z[0],z[2]-90)+2;b=(90-m,0,90+m,z[3]+2)
+        z=a.getbbox();m=max(150-z[0],z[2]-150)+2;b=(150-m,0,150+m,z[3]+2)
     a.crop(b).save(f'{D}/{k}.webp',quality=78,method=5)
 P=lambda k:Image.open(f'{D}/{k}.webp').convert('RGBA')
+if len(sys.argv)>2:sys.exit()
 S=P('fondo');[S.alpha_composite(P('jamon-'+'abc'[i%3]),(x-P('jamon-'+'abc'[i%3]).width//2,962)) for i,x in enumerate((460,860,1160,1560,1960,2360,2660))]
 for k,y in(('publico-1',1040),('barra',1228)):S.alpha_composite(P(k),(0,y))
 kk=json.load(open('/home/user/portada6/web/a/rodrigo.json'));

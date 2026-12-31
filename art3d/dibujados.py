@@ -99,6 +99,27 @@ def entre(dib, sale, clips, meta):
         for j, f in enumerate(F): a, b = meta[f'{c}_{2 * j:02d}'], meta[f'{c}_{2 * j + 2 if j < n - 1 else 0:02d}']; encaja(Image.open(f)).save(f'{sale}/{c}_{2 * j + 1:02d}.png'); meta[f'{c}_{2 * j + 1:02d}'] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
         clips[c]['n'] = 2 * n; print(c, 'con intermedios:', 2 * n)
 
+def pisa(f, lado, L):
+    """Talón del pie que apoya, en píxeles del dibujo: el de delante (d) por su borde izquierdo, el de detrás (i) por la punta menos lo que mide el zapato"""
+    a = np.array(Image.open(f).convert('RGBA'))[1222:1262, :, 3] > 128; x = np.nonzero(a.any(0))[0]; T = [t for t in np.split(x, np.nonzero(np.diff(x) > 6)[0] + 1) if len(t) > 12]; t = T[-1] if lado == 'd' else T[0]
+    return (t[0] if lado == 'd' else t[-1] - L), t[-1] - t[0]
+
+def pasos(dib, sale, clips, meta, ref):
+    """Andar con cruce de piernas (paso/, ver pasos.py): sustituye a anda y añade retro (hacia atrás). Cada dibujo sale cuando toca según dónde está
+    el pie que apoya (ph, de 0 a 1), no a intervalos iguales: así el pie no patina. z: lo que avanza un ciclo, 100 = la altura de un cabro"""
+    d = f'{dib}/paso'
+    for c, cl, n, lados in (('anda', 'paso', 8, 'dddiidddii'), ('retro', 'atras', 4, 'iididd')):
+        if not all(os.path.exists(f'{d}/{cl}_{k:02d}.png') for k in range(n)): continue
+        F = lambda k: f'{d}/{cl}_{k % n:02d}.png'; m = n // 2; L = pisa(f'{d}/paso_01.png', 'd', 0)[1]; X = [[pisa(F(h * m + j), lados[h * (m + 1) + j], L)[0] for j in range(m + 1)] for h in (0, 1)]
+        X = [[abs(x - h[0]) for x in np.maximum.accumulate(h[::-1])[::-1]] if cl == 'paso' else [x - h[0] for x in np.maximum.accumulate(h)] for h in X]; z = X[0][-1] + X[1][-1]; P = X[0][:-1] + [X[0][-1] + x for x in X[1][:-1]]
+        S = []
+        for k in range(n):
+            S.append((F(k), P[k])); g = f'{d}/{cl}_{k:02d}m{(k + 1) % n:02d}.png'
+            if os.path.exists(g): S.append((g, (P[k] + (P[k + 1] if k < n - 1 else z)) / 2))
+        for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
+        for j, (f, _) in enumerate(S): encaja(Image.open(f)).save(f'{sale}/{c}_{j:02d}.png'); meta[f'{c}_{j:02d}'] = ref
+        clips[c] = dict(n=len(S), p=None, d=.55, l=1, z=round(z / 7), ph=[round(p / z, 3) for _, p in S]); print(c, len(S), 'dibujos; avanza', clips[c]['z'], clips[c]['ph'])
+
 if __name__ == '__main__':
     que, id_, src = sys.argv[1:4]; lucha.instala(id_)
     if que == 'guias': guias(src, sys.argv[4]); sys.exit()
@@ -131,4 +152,4 @@ if __name__ == '__main__':
         for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
         for j, (im, m) in enumerate(L): im.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = m
         clips[c] = dict(n=len(L), p=tuple(map(len, T)) if len(T) > 1 else None, **(dict(d=d, l=l) if d else {})); print(c, 'con extra:', len(L))
-    entre(dib, sale, clips, nuevo); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
+    entre(dib, sale, clips, nuevo); pasos(dib, sale, clips, nuevo, nuevo['reposo_00']); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))

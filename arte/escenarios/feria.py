@@ -86,7 +86,7 @@ def barra():
         if k==2:o+=lin(x,TAPA,x,TAPA-40,5,'#fff0d8')+forma(elipse(x,TAPA-66,31,34,14),'#ff9ac0',3.2,True)+tinta(cr([(x-16,TAPA-66),(x-2,TAPA-82),(x+14,TAPA-66),(x-2,TAPA-52)]),3,'#c8508a')
     return o
 def jamon(k):
-    c,c2=[('#ff5a5f','#b8304c'),('#ffd45c','#d8902c'),('#6ad0e8','#3a80b8')][k];cx=90;y0=92;w,h=[(116,132),(116,132),(116,132)][k];o=tinta(cr([(cx,0),(cx+2,40),(cx,y0)]),5)+pol(elipse(cx,y0+18+h/2,w*1.0,h*.95,26),'#ffe9a0',.16)
+    c,c2=[('#ff5a5f','#b8304c'),('#ffd45c','#d8902c'),('#6ad0e8','#3a80b8')][k];cx=150;y0=92;w,h=[(116,132),(116,132),(116,132)][k];o=tinta(cr([(cx,0),(cx+2,40),(cx,y0)]),5)+pol(elipse(cx,y0+18+h/2,w*1.0,h*.95,26),'#ffe9a0',.16)
     T=np.linspace(-math.pi/2,1.5*math.pi,44,endpoint=False);E=[(cx+math.cos(t)*w/2*(1+.03*math.cos(t*14)),y0+16+h/2+math.sin(t)*h/2) for t in T]
     return o+forma(E,'#fff3d8',3.8,s=clip(E,''.join(pol(cr([(cx+w*(q-.055),y0),(cx+w*(q*1.5-.08),y0+16+h/2),(cx+w*(q-.055),y0+h+34)],6).tolist()+cr([(cx+w*(q+.055),y0+h+34),(cx+w*(q*1.5+.08),y0+16+h/2),(cx+w*(q+.055),y0)],6).tolist(),c) for q in(-.3,0,.3))+pol([(cx+w*.26,y0),(cx+w*.4,y0+h/2+16),(cx+w*.2,y0+h+30),(cx+w,y0+h+30),(cx+w,y0)],c2,.5)))+caja(cx-20,y0+8,40,13,'#5a3a80',3)+caja(cx-17,y0+h+8,34,12,'#5a3a80',3)+''.join(lin(cx+d,y0+h+20,cx+d*1.3,y0+h+46,3.4,c) for d in(-9,0,9))
 def primer():
