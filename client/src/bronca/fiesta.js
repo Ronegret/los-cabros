@@ -31,12 +31,12 @@ export class Fiesta {
     });
     hoja('o_salida', 200, 84, (c, pinta) => { pinta('#2f9e4f', () => c.roundRect(5, 5, 190, 74, 10)); c.fillStyle = '#fff6e0'; c.font = '50px Anton, sans-serif'; c.textAlign = 'center'; c.fillText('SALIDA', 100, 61); });
     hoja('o_reserva', 250, 74, (c, pinta) => { pinta('#fff0d8', () => c.roundRect(5, 5, 240, 64, 10)); c.fillStyle = '#c8321c'; c.font = '44px Anton, sans-serif'; c.textAlign = 'center'; c.fillText('RESERVADO', 125, 53); });
-    // El cubo de la vecina, con las dos manos y las mangas de la bata
+    // El cubo de la vecina: baja atado a una cuerda que llega hasta fuera de la pantalla
     hoja('o_cubo', 200, 190, (c, pinta) => {
-      for (const x of [22, 178]) { pinta('#e86fa0', () => c.roundRect(x - 20, 6, 40, 78, 8)); c.fillStyle = '#ffe0ec'; for (const y of [24, 46, 68]) { c.beginPath(); c.arc(x + (y % 4 ? 8 : -8), y, 5, 0, 7); c.fill(); } pinta('#e2ac84', () => c.roundRect(x - 17, 80, 34, 34, 13)); }
       pinta('#4f93c8', () => { c.moveTo(34, 52); c.lineTo(166, 52); c.lineTo(148, 172); c.lineTo(52, 172); }); c.fillStyle = '#7fbce6'; c.fillRect(56, 66, 16, 92); pinta('#bfe9ff', () => c.ellipse(100, 52, 66, 17, 0, 0, 7)); c.beginPath(); c.moveTo(46, 122); c.lineTo(154, 122); c.stroke();
     });
-    hoja('o_chorro', 200, 256, (c, pinta) => { pinta('#5ab4ea', () => { c.moveTo(18, -8); for (let y = 0; y <= 270; y += 30) c.lineTo(y / 30 % 2 ? 8 : 20, y); c.lineTo(180, 270); for (let y = 270; y >= 0; y -= 30) c.lineTo(y / 30 % 2 ? 192 : 180, y); }); c.fillStyle = '#a8def8'; for (const [x, w] of [[44, 20], [92, 10], [136, 26]]) c.fillRect(x, 0, w, 256); c.fillStyle = '#ffffff'; c.fillRect(52, 20, 7, 120); c.fillRect(144, 90, 8, 130); });
+    // El agua sale estrecha del cubo y cae con la punta redonda: ni arriba ni abajo se ve un corte
+    hoja('o_chorro', 200, 256, (c, pinta) => { pinta('#5ab4ea', () => { c.moveTo(62, 4); c.quadraticCurveTo(20, 20, 18, 56); for (let y = 80; y <= 200; y += 30) c.lineTo((y - 80) / 30 % 2 ? 18 : 8, y); c.quadraticCurveTo(30, 250, 64, 232); c.quadraticCurveTo(100, 268, 138, 232); c.quadraticCurveTo(172, 250, 192, 200); for (let y = 170; y >= 80; y -= 30) c.lineTo((y - 80) / 30 % 2 ? 182 : 192, y); c.quadraticCurveTo(182, 20, 138, 4); }); c.fillStyle = '#a8def8'; for (const [x, w, a, b] of [[44, 20, 46, 214], [92, 10, 14, 236], [136, 26, 46, 214]]) { c.beginPath(); c.roundRect(x, a, w, b - a, 5); c.fill(); } c.fillStyle = '#ffffff'; for (const [x, a, b] of [[52, 60, 150], [148, 110, 205]]) { c.beginPath(); c.roundRect(x, a, 7, b - a, 3); c.fill(); } });
     // La tragaperras: tres rodillos, palanca y bandeja
     for (const n of [0, 1, 2]) hoja(`o_tragaperras${n}`, 230, 270, (c, pinta) => {
       pinta('#8a8f9c', () => c.roundRect(194, 92, 14, 78, 6)); pinta('#ff4a3a', () => c.arc(201, n === 1 ? 152 : 88, 17, 0, 7)); pinta('#c8321c', () => { c.moveTo(20, 262); c.lineTo(20, 62); c.quadraticCurveTo(104, -34, 188, 62); c.lineTo(188, 262); });
@@ -45,15 +45,15 @@ export class Fiesta {
       pinta('#3a1c14', () => c.roundRect(44, 196, 120, 46, 8)); for (let i = 0; i < 7; i++) { c.fillStyle = (i + n) % 2 ? '#fff0a8' : '#ff8a1f'; c.beginPath(); c.arc(38 + i * 22, 182, 6, 0, 7); c.fill(); }
     });
     const im = (k, d, s) => G.add.image(0, 0, k).setDepth(d).setScale(s).setVisible(false); this.cama = im('o_camarero0', -8.5, 0.56).setOrigin(0.5, 1); this.sal = [-1, 1].map(d => im('o_salida', -8.4, 0.5).setPosition(d * 440, -150)); this.res = im('o_reserva', 17, 0.5); this.brillo = im('e_luz', 16.8, 1).setTint(0xffc43a).setBlendMode(1); this.borde = G.add.rectangle(0, 0, 10, 12).setStrokeStyle(4, 0xffd23a).setDepth(17).setVisible(false);
-    this.calles = Array.from({ length: CALLES }, (_, i) => { const x = (i - (CALLES - 1) / 2) * ANCHO / 100; return { x, roja: G.add.rectangle(x, 0, ANCHO / 100 - 4, 10, 0xff3a1e).setOrigin(0.5, 0).setDepth(-7).setVisible(false), pie: G.add.rectangle(x, 1, ANCHO / 100 - 6, 11, 0xff3a1e).setStrokeStyle(3, 0x240f08).setDepth(16.7).setVisible(false), agua: im('o_chorro', 24, 1).setOrigin(0.5, 0), cubo: im('o_cubo', 25, 0.62) }; });
+    this.calles = Array.from({ length: CALLES }, (_, i) => { const x = (i - (CALLES - 1) / 2) * ANCHO / 100; return { x, roja: G.add.rectangle(x, 0, ANCHO / 100 - 4, 10, 0xff3a1e).setOrigin(0.5, 0).setDepth(-7).setVisible(false), pie: G.add.rectangle(x, 1, ANCHO / 100 - 6, 11, 0xff3a1e).setStrokeStyle(3, 0x240f08).setDepth(16.7).setVisible(false), agua: im('o_chorro', 24, 1).setOrigin(0.5, 0), cubo: im('o_cubo', 25, 0.62), cuerda: G.add.rectangle(x, 0, 7, 10, 0xd9b27c).setStrokeStyle(3, 0x240f08).setOrigin(0.5, 1).setDepth(24.9).setVisible(false) }; });
     this.maq = im('o_tragaperras0', 16.9, 0.56).setOrigin(0.45, 1); this.golpeada = 0; this.caeAgua = 0;
   }
   // Calles rojas mientras avisan, cubo asomado arriba y chorro al caer
   regaderas(s) {
-    const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(V.y, -500); // en vertical, por debajo de las cuentas
+    const F = s.fi, on = prueba(s).k === 'agua' && s.fase === 'lucha', V = this.g.cameras.main.worldView; if (!on && !this.regaba) return; this.regaba = on; const alto = Math.max(V.y, this.g.cameras.main.height > this.g.cameras.main.width ? -430 : -500); // de pie, por debajo de las cuentas
     this.calles.forEach((q, i) => {
-      const va = on && !!(F.m && F.z >> i & 1), k = F.m === 1 ? Math.max(0, 1 - F.q / 50) : 1, cae = va && F.m === 2, p = cae ? Math.min(1, (20 - F.q) / 7) : 0; q.roja.setVisible(va && !cae).setPosition(q.x, alto).setSize(ANCHO / 100 - 4, Math.max(10, -alto)).setAlpha(0.16 + 0.2 * k + (calma ? 0 : 0.07 * Math.sin(this.t * 16))); q.pie.setVisible(va);
-      q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 22) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); q.agua.setVisible(cae).setPosition(q.x, alto + 60).setScale(ANCHO / 100 / 200, Math.max(0.05, (-alto - 60) * p / 256));
+      const va = on && !!(F.m && F.z >> i & 1), k = F.m === 1 ? Math.max(0, 1 - F.q / 50) : 1, cae = va && F.m === 2, p = cae ? Math.min(1, (20 - F.q) / 7) : 0; q.roja.setVisible(va && !cae).setPosition(q.x, V.y - 10).setSize(ANCHO / 100 - 4, Math.max(10, 10 - V.y)).setAlpha(0.16 + 0.2 * k + (calma ? 0 : 0.07 * Math.sin(this.t * 16))); q.pie.setVisible(va);
+      q.cubo.setVisible(va).setPosition(q.x, alto + 62 - (F.m === 1 ? Math.max(0, F.q - 22) * 3 : 0)).setAngle(cae ? 168 : calma ? 0 : Math.sin(this.t * 22 + i) * 5 * k); q.agua.setVisible(cae).setPosition(q.x, alto + 60).setScale(ANCHO / 100 / 200, Math.max(0.05, (-alto - 60) * p / 256)); q.cuerda.setVisible(va).setPosition(q.x, q.cubo.y).setSize(7, Math.max(10, q.cubo.y - V.y + 40)).setOrigin(0.5, 1);
     });
   }
   maquina(s, dt) {
@@ -81,7 +81,7 @@ export class Fiesta {
     const g = this.g, X = g.X, mio = e.p === yo;
     switch (e.t) {
       case 'ya': g.ui.big('¡YA!', 700); sfx('campana', 1, 0.6); return true;
-      case 'euros': g.rotulo(x, y - 30, `${e.n > 0 ? '+' : '-'}${Math.abs(e.n)} €`, e.n > 0 ? '#ff8a6a' : '#8dff7a'); if (e.n < 0) { X.destello(x, y + 50, 90, [0xc87a10, 0xffc43a, 0xfff6d8]); sfx('drink', e.n < -5 ? 1.3 : 1, mio ? 0.7 : 0.3); } else { if (e.k === 'agua') g.rotulo(x, y - 66, '¡REMOJÓN!', '#9fdcff'); if (e.k === 'pillado') g.rotulo(x, y - 66, '¡TE HE VISTO!', '#ff8a6a'); sfx('arena-cobra', 1, mio ? 0.7 : 0.35); if (mio) vibra(60, 0.6); } return true;
+      case 'euros': g.rotulo(x, y - 30, `${e.n > 0 ? '+' : '-'}${Math.abs(e.n)} €`, e.n > 0 ? '#ff8a6a' : '#8dff7a'); if (e.n < 0) { X.destello(x, y + 50, 90, [0xc87a10, 0xffc43a, 0xfff6d8]); sfx('drink', e.n < -5 ? 1.3 : 1, mio ? 0.7 : 0.3); } else { if (e.k === 'agua' && mio) g.rotulo(x, y - 66, '¡REMOJÓN!', '#9fdcff'); if (e.k === 'pillado') g.rotulo(x, y - 66, '¡TE HE VISTO!', '#ff8a6a'); sfx('arena-cobra', 1, mio ? 0.7 : 0.35); if (mio) vibra(60, 0.6); } return true;
       case 'mesa': X.onda(x, y, 110, 320, 0.5, [0xffd23a, 0xfff6d8, 0xffffff]); sfx('campana', 1.5, 0.35); return true;
       case 'camarero': if (e.n === 1) { g.ui.big('¡OJO!', 450); sfx('resbala', 1.2, 0.5); } else if (e.n === 2) { g.ui.big('¡QUIETOS!', 700); sfx('campana', 0.7, 0.6); vibra(60, 0.5); } else { g.ui.big('¡CORRE!', 500); sfx('jump2', 1.2, 0.5); } return true;
       case 'ojoagua': sfx('resbala', 1.3, 0.35); return true;

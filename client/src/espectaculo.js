@@ -157,6 +157,7 @@ export class Espectaculo {
   // Reloj del acto: con el ordenador apurado, cada golpe cae en su sitio y el remate no llega tarde a lo que ya ha decidido la pelea
   empieza(id) { this.el = 0; this.ult = performance.now(); return ACTOS[id].map((t, i, T) => t - (i === T.length - 1 ? 60 : 20)); }
   tic() { const n = performance.now(); this.el += (n - this.ult) * this.g.time.timeScale; this.ult = n; }
+  para(si) { if (si && this.ult) this.tic(); else this.ult = performance.now(); this.parado = si; }
   queda(ms) { this.tic(); return Math.max(1, ms - this.el - 8); }
   hasta(ms) { const q = this.queda(ms); return q < 9 ? Promise.resolve() : this.t(q); }
   t(ms) { return new Promise(r => this.g.time.delayedCall(ms, r)); }
@@ -188,7 +189,7 @@ export class Espectaculo {
     return this.cuenta(ms, q => { const sale = Math.min(1, q * ms / 90), fin = Math.min(1, (1 - q) * ms / 160), z = (1 + Math.sin(q * ms / 21) * .09) * fin; for (const i of P) { i.tilePositionX -= i.v; i.setScale(d * sale, i.q * z); } l[0].setScale(alto / 62 * z); l[1].setScale(alto / 190 * z).setRotation(q * 9); l[2].setPosition(x + d * largo * sale, y).setScale(alto / 210 * z).setRotation(-q * 14); }).then(() => [...P, ...l].forEach(i => i.destroy()));
   }
   columna(x, y, alto, ancho, ms, col = this.e) {
-    if (alto > 180) alto = 720; // Hasta fuera de la pantalla: el corte de arriba no se ve
+    if (alto > 180) alto = Math.max(720, y - this.g.cameras.main.worldView.y + 120); // Hasta fuera de la pantalla, también con el móvil de pie: el corte de arriba no se ve
     const pie = [-1, 0, 1].map(d => Object.assign(this.dibujo('llama', x + d * ancho * .36, y + 9 + (d ? 0 : 4), col, 31, Math.floor(az(0, 11)), .97), { d })); // Llamas en la base, que tapan el corte del suelo
     const punta = alto > 180 ? null : this.forma('estrella', x, y + 6 - alto, [col[0], col[1], 0xffffff], 32); // La corta acaba en un estallido, no en un corte recto
     const P = this.chorro(x, y + 6, alto, ancho, col, -PI / 2), b = this.im('luz', x, y, col[1], 17.5).setAlpha(.5);
@@ -247,12 +248,12 @@ export class Espectaculo {
 
   // ---- fondo del súper ----
   fondo(on, col = this.s, mot = PODERES[this.id].mot) {
-    const g = this.g; if (!on) { const F = this.f; this.f = null; if (F) g.tweens.add({ targets: F.t, alpha: 0, duration: 260, onComplete: () => F.t.forEach(o => o.destroy()) }); return; }
+    const g = this.g; if (!on) { const F = this.f; this.f = null; if (F) { this.fuera = F; g.tweens.add({ targets: F.t, alpha: 0, duration: 260, onComplete: () => { F.t.forEach(o => o.destroy()); if (this.fuera === F) this.fuera = null; } }); } return; }
     const b = g.add.rectangle(0, 0, 10, 10, Phaser.Display.Color.IntegerToColor(col[0]).darken(84).color).setDepth(15), os = Phaser.Display.Color.IntegerToColor(col[0]), h = this.im('luz', 0, 0, col[0], 15.1).setAlpha(.45), r = this.im('rayos', 0, 0, os.clone().darken(38).color, 15.1, false), r2 = this.im('rayos', 0, 0, os.clone().darken(62).color, 15.1, false), M = [];
     for (let i = 0; i < 15; i++) { const m = g.add.image(0, 0, 'o_' + mot).setDepth(15.2).setAlpha(.3).setTint(col[1]); M.push(m); } const v = g.add.tileSprite(0, 0, 10, 10, 'e_veloz').setDepth(15.3).setAlpha(.5).setTint(col[1]); this.f = { t: [b, h, r, r2, v, ...M], b, h, r, r2, v, M, n: 0 }; this.paso(0, 0);
   }
   paso(_, ms) {
-    const dt = this.quieto ? 0 : Math.min(.05, ms / 1000), F = this.f; if (F) { F.n += dt; const V = this.g.cameras.main.worldView, W = V.width, H = V.height, x = V.centerX, y = V.centerY, R = Math.hypot(W, H); F.b.setPosition(x, y).setSize(W * 1.2, H * 1.2).setDisplaySize(W * 1.2, H * 1.2); F.h.setPosition(x, y + H * .1).setScale(R / 150); F.r.setPosition(x, y).setScale(R / 560).setRotation(F.n * .5); F.r2.setPosition(x, y).setScale(R / 500).setRotation(-F.n * .32); F.v.setPosition(x, y).setSize(W * 1.1, H * 1.1); F.v.tilePositionX += dt * 900; F.M.forEach((m, i) => { const c = i % 5, f = Math.floor(i / 5), cw = W / 4; m.setPosition(x - W / 2 + ((c * cw + f * cw / 2 + F.n * 60) % (W + cw)) - cw / 2, y - H / 2 + H * (.2 + f * .32)).setScale(Math.min(H * .2, W * .26) / m.height).setRotation(-.3); }); }
+    const dt = this.quieto || this.parado ? 0 : Math.min(.05, ms / 1000), F = this.f || this.fuera; /* mientras se apaga sigue a la cámara */ if (F) { F.n += dt; const V = this.g.cameras.main.worldView, W = V.width, H = V.height, x = V.centerX, y = V.centerY, R = Math.hypot(W, H); F.b.setPosition(x, y).setSize(W * 1.2, H * 1.2).setDisplaySize(W * 1.2, H * 1.2); F.h.setPosition(x, y + H * .1).setScale(R / 150); F.r.setPosition(x, y).setScale(R / 560).setRotation(F.n * .5); F.r2.setPosition(x, y).setScale(R / 500).setRotation(-F.n * .32); F.v.setPosition(x, y).setSize(W * 1.1, H * 1.1); F.v.tilePositionX += dt * 900; F.M.forEach((m, i) => { const c = i % 5, f = Math.floor(i / 5), cw = W / 4; m.setPosition(x - W / 2 + ((c * cw + f * cw / 2 + F.n * 60) % (W + cw)) - cw / 2, y - H / 2 + H * (.2 + f * .32)).setScale(Math.min(H * .2, W * .26) / m.height).setRotation(-.3); }); }
     for (const A of this.auras) { A.t += dt; const e = Math.min(1, A.t / .16), p = 1 + Math.sin(A.t * 30) * .04; A.S.forEach((s, i) => s.setPosition(A.f.x, A.f.y + 8).setScale(s.q * e * p * (i ? 1 : 1.05), s.q * e * (2 - p))); A.l.setPosition(A.f.x, A.f.y - 46).setScale(1.5 * A.k * e); }
   }
 
