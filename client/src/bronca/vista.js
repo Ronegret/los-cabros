@@ -15,7 +15,7 @@ const BAILE = {
   isa: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['zarpazoalto', 1], ['agachado', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
 }, PASO = 60 / 138;
 
-// Lo que avanza el cabro en una vuelta entera de sus dibujos (dos pasos), en puntos de mundo: 100 es su altura
+// Lo que avanza el cabro en una vuelta entera de sus dibujos (dos pasos), en puntos de mundo: 100 es su altura. Cada cabro trae el suyo con sus dibujos (z); esto es por si falta
 const ZANCADA = { anda: 98, corre: 150 };
 
 export class VistaBronca extends Vista {
@@ -60,7 +60,7 @@ export class VistaBronca extends Vista {
     const v = f.vx * f.f, sp = Math.abs(f.vx); this.frena = 0;
     if ((f.e === 'anda' || f.e === 'corre') && v < -110 || f.e === 'quieto' && sp > 130 && s.fase === 'lucha') { this.frena = Math.min(1, sp / 520); this.cambia = v < 0 ? 1 : 0; this.pon(D.frenazo ? 'frenazo' : 'atras', 0); this.ex = 'quieto'; return; }
     switch (f.e) {
-      case 'anda': case 'corre': if (f.e === 'corre' || sp > 400) { this.paso += d / ZANCADA.corre; this.pon('dash', this.paso); } else { this.paso += d / ZANCADA.anda; this.pon('anda', this.paso); } this.ex = 'quieto'; break;
+      case 'anda': case 'corre': if (f.e === 'corre' || sp > 400) { this.paso += d / (D.dash.z || ZANCADA.corre); this.pon('dash', this.paso); } else { this.paso += d / (D.anda.z || ZANCADA.anda); this.pon('anda', this.paso); } this.ex = 'quieto'; break;
       case 'cubre': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubre', 1); break;
       case 'guarda': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubregolpe', f.hs > 0 ? 0 : 0.4 + 0.6 * f.t / Math.max(1, f.st)); break;
       case 'golpe': { const g = LUCHADOR[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : f.m === 'tira' && D.tira ? 'tira' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r, f.g > 0 && !g.echa); break; }

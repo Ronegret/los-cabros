@@ -29,6 +29,14 @@ altos.append(y + alto + 3); hojas = [np.zeros((H, LADO, 4), 'u1') for H in altos
 clips = {c: dict(d=d, l=b, f=[], **({'p': A.FASES[c]} if c in A.FASES else {})) for c, (n, d, b, _) in A.CLIPS.items()}
 for k, a, x0, y0, _ in fr:
     h, w = a.shape[:2]; X, Y, P = sitio[copia[k]]; hojas[P][Y:Y + h, X:X + w] = a; m = meta[k]; clips[k[:-3]]['f'].append([X, Y, T3(w), T3(h), int(fx - x0), int(round(fy - y0)), round(m[0] - fx), round(m[1] - fy), P])
+# Largo del paso: cuánto avanza un ciclo entero (dos pasos) para que el pie que apoya no patine. 100 unidades = N * 700 / 1440; un zapato mide unas 22
+def zancada(c, vuelo):
+    m = 0
+    for k, a, *_ in fr:
+        if k[:-3] == c: xs = np.nonzero((a[-round(N * .066 * 2):, :, 3] > 128).any(0))[0]; m = max(m, (xs.max() - xs.min()) / (N * 7 / 1440) - 22)
+    return round(2 * m * vuelo)
+for c, vuelo in (('anda', 1), ('dash', 1.25)):
+    if c in clips: clips[c]['z'] = zancada(c, vuelo)
 d = f'{raiz}/client/assets/lucha'; os.makedirs(d, exist_ok=True); import cv2; [os.remove(f) for f in glob.glob(f'{d}/{id_}*.webp')]
 for n, out in enumerate(hojas):
     Image.fromarray(out).save(f'{d}/{id_}-hd-{n}.webp', quality=86, method=5); pre = out.astype('f4'); pre[..., :3] *= pre[..., 3:] / 255

@@ -15,13 +15,13 @@ export class Vista {
     this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0;
   }
   // Fotograma n del clip c
-  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
+  foto(c, n) { const k = c + n; if (this.fot === k) return; if (this.fot && !(this.liso && this.A.clips[c].f.length > 7 && this.fot.startsWith(c))) this.rastro(); this.fot = k; const a = this.A.clips[c].f[n]; this.im.setTexture(`l_${this.id}_${a[8]}`, k).setOrigin(a[4] / a[2], a[5] / a[3]); }
   // El dibujo anterior se apaga en tres o cuatro fotogramas detrás del nuevo: el ojo une los dos y no se ve el salto
   rastro() {
     const i = this.im; if (this.suelto || calma) return; if (!this.ant) { this.ant = this.g.add.image(0, 0, i.texture.key, i.frame.name).setVisible(false); i.once('destroy', () => this.ant.destroy()); }
     this.ant.setTexture(i.texture.key, i.frame.name).setOrigin(i.originX, i.originY).setPosition(i.x, i.y).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setDepth(i.depth - 0.05).setAlpha(this.va = 0.5).setVisible(true);
   }
-  pon(c, q) { const C = this.A.clips[c], n = C.f.length; this.foto(c, C.l ? Math.floor((((q % 1) + 1) % 1) * n) : lim(Math.floor(q * n), 0, n - 1)); }
+  pon(c, q) { const C = this.A.clips[c], n = C.f.length; this.liso = C.l; this.foto(c, C.l ? Math.floor((((q % 1) + 1) % 1) * n) : lim(Math.floor(q * n), 0, n - 1)); }
   // Clips de golpe: tienen contados los fotogramas de preparar, dar y recoger, y cada tramo dura lo que diga el motor
   // Un golpe por tramos: coger impulso, dar y recoger. Al recoger, el dibujo del golpe aguanta un momento (se nota el peso) y, con sitio, se acaba ya en guardia
   fase(c, t, i, a, r, suelo) {
@@ -65,9 +65,9 @@ export class Vista {
     if (this.gt > this.t && f.e === 'quieto') { this.pon(this.gc, 1 - (this.gt - this.t) / this.gd); return; } this.gt = 0;
     if (f.ob && D.lleva && f.e === 'quieto') { this.foto('lleva', 0); return; }
     switch (f.e) {
-      case 'anda': this.paso += d * (f.vx * f.f < 0 ? -1 : 1) / 74; this.libre(this.suave(f.vx * f.f < 0 && this.alerta(s, f, r) ? 'cubre' : 'anda')); break;
+      case 'anda': this.paso += d * (f.vx * f.f < 0 ? -1.25 : 1) / (D.anda.z || 74); this.libre(this.suave(f.vx * f.f < 0 && this.alerta(s, f, r) ? 'cubre' : 'anda')); break;
       case 'cubre': if (this.viene(s, f, r)) this.pon('cubrebajo', 0); else this.pon('agachado', f.t / 5); break;
-      case 'corre': case 'dash': this.paso += d / 118; this.pon('dash', this.paso); break;
+      case 'corre': case 'dash': this.paso += d / (D.dash.z || 118); this.pon('dash', this.paso); break;
       case 'rueda': this.pon('rueda', f.t / 28); break;
       case 'atras': this.pon('atras', f.t / 18); break;
       case 'salto': if (f.sa && f.t < 20) this.pon('doble', f.t / 20); else if (f.da && f.t < 11) this.pon('impulso', f.t / 11); else this.pon('salto', 0.5 - f.vy / 2700); break;
