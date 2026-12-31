@@ -59,7 +59,7 @@ export class BroncaScene extends LuchaScene {
   cuentaGolpes(n, col) {
     const U = this.X.ui, W = U.scale.width, H = U.scale.height, u = W > H ? U.u * 0.55 : W / 80, C = this.golpes; if (C.u !== u) { C.m.forEach(t => t.destroy()); C.m.clear(); C.u = u; }
     const da = (s, px, c1, c2) => C.m.get(s + c2) || C.m.set(s + c2, U.txt(0, 0, s, px, c1, c2)).get(s + c2); if (!n) { for (let i = 2; i < 10; i++) da(String(i), u * 11, '#fff8d0', '#ffb21e').setVisible(false); for (const s of ['GOLPES', 'GOLPE']) da(s, u * 3.6, '#fff', '#ffe0b0').setVisible(false); return; }
-    const x = W * (W > H ? 0.09 : 0.16), y = H * (W > H ? (input.control === 'tactil' ? 0.27 : 0.2) : 0.2); C.m.forEach(t => t.setVisible(false)); const a = da(String(n), u * 11, '#fff8d0', '#ffb21e'), L = [a.setPosition(x, y), da(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4)], pal = n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : ''; if (pal) L.push(da(pal, u * 3.4, '#ffffff', hex(col[1])).setPosition(x, y + u * 11.6));
+    const x = W * (W > H ? 0.09 : 0.16), y = H * (W > H ? (input.control === 'tactil' ? 0.27 : 0.2) : 0.25); C.m.forEach(t => t.setVisible(false)); const a = da(String(n), u * 11, '#fff8d0', '#ffb21e'), L = [a.setPosition(x, y), da(n > 1 ? 'GOLPES' : 'GOLPE', u * 3.6, '#fff', '#ffe0b0').setPosition(x, y + u * 7.4)], pal = n >= 8 ? '¡QUÉ PALIZA!' : n >= 4 ? '¡ASÍ SE HACE!' : ''; if (pal) L.push(da(pal, u * 3.4, '#ffffff', hex(col[1])).setPosition(x, y + u * 11.6));
     U.tweens.killTweensOf(a); L.forEach(t => t.setVisible(true)); a.setScale(1.5).setAngle(-6); U.tweens.add({ targets: a, scale: 1, duration: 110, ease: 'Quad.out' }); C.t?.remove(); C.t = U.time.delayedCall(1100, () => L.forEach(t => t.setVisible(false)));
   }
   // Paracaídas de tela de mantel para lo que cae
@@ -261,6 +261,7 @@ export class BroncaScene extends LuchaScene {
     const U = this.X.ui, W = U.scale.width, H = U.scale.height, k = tecla('poder'), T = `${input.control === 'tactil' ? 'PULSA ESPECIAL' : `PULSA ${k}`}: ${this.v[q.i].nom.toUpperCase()} TE PRESTA UNA VIDA`; this.pide ||= U.txt(0, 0, T, 40); this.pide.setText(T).setVisible(true).setPosition(W / 2, H * 0.3); this.pide.setScale(Math.min(1, W * 0.86 / this.pide.width, H * 0.06 / this.pide.height * 1.4));
   }
   marcador(s) {
+    const tapa = !!(this.cine || this.escena || s.acto); if (tapa !== this.sinTeclas) { this.sinTeclas = tapa; document.querySelector('.chuleta')?.classList.toggle('tapa', tapa); } // las teclas no se pintan encima del súper
     if (!this.dado && s.fase === 'lucha') { this.dado = 1; this.time.delayedCall(950, () => document.querySelector('.chuleta')?.classList.add('ya')); } // las teclas salen cuando se va ¡A PELEAR!
     const p = s.a.map((f, i) => ({ id: this.orden[i], s: f.vi > 0 ? 0 : 2, u: { pct: s.fi ? f.deu : f.pc / 10, lives: s.fi ? 0 : f.vi, fi: s.fi ? (f.deu === Math.max(...s.a.map(q => q.deu)) && s.a.some(q => q.deu < f.deu) ? 2 : 1) : 0, tr: f.rap > 0 && s.fi?.de !== i ? Math.ceil(f.rap / 60) : 0 }, m: { 13: f.ki / 100 * KI_MAX / 100 } }));
     if (s.eqs) p.sort((a, b) => input.equipos.get(a.id) - input.equipos.get(b.id)); this.fiado(s);
