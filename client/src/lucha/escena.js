@@ -9,6 +9,7 @@ import { input, readButtons, tecla, vibra } from '../input.js';
 import { Espectaculo, PODERES, preload as cargaPoderes } from '../espectaculo.js';
 import { ANIM } from './anim.js';
 import { Vista } from './vista.js';
+import './losas.js';
 import { cuentaAtras, cabrotiti } from './cabrotiti.js';
 import { Extras, TIROS, TRAGOS, REMATES, AVISA } from './nueve/index.js';
 import { Sonido, COSA } from './sonido.js';
@@ -27,6 +28,9 @@ const COLOR = { vino: VINO, botella: VINO, barril: CERVEZA }, SUENA = { platano:
 export const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34], barrido: [0.12, 120, 14, 34], lanza: [-1.35, 140, 86, 24], aire3: [0.95, 130, 56, 28], balanceo: [-0.7, 160, 62, 34], arranque: [-1.35, 180, 92, 20], plomo: [1.25, 130, 40, 18], barrigazo: [0, 120, 48, 34], panzazo: [1.2, 130, 34, 8], panzaire: [1.2, 130, 34, 8], directo: [0, 120, 62, 36], guantazo: [-0.15, 90, 66, 40], agarre: [-0.8, 110, 60, 16], patadagiro: [-0.5, 100, 92, 52], dosmanos: [0.9, 95, 52, 50], picado: [0.9, 80, 24, 26] };
 
 const AVISOS = [['¡PILLADO!', '#ff8a6a'], ['¡POR ABAJO!', '#8fdcff'], ['¡POR ARRIBA!', '#8fdcff'], ['¡AGARRE!', '#ffe08a'], ['¡ARRIBA!', '#8dff7a'], ['¡PARADA!', '#8fdcff'], ['¡SIGUE!', '#8dff7a'], ['¡QUITA!', '#ffe23a'], ['¡CONTRA!', '#8dff7a'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡DEVUELTO!', '#8dff7a'], ['¡RESBALÓN!', '#ffe23a'], ['¡ÉCHAME UNA MANO!', '#ffe08a'], ['¡RELEVO!', '#8dff7a'], ['¡AHORA YO!', '#8dff7a'], ['¡CAZADO!', '#ff8a6a']];
+// Cada especial deja su marca al dar fuerte, en los colores de quien pega: hacia delante, tajo; hacia arriba, columna; en picado, suelo rajado
+const FIRMA = { e: (X, x, y, f, c) => X.explota(x, y, 30, c), ea: (X, x, y, f, c) => X.arco(x, y, 0.2 * f, 120, f, c), eb: (X, x, y, f, c) => X.columna(x, 0, 150, 46, 320, c), eA: (X, x, y, f, c) => X.grieta(x, 0, 200, c) };
+
 export class LuchaScene extends Phaser.Scene {
   constructor(k = 'lucha') { super(k); }
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, mode: d.mode, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false }); }
@@ -92,7 +96,7 @@ export class LuchaScene extends Phaser.Scene {
     switch (e.t) {
       case 'ronda': this.ui.big(e.x ? 'ÚLTIMA RONDA' : `RONDA ${e.n}`, 1100); sfx('campana', e.x ? 0.85 : 1, 0.6); X.combo0(); break;
       case 'ya': this.ui.big('¡A PELEAR!', 800); sfx('check'); break;
-      case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs.length) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, 0.45); break; }
+      case 'golpe': { const g = CABROS[v.id].golpes[e.k]; if (g?.gs.length) sfx('swing', az(0.9, 1.1) - (g.gs[0].peso || 0) * 0.12, 0.45); if (e.k in FIRMA && !e.ay) this.X.ecos(v, 190, 4, 240); break; }
       case 'da': this.impacto(e, x, y); break;
       case 'cubre': { const r = this.v[e.q]; X.onda(x, y, 34 + e.g * 10, 200, 1, [0x1c4bff, 0x8fdcff, 0xffffff]); X.estrella(x, y, 26 + e.g * 7, [0x1c4bff, 0x8fdcff, 0xffffff]); r.sq = 0.06; sfx('block', az(0.92, 1.08) - e.g * 0.06); this.sacude(1 + e.g * 1.5); break; }
       case 'rota': X.golpe(x, y, 1, 2, [0x1c4bff, 0x8fdcff, 0xffffff]); this.rotulo(x, y - 60, '¡GUARDIA ROTA!', '#8fdcff'); sfx('crash'); break;
@@ -144,6 +148,7 @@ export class LuchaScene extends Phaser.Scene {
   }
   impacto(e, x, y) {
     const X = this.X, r = this.v[e.q], v = (e.ay && this.par?.ay[e.p]) || this.v[e.p], f = e.f, col = PODERES[v.id].c, n = Math.min(3, e.u ? 3 : e.g); if (n > 1) r.luz = 0.045 + n * 0.012; r.bajo = -y < 42; r.donde = -y < 72 ? 'danobarriga' : 'danocara'; r.sq = -0.05; X.e = col;
+    const m = !e.ay && this.ses.s.a[e.p].m; if (n > 1 && m in FIRMA && this.now - (this.firmaT ?? -1) > 0.3) { this.firmaT = this.now; FIRMA[m](X, x, y, f, col); }
     this.chispa(x, y, f, n, col); this.bar.sacude([0.08, 0.2, 0.5, 0.9][n], x);
     this.son.golpe(this.ses.s, e, n);
     this.sacude(1.5 + n * 3.2); this.golpeZ = Math.max(this.golpeZ, n * 0.017); if (e.c) this.rotulo(x, y - 64, '¡PILLADO!', '#ff8a6a'); if (e.v) this.rotulo(x, y - 64, e.v === 1 ? '¡POR ABAJO!' : '¡POR ARRIBA!', '#8fdcff'); if (e.a) this.rotulo(x, y - 64, '¡AGARRE!', '#ffe08a'); if (e.l) this.rotulo(x, y - 70, '¡ARRIBA!', '#8dff7a');
@@ -243,7 +248,8 @@ export class LuchaScene extends Phaser.Scene {
   camara(s, dt) {
     const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena || s.acto ? 60 : Math.max(-a.y, -b.y, 0), suelo = alto ? 0.62 : dedo ? 0.76 : 0.83;
     const vuelo = s.acto && !s.acto.c; // el súper sube por el aire: la cámara va detrás
-    let z = Math.min(W / Math.max(alto ? 390 : 620, d + 230), H / (alto ? 340 : dedo ? 350 : 410) * 410 / (410 + Math.max(0, sube - 60) * 0.75)) * (s.acto && !s.acto.c && !calma ? 1.32 : 1); if (vuelo) z = Math.min(z, H * 0.86 / (Math.abs(a.y - b.y) + 130)); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
+    const cerca = this.escena && !calma ? 1.36 : 1; // el CABROTITI se ve de cerca
+    let z = Math.min(W / Math.max((alto ? 390 : 620) / (alto ? 1.15 : cerca), d + 230), H / (alto ? 340 : dedo ? 350 : 410) * cerca * 410 / (410 + Math.max(0, sube - 60) * 0.75)) * (s.acto && !s.acto.c && !calma ? 1.32 : 1); if (vuelo) z = Math.min(z, H * 0.86 / (Math.abs(a.y - b.y) + 130)); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
     const ab = Math.max(0, -Math.max(a.y, b.y)), ar = Math.max(0, -Math.min(a.y, b.y)), sigue = vuelo ? Math.min(Math.max(0, ar - 20) * 0.95, ab + H / z * (1 - suelo) - 34) : 0; // sube con el más alto, sin dejar fuera al que se queda abajo
     let x = (a.x + b.x) / 2, y = -H / z * (suelo - 0.5) - Math.max(0, sube - 150) * 0.45 - sigue; const m = 1 - Math.exp(-dt * (vuelo ? 16 : 8)); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
     const C = this.cine, F = this.fin; if (C?.k > 0 && !calma) { z *= 1 + 0.3 * C.k; x = lerp(x, C.v.x + C.v.face * 30, C.k * 0.8); y = lerp(y, C.v.y - 62, C.k * 0.7); }
