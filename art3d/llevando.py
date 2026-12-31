@@ -38,19 +38,21 @@ def polonio(T, R, q):
     c = np.asarray(C.resize((n, n), Image.BOX)).astype('f4'); a = o[..., 3:] / 255; a = np.where(arriba[..., None] & (o[..., :3].max(-1, keepdims=True) < 34) & (np.arange(n)[None, :, None] < e + 14 * q), 0, a); o[..., :3] = o[..., :3] * a + c[..., :3] * (1 - a); o[..., 3:] = np.maximum(a * 255, c[..., 3:])
     k = U.copy(); w = vaquero(U); w[:yr - round(12 * q)] = 0; _, L = cv2.connectedComponents((~w & (U[..., 3] > 0) & (np.arange(n)[:, None] < yr + round(14 * q))).astype('u1')); m = (L == L[yr - round(60 * q), xr - round(8 * q)]).astype('u1'); z = np.ones((round(5 * q) | 1,) * 2); z = cv2.morphologyEx(m, cv2.MORPH_OPEN, z); z[:yr - round(14 * q)] = m[:yr - round(14 * q)]; k[z == 0] = 0
     a = k[..., 3:] / 255; o[..., :3] = o[..., :3] * (1 - a) + k[..., :3] * a; o[..., 3:] = np.maximum(o[..., 3:], k[..., 3:]); return o, dx, dy
-# Quien ya tiene su ciclo dibujado (carga/carga_00..07, las piernas de paso_00..07 con los brazos arriba): palma de delante y, desde ella, el centro entre las dos manos, donde va lo grande
-CARGA = {'jano': (472, 297, -89, 8), 'polonio': (472, 287, -107, 2), 'vegano': (462, 288, -104, 4)}
+# Ciclo dibujado (carga/carga_00..07, las piernas de paso_00..07 con los brazos arriba, y carga_quieto, parado). Lo de abajo solo sirve a quien no lo tenga
+def palma(im):  # palma de delante (lienzo de 720) y, desde ella, el centro entre las dos manos, donde va lo grande
+    a = np.array(im.convert('RGBA'))[..., 3] > 128; q = a.shape[0] / 720; xs = np.nonzero(a[:round(380 * q)].any(0))[0] / q; l, r = xs[0], xs[-1]; alto = lambda c: np.median([np.argmax(a[:, round((c + d) * q)]) for d in range(-4, 5)]) / q
+    x, y = r - 17, alto(r - 17); return x, y + 2.5, (l + r) / 2 - x, (alto(l + 17) - y) / 2 + 6
 def carga(dib, sale, id_, clips, meta, encaja):
     F = [f'{dib}/carga/carga_{k:02d}.png' for k in range(8)]
-    if id_ not in CARGA or 'ph' not in clips.get('anda', {}) or not all(map(os.path.exists, F)): return False
-    j = 0; ph = []; n = lambda f: encaja(Image.open(f)); W = n(F[0]).width / 720; x, y, cx, cy = CARGA[id_]; m = [x * W, y * W]
+    if 'ph' not in clips.get('anda', {}) or not all(map(os.path.exists, F)): return False
+    j = 0; ph = []; n = lambda f: encaja(Image.open(f)); W = n(F[0]).width / 720; x, y, cx, cy = palma(n(F[0])); m = [float(x * W), float(y * W)]
     for k in range(8): ph.append(clips['anda']['ph'][j]); j += 1 + os.path.exists(f'{dib}/paso/paso_{k:02d}m{(k + 1) % 8:02d}.png')
     assert j == len(clips['anda']['ph']), 'carga y anda no van a juego'
     for f in glob.glob(f'{sale}/retro_??.png'): os.remove(f)
     for k in [k for k in meta if k.startswith('retro_')]: del meta[k]
     clips.pop('retro', None)
     for k, f in enumerate(F): n(f).save(f'{sale}/llevanda_{k:02d}.png'); meta[f'llevanda_{k:02d}'] = m
-    n(F[0]).save(f'{sale}/lleva_00.png'); meta['lleva_00'] = m; cen = [round(cx * W), round(cy * W)]; clips['lleva']['cen'] = cen
+    Q = f'{dib}/carga/carga_quieto.png'; n(Q if os.path.exists(Q) else F[0]).save(f'{sale}/lleva_00.png'); meta['lleva_00'] = m; cen = [round(float(cx * W)), round(float(cy * W))]; clips['lleva']['cen'] = cen
     clips['llevanda'] = dict(n=8, p=None, d=.55, l=1, z=clips['anda']['z'], ph=ph, cen=cen, ad=1); print('llevanda dibujada', ph); return True
 def cose(sale, id_, clips, meta):
     n = clips.get('retro', {}).get('n'); f = f'{sale}/lleva_00.png'
