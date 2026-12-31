@@ -4,6 +4,7 @@ import { BTN } from '../config.js';
 import { LUCHADOR, ESCENARIOS, VIDAS, TIEMPO, FUERZA, EURO, COSAS, tablasEn, tiroDe } from './datos.js';
 import { campos, mando, empieza, cambia, veloz, brinco, cadaTic, cursa, echa, traga, ajusta, alcanza, toca, antes, despues, vive, suelo } from './propios.js';
 import { monta, juega, corta, atropella, toma, cobra, pasa, REGLAS } from './fiesta.js';
+import { sucede } from './sucesos.js';
 import { ACTOS, CABROTITI } from '../super.js';
 
 const GRAV = 56, BUF = 10, KI = 10000, GUARDIA = 100, FOTO = 42, FOTITO = 16, CAIDA = -1500, COLGADO = 9400;
@@ -21,10 +22,10 @@ export const nuevo = (i, c, x, eq = i) => ({ i, c, eq, ido: 0, rab: 0, x: x * 10
 // fiesta: las tres pruebas de fiesta.js en vez de la pelea
 export function crea(ids, esc = 'azotea', sem = 1, eq = null, fiesta = 0) {
   if (fiesta) return monta({ ...crea(ids, 'azotea', sem), fi: 1 }, fiesta); if (eq && new Set(eq).size < 2) eq = null; const S = ESCENARIOS[esc].salen, n = [0, 0], tam = e => eq.filter(q => q === e).length, a = ids.map((c, i) => { if (!eq) return nuevo(i, c, S[i % S.length]); const e = eq[i]; return Object.assign(nuevo(i, c, (e ? 1 : -1) * (S[1] - 105 * n[e]++), e), tam(e) < tam(1 - e) ? { vi: VIDAS + 1, rab: 1, ki: KI / 2 } : {}); });
-  return { n: 0, eqs: eq ? 1 : 0, reo: -1, hecho: 0, esc, az: (sem | 0) || 1, fase: 'intro', ft: 0, reloj: TIEMPO, gana: -1, pausa: 0, lenta: 0, acto: null, a, pr: [], ob: [], sig: 540, pid: 1, mt: 0, gn: 0, ga: 0, bl: 1, fi: null };
+  return { n: 0, eqs: eq ? 1 : 0, reo: -1, hecho: 0, esc, az: (sem | 0) || 1, fase: 'intro', ft: 0, reloj: TIEMPO, gana: -1, pausa: 0, lenta: 0, acto: null, a, pr: [], ob: [], sig: 540, pid: 1, mt: 0, gn: 0, ga: 0, bl: 1, vv: null, fi: null };
 }
-export const copia = s => ({ ...s, acto: s.acto && { ...s.acto }, fi: s.fi && { ...s.fi }, a: s.a.map(f => ({ ...f })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })) });
-export function huella(s) { let h = 7; const m = v => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; m(s.reloj); m(s.az); m(s.pausa); m(s.gn); m(s.gana); m(s.reo); if (s.fi) { for (const k in s.fi) m(s.fi[k]); for (const f of s.a) m(f.deu); } for (const f of s.a) for (const k of ['x', 'y', 'vx', 'vy', 'pc', 'vi', 'ki', 't', 'hs', 'st', 'gu', 'inv', 'cg', 'rv', 'par']) m(f[k]); for (const p of s.pr) { m(p.x); m(p.y); } for (const o of s.ob) m(o.y); return h; }
+export const copia = s => ({ ...s, vv: s.vv && { ...s.vv }, acto: s.acto && { ...s.acto }, fi: s.fi && { ...s.fi }, a: s.a.map(f => ({ ...f })), pr: s.pr.map(p => ({ ...p })), ob: s.ob.map(o => ({ ...o })) });
+export function huella(s) { let h = 7; const m = v => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; m(s.reloj); m(s.az); m(s.pausa); m(s.gn); m(s.gana); m(s.reo); if (s.vv) for (const k in s.vv) m(s.vv[k]); if (s.fi) { for (const k in s.fi) m(s.fi[k]); for (const f of s.a) m(f.deu); } for (const f of s.a) for (const k of ['x', 'y', 'vx', 'vy', 'pc', 'vi', 'ki', 't', 'hs', 'st', 'gu', 'inv', 'cg', 'rv', 'par']) m(f[k]); for (const p of s.pr) { m(p.x); m(p.y); } for (const o of s.ob) m(o.y); return h; }
 
 const E = s => ESCENARIOS[s.esc], cab = f => LUCHADOR[f.c], gol = f => cab(f).golpes[f.m];
 export const azar = (s, n) => { s.az = (Math.imul(s.az, 1103515245) + 12345) & 0x7fffffff; return (s.az >> 8) % n; };
@@ -64,7 +65,7 @@ export function paso(s, B, ev = []) {
 }
 // Lo propio de cada escenario
 function sitio(s, ev) {
-  const { noria: N, barriles: B } = E(s); if (!N && !B || s.fase === 'intro') return; const c = s.mt++;
+  const { noria: N, barriles: B } = E(s); if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c);
   if (N) { // la noria gira y se lleva a quien esté encima
     const q = c % N.cada, A = T(s); if (q === N.cada - N.dura - 70) ev.push({ t: 'aviso', k: 'noria' }); s.ga = s.gn; s.gn = (s.gn + (q >= N.cada - N.dura ? N.corre : N.va)) % 6400; const Z = T(s);
     const lleva = o => { const a = A[o.g - 2], z = Z[o.g - 2]; o.x += z[0] - a[0]; o.y += z[2] - a[2]; }; for (const f of s.a) if (f.g > 1 && vivo(f)) lleva(f); for (const o of [...s.ob, ...s.pr]) if (o.q && o.g > 1) lleva(o);

@@ -2,6 +2,7 @@
 import { BTN } from '../config.js';
 import { ESCENARIOS, LUCHADOR, COSAS } from './datos.js';
 import { pensar } from './fiesta.js';
+import { esquiva } from './sucesos.js';
 import { vivo, borde, cubierto, enActo, amigo } from './motor.js';
 const N = { 1: { ve: 24, cubre: 0.22, combo: 0.35, ataca: 0.4, ritmo: 22 }, 2: { ve: 13, cubre: 0.5, combo: 0.7, ataca: 0.7, ritmo: 11 }, 3: { ve: 7, cubre: 0.75, combo: 0.95, ataca: 0.9, ritmo: 5 } };
 // Cómo juega cada uno. pega: ganas de ir a por ti; lejos: distancia que busca (px); esp: veces que tira del especial; pie: patadas frente a puños; salta: entradas por el aire;
@@ -64,6 +65,8 @@ export function piensa(s, i, m, nivel = 2) {
     if (d < 75 && Math.abs(dy) < 85 && !(m.ult & (BTN.ATK | BTN.PATADA | BTN.SPEC)) && azar(m) < L.combo * 0.26 * E.salta) return toca(dy < -35 ? BTN.D | (azar(m) > E.pie ? BTN.ATK : BTN.PATADA) : dy > 30 ? BTN.U | BTN.ATK : azar(m) < E.pie ? BTN.PATADA : BTN.ATK, 3);
     if (dy > 70 && !f.sa && f.vy < 300 && azar(m) < 0.2) return toca(hacia | BTN.JUMP); return sal(d > 25 ? hacia : 0);
   }
+  // Lo que pasa en el escenario: casi todos lo ven venir
+  if (s.vv && QUIETO.includes(f.e)) { if (m.suc !== s.vv.o) { m.suc = s.vv.o; m.listo = azar(m) < L.cubre + 0.4; m.tarda = 6 + Math.floor(azar(m) * 24); } const h = m.listo && s.vv.t > m.tarda && esquiva(s, f); if (h) { const l = h[0] > 0 ? BTN.R : h[0] < 0 ? BTN.L : 0; return h[1] && azar(m) < 0.5 ? toca(l | BTN.JUMP, 9) : sal(l); } }
   // Barriles que ruedan: los salta o los devuelve
   { const z = s.ob.find(c => c.bo && c.on && c.q && c.d !== i && Math.abs(c.y - f.y) < 3000 && (f.x - c.x) * c.vx > 0 && Math.abs(c.x - f.x) < 13000); if (z) { if (m.bar !== z.id) { m.bar = z.id; m.sab = azar(m) < L.cubre + 0.1 ? 1 + (azar(m) < 0.4) : 0; } const l = Math.abs(z.x - f.x); if (m.sab === 1 && l < 7500) return toca(BTN.JUMP, 8); if (m.sab === 2 && l < 10500) return toca((z.x > f.x ? BTN.R : BTN.L) | BTN.ATK); } }
   if (--m.esp > 0) return sal(m.anda); m.esp = 3 + Math.floor(azar(m) * L.ritmo); m.anda = 0; const q = azar(m), va = azar(m) < L.ataca, [a, b] = borde(s, f.g);
