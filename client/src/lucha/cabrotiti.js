@@ -41,7 +41,7 @@ export class Cabrotiti {
   cuenta(arriba = '¡HAZLE UN…', abajo = '') {
     const u = this.ui, S = u.scale, q0 = { v: 1 }, im = k => u.add.image(0, 0, 'o_' + k), r = im('cabro_rotulo'), C = u.add.container(0, 0), a = im('jarra_atras'), c = im('jarra_cerveza'), e = im('jarra_espuma'), z = im('jarra_cristal'); C.add([a, c, z, e]);
     const n = u.txt(0, 0, '5', 60), t = u.txt(0, 0, arriba, 40, '#fff', '#ffe0b0').setOrigin(0, 0.5), p = u.txt(0, 0, abajo, 34, '#fff', '#ffe0b0'); let antes = 6, ido = false; const nace = u.time.now;
-    const pon = q => { if (ido) return; q0.v = q; const W = S.width, H = S.height, alto = H > W, k = Math.min(1, (u.time.now - nace) / 170), late = 1 + Math.max(0, Math.sin(u.time.now / 95)) * 0.03, an = Math.min(W * (alto ? 0.9 : 0.46), H * (H < 450 ? 0.64 : 0.84)), y = H * (alto ? 0.27 : H < 450 ? 0.31 : 0.34);
+    const pon = q => { if (ido) return; q0.v = q; const W = S.width, H = S.height, alto = H > W, k = Math.min(1, (u.time.now - nace) / 170), late = 1 + Math.max(0, Math.sin(u.time.now / 95)) * 0.03, an = Math.min(W * (alto ? 0.9 : 0.46), H * (H < 450 ? 0.64 : 0.84)), y = H * (alto ? 0.27 : H < 450 ? 0.37 : 0.34);
       r.setPosition(W / 2, y).setScale(an / r.width * (2.4 - 1.4 * k) * late); t.setPosition(W / 2 - an * 0.47, y - an * 0.185).setScale(an / 620).setAngle(-3); p.setPosition(W / 2, H * (alto ? 0.63 : 0.88)).setScale(an / (alto ? 560 : 480) * late);
       const h = Math.min(H * 0.27, W * 0.34), s = h / 256 * (q < 0.35 && !calma ? 1 + Math.abs(Math.sin(u.time.now / 60)) * 0.08 : 1), x = alto ? W / 2 : W / 2 + an * 0.68; C.setPosition(x, alto ? y + an * 0.36 : y).setScale(s * 0.85);
       const T = 256 / 300; for (const i of [a, z]) i.setScale(T); c.setScale(T); const ch = c.height, corta = ch * (0.155 + 0.745 * (1 - q)); c.setCrop(0, corta, c.width, ch - corta); e.setScale(T * 0.86, T * 0.86).setPosition(-20, -128 + corta * T); C.setAngle(q < 0.35 ? Math.sin(u.time.now / 40) * 4 : 0);
@@ -112,7 +112,7 @@ const pega = (g, extra = {}) => ({ son: (n, t = 1) => sfx(n, t), sacude: k => g.
 const tactil = matchMedia('(pointer: coarse)').matches;
 // «¡Hazle un CABROTITI!» y la jarra que se vacía en ms. mio: juega aquí el que gana, y se le dice qué pulsar
 export function cuentaAtras(g, v, r, ms = 5500, mio = true, tecla = 'L') {
-  const C = new Cabrotiti(g.X, pega(g)), J = C.cuenta(mio ? '¡HAZLE UN…' : `${nombres[v.id].toUpperCase()} PREPARA SU…`, mio && tecla ? (tactil ? 'PULSA ESPECIAL' : `PULSA ${tecla} (ESPECIAL)`) : ''); let q = 1, fuera = false;
+  const C = new Cabrotiti(g.X, pega(g)), J = C.cuenta(mio ? '¡HAZLE UN…' : `${nombres[v.id].toUpperCase()} PREPARA SU…`, mio && tecla ? (tactil ? 'PULSA EL BOTÓN CABROTITI' : `PULSA ${tecla} (ESPECIAL)`) : ''); let q = 1, fuera = false;
   const t0 = g.time.now, e = g.time.addEvent({ delay: 16, loop: true, callback: () => { if (g.dead) return fin(); q = 1 - (g.time.now - t0) / ms; if (q > 0) J.pon(q); } }), fin = () => { if (fuera) return; fuera = true; e.remove(); J.fin(); }; return { fin };
 }
 // La escena. Al acabar deja el remate puesto (piernas fuera del barril, caja que tiembla) mientras b siga suelto; se quita solo cuando b.suelto pasa a false o al cortar
