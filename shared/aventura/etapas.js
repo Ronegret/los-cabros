@@ -102,7 +102,7 @@ export const ETAPAS = [
   new Obra('feria', 'Hasta que cierren', 'DJ Batidora no deja parar a Sammy: tres días bailando. Hay que cortar la música.', 8000)
     .es({ mundo: 'feria', musica: 'arena', libera: 'sammy', fin: '¡Feria cerrada!', limpia: '¡PISTA LIBRE!', hoyo: '¡AL FOSO!' })
     .tira(['taburete', 440], ['platano', 1060], ['barril', 1300], ['botella', 1560], ['sorpresa', 2190, 226], ['barril', 2420], ['vino', 3420], ['taburete', 3700], ['jamon', 4240], ['barril', 4760], ['botella', 5700], ['barril', 6040], ['bocata', 6380], ['taburete', 6980])
-    .calle([-400, 1760], [1920, 2560], [3260, 3980], [4130, 4900], [5500, 8900])
+    .calle([-400, 1760], [1920, 2560], [3225, 3980], [4130, 4900], [5500, 8900])
     // La entrada y la primera pista de baile
     .ch(330, 40, 4).cartel(500, 'pista').luz(580, 5).ch(600, 70, 9, 50).e('barril', 1080, 1240).e('peluche', 1120, 1260).i('burger', 1040)
     .zona(1160, 1740, [['peluche', 1], ['peluche', 0]], [['churro', 1], ['peluche', 0], ['paloma', 0.4]])

@@ -49,8 +49,8 @@ const SEC = {
 };
 export function busca(s, M) { const q = secreto(s); if (q && s.se < 2) SEC[q.k](s, q, M); }
 // La máquina echa una mano si su persona se ha puesto a ello: baila a la vez y hace ruido, pero las campanas se las deja
-export function ayudaSecreto(s, f) {
-  const q = secreto(s); if (!q || s.se !== 1 || !['siesta', 'pasos'].includes(q.k) || Math.abs(f.x - q.x * 100) > 17000 || Math.abs(f.y - q.y * 100) > 2000 && f.gr || !libres(s, q)) return null;
+export function ayudaSecreto(s, f, guia) {
+  const q = secreto(s); if (!q || s.se !== 1 || !['siesta', 'pasos'].includes(q.k) || Math.abs(f.x - q.x * 100) > 17000 || Math.abs(f.y - q.y * 100) > 2000 && f.gr || Math.abs(guia.x - q.x * 100) > 17000 || !libres(s, q)) return null;
   const j = (f.pid % 3) * 7; if (q.k === 'siesta') return s.n % 40 === j ? BTN.ATK : 0; if (s.su < PASO.ve + 14 + j || s.su > PASO.ve + 34 + j) return 0;
   return { salta: s.n % 5 < 3 ? BTN.JUMP : 0, agacha: BTN.D, pega: s.n % 5 < 3 ? BTN.ATK : 0 }[toca(s)];
 }

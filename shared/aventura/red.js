@@ -12,7 +12,13 @@ export class EtapaSim {
   ev() {}
   // d: [número del primero, botones, botones...]. Se repiten los últimos por si se pierde un envío
   input(pid, d) { const p = this.players.get(pid); if (!p || p.bot || !Array.isArray(d) || !Number.isInteger(d[0])) return; for (let i = 1; i < Math.min(d.length, 12); i++) { const n = d[0] + i - 1, u = p.queue.length ? p.queue.at(-1)[0] : p.ack; if (n > u && p.queue.length < 24 && Number.isInteger(d[i])) p.queue.push([n, d[i] & BOTONES]); } }
+  // Si la máquina se queda muy atrás, cae del cielo junto a la persona más cercana
+  alcanza() {
+    const gente = this.s.a.filter(f => !this.players.get(f.pid).bot), ids = gente.map(f => f.pid), G = gente.filter(vivo);
+    for (const f of this.s.a) { const p = this.players.get(f.pid); if (!p.bot) continue; p.bot.gente = ids; const g = G.sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0]; p.lejos = g && g.gr && vivo(f) && this.s.fase === 'juega' && g.x - f.x > 95000 ? (p.lejos || 0) + 1 : 0; if (p.lejos > 150) { p.lejos = 0; Object.assign(f, { x: g.x, y: g.y + 24000, vx: 0, vy: 0, gr: 0, e: 'salto', t: 0, m: '', hs: 0, sa: 0, inv: 60 }); } }
+  }
   step() {
+    this.alcanza();
     const b = this.s.a.map(f => { const p = this.players.get(f.pid); if (p.bot) return (p.ult = piensaCabro(this.s, f.pid, p.bot)); const q = p.queue.shift(); if (q) { p.ack = q[0]; p.ult = q[1]; } return p.ult; });
     const e = []; paso(this.s, b, e); if (e.length) this.sale.push([this.s.n, e]); if (this.s.fase === 'fin' && this.s.ft > 560) this.done = true;
   }

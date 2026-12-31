@@ -1,6 +1,6 @@
 // La aventura en pantalla: cámara, golpes, sonido y marcador. Las reglas y el online están en shared/aventura.
 import { CHARACTERS } from '../../../shared/config.js';
-import { CABROS, COPAS, ENEMIGOS, LEMAS, OBJETOS, etapa, zona } from '../../../shared/aventura/motor.js';
+import { CABROS, COPAS, ENEMIGOS, LEMAS, OBJETOS, cogible, etapa, zona } from '../../../shared/aventura/motor.js';
 import { assets, face } from '../assets.js';
 import { sfx, play } from '../audio.js';
 import { input, readButtons, tecla, vibra } from '../input.js';
@@ -60,7 +60,7 @@ export class EtapaScene extends Phaser.Scene {
     this.dibujaTiros(s, k, dt, G); this.dibujaObjetos(s, k); this.dibujaCosas(s, k, dt); this.mundo.k = k; this.camara(s, dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marca.pinta(s, this.room().members); this.ui.manos.ver(); }
   }
   levanta(G, v, p) { const q = 1 - p.rev / 480; G.lineStyle(7, 0x1c0d10).strokeCircle(v.x, v.y - 44, 15); G.lineStyle(4, 0xffcd46).beginPath().arc(v.x, v.y - 44, 15, -1.57, -1.57 + 6.283 * lim(q, 0, 1)).strokePath(); }
-  mando(s) { const f = s.a.find(p => p.pid === this.pid), G = f?.e === 'golpe'; input.yo = f && { ki: f.ki / 100, tn: f.tn, gr: f.gr && !G, stun: s.fase !== 'juega' || s.pausa || !['quieto', 'anda', 'corre', 'dash', 'cubre', 'salto', 'golpe'].includes(f.e) || (G && !f.co) || (!f.gr) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, guia: 1, aire: !f.gr, f: f.f, ob: f.ob || f.lo, da: G && f.co === 1 && f.gr, corre: f.e === 'anda', rem: 0, fx: [0, 0, 0, 0, 0, 0] }; }
+  mando(s) { const f = s.a.find(p => p.pid === this.pid), G = f?.e === 'golpe'; input.yo = f && { ki: f.ki / 100, tn: f.tn, gr: f.gr && !G, stun: s.fase !== 'juega' || s.pausa || !['quieto', 'anda', 'corre', 'dash', 'cubre', 'salto', 'golpe'].includes(f.e) || (G && !f.co) || (!f.gr) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, guia: 1, aire: !f.gr, f: f.f, ob: f.ob || f.lo || (cogible(s, f) ? 1 : 0), da: G && f.co === 1 && f.gr, corre: f.e === 'anda', rem: 0, fx: [0, 0, 0, 0, 0, 0] }; }
   mira(s) {
     for (const f of s.a) { const v = this.v.get(f.pid), g = f.e === 'golpe' && CABROS[f.c].golpes[f.m], c = PODERES[f.c].c; if (!v) continue;
       if (g && g.i && f.t === g.i && f.hs <= 0) { const R = RASTRO[f.sin && g.clip === 'pesazo' ? 'directo' : g.clip]; if (R) this.X.arco(f.x / 100 + f.f * R[3], -f.y / 100 - R[2], R[0] * f.f, R[1] * 0.62, f.f, c); }
