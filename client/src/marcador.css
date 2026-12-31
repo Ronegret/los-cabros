@@ -209,3 +209,8 @@ body.rematando :is(.mk.duelo .kid,.facil .pista){visibility:hidden}
 @media(max-aspect-ratio:9/10){[data-modo=bronca] .hud:has(.gira) .big,[data-modo=bronca].hud:has(.gira) .big{top:calc(max(32vh,215px) - 25px);font-size:11.5vw}}
 /* Nombre y cuenta, los dos dentro de la ficha */
 @media(max-aspect-ratio:9/10){.mk.bronca .cuenta .n{top:calc(var(--u)*-.2)}.mk.bronca .cuenta .e{top:calc(var(--u)*.02)}}
+/* Con cinco, las fichas caben entre el reloj y la pausa; uno contra cuatro de pie, un bando por fila */
+@media(max-height:460px) and (min-aspect-ratio:9/10){.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)){--u:min(.74vw,1.6vh)}.mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(.corte){--u:min(.69vw,1.6vh)}}
+@media(max-aspect-ratio:9/10){.hud .mk.bronca .cuentas:has(.cuenta:nth-of-type(5)):has(>.cuenta:first-child+.corte,>.corte+.cuenta:last-child){--u:min(1.2vw,1.1vh)}}
+/* El cartel de la prueba y el aviso de tumbar, nunca a la vez */
+body:has(.prueba:not([hidden])) .gira{visibility:hidden}
