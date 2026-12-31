@@ -29,12 +29,13 @@ async function fondo(raiz, directo) {
   const c = raiz.querySelector('canvas'), b = raiz.querySelector('.saltar'), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; let vista = directo || quieto, api = null, listo = false;
   try { vista ||= sessionStorage.getItem('cabros.intro') === '1'; sessionStorage.setItem('cabros.intro', '1'); } catch { /* sin almacenamiento */ }
   const acaba = () => { if (listo) return; listo = true; clearTimeout(reloj); raiz.classList.remove('en-intro'); if (!raiz.isConnected) return; removeEventListener('keydown', tecla, true); if (document.body.classList.contains('nav')) raiz.querySelector('.oro').focus({ preventScroll: true }); if (!vista) play('menu'); };
-  const salta = () => { api?.salta(); acaba(); }, tecla = e => { if (!raiz.isConnected) { removeEventListener('keydown', tecla, true); return; } if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); salta(); } };
-  const reloj = vista ? 0 : setTimeout(() => { if (!api) salta(); }, 6000);
-  if (vista) acaba(); else { raiz.classList.add('en-intro'); addEventListener('keydown', tecla, true); b.addEventListener('click', salta);}
+  // Mientras no ha llegado se ve la portada quieta y ya se puede jugar: tocar algo entonces la da por vista. Cuando corre, cualquier toque la salta
+  const salta = () => { api?.salta(); acaba(); }, antes = () => { if (!api && !listo) { raiz.classList.add('sin-intro'); acaba(); } }, tecla = e => { if (!raiz.isConnected) { removeEventListener('keydown', tecla, true); return; } if (!api) { antes(); return; } if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); salta(); } };
+  const reloj = vista ? 0 : setTimeout(antes, 8000);
+  if (vista) acaba(); else { raiz.classList.add('en-intro'); addEventListener('keydown', tecla, true); raiz.addEventListener('pointerdown', antes); raiz.addEventListener('click', () => { if (api && !listo) salta(); }); }
   try {
-    const q = await intro(c, f => R('a/' + f), { quieto, desde: vista ? T.logo : 0, alBoton: acaba, sonar: (n, v) => raiz.isConnected && sfx(n, 1, v) });
-    if (!q) return; if (!raiz.isConnected) { q.fin(); return; } api = q; raiz.classList.add('ya'); if (listo && !vista) api.salta(); else if (!vista) play('arena_azotea');
+    const q = await intro(c, f => R('a/' + f), { quieto, desde: vista ? T.logo : 0, alBoton: acaba, alFin: () => raiz.classList.add('ya'), sonar: (n, v) => raiz.isConnected && !listo && sfx(n, 1, v) });
+    if (!q) return; if (!raiz.isConnected) { q.fin(); return; } api = q; if (listo && !vista) api.salta(); /* llegó tarde: sigue el dibujo quieto hasta que se pueda pintar el final */ else { raiz.classList.add('ya'); if (!vista) play('arena_azotea'); }
     new MutationObserver((_, o) => { if (!raiz.isConnected) { q.fin(); removeEventListener('keydown', tecla, true); o.disconnect(); } }).observe(raiz.parentNode, { childList: true });
   } catch { acaba(); }
 }
