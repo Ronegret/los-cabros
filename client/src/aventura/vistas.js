@@ -67,7 +67,7 @@ export class Cabro extends Vista {
     if (this.jefe && this.luz > 0) { if (this.t < (this.blanco || 0)) this.luz = 0; else if (!this.tin || this.tin !== 1) { this.luz = Math.min(this.luz, 0.05); this.blanco = this.t + 0.4; } } // un jefe recibe tantos golpes seguidos que estaría siempre en blanco
     if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; return; }
     const c = f.al === 5 ? (Math.floor(this.t * 8) % 2 ? 0x9fdcff : 0xc8ecff) : f.al === 4 && Math.floor(this.t * 6) % 2 ? 0xffa0a0 : f.al && Math.floor(this.t * 5) % 2 ? 0xd8ffc0 : f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); }
-    this.im.setAlpha(f.e === 'ko' ? 0.75 : f.inv > 12 && !['golpe', 'rueda', 'victoria'].includes(f.e) && Math.floor(this.t * 14) % 2 ? 0.45 : 1);
+    this.im.setAlpha(f.e === 'ko' ? (f.vi < 1 ? 0.28 : 0.75) : f.inv > 12 && !['golpe', 'rueda', 'victoria'].includes(f.e) && Math.floor(this.t * 14) % 2 ? 0.45 : 1);
   }
   quita() { this.im.destroy(); this.som.destroy(); this.eco?.destroy(); }
 }

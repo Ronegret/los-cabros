@@ -77,7 +77,7 @@ export class EtapaScene extends Phaser.Scene {
   }
   // El aro de Migue late a su compás: golpear cuando se pone dorado pega más
   compas(s, p, v, y, G) { if (y === null) return; const si = p.cq > 0 || enCompas(s.n), z = si ? 1.25 : 0.8 + s.n % COMPAS / COMPAS * 0.4; G.lineStyle(si ? 4.5 : 2, si ? 0xffcd46 : 0xffffff, si ? 1 : 0.45).strokeEllipse(v.x, y, 66 * z, 20 * z); }
-  levanta(G, v, p) { const q = 1 - p.rev / 480; if (this.E.hondo && this.ses.s.a.length > 1) { const y = p.ho / 100, w = 1 + Math.sin(this.now * 7) * 0.06; this.S.fillStyle(0xffcd46, 0.2).fillEllipse(v.x, y, 100 * w, 44 * w).lineStyle(3, 0xffcd46, 0.95).strokeEllipse(v.x, y, 100 * w, 44 * w); } // donde ponerse para levantarlo
+  levanta(G, v, p) { if (p.vi < 1) return; const q = 1 - p.rev / 480; if (this.E.hondo && this.ses.s.a.length > 1) { const y = p.ho / 100, w = 1 + Math.sin(this.now * 7) * 0.06; this.S.fillStyle(0xffcd46, 0.2).fillEllipse(v.x, y, 100 * w, 44 * w).lineStyle(3, 0xffcd46, 0.95).strokeEllipse(v.x, y, 100 * w, 44 * w); } // donde ponerse para levantarlo
     G.lineStyle(7, 0x1c0d10).strokeCircle(v.x, v.y - 44, 15); G.lineStyle(4, 0xffcd46).beginPath().arc(v.x, v.y - 44, 15, -1.57, -1.57 + 6.283 * lim(q, 0, 1)).strokePath(); }
   mando(s) { const f = s.a.find(p => p.pid === this.pid), G = f?.e === 'golpe'; input.yo = f && { ki: f.ki / 100, tn: f.tn, cine: (this.cineT || 0) > performance.now(), gr: f.gr && !G, stun: s.fase !== 'juega' || s.pausa || !['quieto', 'anda', 'corre', 'dash', 'cubre', 'salto', 'golpe'].includes(f.e) || (G && !f.co) || (!f.gr) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, guia: 1, hondo: !!this.E.hondo, aire: !f.gr, f: f.f, ob: f.ob || f.lo || (cogible(s, f) ? 1 : 0), da: G && f.co === 1 && f.gr, corre: f.e === 'anda', rem: 0, fx: [0, 0, 0, 0, 0, 0] }; }
   mira(s) {
@@ -234,7 +234,8 @@ export class EtapaScene extends Phaser.Scene {
       case 'todos': this.ui.big('¡TODOS AL SUELO!', 1900); sfx('ko', 0.9); break;
       case 'otravez': this.ui.big('¡OTRA RONDA!', 1100); this.marca.ve(false); play([this.levelId, this.E.de, this.E.musica].filter(Boolean)); sfx('bell'); this.cam.a = null; break;
       case 'arriba': X.destello(x, y - 50, 170, [0x2fa84f, 0x8dff7a, 0xffffff]); this.rotulo(x, y - 110, '¡ARRIBA!', '#8dff7a'); sfx('seed', 1.1); break;
-      case 'vuelve': X.destello(x, y - 50, 170, col); break;
+      case 'vuelve': X.destello(x, y - 50, 170, col); if (e.p === this.pid) this.ui.hudEl.querySelector('.et-dice')?.remove(); if (e.p === this.pid && this.ses.s.fase === 'juega') this.rotulo(x, y + 30, e.n === 1 ? '¡ÚLTIMA VIDA!' : `¡TE QUEDAN ${e.n}!`, '#ffcd46'); break;
+      case 'sinvidas': if (e.p === this.pid) { this.ui.big('¡SIN VIDAS!', 1700); this.dice('Mira a tus amigos: vuelves en el próximo punto'); } else this.rotulo(x, y - 74, '¡SIN VIDAS!', '#ff8a6a'); sfx('ko', 0.7); break;
       default:
     }
   }
