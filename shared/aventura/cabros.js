@@ -14,6 +14,8 @@ const EN_GRUPO = {
   carreno: C => ({ ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...C.golpes, e: { ...C.golpes.e, gs: C.golpes.e.gs.map(h => ({ ...h, ef: { para: 96 } })) }, ea: { ...C.golpes.ea, sigue: 'chispa' }, chispa: { ...C.golpes.chispa, gs: C.golpes.chispa.gs.map(h => ({ ...h, caja: [-60, 190, -10, 150] })) } } }),
   // El patito va más bajo y tumba más; desde el aire vacía la caja. La calada pega y deja una nube: quien entra va lento y tose (nube() en motor.js)
   tono: C => { const G = C.golpes, A = G.eA.tiro.varios[0]; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro.varios[0], en: G.e.tiro.en, y: 52, vy: 2.6, d: 84, r: 18 } }, eA: { ...G.eA, tiro: { ...A, en: G.eA.tiro.en, x: G.eA.tiro.x, y: 40, vx: 3.4, d: 110, r: 26 } } } }; },
+  // Tres notas y una onda de tacón que atraviesan a la fila entera. A compás pega más (golpe() y da() en motor.js); con el tequila, siempre a compás
+  migue: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, e: { ...G.e, tiro: { ...G.e.tiro, k: 'notas', en: 9, mas: [17, 25], y: 44, r: 19, d: 30 } }, ea: { ...G.ea, tiro: { ...G.ea.tiro, k: 'zapa', en: 11, pasa: 1, gr: 0, d: 50 } } } }; },
   // De los tres gatos, aquí siempre sale el negro: deja aturdido. Va más bajo, que hay enemigos pequeños
   isa: C => { const T = C.golpes.e.tiro, n = T.varios.find(v => v.k === 'negro'); return { ...C, golpes: { ...C.golpes, e: { ...C.golpes.e, tiro: { ...n, en: T.en, y: 46, vy: 2, d: 62, ef: { para: 60 } } } } }; },
 };

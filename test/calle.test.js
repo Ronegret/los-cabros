@@ -70,3 +70,11 @@ test('el humo de Toño frena a los malos y los hace toser, sin quitarles vida ni
 test('el patito y la caja de Toño vuelan, pegan y desaparecen', () => {
   for (const m of ['e', 'eA']) { const [s, e] = con('barra'), f = s.a[0]; f.c = 'tono'; f.x = e.x - (m === 'e' ? 22000 : 9500); f.f = 1; f.gr = m === 'e' ? 1 : 0; f.y = m === 'e' ? 0 : 6000; f.ho = e.ho; f.e = 'golpe'; f.m = m; f.t = 0; e.e = 'mareo'; e.t = 0; e.st = 200; e.hp = 400; let vio = 0; for (let i = 0; i < 400; i++) { paso(s, s.a.map(() => 0), []); vio += s.pr.some(p => p.p === f.i || ['patito', 'bloques'].includes(p.k)); for (const p of s.pr) assert.ok(Number.isInteger(p.x) && Number.isInteger(p.y)); } assert.ok(vio > 2, m); assert.ok(e.hp < 400, `${m}: ${e.hp}`); assert.ok(!s.pr.some(p => ['patito', 'bloques'].includes(p.k)), m); }
 });
+
+test('las notas y el taconazo de Migue atraviesan a la fila, y a compás pega más', () => {
+  for (const m of ['e', 'ea']) { const [s, e] = con('barra'), f = s.a[0], o = { ...e, id: e.id + 50, x: e.x + 6000 }; s.en.push(o); f.c = 'migue'; f.x = e.x - 9000; f.f = 1; f.y = 0; f.gr = 1; f.ho = e.ho; f.e = 'golpe'; f.m = m; f.t = 0; for (const q of [e, o]) { q.e = 'mareo'; q.t = 0; q.st = 200; q.hp = 900; } let n = 0;
+    for (let i = 0; i < 200; i++) { paso(s, s.a.map(() => 0), []); n = Math.max(n, s.pr.filter(p => p.p === f.pid).length); for (const q of [e, o]) assert.ok(Number.isInteger(q.x) && Number.isInteger(q.hp)); }
+    assert.equal(n, m === 'e' ? 3 : 1, m); for (const q of [e, o]) assert.ok(q.hp < 900 && q.hp > 600, `${m}: ${q.hp}`); assert.ok(!s.pr.some(p => p.p === f.pid)); }
+  const quita = (cm) => { const [s, e] = con('barra'), f = s.a[0]; f.c = 'migue'; f.x = e.x - 4500; f.f = 1; f.gr = 1; f.ho = e.ho; f.e = 'golpe'; f.m = 'g3'; f.t = 0; f.cm = cm; e.e = 'mareo'; e.st = 200; e.hp = 900; const L = []; for (let i = 0; i < 25; i++) paso(s, s.a.map(() => 0), L); return [900 - e.hp, L.filter(q => q.t === 'acompas').length]; };
+  const [a, x] = quita(0), [b, y] = quita(1); assert.ok(a > 0 && b > a * 1.25, `${a} ${b}`); assert.equal(x, 0); assert.equal(y, 1);
+});

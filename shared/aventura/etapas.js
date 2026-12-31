@@ -244,7 +244,7 @@ export const ANCHAS = [
     .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 60).cartel(5420, 'revisor2').jefe('revisor', 5700, 6440).cruza('expreso', 6070, 620, 100, 500)
     .casa(['boca', 20], ['tornos', 560], ['maquinas', 1080], ['quiosco', 1560], ['plano', 2060], ['anden', 2640], ['parado', 3140], ['quiosco', 3780], ['tunel', 4180], ['maquinas', 4700], ['anden', 5160], ['cocheras', 6060], ['tornos', 6900])
     .es({ mundo: 'metro2', de: 'metro', musica: 'duelo', libera: 'luis', fin: '¡Línea recuperada!', limpia: '¡ANDÉN LIBRE!', hoyo: '¡A LA VÍA!' })
-    .cosa('relojp', 300, 1500, 2600, 4020, 5120).cosa('banco', 460, 1330, 3540).cosa('vending', 700, 2020, 3740).cosa('conos', 1690, 4110),
+    .cosa('relojp', 812, 2972, 5132).cosa('conos', 277, 1875, 4035),
   // La torre: mármol, moqueta y monedas de dos metros rodando por el pasillo
   new Obra('torre2', 'La torre, a lo ancho', 'Toda la planta noble para vosotros. La Dolorosa le está cobrando a Isa hasta el aire.', 6640).ancha()
     .calle([-1600, 8400])
@@ -258,6 +258,6 @@ export const ANCHAS = [
     .punto(5420).i('semilla', 5480, 40).i('burger', 5540, 90).cartel(5420, 'dolorosa2').jefe('dolorosa', 5700, 6440)
     .casa(['banco', 20], ['hall', 560], ['cajeros', 1080], ['boveda', 1590], ['cajeros', 2010], ['hall', 2490], ['oficina', 2960], ['reunion', 3500], ['cafe', 3960], ['oficina', 4470], ['boveda', 5010], ['atico', 6060], ['hall', 6900])
     .es({ mundo: 'torre2', de: 'torre', musica: 'select', libera: 'isa', fin: '¡Cuenta saldada!', limpia: '¡PLANTA LIMPIA!', hoyo: '¡AL HUECO!' })
-    .cosa('ficus', 300, 1100, 1640, 2480, 4440).cosa('catenaria', 460, 1360, 5430).cosa('fotocopia', 3300, 4700).cosa('fuente', 2820, 3900),
+    .cosa('ficus', 271, 1869, 2949, 4029, 5649).cosa('catenaria', 1070, 3230, 5390).cosa('fuente', 1358, 3518),
 ];
 export const etapa = id => ETAPAS.find(e => e.id === id) || ANCHAS.find(e => e.id === id);
