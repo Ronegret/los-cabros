@@ -2,9 +2,10 @@
 // los botones y, si lo supuesto de los demás no era cierto, se rebobina y se recalcula.
 import { crea, paso, copia, huella, retira } from './motor.js';
 import { LUCHADOR } from './datos.js';
+import { BTN } from '../config.js';
 import { mente, piensa } from './cpu.js';
 
-const ADELANTO = 4, GUARDA = 240, LEJOS = 30, N = 8, BOTONES = 1023, MUDO = 30; // N: claves por tic
+const ADELANTO = 4, GUARDA = 240, LEJOS = 60, N = 8, BOTONES = 1023, MUDO = 30, SOLO = 75; // N: claves por tic. SOLO: sin noticias de alguien, a partir de ahí lleva a su cabro la máquina
 
 // ---------- Servidor (o navegador, si se juega solo) ----------
 export class BroncaSim {
@@ -25,7 +26,7 @@ export class BroncaSim {
   }
   step() {
     if (!this.s) { if (this.orden.length < 2) return; this.empieza(); } const s = this.s, n = s.n + 1;
-    const b = this.cola.map((q, i) => { const v = q.get(n); q.delete(n); if (v !== undefined) { this.mudo[i] = 0; return (this.ult[i] = v); } if (++this.mudo[i] > MUDO) this.ult[i] = 0; return this.ult[i]; }); // si faltan botones se repiten los últimos; si dejan de llegar, se queda quieto
+    const b = this.cola.map((q, i) => { const v = q.get(n); q.delete(n); if (v !== undefined) { this.mudo[i] = 0; return (this.ult[i] = v); } if (++this.mudo[i] > MUDO) this.ult[i] = 0; return this.mudo[i] > SOLO && !this.idos?.has(this.orden[i]) ? piensa(s, i, this.m[i], 1) & ~BTN.BURLA : this.ult[i]; }); // si faltan botones se repiten los últimos; si dejan de llegar, se queda quieto, y si tarda en volver juega la máquina por él
     paso(s, b); this.sale.push(...b);
     this.orden.forEach((pid, i) => { if (this.players.get(pid)?.bot && !this.idos?.has(pid)) this.cola[i].set(s.n + ADELANTO, piensa(s, i, this.m[i], this.nivel)); });
     if (s.fase === 'fin' && s.ft > 20) this.done = true;
@@ -46,7 +47,7 @@ export class BroncaSim {
 // lado: tu puesto, -1 si miras. manda(datos): envía tus botones. suceso(e, firme): algo que dibujar o que suena
 const FIRMES = new Set(['ko', 'nace', 'acto', 'finacto', 'final', 'fin', 'ya', 'tiempo', 'gana', 'llega', 'remate', 'cabrotiti', 'fincabro', 'tarde', 'adios', 'presta', 'euros', 'pasa', 'toca', 'explota', 'corte', 'prueba', 'mesa', 'camarero']); // no se enseñan hasta que el servidor los confirma
 export class Sesion {
-  constructor({ manda, suceso, retraso = 0 }) { Object.assign(this, { manda, suceso, retraso, lado: -1, conf: null, s: null, mios: new Map(), suyos: new Map(), vistos: new Map(), usa: new Map(), ultB: new Map(), margen: 3, ritmo: 0, rebobina: 0, peor: 0 }); }
+  constructor({ manda, suceso, retraso = 0 }) { Object.assign(this, { manda, suceso, retraso, lado: -1, conf: null, s: null, mios: new Map(), suyos: new Map(), vistos: new Map(), usa: new Map(), ultB: new Map(), margen: 3, ritmo: 0, cada: 0, dist: 0, rebobina: 0, peor: 0 }); }
   boton(i, n) { if (i === this.lado) return this.mios.get(n) ?? this.ultMio ?? 0; return this.suyos.get(n * N + i) ?? this.ultSuyo?.[i] ?? 0; }
   // Al rebobinar, el mismo suceso puede caer un par de tics antes o después: no se repite
   avisa(ev, n, firme) {
@@ -76,11 +77,13 @@ export class Sesion {
   // Un tic del navegador. Acelera o espera un poco para que los botones lleguen al servidor justo a tiempo
   tic(btn) {
     if (!this.s) return 0; let veces = 1;
+    // Con mala conexión los botones propios salen hasta tres tics más tarde: a cambio, lo que se ve de los demás se corrige menos. Jugando solo, nada
+    if (this.lado >= 0 && ++this.cada % 30 === 0) { this.dist += (this.s.n - this.conf.n - this.dist) * 0.3; const d = this.dist + this.retraso, q = d < 5 ? 0 : d < 8 ? 1 : d < 12 ? 2 : 3; if (q > this.retraso || q < this.retraso && d < [5, 8, 12][q] - 1) this.retraso += Math.sign(q - this.retraso); }
     if (this.lado >= 0) { this.ritmo += this.margen < 2 ? 0.12 : this.margen > 5 ? -0.06 : 0; if (this.ritmo >= 1) { this.ritmo--; veces = 2; } else if (this.ritmo <= -1) { this.ritmo++; veces = 0; } }
     else { const d = this.conf.n - this.s.n; veces = d > 8 ? 2 : d < 2 ? 0 : 1; }
     if (this.s.n - this.conf.n > LEJOS) return 0;
     for (let k = 0; k < veces; k++) {
-      if (this.lado >= 0) { const n = this.s.n + 1 + this.retraso; this.mios.set(n, btn); this.ultMio = btn; this.manda([n - 2, this.mios.get(n - 2) ?? btn, this.mios.get(n - 1) ?? btn, btn]); }
+      if (this.lado >= 0) { const n = this.s.n + 1 + this.retraso; for (let q = Math.max(n - 4, (this.ultN ?? n) + 1); q <= n; q++) if (!this.mios.has(q)) this.mios.set(q, btn); this.ultN = Math.max(this.ultN ?? n, n); this.ultMio = btn; this.manda([n - 2, this.mios.get(n - 2) ?? btn, this.mios.get(n - 1) ?? btn, btn]); }
       const ev = []; this.avanza(this.s, ev); this.avisa(ev, this.s.n, false);
     }
     return veces;

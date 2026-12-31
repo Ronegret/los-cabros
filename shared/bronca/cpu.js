@@ -8,7 +8,7 @@ import { vivo, borde, cubierto, enActo, amigo } from './motor.js';
 // ve: tics que tarda en ver algo; vuelve: veces que sabe volver al tejado; remata: ganas de echarte cuando ya debes mucho y de gastar el súper; respira: tics de descanso tras pegar
 const N = {
   1: { ve: 34, cubre: 0.08, combo: 0.12, ataca: 0.26, ritmo: 34, vuelve: 0.55, remata: 0.15, respira: 60 },
-  2: { ve: 20, cubre: 0.28, combo: 0.4, ataca: 0.45, ritmo: 20, vuelve: 0.97, remata: 0.8, respira: 0 },
+  2: { ve: 24, cubre: 0.18, combo: 0.28, ataca: 0.36, ritmo: 26, vuelve: 0.85, remata: 0.5, respira: 26 },
   3: { ve: 7, cubre: 0.75, combo: 0.95, ataca: 0.9, ritmo: 5, vuelve: 1, remata: 1, respira: 0 },
 };
 // Cómo juega cada uno. pega: ganas de ir a por ti; lejos: distancia que busca (px); esp: veces que tira del especial; pie: patadas frente a puños; salta: entradas por el aire;

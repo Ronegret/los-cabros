@@ -220,7 +220,7 @@ function agarraBorde(s, f, d, ev) {
 function fisica(s, f, ev) {
   if (['cuelga', 'trepa', 'preso'].includes(f.e)) return; const S = E(s), L = S.x * 100, w = cab(f).ancho * 100, g = f.e === 'golpe' && gol(f);
   if (f.g) { // en el suelo: quien pega o recibe un golpe flojo no se cae del borde; quien corre, sí (menos con la ayuda de fácil)
-    const [a, b] = borde(s, f.g); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || f.ay && f.g === 1 && !(f.b & BTN.D) && ['anda', 'corre'].includes(f.e) || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) f.x = lim(f.x, a, b); else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
+    const [a, b] = borde(s, f.g); f.x += f.vx; if (f.x < a || f.x > b) { if (f.e === 'golpe' && !f.vy || f.ay && f.g === 1 && !(f.b & BTN.D) && ['anda', 'corre'].includes(f.e) || ['cubre', 'guarda', 'rueda', 'aterriza', 'levanta', 'tirado', 'mareo', 'quieto', 'victoria'].includes(f.e)) { f.x = lim(f.x, a, b); if (f.ay && ['anda', 'corre'].includes(f.e)) { f.vx = 0; entra(f, 'quieto'); } } else { f.g = 0; f.vy = 0; if (f.e === 'dano') { f.e = 'vuela'; f.st = Math.max(f.st, 14); } else if (f.e !== 'golpe') { entra(f, 'salto'); f.sal = 0; } } }
     if (f.vy > 0) f.g = 0; else if (f.g) { f.y = alto(s, f.g); return; } else return;
   } else f.x += f.vx;
   if (!(g && g.cae && f.t <= g.cae.en)) f.vy -= f.e === 'vuela' ? GRAV - 8 : GRAV;

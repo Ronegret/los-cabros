@@ -34,7 +34,7 @@ export class Cabrotiti {
   bote(v) { v.sq = 0.16; }
   trozos(x, y, n) { for (let i = 0; i < n; i++) this.X.trozo('cosa_tabla', x + az(-20, 20), y - az(0, 30), 13); }
   moja(x, y, d, r, col = ORO) { const X = this.X, e = X.dibujo('salpica', x, y, col, 36).setScale(r / 100 * d, r / 100); e.list.forEach(s => s.setOrigin(0.42, 0.57)); e.last.once('animationcomplete', () => e.destroy()); }
-  cartel(s, ms = 1100, y = 0.24, px = 7) { const u = this.ui, W = u.scale.width, H = u.scale.height, t = u.txt(W / 2, H * y, s, Math.min(H * px / 56, W * 0.11)); const cabe = W * (W > H ? 0.8 : 0.92) / t.width, k = Math.min(1, cabe); t.setScale(k * Math.max(1.12, Math.min(1.7, cabe / k))).setAngle(-3); u.tweens.add({ targets: t, scale: k, duration: 130, ease: 'Back.out' }); u.tweens.add({ targets: t, alpha: 0, delay: ms, duration: 180, onComplete: () => t.destroy() }); this.titulo = t; return t; }
+  cartel(s, ms = 1100, y = 0.24, px = 7) { const u = this.ui, W = u.scale.width, H = u.scale.height, t = u.txt(W / 2, H * y, s, Math.min(H * px / 56, W * 0.11)); const cabe = W * (W > H ? 0.8 : 0.92) / t.width, k = Math.min(1, cabe); t.setScale(k * Math.max(1.12, Math.min(1.7, cabe / k))).setAngle(-3); u.tweens.add({ targets: t, scale: k, duration: 130, ease: 'Back.out' }); u.tweens.add({ targets: t, alpha: 0, delay: ms, duration: 180, onComplete: () => t.destroy() }); this.titulo = t; if (this.b && this.dicho++) this.o.gag?.(); return t; }
 
   // ---------- Cuenta atrás ----------
   // Rótulo y jarra que se vacía. Llamar a pon(q) en cada fotograma con lo que queda, de 1 a 0; fin() lo quita
@@ -53,7 +53,7 @@ export class Cabrotiti {
 
   // ---------- Remates ----------
   async remate(a, b) {
-    const X = this.X; this.para = false; this.jarra?.fin(); X.colores(a.id); X.e = X.s; a.suelto = b.suelto = true; a.y = b.y = 0; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; this.k0 = b.k; this.a = a; this.b = b;
+    const X = this.X; this.para = false; this.jarra?.fin(); X.colores(a.id); X.e = X.s; a.suelto = b.suelto = true; a.y = b.y = 0; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; this.k0 = b.k; this.a = a; this.b = b; this.dicho = 0; // el primer cartel es el título; el segundo, el chiste
     X.ui.blanco(150, 0xffffff, 0.8); this.o.son('hyper'); this.o.son('uh'); this.o.anima(9); this.cartel(TITULO[a.id] || 'CABROTITI', 1000, 0.29, 9); 
     // Contra la pared no caben el barril ni la caja: los dos se apartan un poco, tapados por el destello
     const P = b.x - Phaser.Math.Clamp(b.x, -PARED, PARED); if (P) { X.a(a, { x: a.x - P }, 150, 'Quad.out'); await X.a(b, { x: b.x - P }, 150, 'Quad.out'); }
@@ -108,7 +108,7 @@ export class Cabrotiti {
 
 // ---------- Lo que llama la escena del duelo ----------
 const nombres = { rodrigo: 'Rodrigo', charles: 'Charles', tono: 'Toño', migue: 'Migue', polonio: 'Polonio', vegano: 'El Vegano', carreno: 'El Carreño', luis: 'Luis', isa: 'Isa', jano: 'Jano', peter: 'Peter', sammy: 'Sammy' };
-const pega = (g, extra = {}) => ({ son: (n, t = 1) => sfx(n, t), sacude: k => g.sacude?.(k), anima: s => { if (g.bar) g.bar.animo = Math.max(g.bar.animo || 0, s); }, nombre: id => nombres[id] || id, ...extra });
+const pega = (g, extra = {}) => ({ son: (n, t = 1) => sfx(n, t), sacude: k => g.sacude?.(k), gag: () => g.gag?.(), anima: s => { if (g.bar) g.bar.animo = Math.max(g.bar.animo || 0, s); }, nombre: id => nombres[id] || id, ...extra });
 const tactil = matchMedia('(pointer: coarse)').matches;
 // «¡Hazle un CABROTITI!» y la jarra que se vacía en ms. mio: juega aquí el que gana, y se le dice qué pulsar
 export function cuentaAtras(g, v, r, ms = 5500, mio = true, tecla = 'L') {
@@ -117,9 +117,9 @@ export function cuentaAtras(g, v, r, ms = 5500, mio = true, tecla = 'L') {
 }
 // La escena. Al acabar deja el remate puesto (piernas fuera del barril, caja que tiembla) mientras b siga suelto; se quita solo cuando b.suelto pasa a false o al cortar
 export async function cabrotiti(g, a, b, extra) {
-  const C = new Cabrotiti(g.X, pega(g, { ...extra, corta: () => g.dead || g.sinEscena })); let vivo = true; const fuera = () => { if (!vivo) return; vivo = false; e.remove(); C.para = true; g.tweens.getTweensOf([a, b]).forEach(t => t.complete()); C.limpia(); };
+  const t0 = g.time.now, C = new Cabrotiti(g.X, pega(g, { ...extra, corta: () => g.dead || g.sinEscena })); let vivo = true; const fuera = () => { if (!vivo) return; vivo = false; e.remove(); C.para = true; g.tweens.getTweensOf([a, b]).forEach(t => t.complete()); C.limpia(); };
   const e = g.time.addEvent({ delay: 16, loop: true, callback: () => { if (g.dead || g.sinEscena || !b.suelto || !b.im.active) fuera(); } });
-  try { await C.remate(a, b); } catch (x) { fuera(); if (x !== CORTE) throw x; } return { fin: fuera };
+  try { await C.remate(a, b); window.__remMs = g.time.now - t0; } catch (x) { fuera(); if (x !== CORTE) throw x; } return { fin: fuera };
 }
 const B = 0.468, COL = [0xff4f7b, 0xffd21f, 0x3aa8ff, 0x46e06a];
 // El baile, un gesto por tiempo. Las luces y el confeti salen solos y se quitan cuando deja de llamarse

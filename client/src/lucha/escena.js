@@ -51,7 +51,7 @@ export class LuchaScene extends Phaser.Scene {
     this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play([`duelo_${this.levelId}`, 'duelo_bar', 'duelo']); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
     // Si cambia el tamaño o la nitidez del lienzo, se reencuadra antes de pintar: sin salto
     const encuadra = () => { if (this.dead || !this.v.length || !this.ses?.s) return; this.cam.z = 0; this.camara(this.ses.s, 0); }; this.scale.on('resize', encuadra);
-    this.events.once('shutdown', () => { this.scale.off('resize', encuadra); this.son.fin(); this.escuela?.fin(); this.escuela = null; this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
+    this.events.once('shutdown', () => { this.scale.off('resize', encuadra); this.son.fin(); this.escuela?.fin(); this.escuela = null; document.body.classList.remove('cabrotiti'); this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;
   }
   // La primera vez que se dibuja algo, la tarjeta gráfica se para: mejor durante la presentación que en mitad del primer súper
   calienta() {
@@ -197,10 +197,12 @@ export class LuchaScene extends Phaser.Scene {
   // CABROTITI: la escena manda sobre los muñecos hasta que el motor diga que ha acabado
   async remata(a, b) {
     if (hayTema('cabrotiti')) play('cabrotiti');
-    const X = this.X; this.fin = null; this.sinEscena = false; this.escena = { a, b }; this.hubo = true; /* tras el CABROTITI no se acerca al que baila: el rival sigue en su papelera, su sillón o su nube */
+    const X = this.X; this.fin = null; this.sinEscena = false; this.escena = { a, b, t: 0, g: 0 }; this.hubo = true; document.body.classList.add('cabrotiti'); /* franjas de cine y marcador fuera */ /* tras el CABROTITI no se acerca al que baila: el rival sigue en su papelera, su sillón o su nube */
     try { this.escena.hecha = await cabrotiti(this, a, b); } catch (err) { if (!this.dead) console.warn('cabrotiti', err); }
   }
-  acabaRemate() { if (!this.escena) return; const X = this.X; const { b, hecha } = this.escena; if (!hecha) this.sinEscena = true; this.escena = null; X.gris(false); X.e = X.c; this.sueltaDobles(hecha && b, hecha); } // si ha terminado, el rival se queda como lo ha dejado el remate
+  // El chiste: la cámara entra, el bar se ríe y aplaude
+  gag() { const e = this.escena; if (!e || e.gag) return; e.gag = 1; if (!calma) this.golpeZ = 0.14; this.bar.sacude(1, e.b.x); this.bar.animo = Math.max(this.bar.animo || 0, 4); this.son.aplaude(0.45); }
+  acabaRemate() { if (!this.escena) return; document.body.classList.remove('cabrotiti'); const X = this.X; const { b, hecha } = this.escena; if (!hecha) this.sinEscena = true; this.escena = null; X.gris(false); X.e = X.c; this.sueltaDobles(hecha && b, hecha); } // si ha terminado, el rival se queda como lo ha dejado el remate
   // El motor ya ha dado el remate: cada muñeco vuelve a su sitio deslizándose
   // queda: tras el remate entero, el que gana baila donde ha acabado la escena, sin cruzar el barril ni la caja
   sueltaDobles(menos, queda) { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto || v === menos) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); if (queda) v.fijo = x - v.b.x; else v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
@@ -256,11 +258,14 @@ export class LuchaScene extends Phaser.Scene {
 
   // ---------- Cámara ----------
   camara(s, dt) {
-    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil', [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena || s.acto ? 60 : Math.max(-a.y, -b.y, 0), suelo = alto ? 0.62 : dedo ? 0.76 : 0.83;
+    const c = this.cameras.main, W = c.width, H = c.height, alto = H > W * 1.1, dedo = input.control === 'tactil' && !this.escena, [a, b] = this.v, d = Math.abs(a.x - b.x), sube = this.escena || s.acto ? 60 : Math.max(-a.y, -b.y, 0), suelo = alto ? 0.62 : dedo ? 0.76 : 0.83;
     const vuelo = s.acto && !s.acto.c; // el súper sube por el aire: la cámara va detrás
-    const cerca = this.escena && !calma ? 1.36 : 1; // el CABROTITI se ve de cerca
-    let z = Math.min(W / Math.max((alto ? 390 : 620) / (alto ? 1.15 : cerca), d + 230), H / (alto ? 340 : dedo ? 350 : 410) * cerca * 410 / (410 + Math.max(0, sube - 60) * 0.75)) * (s.acto && !s.acto.c && !calma ? 1.32 : 1); if (vuelo) z = Math.min(z, W / (d + 150), H * 0.86 / (Math.abs(a.y - b.y) + 130)); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
+    const E = this.escena; if (E) { E.t += dt; E.g = lerp(E.g, E.gag ? 1 : 0, 1 - Math.exp(-dt * 7)); }
+    const cerca = E && !calma ? 1.42 + Math.min(0.1, E.t * 0.03) + E.g * 0.1 : 1; // el CABROTITI se ve de cerca, entrando poco a poco, y del todo en el chiste
+    let z = Math.min(W / Math.max((alto ? 390 : 620) / (alto ? (E ? cerca : 1.15) : cerca), d + (alto && E ? 170 : 230)), H / (alto ? 340 : dedo ? 350 : 410) * cerca * 410 / (410 + Math.max(0, sube - 60) * 0.75)) * (s.acto && !s.acto.c && !calma ? 1.32 : 1); if (vuelo) z = Math.min(z, W / (d + 150), H * 0.86 / (Math.abs(a.y - b.y) + 130)); const q = 1 - Math.exp(-dt * (z < this.cam.z ? 9 : 4)); this.cam.z = this.cam.z ? lerp(this.cam.z, z, q) : z; z = this.cam.z;
     const ab = Math.max(0, -Math.max(a.y, b.y)), ar = Math.max(0, -Math.min(a.y, b.y)), sigue = vuelo ? Math.min(Math.max(0, ar - 20) * 0.95, ab + H / z * (1 - suelo) - 34) : 0; // sube con el más alto, sin dejar fuera al que se queda abajo
+    for (const v of this.v) for (const k of ['x', 'y']) if (!Number.isFinite(v[k])) { console.error('muñeco sin sitio', v.id, k); v[k] = 0; } // un número roto en una escena no puede dejar la pantalla vacía
+    if (!Number.isFinite(this.cam.x + this.cam.y + this.cam.z + z)) { this.cam = { x: 0, y: -90, z: 0 }; z = W / 620; }
     let x = (a.x + b.x) / 2, y = -H / z * (suelo - 0.5) - Math.max(0, sube - 150) * 0.45 - sigue; const m = 1 - Math.exp(-dt * (vuelo ? 16 : 8)); this.cam.x = lerp(this.cam.x, x, m); this.cam.y = lerp(this.cam.y, y, m); x = this.cam.x; y = this.cam.y;
     const C = this.cine, F = this.fin; if (C?.k > 0 && !calma) { z *= 1 + 0.3 * C.k; x = lerp(x, C.v.x + C.v.face * 30, C.k * 0.8); y = lerp(y, C.v.y - 62, C.k * 0.7); }
     if (F) { F.t += dt; F.k = lerp(F.k, F.t < (F.dura || 1.1) ? 1 : 0, 1 - Math.exp(-dt * (F.t < (F.dura || 1.1) ? 12 : 4))); if (F.t > 3) this.fin = null; z *= 1 + (F.z ?? 0.25) * F.k; x = lerp(x, F.v.x, F.k * (F.z ? 0.95 : 0.3)); y = lerp(y, F.v.y - (F.z ? 74 : 55), F.k * (F.z ? 0.9 : 0.4)); }
