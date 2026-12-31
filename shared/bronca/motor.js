@@ -303,7 +303,7 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
   const contra = r.e === 'golpe' && !r.co ? 1 : 0; r.cx++; f.max = Math.max(f.max, r.cx); const q = suma(s, f, r, Math.max(1, ent(d0 * (contra ? 115 : 100) * Math.max(45, 104 - r.cx * 8) / 10000)));
   const K = s.a.length > 2 ? 0.45 : 0.75; f.ki = Math.min(KI, f.ki + ent(Math.max(60, d0 * 8) * K)); r.ki = Math.min(KI, r.ki + ent(d0 * 5 * K)); r.m = null; r.t = 0; r.ar = 0; r.su = 0; r.f = -d;
   const [a, b] = FUERZA[Math.min(3, h.peso || 0)], v = (a + r.pc / 10 * b) * (carga + 200) / 300 * (contra ? 1.06 : 1) * (h.empu || 100) / (r.rab ? RABIA.pesa : 100) / cab(r).peso, U = h.agarre && f.b & BTN.U ? [0.12, 1] : h.u, [ux, uy] = U, vuela = !(h.ef?.para && r.g) && (v > 7.2 || h.vy || h.vyg || !r.g); // px por tic
-  const P = h.p + (v > 17 ? 5 : v > 12 ? 2 : 0); r.hs = P; if (!tiro) f.hs = P; r.st = Math.max(10, Math.round((9 + v * 1.75) * Math.max(0.5, 1.04 - r.cx * 0.05)));
+  const P = h.p + (v > 17 ? 5 : v > 12 ? 2 : 0); r.hs = P; if (!tiro) f.hs = P; r.st = Math.max(10, Math.round((9 + v * 1.55) * Math.max(0.5, 1.04 - r.cx * 0.05)));
   if (vuela) { r.e = 'vuela'; r.vx = Math.round(ux * v * 100) * d; r.vy = Math.round(uy * v * 100); if (r.g && r.vy < 300) r.vy = Math.max(300, ent(-r.vy * 0.75)); if (h.l && r.cx < 4) r.vy = Math.max(r.vy, 1050); r.g = 0; r.y += 1; if (!tiro && !f.g && r.vy > 0 && !gol(f)?.cae) f.vy = Math.max(f.vy, 180); }
   else { r.e = 'dano'; r.vx = ent(c2(Math.min(h.em, 4.6)) * d); }
   despues(s, f, r, h, d, ev); suelta(s, r); if (r.cx >= 9) { r.inv = 40; } // nadie pega para siempre
@@ -313,13 +313,15 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
 export function suma(s, f, r, d) { const q = Math.max(1, Math.round(d * EURO)); r.pc = Math.min(9990, r.pc + q); r.pag += q; f.dtot += q; r.de = f.i; r.by = f.i; r.bt = s.n; return q; }
 
 // ---------- Súper ----------
+// Con tres o más, el súper va un tercio más rápido: quien lo recibe vuelve antes a la pelea. La pantalla usa el mismo número
+export const ACTO_VIVO = 4 / 3;
 function acto(s, ev) {
-  const A = s.acto, f = s.a[A.p], r = s.a[A.q], T = ACTOS[f.c]; A.t++;
+  const A = s.acto, f = s.a[A.p], r = s.a[A.q], T = ACTOS[f.c]; A.t += !A.c && s.a.length > 2 && s.n % 3 === 0 ? 2 : 1;
   if (A.c) { if (A.t < CABROTITI[f.c] * 0.06) return; s.acto = null; entra(r, 'tirado'); entra(f, 'quieto'); s.fase = 'ko'; s.ft = 60; ev.push({ t: 'fincabro', p: f.i, q: r.i }); return; }
   while (A.n < T.length && A.t >= Math.round(T[A.n] * 0.06)) {
     const u = A.n === T.length - 1; suma(s, f, r, u ? 140 : ent(140 / (T.length - 1))); r.cx++; f.max = Math.max(f.max, r.cx); A.n++; if (!u) continue;
     s.acto = null; entra(f, 'aterriza'); f.st = 20; f.f = r.x === f.x ? f.f : r.x > f.x ? 1 : -1;
-    const lanza = (q, d, a, b) => { const v = (a + q.pc / 10 * b) / cab(q).peso; q.e = 'vuela'; q.t = 0; q.m = null; q.su = 0; q.g = 0; q.y += 1; q.vx = Math.round(v * 74) * d; q.vy = Math.round(v * 67); q.st = Math.round(10 + v * 1.7); q.hs = 8; q.f = -d; q.de = q.by = f.i; q.bt = s.n; };
+    const lanza = (q, d, a, b) => { const v = (a + q.pc / 10 * b) / cab(q).peso; q.e = 'vuela'; q.t = 0; q.m = null; q.su = 0; q.g = 0; q.y += 1; q.vx = Math.round(v * 74) * d; q.vy = Math.round(v * 67); q.st = Math.round(10 + v * 1.5); q.hs = 8; q.f = -d; q.de = q.by = f.i; q.bt = s.n; };
     for (const q of s.a) if (q !== f && q !== r && q.eq !== f.eq && vivo(q) && q.inv <= 0 && !['baja', 'tirado'].includes(q.e) && Math.abs(q.x - r.x) < 13000 && Math.abs(q.y - r.y) < 13000) { suma(s, f, q, 70); lanza(q, q.x >= r.x ? 1 : -1, ...FUERZA[2]); ev.push({ t: 'da', p: f.i, q: q.i, x: q.x, y: q.y + 5000, d: 80, g: 2, n: 1, f: q.x >= r.x ? 1 : -1, c: 0 }); }
     lanza(r, f.f, 11, 0.112); ev.push({ t: 'finacto', p: f.i, q: r.i }); return;
   }

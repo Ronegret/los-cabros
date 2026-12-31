@@ -2,7 +2,8 @@
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
 import { LUCHADOR, ESCENARIOS, COSAS, provisional, tablasEn, tiroDe } from '../../../shared/bronca/datos.js';
 import { quedan } from '../../../shared/bronca/fiesta.js';
-import { enActo, REMATE } from '../../../shared/bronca/motor.js';
+import './losas.js';
+import { enActo, REMATE, ACTO_VIVO } from '../../../shared/bronca/motor.js';
 import { assets } from '../assets.js';
 import { sfx, play } from '../audio.js';
 import { input, readButtons, vibra, tecla } from '../input.js';
@@ -191,10 +192,12 @@ export class BroncaScene extends LuchaScene {
   }
   async acto(a, b, n0) {
     const X = this.X, solo = this.v.length > 2; if (this.cine?.v !== a) this.empiezaCine(a); const o = this.cine; o.ya = o.va = true; X.gris(false); X.colores(a.id); X.e = X.s; X.enActo = !solo; X.n = n0 || 0; X.auras.forEach(q => X.apaga(q)); if (!solo) { X.fondo(true); X.ui.blanco(160, 0xffffff, 0.7); this.otros(false, a, b); }
+    if (solo) this.prisa(ACTO_VIVO); // el motor también cuenta más deprisa: los dos relojes van a la par
     a.suelto = b.suelto = true; b.y = a.y; a.face = Math.sign(b.x - a.x) || a.face; b.face = -a.face; b.clip('dano', 9e5); let fin = false; const d = a.face;
     try { await PODERES[a.id].acto(X, a, b, n => { if (this.dead || fin) return; X.n++; b.luz = 0.06; b.clip('dano', 420); sfx(n === 3 ? 'boom' : 'hit', az(0.9, 1.1)); if (n === 3) { fin = true; sfx('slam'); } this.sacude(n === 3 ? 14 : 5); this.chispa(b.x + az(-10, 10), b.y - 38 - Math.random() * 28, d, n, X.s); if (a.i === this.ses.lado || !solo) this.cuentaGolpes(X.n, X.s); if (n !== 3) b.x += d * 3; }); }
-    catch (err) { if (!this.dead) console.warn('acto', err); } finally { o.va = false; if (!this.dead) { X.e = X.c; if (this.cine === o) o.fin(); } }
+    catch (err) { if (!this.dead) console.warn('acto', err); } finally { o.va = false; if (solo && !this.dead) this.prisa(1); if (!this.dead) { X.e = X.c; if (this.cine === o) o.fin(); } }
   }
+  prisa(v) { this.time.timeScale = this.tweens.timeScale = v; }
   otros(on, a, b) { for (const v of this.v) if (v !== a && v !== b) v.apagado = !on; }
   sueltaDobles(menos) { super.sueltaDobles(menos); this.otros(true); }
 

@@ -18,7 +18,7 @@ const BAILE = {
   luis: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['pose', 1], ['pose', 2], ['baile', 0, 1], ['baile', 1, 1], ['chupito', 1], ['agachado', 0]],
   vegano: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['zanahoria', 1], ['agachado', 0], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
   sammy: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['pasito', 0], ['pasito', 1], ['girosalsa', 0], ['girosalsa', 1], ['girosalsa', 2], ['baile', 0, 1], ['baile', 1, 1], ['azucar', 1]],
-}, PASO = 60 / 138;
+}, PASO = 60 / 138, ENTRA = 50; // un paso de baile dura un golpe de música; tics que tarda cada uno en llegar a su sitio
 
 
 export class VistaBronca extends Vista {
@@ -34,7 +34,8 @@ export class VistaBronca extends Vista {
   // suelo: alto del suelo que tiene debajo, o null si debajo hay vacío
   dibuja(s, f, suelo, k, dt) {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m; const fuera = !this.suelto && (f.e === 'ko' || f.e === 'fuera'); if (fuera !== this.fuera) { this.fuera = fuera; this.ve(!fuera); } if (fuera) return;
-    if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; if (this.face !== f.f) { this.face = f.f; this.vuelta = 1; } }
+    if (!this.suelto) { this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; if (this.face !== f.f) { this.face = f.f; this.vuelta = 1; }
+      if (s.fase === 'intro' && s.ft < ENTRA) this.x -= f.f * (1 - (s.ft + k) / ENTRA) * Math.min(105, (this.A.clips.anda.z || 90) * 1.05); } // cada uno llega andando a su sitio
     this.sq *= Math.exp(-dt * 13); const o = this.orden; let dx = 0, dy = 0, ang = this.ang, cara = this.face; this.dy = 0; this.cambia = 0;
     if (o) { o.t += dt; const C = this.A.clips[o.c]; if (!C.l && o.t > o.d + 0.12) this.orden = null; else this.pon(o.c, C.l ? o.t / C.d : o.t / o.d); }
     if (!this.orden) this.estado(s, f, null, Math.abs(this.x - x0));
@@ -57,14 +58,17 @@ export class VistaBronca extends Vista {
   }
   estado(s, f, r, d) {
     const D = this.A.clips;
-    if (s.fase === 'intro' && f.e === 'quieto') { if (s.ft < 70) this.pon('burla', s.ft / 70); else this.pon('cubre', 1); return; }
+    if (s.fase === 'intro' && f.e === 'quieto') { const t = s.ft - ENTRA; if (t < 0) { this.paso += Math.min(d, 12) / (D.anda.z || 90); this.pon('anda', this.paso); } else if (t < 42) this.pon('burla', t / 42); else this.pon('cubre', 1); return; }
+    // Entre golpe y golpe, o al caer corriendo, el motor pasa un tic por la guardia: se aguanta el último dibujo para que no parpadee
+    if (f.e === 'quieto' && f.t < 2 && this.fot && ['golpe', 'aterriza', 'rueda'].includes(this.ea)) return; this.ea = f.e;
     if (f.lo && this.encima && D.lleva && (f.e === 'quieto' || f.e === 'salto')) { this.foto('lleva', 0); return; } // barriles y cajas, por encima de la cabeza
     // Los pies van con el suelo: el paso avanza lo que avanza el cabro. Si aún resbala hacia el otro lado, o acaba de soltar, clava los talones
     const v = f.vx * f.f, sp = Math.abs(f.vx); this.frena = 0; if (f.e !== 'anda' && f.e !== 'corre') this.andaba = '';
-    if ((f.e === 'anda' || f.e === 'corre') && v < -110 || f.e === 'quieto' && sp > 130 && s.fase === 'lucha') { this.frena = Math.min(1, sp / 520); this.cambia = v < 0 ? 1 : 0; this.pon(D.frenazo ? 'frenazo' : 'atras', 0); this.ex = 'quieto'; return; }
+    if ((f.e === 'anda' || f.e === 'corre') && v < -110 || f.e === 'quieto' && sp > 130 && s.fase === 'lucha') { this.frena = Math.min(1, sp / 520); this.cambia = v < 0 ? 1 : 0; this.pon(D.frenazo ? 'frenazo' : 'atras', 0); this.ex = 'quieto'; this.andaba = ''; return; }
     switch (f.e) {
       case 'anda': case 'corre': { // cargando con algo grande, manos en alto (llevanda), a cuatro ciclos por segundo como mucho
-        const c = f.lo && this.encima && D.llevanda ? 'llevanda' : f.e === 'corre' || sp > 400 ? 'dash' : 'anda'; if (this.andaba !== c && D[c].ph) this.paso = c === 'anda' ? 0.1 : 0; this.andaba = c;
+        const c = f.lo && this.encima && D.llevanda ? 'llevanda' : f.e === 'corre' || sp > 400 || f.t < 10 ? 'dash' : 'anda'; if (this.andaba !== c && D[c].ph) this.paso = c === 'anda' ? 0.1 : D[c].ph[1]; // arranca con el pie ya apoyado, no en mitad de la zancada
+        this.andaba = c;
         this.paso += c === 'llevanda' ? -d / Math.max(D.llevanda.z, sp * 0.144) : d / (D[c].z || (c === 'dash' ? 118 : 74)); this.pon(c, this.paso); this.ex = 'quieto'; break; }
       case 'cubre': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubre', 1); break;
       case 'guarda': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubregolpe', f.hs > 0 ? 0 : 0.4 + 0.6 * f.t / Math.max(1, f.st)); break;
