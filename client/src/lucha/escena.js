@@ -210,7 +210,7 @@ export class LuchaScene extends Phaser.Scene {
   // El motor ya ha dado el remate: cada muñeco vuelve a su sitio deslizándose
   // queda: tras el remate entero, el que gana baila donde ha acabado la escena, sin cruzar el barril ni la caja
   sueltaDobles(menos, queda) { const s = this.ses?.s; if (!s) return; this.v.forEach((v, i) => { if (!v.suelto || v === menos) return; const x = v.x, y = v.y; v.suelto = false; v.clip(null); v.ang = 0; v.salta(s.a[i]); if (queda) v.fijo = x - v.b.x; else v.off.x = x - v.b.x; v.off.y = y - v.b.y; }); }
-  ko(v) { const X = this.X; X.ui.blanco(220, 0xffffff, 0.85); this.fin = { v, t: 0, k: 0 }; if (!v.suelto) this.chispa(v.x, v.y - 50, -v.face, 3, PODERES[this.v[1 - v.i].id].c); this.bar.sacude(1, v.x); this.bar.animo = 4; this.sacude(14); sfx('ko'); vibra(200, 1); this.time.delayedCall(350, () => !this.dead && this.ui.big('K.O.', 1500)); }
+  ko(v) { const X = this.X; X.ui.blanco(220, 0xffffff, 0.85); this.fin = { v, t: 0, k: 0 }; if (!v.suelto) this.chispa(v.x, v.y - 50, -v.face, 3, PODERES[this.v[1 - v.i].id].c); this.bar.sacude(1, v.x); this.bar.animo = 4; this.bar.ciudad.fuegos(); this.sacude(14); sfx('ko'); vibra(200, 1); this.time.delayedCall(350, () => !this.dead && this.ui.big('K.O.', 1500)); }
 
   // ---------- Proyectiles ----------
   dibujaTiros(s, k, dt) {
@@ -238,21 +238,22 @@ export class LuchaScene extends Phaser.Scene {
       hay.add(p.id); const T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, y = -(p.y / 100) + T.r - T.h / 2 - p.vy / 100 * q;
       if (!o) { o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), k: 'o_cosa_' + p.k, som: this.add.ellipse(x, 1, T.h * 0.9, 9, 0x120a10, 0.4).setDepth(16.4), n: 0 }; o.alto = o.i.height; this.cosas.set(p.id, o); }
       const i = o.i; if (o.e !== p.e) { if (p.e === 4) { o.k = 'o_cosa_cascara'; o.h = 16; o.alto = this.textures.get(o.k).getSourceImage().height; } i.setTexture(p.e === 2 ? o.k : borde(this, o.k, p.e > 2 ? PICA : COGE)); o.e = p.e; o.t0 = this.now; } const h = o.h || T.h, esc = h / o.alto; // dorado para coger, rojo si hace daño, sin borde en la mano; la escala, la del dibujo sin borde
-      let d = 19, ang = 0, vis = true, sx = 1;
+      let d = 19, ang = 0, vis = true, sx = 1, G = 1; // G: lo que se coge crece un poco con la cámara lejos (móvil de pie)
       if (p.e === 0) { o.n += dt * (Math.abs(p.vx) + 40) * 0.02; ang = Math.sin(o.n * 6) * 0.25; }
-      else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (Math.sin(this.now * 4 + p.id) + 1) * 1.6; vis = p.t < RITMO.espera - 120 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; }
+      else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (Math.sin(this.now * 4 + p.id) + 1) * 1.6; vis = p.t < RITMO.espera - 120 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; G = Math.min(1.35, Math.max(1, 1.5 * innerHeight / 720 / (this.cameras.main.zoom * innerWidth / this.cameras.main.width))); y -= h / 2 * (G - 1); }
       else if (p.e === 4) { y = -h / 2 + 1; d = 21; vis = p.t < T.vida - 120 || p.t % 12 < 7; }
       else if (p.e === 2) { // en la mano: delante del pecho; al coger peso para tirarlo, por encima de la cabeza
         const f = s.a[p.p], v = this.v[p.p], I = v.im, g = MANOS[p.k]; // sobre la palma de la mano de delante, que viene medida en cada dibujo; al cogerlo sube desde el suelo hasta ella
         if (v.pa) { const G = v.cen && T.r >= 17 ? v.cen : [0, 0], X = (v.pa[0] + G[0] * v.q) * I.scaleX, Y = (v.pa[1] + G[1] * v.q) * I.scaleY, c = Math.cos(I.rotation), z = Math.sin(I.rotation); o.pal = [(I.x + X * c - Y * z - v.x) * v.face, I.y + X * z + Y * c - v.y]; if (v.cen || o.pl) { const L = o.pl || o.pal, u = 1 - Math.exp(-dt * 30); o.pl = o.pal = [lerp(L[0], o.pal[0], u), lerp(L[1], o.pal[1], u)]; } } // de la palma a las dos manos, sin salto
         const P = o.pal || (v.A.clips.lleva ? [34, -30] : [30, -56 + h / 2]); o.alza = lerp(o.alza || 0, v.pa || !v.A.clips.lleva ? 1 : 0.35, 1 - Math.exp(-dt * 26)); x = v.x + v.face * lerp(30, P[0], o.alza); y = v.y + lerp(-14, P[1], o.alza) - h / 2 + 3; ang = g ? 0 : v.face * 0.12; d = v.im.depth + 0.3; // siempre entero y por delante del que lo lleva: lo grande sobre la cabeza, lo pequeño en la palma
       } else { const rueda = T.que === 'rueda' && p.y <= T.r * 100 + 50; o.g = (o.g || 0) + (rueda ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; ang = o.g; d = 21; if (!calma && s.n - (o.eco || 0) > 2) { o.eco = s.n; const g = this.add.image(i.x, i.y, o.k).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(0xfff0c0).setAlpha(0.4).setDepth(18.9); this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() }); } if (rueda && s.n % 8 === 0) this.X.humo(x - Math.sign(p.vx) * 18, -4, 14, 0xe8d8cc); }
-      i.setPosition(x, y).setRotation(ang).setScale(esc * sx, esc / sx).setDepth(d).setVisible(vis);
+      i.setPosition(x, y).setRotation(ang).setScale(esc * sx * G, esc / sx * G).setDepth(d).setVisible(vis);
+      if (p.e === 1 && vis) (o.luz ||= this.add.image(0, 0, 'e_luz').setTint(0xffd23a).setBlendMode('ADD').setDepth(16.8)).setPosition(x, -14).setScale(T.h / 64 * G).setAlpha(calma ? 0.5 : 0.45 + 0.2 * Math.sin(this.now * 5 + p.id)); o.luz?.setVisible(p.e === 1 && vis);
       const alto = Math.max(0, -y - h / 2); o.som.setVisible(p.e !== 2).setPosition(x, 1).setScale(p.e === 0 && !o.toco ? 1.5 - Math.min(1, alto / 360) * 0.9 : 1 - Math.min(0.6, alto / 300)).setAlpha(p.e === 0 && !o.toco ? 0.75 : 0.4); if (p.e === 1) o.toco = 1;
       // flecha sobre el objeto cuando mi muñeco puede recogerlo
       const yo = s.a[this.ses.lado], mio = p.e === 1 && yo && !yo.ob && s.fase === 'lucha' && !s.acto && (!this.cine || this.cine.ya) && !this.escena && Math.abs(yo.x - p.x) < 4200; if (mio) coger = 1; if (mio) this.letrero(`${tecla('golpe')}: COGER`, '#ffe23a').setVisible(true).setAlpha(1).setScale(0.8).setPosition(x, 20 + Math.sin(this.now * 8) * 2);
     }
-    for (const [id, o] of this.cosas) if (!hay.has(id)) { o.i.destroy(); o.som.destroy(); this.cosas.delete(id); }
+    for (const [id, o] of this.cosas) if (!hay.has(id)) { o.i.destroy(); o.som.destroy(); o.luz?.destroy(); this.cosas.delete(id); }
     if (!coger) this.letras.get(`${tecla('golpe')}: COGER#ffe23a`)?.setVisible(false);
   }
   rompeCosa(k, x, y) {
