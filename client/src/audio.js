@@ -85,14 +85,19 @@ const SONGS = {
 };
 const parse = s => [...s.matchAll(/\d+|\./g)].map(([m]) => (m === '.' ? null : +m));
 const midi = n => 440 * 2 ** ((n - 69) / 12);
+// Acepta varios nombres, del más propio al más general: suena el primero que tenga archivo
+// Los primeros temas están grabados 3 dB más altos que los nuevos: se bajan para que todos suenen igual
+const FUERTES = new Set(['boss', 'duelo', 'victory', 'w0', 'w1', 'w2']);
+export const hayTema = n => has(`music/${n}.mp3`);
 export function play(name) {
+  if (Array.isArray(name)) name = name.find(hayTema) || name.at(-1);
   if (song === name && (track || timer)) return;
   song = name; if (!ac) return; clearInterval(timer); timer = null;
   if (track) { const t = track; track = null; t.g.gain.setTargetAtTime(0, ac.currentTime, 0.15); setTimeout(() => t.s.stop(), 700); }
   if (!name) return;
   const f = `music/${name}.mp3`; if (!has(f)) { synth(name); return; }
   for (const k of bufs.keys()) if (k.startsWith('music/') && k !== f) bufs.delete(k); // un minuto descomprimido ocupa unos 20 MB
-  Promise.all([buffer(f), getLoops()]).then(([b, L]) => { if (song !== name || track) return; if (b) track = sample(b, music, 1.5, name === 'victory' ? 0 : L[name] || 1); else synth(name); });
+  Promise.all([buffer(f), getLoops()]).then(([b, L]) => { if (song !== name || track) return; if (b) track = sample(b, music, FUERTES.has(name) ? 1.07 : 1.5, name === 'victory' ? 0 : L[name] || 1); else synth(name); });
 }
 function synth(name) {
   if (name === 'victory') { SFX.win(); return; } if (!SONGS[name]) name = 'menu'; clearInterval(timer);

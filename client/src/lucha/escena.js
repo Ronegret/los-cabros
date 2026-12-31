@@ -42,7 +42,7 @@ export class LuchaScene extends Phaser.Scene {
     this.bar = new Bar(this, this.levelId); this.son = new Sonido();
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], par: null, tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: new Map(), nube: null, noche: null, tose: false });
-    this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play('duelo'); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
+    this.gfx = this.add.graphics().setDepth(19); input.pelea = true; input.weapon = 1; play([`duelo_${this.levelId}`, 'duelo_bar', 'duelo']); this.calienta(); this.cameras.main.setVisible(false); // hasta que la cámara sepa dónde están
     // Si cambia el tamaño o la nitidez del lienzo, se reencuadra antes de pintar: sin salto
     const encuadra = () => { if (this.dead || !this.v.length || !this.ses?.s) return; this.cam.z = 0; this.camara(this.ses.s, 0); }; this.scale.on('resize', encuadra);
     this.events.once('shutdown', () => { this.scale.off('resize', encuadra); this.son.fin(); this.escuela?.fin(); this.escuela = null; this.dead = true; this.lista = false; this.ses = null; }); window.__lucha = this; this.lista = true;

@@ -11,7 +11,7 @@ const inline = s => s.replace(/<\/script/gi, '<\\/script');
 
 const suelto = /^lucha\/[^/]+\.webp$/; // hojas de fotogramas: en archivos aparte para que la página pese poco
 const files = {}, D = process.argv[2] === 'duelo', SALE = D ? 'dist-duelo' : 'dist'; // «duelo»: solo la pelea nueva, para probarla antes de publicarla
-const vale = k => !D || !/tono/.test(k) && /^(lucha|sfx)\/|^poderes\/fx\/|^poderes\/obj\/(rodrigo|charles|carreno|isa|cosa|cabro|jarra)_|^titulos\/(a-pelear|gana-(rodrigo|charles|carreno|isa)|ko|vs)|^marcador\/|^img\/(cara|ficha)-(rodrigo|charles|carreno|isa)|^characters\/(rodrigo|charles|carreno|isa)\/(special|idle)\.webp|^music\/(duelo|victory|menu)\.mp3|loops/.test(k);
+const vale = k => !D || !/tono/.test(k) && /^(lucha|sfx)\/|^poderes\/fx\/|^poderes\/obj\/(rodrigo|charles|carreno|isa|cosa|cabro|jarra)_|^titulos\/(a-pelear|gana-(rodrigo|charles|carreno|isa)|ko|vs)|^marcador\/|^img\/(cara|ficha)-(rodrigo|charles|carreno|isa)|^characters\/(rodrigo|charles|carreno|isa)\/(special|idle)\.webp|^music\/(duelo_\w+|select|victory|menu)\.mp3|loops/.test(k);
 for (const f of (await readdir(at('client/img'))).filter(f => f.endsWith('.webp') && vale(`img/${f}`))) files[`img/${f}`] = await data(at('client/img', f));
 for (const f of await readdir(at('client/assets'), { recursive: true }).catch(() => [])) if (MIME[path.extname(f).slice(1)]) { const k = f.split(path.sep).join('/'); if (vale(k)) files[k] = /^music\/.*mp3$/.test(k) || (D && suelto.test(k)) ? k : await data(at('client/assets', f)); } // la música va en archivos aparte
 for (const f of ['h.jpg', 'v.jpg', 'logo.webp']) files[`portada/${f}`] = await data(at('client/portada', f));
@@ -30,7 +30,7 @@ const html = `<!DOCTYPE html>
 <script>${inline(phaser)}</script>
 <script type="module">${inline(js)}</script></body></html>`;
 await mkdir(at(SALE), { recursive: true });
-await cp(at('client/assets/music'), at(SALE, 'music'), { recursive: true, filter: f => !D || !/mp3$/.test(f) || /(duelo|victory|menu)\.mp3$/.test(f) }).catch(() => {});
+await cp(at('client/assets/music'), at(SALE, 'music'), { recursive: true, filter: f => !D || !/mp3$/.test(f) || /(duelo_\w+|select|victory|menu)\.mp3$/.test(f) }).catch(() => {});
 if (D) for (const k in files) if (suelto.test(k)) await cp(at('client/assets', k), at(SALE, k));
 await writeFile(at(SALE, 'index.html'), html);
 console.log(`${SALE}/index.html ${(html.length / 1e6).toFixed(1)} MB`);
