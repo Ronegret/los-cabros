@@ -5,7 +5,7 @@ import { assets } from '../assets.js';
 import { COLOR } from '../comun.js';
 import { ESCENARIOS } from '../../../shared/bronca/datos.js';
 
-const FRASE = { rodrigo: 'Pesa, puño y petaca', charles: 'Panzazo, trucos y energética', carreno: 'Masaje, corriente y selfi', isa: 'Gatos, escudo y carácter' }, NIVEL = ['Fácil', 'Normal', 'Difícil'], RIVALES = ['tono', 'vegano', 'jano', 'sammy'], num = id => CHARACTERS.findIndex(c => c.id === id);
+const FRASE = { rodrigo: 'Pesa, puño y petaca', charles: 'Panzazo, trucos y energética', carreno: 'Masaje, corriente y selfi', isa: 'Gatos, escudo y carácter', tono: 'Humo, juguetes y mucha calma' }, NIVEL = ['Fácil', 'Normal', 'Difícil'], RIVALES = ['vegano', 'jano', 'sammy'], num = id => CHARACTERS.findIndex(c => c.id === id);
 const LUGAR = { azotea: 'La azotea', noria: 'La noria', bodega: 'La bodega' };
 // Por equipos: cuántos sois y equipo de cada uno (tú, el primero)
 const EQUIPO = [['2 contra 2', [0, 0, 1, 1]], ['3 contra 2', [0, 0, 0, 1, 1]], ['2 contra 3', [0, 0, 1, 1, 1]]];

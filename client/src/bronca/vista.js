@@ -12,6 +12,7 @@ const BAILE = {
   rodrigo: [['baile', 0], ['baile', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2], ['agachado', 0], ['baile', 3], ['baile', 2, 1]],
   charles: [['baile', 0], ['baile', 1], ['baile', 0, 1], ['baile', 1, 1], ['barrigazo', 1], ['patadagiro', 0], ['agachado', 0], ['baile', 1]],
   carreno: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['baile', 0, 1], ['baile', 1, 1], ['selfi', 1], ['agachado', 0]],
+  tono: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['baile', 0, 1], ['baile', 1, 1], ['burla', 1], ['burla', 2]],
   isa: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['zarpazoalto', 1], ['agachado', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
 }, PASO = 60 / 138;
 
