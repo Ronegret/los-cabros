@@ -1,5 +1,5 @@
 // Lo que pasa en las arenas de mundos.js, con el mismo aviso y la misma cadencia que las demás. n: tics desde que acaba el aviso (negativo, aún avisa)
-import { ESCENARIOS, bloques, seno } from './datos.js';
+import { ESCENARIOS, OTRA, bloques, seno } from './datos.js';
 import { azar, cubierto, enActo, pone, sortea, vivo } from './motor.js';
 import { AVISA, NO, tumba } from './sucesos.js';
 
@@ -21,8 +21,8 @@ export function siempre(s, ev) {
   const E = ESCENARIOS[s.esc];
   if (E.mece) { const v = Math.trunc(mece(s) * E.mece.tira / 10000); for (const f of s.a) if (f.g && vivo(f) && !['baja', 'preso', 'cubre', 'golpe'].includes(f.e) && !enActo(s, f)) { const m = f.g === 1 ? X(s) - 1500 : 1e9; if (Math.abs(f.x + v) < m || Math.abs(f.x + v) < Math.abs(f.x)) f.x += v; } }
   if (E.bloques) {
-    s.tb ??= [0, 0, 0, 0, 0, 0]; s.ga = s.gn; const L = bloques(s.gn);
-    for (let i = 0; i < 6; i++) {
+    s.tb ??= Array(9).fill(0); s.ga = s.gn; const L = bloques(s.gn);
+    for (let i = 0; i < L.sitio.length; i++) {
       if (s.tb[i] < 0) { if (++s.tb[i] === 0) { s.gn &= ~(1 << i); ev.push({ t: 'cubovuelve', n: i, x: (L.sitio[i][0]) * 100, y: L.sitio[i][1] * 100 }); } continue; }
       const pisa = s.a.some(f => f.g === i + 2 && vivo(f)); if (!pisa && !s.tb[i]) continue; if (++s.tb[i] === 1) ev.push({ t: 'cruje', n: i, x: L.sitio[i][0] * 100, y: L.sitio[i][1] * 100 });
       if (s.tb[i] >= E.rompe.aguanta) { s.tb[i] = -E.rompe.vuelve; s.gn |= 1 << i; deja(s, i + 2); ev.push({ t: 'cuboroto', n: i, x: L.sitio[i][0] * 100, y: L.sitio[i][1] * 100 }); }
@@ -37,7 +37,7 @@ export function sucedeMundo(s, ev) {
     if (n === 0) ev.push({ t: 'tunel', n: V.d, x: -V.d * X(s), y: 0 }); const R = tunel(s); if (!R) return;
     for (const f of s.a) if (toca(f) && f.y > TUNEL.alto && f.x >= R[0] && f.x <= R[1] && !(V.b >> f.i & 1)) { V.b |= 1 << f.i; da(f, 90, V.d * 620, -200, 26, 'coscorron'); }
   } else if (s.esc === 'luna') { if (n === 0) ev.push({ t: 'singrave', x: 0, y: 0 }); if (n === 0) for (const f of s.a) if (f.g && toca(f) && f.e !== 'golpe') { f.g = 0; f.vy = 420; f.e = 'salto'; f.t = 6; f.sal = 0; f.m = null; } }
-  else if (s.esc === 'cubos') { if (n === 0) { deja(s, 0); s.gn = (s.gn ^ 64) & 64; s.tb = [0, 0, 0, 0, 0, 0]; ev.push({ t: 'recoloca', x: 0, y: 0 }); } }
+  else if (s.esc === 'cubos') { if (n === 0) { deja(s, 0); s.gn = (s.gn ^ OTRA) & OTRA; s.tb = Array(9).fill(0); ev.push({ t: 'recoloca', x: 0, y: 0 }); } }
   else if (s.esc === 'club') {
     if (n < 0 || n % BAJO.cada || n / BAJO.cada >= BAJO.n) return; ev.push({ t: 'bajo', n: n / BAJO.cada, x: 0, y: 0 });
     for (const f of s.a) if (vivo(f) && f.g === 1 && ['quieto', 'anda', 'corre', 'aterriza', 'rueda', 'tirado', 'levanta'].includes(f.e) && !enActo(s, f)) { Object.assign(f, { g: 0, y: f.y + 1, vy: BAJO.vy, e: 'salto', t: 6, sal: 0, m: null, sa: 0 }); ev.push({ t: 'alzado', p: f.i, x: f.x, y: f.y }); }

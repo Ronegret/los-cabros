@@ -26,8 +26,8 @@ export const vuelta = C => 2 * (C.va + C.para);
 const sube = (C, t) => { const m = C.va + C.para, u = t % m, q = u >= C.va ? 10000 : Math.trunc((10000 - seno(1600 + Math.trunc(u * 3200 / C.va))) / 2); return t % (2 * m) < m ? q : 10000 - q; };
 // Tablas en centésimas [izquierda, derecha, alto] con la noria en el giro dado
 const FIJAS = Object.fromEntries([...Object.values(ESCENARIOS), ESCENARIOS.mirador, ...Object.values(MUNDOS)].map(e => [e.id, e.tablas.map(t => t.map(v => v * 100))])), VISTAS = new Map();
-// Los seis cubos según s.gn: un bit por cubo roto y el séptimo dice qué colocación toca. Uno roto es una tabla que no se puede pisar
-export const bloques = gn => ({ sitio: MUNDOS.cubos.bloques[gn >> 6 & 1], roto: i => !!(gn >> i & 1) });
+// Los nueve cubos según s.gn: un bit por cubo roto y el décimo (OTRA) dice qué colocación toca. Uno roto es una tabla que no se puede pisar
+export const OTRA = 512, bloques = gn => ({ sitio: MUNDOS.cubos.bloques[gn & OTRA ? 1 : 0], roto: i => !!(gn >> i & 1) });
 export function tablasEn(esc, giro) {
   if (esc === 'cubos') { const k = `c${giro}`; let L = VISTAS.get(k); if (!L) { const B = bloques(giro), w = MUNDOS.cubos.ancho * 100; VISTAS.set(k, L = B.sitio.map(([x, y], i) => (B.roto(i) ? [0, -1, -9999999] : [x * 100 - w, x * 100 + w, y * 100]))); } return L; }
   const N = ESCENARIOS[esc].noria, C = ESCENARIOS[esc].funi, V = ESCENARIOS[esc].moviles; if (!N && !C && !V) return FIJAS[esc]; const k = `${esc}${giro}`; let L = VISTAS.get(k); if (L) return L; if (VISTAS.size > 1400) VISTAS.clear();

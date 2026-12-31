@@ -67,7 +67,7 @@ const CASA = {
   },
 };
 // Cómo se sostiene lo que se mueve: [color, por debajo, ancho]. Por arriba, cables; por debajo, un chorro de vapor o una columna
-const APOYO = { obra: [0x2c2430], club: [0x2c2430], santiago: [0x5a3038], neon: [0x17122e], isla: [0xeaf6ff, 1, 46], templo: [0x9a6a44, 1, 44] };
+const APOYO = { obra: [0x2c2430], club: [0x2c2430], santiago: [0x5a3038], neon: [0x17122e], isla: [0xeaf6ff, 1, 46], templo: [0x9a6a44, 1, 44], tren: null, luna: null, galeon: [0xc9a66a], glaciar: [0xbfe6f5, 1, 40] };
 // Lo que se mueve: el montacargas lleva barandilla detrás y la viga cuelga de dos cables
 const MOVIL = {
   club: (c, p, r, w, sube) => { if (sube) { r('#33204c', 34, PISO - 78, w - 68, 80, 6); bola(c, '#241636', w * 0.32, PISO - 42, 26); bola(c, '#241636', w * 0.68, PISO - 42, 26); bola(c, '#ff5ac8', w * 0.32, PISO - 42, 9, 4); bola(c, '#38e0ff', w * 0.68, PISO - 42, 9, 4); } r(grad(c, 0, PISO, 0, PISO + 30, '#fff0d0', '#c98650'), 4, PISO, w - 8, 24, 6); r('#5b3a78', 12, PISO + 24, w - 24, 38, 6); r(sube ? '#ffd23a' : '#38e0ff', 20, PISO + 50, w - 40, 9, 3); },
@@ -78,22 +78,30 @@ const MOVIL = {
     r(grad(c, 0, PISO, 0, PISO + 30, '#e8b870', '#9a6238'), 4, PISO, w - 8, 28, 6); r('#a8623a', 40, PISO + 28, w - 80, 26, 6);
   },
   neon: (c, p, r, w, sube) => { r(grad(c, 0, PISO, 0, PISO + 30, '#a096d8', '#40376e'), 4, PISO, w - 8, 26, 6); r('#1d1638', 12, PISO + 26, w - 24, 66, 6); c.lineWidth = 6; c.strokeStyle = sube ? '#ffe14f' : '#7dff9a'; c.strokeRect(24, PISO + 38, w - 48, 42); c.strokeStyle = sube ? '#ff4fc0' : '#38e0ff'; c.beginPath(); for (let i = 0; i < 5; i++) { const u = 56 + i * (w - 112) / 4; c.moveTo(u - 10, PISO + 50); c.lineTo(u + 8, PISO + 50 + i % 2 * 18); c.lineTo(u - 6, PISO + 68); } c.stroke(); c.strokeStyle = TINTA; },
+  tren: (c, p, r, w) => { for (const q of [0.14, 0.86]) { r('#5a6078', w * q - 5, PISO - 44, 10, 48, 3); c.fillStyle = 'rgba(200,240,255,.55)'; c.beginPath(); c.ellipse(w * q, PISO - 48, 46, 9, 0, 0, 7); c.fill(); c.lineWidth = 4; c.stroke(); } r(grad(c, 0, PISO, 0, PISO + 30, '#eef1fa', '#8d95b4'), 4, PISO, w - 8, 26, 8); p('#3a4058', [[30, PISO + 26], [w - 30, PISO + 26], [w - 64, PISO + 58], [64, PISO + 58]], 6); r('#ff5ac8', 18, PISO + 14, 40, 9, 0); r('#38c8e8', w - 58, PISO + 14, 40, 9, 0); },
+  luna: (c, p, r, w, sube) => { if (sube) { p(grad(c, 0, PISO, 0, PISO + 90, '#b9bdd4', '#5b5f7c'), [[4, PISO], [w - 4, PISO], [w - 22, PISO + 44], [w * 0.66, PISO + 84], [w * 0.36, PISO + 74], [20, PISO + 40]], 7); for (const [a, b, q] of [[0.3, 30, 13], [0.62, 36, 17], [0.5, 60, 8]]) bola(c, '#767a96', w * a, PISO + b, q, 3); r('#dfe5f5', 4, PISO, w - 8, 10, 4); } else { r('#3a72c4', 8, PISO + 24, w * 0.24, 44, 4); r('#3a72c4', w * 0.76 - 8, PISO + 24, w * 0.24, 44, 4); r(grad(c, 0, PISO + 20, 0, PISO + 80, '#f2d58a', '#a87838'), w * 0.3, PISO + 20, w * 0.4, 62, 6); r(grad(c, 0, PISO, 0, PISO + 24, '#ffffff', '#9aa2c0'), 4, PISO, w - 8, 20, 6); } },
+  galeon: (c, p, r, w) => { p(grad(c, 0, PISO, 0, PISO + 70, '#a87448', '#5a3426'), [[4, PISO], [w - 4, PISO], [w - 30, PISO + 62], [30, PISO + 62]], 7); r('#d8a24a', 2, PISO, w - 4, 16, 5); c.lineWidth = 4; c.beginPath(); c.moveTo(18, PISO + 36); c.lineTo(w - 18, PISO + 36); c.stroke(); },
+  glaciar: (c, p, r, w) => { p(grad(c, 0, PISO, 0, PISO + 90, '#dff5ff', '#6fb4d6'), [[4, PISO], [w - 4, PISO], [w * 0.86, PISO + 40], [w * 0.7, PISO + 34], [w * 0.52, PISO + 88], [w * 0.34, PISO + 40], [w * 0.14, PISO + 46]], 7); r('#ffffff', 4, PISO, w - 8, 16, 6); },
   templo: (c, p, r, w) => { p(grad(c, 0, PISO, 0, PISO + 70, '#e8bc70', '#8a5c3c'), [[4, PISO], [w - 4, PISO], [w - 26, PISO + 66], [26, PISO + 66]], 6); r('#ffe2a0', 4, PISO, w - 8, 18, 5); bola(c, '#3f9ab0', w / 2, PISO + 42, 13, 5); },
 };
 // Las que ya tienen piezas de diseño con acabado real: qué lámina es cada cosa, en qué fila se pisa y su media anchura en puntos
-export const PIEZAS = { obra: { cima: 330, losas: [['losa', 180, 40], ['losa_corta', 110, 40]], moviles: [['montacargas', 95, 370], ['montacargas', 95, 370], ['montacargas', 95, 370], ['viga', 160, 335], ['palet', 75, 275]], mas: ['pilar', 'guia'] } };
+export const PIEZAS = { obra: { cima: 330, losas: [['losa', 180, 40], ['losa_corta', 110, 40]], moviles: [['montacargas', 95, 370], ['montacargas', 95, 370], ['montacargas', 95, 370], ['viga', 160, 335], ['palet', 75, 275]], mas: ['pilar', 'guia'] },
+  // templo: los escalones van en la casa; cada losa lleva su pilar pegado, que se recorta en el bordillo (pie: lo que baja del suelo, en puntos)
+  templo: { cima: 530, losas: [], moviles: [['losa', 100, 20], ['losa', 100, 20]], mas: [], pie: 70 } };
+export const cima = esc => PIEZAS[esc]?.cima || (entera(esc) ? CIMA : 330);
 export const piezas = esc => { const P = PIEZAS[esc]; return P ? [...new Set([...P.losas, ...P.moviles].map(q => q[0]).concat(P.mas))] : []; };
 const flecha = G => lienzo(G, 'lu_flecha', 60, 60, (c, p) => p('#ffffff', [[30, 6], [54, 34], [38, 34], [38, 54], [22, 54], [22, 34], [6, 34]], 5));
+// entera: el edificio también lo dibuja este archivo (no hay láminas de la estructura ni lo pinta mundos.js)
+export const entera = esc => !!MUNDOS[esc]?.grande && !!MUNDOS[esc].laminas && !PIEZAS[esc];
 export function dibujaPlantas(G, esc) {
-  flecha(G); if (PIEZAS[esc]) return; const M = MUNDOS[esc], W = 4 * Math.max(M.x, ...M.tablas.flat().map(Math.abs).filter(v => v < 700)) + 480, x = v => W / 2 + v * 2, y = v => (CIMA - v) * 2; lienzo(G, `${esc}_casa`, W, (CIMA + BAJOS) * 2, (c, p, r) => CASA[esc](c, p, r, M, W, x, y));
-  M.moviles.forEach((m, i) => lienzo(G, `lu_${esc}${i}`, m.w * 4, ALTO, (c, p, r) => MOVIL[esc](c, p, r, m.w * 4, m.y0 !== undefined, m)));
+  flecha(G); if (PIEZAS[esc]) return; const M = MUNDOS[esc]; M.moviles.forEach((m, i) => lienzo(G, `lu_${esc}${i}`, m.w * 4, ALTO, (c, p, r) => MOVIL[esc](c, p, r, m.w * 4, m.y0 !== undefined, m))); if (!entera(esc)) return; const W = 4 * Math.max(M.x, ...M.tablas.flat().map(Math.abs).filter(v => v < 700)) + 480, x = v => W / 2 + v * 2, y = v => (CIMA - v) * 2; lienzo(G, `${esc}_casa`, W, (CIMA + BAJOS) * 2, (c, p, r) => CASA[esc](c, p, r, M, W, x, y));
 }
 // Las plataformas en marcha, con sus cables y una flecha que dice hacia dónde van a salir
 export class Plantas {
   constructor(g, esc) {
     const M = this.M = MUNDOS[esc]; Object.assign(this, { g, esc, t: 0 }); this.todo = []; const mete = (o, d) => { this.todo.push(o.setDepth(d)); return o; };
-    const P = PIEZAS[esc]; if (P) this.fijas(M, P, mete);
-    this.L = M.moviles.map((m, i) => ({ m, sube: m.y0 !== undefined, im: mete(P ? this.pieza(P.moviles[i], m.w) : g.add.image(0, 0, `lu_${esc}${i}`).setOrigin(0.5, PISO / ALTO).setScale(0.5), -9), alza: P ? P.moviles[i][2] / 2 * m.w / P.moviles[i][1] - 4 : 0, cab: (esc === 'isla' && m.y0 === undefined ? [] : P ? [0] : m.y0 !== undefined && APOYO[esc][1] ? [0] : [-1, 1]).map(l => Object.assign(mete(g.add.rectangle(0, 0, 4, 10, APOYO[esc][0], esc === 'isla' ? 0.55 : 1).setOrigin(0.5, APOYO[esc][1] ? 0 : 1), -9.2), { l })), fl: mete(g.add.image(0, 0, 'lu_flecha').setScale(0.34), -8.9) }));
+    const P = PIEZAS[esc]; if (P && !P.pie) this.fijas(M, P, mete); this.pie = P?.pie;
+    this.L = M.moviles.map((m, i) => ({ m, sube: m.y0 !== undefined, im: mete(P ? this.pieza(P.moviles[i], m.w) : g.add.image(0, 0, `lu_${esc}${i}`).setOrigin(0.5, PISO / ALTO).setScale(0.5), -9), alza: P ? P.moviles[i][2] / 2 * m.w / P.moviles[i][1] - 4 : 0, cab: (P?.pie || !APOYO[esc] || ['isla', 'glaciar'].includes(esc) && m.y0 === undefined ? [] : P ? [0] : m.y0 !== undefined && APOYO[esc][1] ? [0] : [-1, 1]).map(l => Object.assign(mete(g.add.rectangle(0, 0, 4, 10, APOYO[esc]?.[0], esc === 'isla' ? 0.55 : 1).setOrigin(0.5, APOYO[esc]?.[1] ? 0 : 1), -9.2), { l })), fl: mete(g.add.image(0, 0, 'lu_flecha').setScale(0.34), -8.9) }));
   }
   pieza([k, ancho, fila], w) { const T = this.g.textures.get(`${this.esc}_${k}`).getSourceImage(); return this.g.add.image(0, 0, `${this.esc}_${k}`).setOrigin(0.5, fila / T.height).setScale(0.5 * w / ancho); }
   // Losas, los pilares que las sujetan (cada uno baja hasta la planta de debajo) y los raíles de los montacargas
@@ -109,8 +117,8 @@ export class Plantas {
   paso(s, k, dt) {
     this.t += dt; const V = this.g.cameras.main.worldView, A = tablasEn(this.esc, s.ga), Z = tablasEn(this.esc, s.gn), q = s.pausa ? 1 : k, n = this.M.tablas.length;
     this.L.forEach((o, i) => {
-      const a = A[n + i], z = Z[n + i], m = o.m, x = (a[0] + a[1] + (z[0] - a[0]) * 2 * q) / 200, y = -(a[2] + (z[2] - a[2]) * q) / 100, d = o.sube ? z[2] - a[2] : z[0] - a[0]; o.im.setPosition(x, y);
-      const ap = APOYO[this.esc]; for (const c of o.cab) if (ap[1]) c.setPosition(x, y + 16).setSize(ap[2] + (this.esc === 'isla' ? Math.sin(this.t * 11 + i) * 6 : 0), Math.max(10, V.bottom - y + 40)); else c.setPosition(x + c.l * m.w * 0.68, y - (o.alza || -4)).setSize(4, Math.max(10, y - V.y + 80));
+      const a = A[n + i], z = Z[n + i], m = o.m, x = (a[0] + a[1] + (z[0] - a[0]) * 2 * q) / 200, y = -(a[2] + (z[2] - a[2]) * q) / 100, d = o.sube ? z[2] - a[2] : z[0] - a[0]; o.im.setPosition(x, y); if (this.pie) o.im.setCrop(0, 0, o.im.width, Math.max(1, this.pie - y * 2));
+      const ap = APOYO[this.esc] || []; for (const c of o.cab) if (ap[1]) c.setPosition(x, y + 16).setSize(ap[2] + (this.esc === 'isla' ? Math.sin(this.t * 11 + i) * 6 : 0), Math.max(10, V.bottom - y + 40)); else c.setPosition(x + c.l * m.w * 0.68, y - (o.alza || -4)).setSize(4, Math.max(10, y - V.y + 80));
       const va = d || (o.sube ? (m.y0 + m.y1) / 2 + y : (m.x0 + m.x1) / 2 - x), para = !d; o.fl.setPosition(x, y + (o.sube ? 24 : 12)).setRotation(o.sube ? (va > 0 ? 0 : Math.PI) : va > 0 ? Math.PI / 2 : -Math.PI / 2).setTint(para ? 0xffe14f : 0x8dff9a).setAlpha(para && Math.sin(this.t * 14) < 0 ? 0.25 : 1);
     });
   }
