@@ -7,6 +7,8 @@ export const TUNEL = { alto: 4500, v: 3600, dura: 130, sale: 100000 }, SIN = { g
 export const BAJO = { n: 5, cada: 50, vy: 1650 }, PINATA = { y: 16500, r: 24000, vuelta: 300, aguanta: 5 }, ROCAS = { sale: 40, n: 6, cada: 42, cae: 58, w: 5400, arde: 85 }, CHISPA = { n: 3, cada: 80 }, IMAN = { x: 24000, y: 37000, dura: 180 }, ARENA = { traga: 78, dura: 240 };
 export const pinata = s => { const n = Math.max(0, s.vv.t - AVISA); return [Math.trunc(seno(1600 + Math.trunc(n * 6400 / PINATA.vuelta)) * PINATA.r / 10000) * s.vv.d, PINATA.y]; };
 const islas = (s, x) => { const h = X(s), f = Math.abs(x), l = Math.sign(x) || 1, t = ESCENARIOS[s.esc].tablas[1]; return f <= h - 3000 ? x : f < (h + t[0] * 100) / 2 ? l * (h - 3000) : l * Math.max(t[0] * 100 + 3000, Math.min(t[1] * 100 - 3000, f)); }; // una roca siempre cae en tierra
+// Hacia el centro de su trozo de suelo: lo que pasa en el sitio no tira a nadie al vacío por sí solo
+const adentro = (s, f, v) => { const E = ESCENARIOS[s.esc], h = X(s), a = Math.abs(f.x), l = Math.sign(f.x) || 1, t = E.tablas[1], c = E.foso ? l * (h + E.foso * 100) / 2 : a <= h + 3000 ? 0 : l * (t[0] + t[1]) * 50; return (Math.sign(c - f.x) || 1) * Math.min(v, 60 + Math.trunc(Math.abs(c - f.x) / 40)); };
 export const tercio = (s, x) => ESCENARIOS[s.esc].foso ? (x < 0 ? 0 : 2) : (x < -X(s) / 3 ? 0 : x > X(s) / 3 ? 2 : 1);
 const lim = (v, m) => (v < -m ? -m : v > m ? m : v), X = s => ESCENARIOS[s.esc].x * 100;
 // El túnel: desde dónde hasta dónde hay techo, o null. Viene de cara (V.d: hacia dónde pasa)
@@ -49,11 +51,11 @@ export function sucedeMundo(s, ev) {
     for (let i = 0; i < ROCAS.n; i++) {
       const m = V.t - ROCAS.sale - i * ROCAS.cada; if (m === 0) { const L = s.a.filter(f => vivo(f) && f.e !== 'baja' && f.vi > 0), f = L[(azar(s, 97) + i) % Math.max(1, L.length)]; V[`r${i}`] = lim((f ? f.x : 0) + (azar(s, 3) - 1) * 7000, 61000); V[`r${i}`] = islas(s, V[`r${i}`]); ev.push({ t: 'roca', n: i, x: V[`r${i}`], y: 0 }); }
       const c = m - ROCAS.cae; if (c < 0 || c > ROCAS.arde) continue; const x = V[`r${i}`]; if (c === 0) ev.push({ t: 'cae', x, y: 0 });
-      for (const f of s.a) if (toca(f) && Math.abs(f.x - x) < (c < 3 ? ROCAS.w : 3600) && (c < 3 || f.y < 1200) && f.y > -2000 && !(V.b >> (i * 5 + f.i) & 1)) { V.b |= 1 << (i * 5 + f.i); da(f, c < 3 ? 110 : 60, (Math.sign(f.x - x) || 1) * 320, c < 3 ? 950 : 620, 24, 'quema'); }
+      for (const f of s.a) if (toca(f) && Math.abs(f.x - x) < (c < 3 ? ROCAS.w : 3600) && (c < 3 || f.y < 1200) && f.y > -2000 && !(V.b >> (i * 5 + f.i) & 1)) { V.b |= 1 << (i * 5 + f.i); da(f, c < 3 ? 110 : 60, adentro(s, f, 320), c < 3 ? 950 : 620, 24, 'quema'); }
     }
   } else if (s.esc === 'neon') {
     const i = Math.floor((V.t + CHISPA.cada - AVISA) / CHISPA.cada); if (V.t === 1 && ESCENARIOS.neon.foso) { V.x0 = azar(s, 2) * 2; V.x1 = 2 - V.x0; V.x2 = V.x0; } else if (V.t === 1) { V.x0 = azar(s, 3); V.x1 = (V.x0 + 1 + azar(s, 2)) % 3; V.x2 = (V.x1 + 1 + azar(s, 2)) % 3; }
-    if (n < 0 || n % CHISPA.cada || i - 1 >= CHISPA.n) return; ev.push({ t: 'calambre', n: V[`x${i - 1}`], x: 0, y: 0 }); for (const f of s.a) if (toca(f) && f.g === 1 && tercio(s, f.x) !== V[`x${i - 1}`]) da(f, 80, -f.f * 180, 980, 30, 'chispazo');
+    if (n < 0 || n % CHISPA.cada || i - 1 >= CHISPA.n) return; ev.push({ t: 'calambre', n: V[`x${i - 1}`], x: 0, y: 0 }); for (const f of s.a) if (toca(f) && f.g === 1 && tercio(s, f.x) !== V[`x${i - 1}`]) da(f, 80, adentro(s, f, 180), 980, 30, 'chispazo');
   } else if (s.esc === 'obra') {
     const x = V.d * IMAN.x; if (n === 0) ev.push({ t: 'iman', x, y: IMAN.y }); if (n < 0 || n >= IMAN.dura) return;
     for (const f of s.a) if (vivo(f) && !['baja', 'preso', 'cuelga', 'trepa', 'cubre', 'tirado'].includes(f.e) && !cubierto(f) && !enActo(s, f)) { f.x += lim(Math.trunc((x - f.x) / 45), 190); if (!f.g && f.y < IMAN.y - 7000 && Math.abs(x - f.x) < 26000) f.vy += 30; }

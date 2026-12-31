@@ -19,7 +19,7 @@ const TABLA = {
   obra: (c, p, r, w) => { r('#d8433a', 4, 20, w - 8, 14, 5); r('#a82f2a', 14, 34, w - 28, 16, 5); r('#d8433a', 4, 50, w - 8, 14, 5); for (let i = 0; i < 6; i++) bola(c, '#ffb0a0', 34 + i * (w - 68) / 5, 42, 4, 0); },
   templo: (c, p, r, w) => { p('#d9a860', [[4, 20], [w - 4, 20], [w - 26, 84], [26, 84]], 7); r('#f0cf90', 4, 20, w - 8, 16, 5); bola(c, '#3f9ab0', w / 2, 58, 13, 5); for (const q of [0.25, 0.75]) r('#a87838', w * q - 22, 52, 44, 9, 0); },
 };
-const GRITO = { club: '¡SUBE EL BAJO!', santiago: '¡PIÑATA! ¡DALE!', isla: '¡LLUEVEN ROCAS!', neon: '¡CORTOCIRCUITO!', obra: '¡EL IMÁN!', templo: '¡ARENAS MOVEDIZAS!' };
+const GRITO = { club: '¡SUBE EL BAJO!', santiago: '¡PIÑATA! ¡DALE!', isla: '¡LLUEVEN ROCAS!', neon: '¡CORTOCIRCUITO!', obra: '¡IMÁN! ¡CÚBRETE!', templo: '¡ARENAS MOVEDIZAS!' };
 export const ROTULOS_LUGAR = [['¡QUEMA!', '#ff9a4a'], ['¡CALAMBRE!', '#8ff0ff'], ['¡TRAGADO!', '#ffd98a'], ['¡BIEN DADO!', '#ffe08a'], ['¡AGUANTA!', '#8fdcff']];
 export function dibujaLugar(G, esc) {
   const M = MUNDOS[esc]; if (M.grande) dibujaPlantas(G, esc); else tablasEn(esc, 0).slice(1).forEach(([a, b], i) => lienzo(G, `lu_${esc}${i}`, (b - a) / 50, 300, (c, p, r) => TABLA[esc](c, p, r, (b - a) / 50)));

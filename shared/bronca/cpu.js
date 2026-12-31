@@ -62,7 +62,7 @@ export function piensa(s, i, m, nivel = 2) {
   if (f.g) m.cae = m.ir = m.va = 0;
   // Vuelta al tejado: primero el doble salto, luego el especial hacia arriba
   if (!f.g && (nido ? nido[0] > 0 && !m.ir : Math.abs(f.x) > X - 500)) {
-    const lejos = nido ? nido[0] : Math.abs(f.x) - X, y = f.y - (nido ? nido[2] : 0); if (!m.cae) m.cae = azar(m) < L.vuelve ? 1 : 2; if (f.e === 'golpe' || m.cae === 2) return sal(casa);
+    const lejos = nido ? nido[0] : Math.abs(f.x) - X, y = f.y - (nido ? nido[2] : 0); if (!m.cae) m.cae = azar(m) < L.vuelve || S.grande && !(f.by >= 0 && s.n - f.bt < 300) ? 1 : 2; /* si ha saltado por su cuenta, en las grandes vuelve siempre: que la fácil no se tire sola */ if (f.e === 'golpe' || m.cae === 2) return sal(casa);
     if (f.vy < 100 && y < (lejos > 9000 ? 9000 : 1500) && !(m.ult & (BTN.JUMP | BTN.SPEC))) { if (!f.sa) return toca(casa | BTN.JUMP, 3); if (y < -5500 && !(f.re & 1) && !(lejos < 5000 && y > -12000)) return toca(casa | BTN.U | BTN.SPEC, 3); if (lejos > 14000 && !f.da) return toca(casa | BTN.DASH, 2); }
     return sal(casa);
   }
