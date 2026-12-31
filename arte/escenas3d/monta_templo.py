@@ -14,7 +14,8 @@ def cuadro_t(t):
     if '--delante' in sys.argv: l(-1000,h1); l(1000,h2)
     n=lambda v:(t*v)%1
     cab(f,'rodrigo','reposo',n(1),-60,840); cab(f,'charles','reposo',n(1),1000,h2,-1); cab(f,'tono','reposo',n(1),-1000,h1); cab(f,'sammy','reposo',n(1),520,420,-1); cab(f,'jano','reposo',n(1),-330,630); cab(f,'migue','reposo',n(1),-700,210); cab(f,'isa','reposo',n(1),760,0,-1); return f
-if __name__=='__main__': cuadro_t(2.6).convert('RGB').save('templo-t.png')
+if __name__=='__main__':
+    cuadro_t(2.6).convert('RGB').save('templo-t.png')
     if 'video' in sys.argv:
         os.makedirs('cut',exist_ok=True)
         for i in range(192): cuadro_t(i/24).convert('RGB').resize((1280,720),1).save(f'cut/{i:03}.jpg',quality=93)
