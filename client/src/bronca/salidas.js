@@ -31,7 +31,7 @@ export class Salidas {
   // Al salir de la pantalla llueven los tiques de lo que debía
   paga(x, y) {
     const V = this.g.cameras.main.worldView, cx = lim(x, V.x + 20, V.right - 20), cy = lim(y, V.y + 40, V.bottom - 40), hx = x < V.x + 60 ? 1 : x > V.right - 60 ? -1 : 0, hy = y > 200 ? -1 : 0.2; let n = calma ? 5 : 11;
-    for (const t of this.T) { if (t.visible || n-- <= 0) continue; t.setVisible(true).setAlpha(1).setPosition(cx, cy).setScale(az(0.4, 0.62)); this.tq.push({ t, vx: hx * az(80, 520) + az(-160, 160), vy: hy * az(260, 680) - az(40, 160), g: az(4, 9), f: az(0, 6), q: az(1.1, 1.7) }); }
+    for (const t of this.T) { if (t.visible || n-- <= 0) continue; t.setVisible(true).setAlpha(1).setPosition(cx, cy).setScale(az(0.7, 1.05)); this.tq.push({ t, vx: hx * az(80, 520) + az(-160, 160), vy: hy * az(260, 680) - az(40, 160), g: az(4, 9), f: az(0, 6), q: az(1.1, 1.7) }); }
   }
   paso(s, dt) {
     const g = this.g, c = g.cameras.main, V = c.worldView, Z = c.zoom * g.game.scale.zoom, tapa = !!(g.escena || g.fin || g.cine?.k > 0) || s.fase !== 'lucha'; this.lazo.clear(); this.capa.clear();
