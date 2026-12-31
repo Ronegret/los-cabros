@@ -39,7 +39,7 @@ export function nueve(G, cuerpo) {
     },
     // Agarrador grande: lento, largo y pesado. El sabotaje deja los mandos al revés
     polonio: {
-      prov: 1, vida: 1040, anda: 3, atras: 2.4, corre: 7.4, salto: 10.9, avance: 3.6, peso: 1.12, ancho: 26, alto: 96,
+      vida: 1040, anda: 3, atras: 2.4, corre: 7.4, salto: 10.9, avance: 3.6, peso: 1.12, ancho: 26, alto: 96,
       trago: { nombre: 'Cubata', ki: 30, rojo: 1, largo: 1 },
       golpes: {
         ...cuerpo({ i: 1, d: 102, l: 8 }), ...manos({ i: 1, d: 100, l: 10, ag: 14 }, {
@@ -54,7 +54,7 @@ export function nueve(G, cuerpo) {
     },
     // El más rápido y el que más lejos sale volando
     vegano: {
-      prov: 1, vida: 880, anda: 4.3, atras: 3.5, corre: 9.8, salto: 12.3, avance: 4.9, peso: 0.9, vuela: 115, ancho: 21, alto: 90,
+      vida: 880, anda: 4.3, atras: 3.5, corre: 9.8, salto: 12.3, avance: 4.9, peso: 0.9, vuela: 115, ancho: 21, alto: 90,
       trago: { nombre: 'Batido verde', ki: 20, cura: 15 },
       golpes: {
         ...cuerpo({ i: -1, d: 82 }), ...manos({ i: -1, d: 82 }, {
@@ -118,7 +118,7 @@ export function nueve(G, cuerpo) {
     },
     // Distancia: el saque cargado y la pelota viva, que devuelve cualquiera y también le puede dar a él
     jano: {
-      prov: 1, vida: 990, anda: 3.8, atras: 3.3, corre: 8.9, salto: 11.8, avance: 4.3, peso: 0.95, ancho: 22, alto: 92,
+      vida: 1040, anda: 4, atras: 3.5, corre: 8.9, salto: 11.8, avance: 4.3, peso: 0.95, ancho: 22, alto: 92,
       trago: { nombre: 'Clara', ki: 30, vuelven: 3 },
       golpes: {
         ...cuerpo({ d: 102 }), ...manos({ d: 102, l: 14, ag: -4 }, {
@@ -126,10 +126,10 @@ export function nueve(G, cuerpo) {
           g2: G(6, 4, 12, [8, 78, 36, 90], { clip: 'reves', or: 2, d: 48, p: 9, at: 22, cu: 14, em: 3.6, g: 8, peso: 1, mov: [[2, 2.6], [7, 0]] }),
           g3: G(10, 4, 20, [0, 82, 20, 126], { clip: 'remate', or: 3, alto: 1, d: 82, p: 13, at: 27, cu: 18, em: 8.4, vy: 5, pared: 1, g: 16, peso: 2, mov: [[4, 3], [11, 0]] }),
         }),
-        e: G(10, 1, 17, null, { clip: 'derecha', or: 5, tiro: { k: 'pelota', en: 10, propio: 1, pasa: 1, x: 40, y: 58, vx: 7.6, vy: 3, gr: 0.24, r: 11, d: 44, p: 8, at: 24, cu: 13, em: 3.4, g: 7, vida: 360, peso: 1 } }),
+        e: G(10, 1, 17, null, { clip: 'derecha', or: 5, tiro: { k: 'pelota', en: 10, propio: 1, pasa: 1, x: 40, y: 58, vx: 7.6, vy: 3, gr: 0.24, r: 11, d: 52, p: 8, at: 24, cu: 13, em: 3.4, g: 7, vida: 360, peso: 1 } }),
         ea: G(13, 1, 22, null, { clip: 'saque', or: 5, carga: { en: 9, max: 45 }, saca: [13], tiro: { k: 'saque', en: -1, propio: 1, x: 38, y: 78, vx: 11.7, mas: 10, vy: -0.6, gr: 0, r: 11, ch: 1, d: 58, p: 10, at: 28, cu: 16, em: 6, vyg: 3.4, g: 12, vida: 90, peso: 2 } }),
-        eb: G(5, 6, 22, [-10, 72, 30, 146], { clip: 'globo', or: 5, ch: 1, inv: [0, 9], d: 74, p: 12, at: 42, cu: 17, em: 2.6, vy: 11.8, g: 12, peso: 2 }),
-        eA: G(7, 5, 18, [0, 78, -6, 104], { clip: 'remateaire', or: 5, aire: 1, ch: 1, alto: 1, d: 76, p: 13, at: 36, cu: 18, em: 6, vy: -14, suelo: 1, g: 12, peso: 3, saca: [8], tiro: { k: 'saque', en: -1, propio: 1, x: 30, y: 60, vx: 9, vy: -9, gr: 0, r: 11, ch: 1, d: 30, p: 7, at: 24, cu: 13, em: 3, g: 6, vida: 60, peso: 1 } }),
+        eb: G(5, 6, 22, [-10, 62, 30, 142], { clip: 'globo', or: 5, ch: 1, inv: [0, 9], d: 74, p: 12, at: 42, cu: 17, em: 2.6, vy: 11.8, g: 12, peso: 2 }),
+        eA: G(7, 6, 18, [0, 78, -26, 104], { clip: 'remateaire', or: 5, aire: 1, ch: 1, alto: 1, d: 76, p: 13, at: 36, cu: 18, em: 6, vy: -14, suelo: 1, g: 12, peso: 3, saca: [8], tiro: { k: 'saque', en: -1, propio: 1, x: 30, y: 60, vx: 9, vy: -9, gr: 0, r: 11, ch: 1, d: 30, p: 7, at: 24, cu: 13, em: 3, g: 6, vida: 60, peso: 1 } }),
       },
     },
     // Borracho imprevisible. Un golpe fuerte le baja la cremallera; la segunda copa le duerme
@@ -153,7 +153,7 @@ export function nueve(G, cuerpo) {
     },
     // Baile y movilidad: atrae, hace bailar y bebe andando. Un golpe fuerte le tira la cerveza
     sammy: {
-      prov: 1, vida: 1010, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.6, peso: 0.94, ancho: 22, alto: 92, torpe: 'derrama',
+      vida: 1010, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.6, peso: 0.94, ancho: 22, alto: 92, torpe: 'derrama',
       trago: { nombre: 'Cerveza en marcha', ki: 25, rojo: 1, rap: 300 },
       golpes: {
         ...cuerpo({ d: 104 }), ...manos({ d: 104 }, {
