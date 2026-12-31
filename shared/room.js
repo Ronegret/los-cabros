@@ -10,7 +10,8 @@ import { INICIALES } from './aventura/cabros.js';
 
 const PRESENTA = Math.round(2.6 * TICK); // presentación antes de una pelea
 const CARGA = 20 * TICK, RELEVO = 8 * TICK; // espera máxima a que carguen todos, y lo que tarda otro en hacer de Host si se cae el suyo
-const GRACE = 45 * TICK; // tiempo para reconectar antes de perder el sitio
+const GRACE = 180 * TICK; // tiempo para reconectar antes de perder el sitio
+const PARON = 20 * TICK, CALLA = 2 * TICK; // duelo online: lo que se espera en cada pelea a quien se cae, y el silencio que cuenta como caída (sin cobertura, una llamada, otra pestaña)
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
 
 // Sala transport-agnóstica: el servidor la usa con Socket.io y el modo solitario la ejecuta en el propio navegador.
@@ -21,7 +22,7 @@ const nombre = m => m.bot || m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name
 
 export class Room {
   constructor(code, send, store) {
-    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', reparto: 'todos', botLevel: 1, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false });
+    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', reparto: 'todos', botLevel: 1, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false, enRed: false, parada: null });
     this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {}, etapas: {} };
   }
   // De los libres, primero los que ya se juegan en todos los modos y luego los de la aventura
@@ -82,7 +83,7 @@ export class Room {
   rejoin(id, token) {
     const m = this.members.find(q => !q.bot && q.token === token);
     if (!m) return { error: 'Esa sala ya no te guarda el sitio.' };
-    m.id = id; m.on = true; m.left = 0; if (m.pid === this.duena) this.host = m.pid;
+    m.id = id; m.on = true; m.left = 0; m.vuelve = true; /* hasta que diga que ya tiene la pelea en pantalla */ if (m.pid === this.duena) this.host = m.pid;
     const p = this.sim?.players.get(m.pid);
     if (p) { p.ack = 0; p.queue.length = 0; }
     this.sync();
@@ -127,9 +128,9 @@ export class Room {
     if (!m) return { error: 'No estás en la sala.' };
     const isHost = m.pid === this.host;
     switch (ev) {
-      case 'in': this.sim?.input(m.pid, data); return;
+      case 'in': m.oido = this.ticks; if (!this.parada || data === 'E') this.sim?.input(m.pid, data); return;
       case 'mira': m.mirara = this.state === 'lobby' && Number.isInteger(data) && CHARACTERS[data] ? data : null; return; // en qué cabro tiene puesto el cursor mientras elige; nada si no está eligiendo
-      case 'cargado': if (this.cargan.delete(m.pid)) this.sync(); return; // ya tiene la partida en pantalla
+      case 'cargado': m.vuelve = false; m.oido = this.ticks; if (this.cargan.delete(m.pid)) this.sync(); return; // ya tiene la partida en pantalla
       case 'char': {
         const ch = Number(typeof data === 'object' && data ? data.ch : data);
         let who = m;
@@ -211,7 +212,7 @@ export class Room {
 
   // De vuelta a la sala. Para cambiar de modo no hace falta volver a prepararse
   aSala(modo) {
-    this.sim = null; this.state = 'lobby'; this.step = modo ? 'modo' : 'grupo'; this.votes = {}; this.wait = 0; this.levelId = null; this.result = null; this.cargan.clear();
+    this.sim = this.parada = null; this.state = 'lobby'; this.step = modo ? 'modo' : 'grupo'; this.votes = {}; this.wait = 0; this.levelId = null; this.result = null; this.cargan.clear();
     if (!modo) for (const q of this.humans) q.ready = false; this.fit();
   }
   // El duelo por parejas es el mismo cartel de la sala con otra forma de jugarlo
@@ -219,6 +220,7 @@ export class Room {
   get juega() { return this.mode === 'lucha' && this.doble ? (this.doble === 'torneo' ? 'torneo' : 'parejas') : this.mode; }
   start(id) {
     const M = MODES[this.mode];
+    this.parada = null; for (const m of this.members) { m.esperado = 0; m.vuelve = false; m.oido = null; }
     this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = !MODES[this.juega].torneo && (M.versus || M.etapas) ? PRESENTA : 0; // el torneo ya presenta con su cuadro
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit(); this.cargan = new Set(this.esperaCarga ? this.humans.filter(m => m.on).map(m => m.pid) : []); this.desde = this.ticks;
@@ -268,11 +270,22 @@ export class Room {
     if (this.state !== 'playing' || !this.humans.some(m => m.on)) return;
     if (this.wait > 0) { this.wait--; return; }
     if (this.cargan.size) { if (this.ticks - this.desde < CARGA && this.humans.some(m => m.on && this.cargan.has(m.pid))) return; this.cargan.clear(); this.sync(); }
+    if (this.enRed && this.sim.enPelea && this.falta()) return;
     this.think();
     this.sim.step();
     if (this.sim.paquete) { if (this.ticks % 2 === 0 || this.sim.done) { const m = this.sim.paquete(); if (m) this.broadcast('l', m); } }
     else if (this.ticks % SNAP_EVERY === 0) this.broadcast('s', this.sim.snapshot());
     if (this.sim.done) this.finish();
+  }
+
+  // Duelo online: si a quien pelea se le va la conexión, la pelea se para un rato en vez de dejar que le peguen. Cada persona tiene PARON por partida; gastado, se sigue sin ella
+  falta() {
+    const L = this.sim.enPelea(); if (!L.length) { for (const m of this.members) m.oido = null; this.parada = null; return false; }
+    const calla = this.parada ? TICK : CALLA, m = L.map(p => this.members.find(q => q.pid === p)).find(m => m && !m.bot && (m.esperado || 0) < PARON && (!m.on || m.vuelve || m.oido != null && this.ticks - m.oido > calla));
+    if (!m) { if (this.parada) { this.parada = null; this.sim.frena(); this.sim.input(L[0], 'E'); for (const q of this.members) if (q.oido != null) q.oido = this.ticks; } return false; }
+    if (!this.parada) this.sim.frena(); this.parada = m.pid; m.esperado = (m.esperado || 0) + 1;
+    if (m.esperado % 15 === 1) { const d = this.sim.paquete(); if (d) this.broadcast('l', { ...d, z: Math.ceil((PARON - m.esperado) / TICK), q: m.pid }); }
+    return true;
   }
 
   // Primero quien gana y al final quien paga: el último clasificado y, en empate, a quien más le han dado

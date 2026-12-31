@@ -25,6 +25,8 @@ export class TorneoSim {
   // Quien se va pierde su pelea y las que le quedaran; sigue saliendo en el cuadro
   removePlayer(pid) { this.fuera.add(pid); if (this.sim) this.sim.removePlayer(pid); this.nuevo = true; if (!this.partidos) this.players.delete(pid); }
   input(pid, d) { if (d === 'E') this.nuevo = true; if (!this.oculto) this.sim?.input(pid, d); }
+  enPelea() { return this.espera > 0 || this.oculto || this.done ? [] : this.sim?.enPelea() || []; }
+  frena() { this.sim?.frena(); }
   quien(x) { return x && typeof x === 'object' ? this.partidos[x.de].g : x; }
   prepara() { // la siguiente pelea, saltando las que se ganan porque falta alguien
     this.sim = null; this.oculto = false;

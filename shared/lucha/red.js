@@ -21,6 +21,9 @@ export class LuchaSim {
     if (d === 'E') { this.pide = true; return; } const i = this.orden.indexOf(pid); if (i < 0 || !Array.isArray(d) || !this.s || this.players.get(pid).bot) return;
     const n0 = d[0]; if (!Number.isInteger(n0)) return; for (let k = 1; k < Math.min(d.length, 24); k++) { const n = n0 + k - 1, b = d[k]; if (Number.isInteger(b) && n > this.s.n && n < this.s.n + 90 && !this.cola[i].has(n)) this.cola[i].set(n, b & BOTONES); }
   }
+  // Quiénes están peleando ahora mismo, y soltar todo lo pulsado al parar o reanudar la pelea
+  enPelea() { return this.s && this.s.fase !== 'fin' && !this.done ? this.orden : []; }
+  frena() { this.orden.forEach((p, i) => { if (!this.players.get(p)?.bot) { this.cola[i].clear(); this.ult[i] = this.mudo[i] = 0; } }); }
   step() {
     if (!this.s) { if (this.orden.length < 2) return; this.empieza(); } const s = this.s, n = s.n + 1; if (this.guia && s.pl) { s.pl = 0; this.pide = true; } // en el entrenamiento no se cambia de planta
     const b = [0, 1].map(i => { const v = this.cola[i].get(n); this.cola[i].delete(n); if (v !== undefined) { this.mudo[i] = 0; return this.ult[i] = v; } if (++this.mudo[i] > 30) this.ult[i] = 0; return this.ult[i]; }); // medio segundo sin noticias: suelta los botones
@@ -51,7 +54,7 @@ export class Sesion {
   // Al rebobinar, el mismo suceso puede caer un par de tics antes o después: no se repite
   cerca(base, n) { const u = this.ultB?.get(base); return u !== undefined && Math.abs(u - n) <= 3; }
   llega(m, yo) {
-    if (!m) return; this.lado = m.o.indexOf(yo);
+    if (!m) return; this.lado = m.o.indexOf(yo); if (m.z === undefined) this.quieta = false;
     // Un estado entero sustituye a los tics que lo acompañan: antes se recorren, para no perder lo que ha pasado en ellos
     if (m.e && this.conf && m.n <= this.conf.n + 1) for (let k = 0; k < m.i.length / 2; k++) { if (m.n + k <= this.conf.n) continue; const ev = []; paso(this.conf, m.i[k * 2], m.i[k * 2 + 1], ev); this.avisa(ev, m.n + k, true); }
     if (m.e) { this.conf = copia(m.e); if (!this.s || Math.abs(this.s.n - m.e.n) > LEJOS * 2) { this.s = copia(m.e); this.vistos.clear(); this.ultB = null; } this.sucia = true; }
@@ -63,6 +66,12 @@ export class Sesion {
     for (const M of [this.mios]) for (const n of M.keys()) if (n < c.n) M.delete(n); for (const k of this.suyos.keys()) if (k < c.n * 2) this.suyos.delete(k); for (const [k, n] of this.vistos) if (n < c.n - GUARDA) this.vistos.delete(k); this.usa ??= new Map(); for (const k of this.usa.keys()) if (k < c.n * 2) this.usa.delete(k);
     if (this.s.n < c.n && this.lado >= 0) { this.sucia = true; this.repite(c.n + Math.max(2, Math.min(20, Math.round(this.lejos ?? 3)))); } // se había quedado atrás (otra pestaña, una llamada): salta al presente
     else if (this.sucia) this.repite();
+    this.detiene(m);
+  }
+  // La pelea está parada porque falta alguien: se vuelve a lo último confirmado y se espera ahí. Contestar le dice al servidor que aquí sí hay alguien
+  detiene(m) {
+    if (m.z === undefined) return;
+    if (!this.quieta && this.conf) { this.quieta = true; this.s = copia(this.conf); this.mios.clear(); this.suyos.clear(); this.usa?.clear(); this.ultMio = 0; this.ultSuyo = null; this.sucia = false; this.ritmo = 0; } if (this.conf) this.manda([]);
   }
   usado(i, n) { return this.usa?.get(n * 2 + i); }
   avanza(s, ev) { const n = s.n + 1, a = this.boton(0, n), b = this.boton(1, n); this.usa ??= new Map(); this.usa.set(n * 2, a); this.usa.set(n * 2 + 1, b); paso(s, a, b, ev); }
@@ -76,7 +85,7 @@ export class Sesion {
   }
   // Un tic del navegador. Devuelve cuántos ha avanzado: acelera o espera un poco para llegar al servidor justo a tiempo
   tic(btn) {
-    if (!this.s) return 0; let veces = 1;
+    if (!this.s || this.quieta) return 0; let veces = 1;
     if (this.lado >= 0) { this.ritmo += this.margen < 2 ? 0.12 : this.margen > 5 ? -0.06 : 0; if (this.ritmo >= 1) { this.ritmo--; veces = 2; } else if (this.ritmo <= -1) { this.ritmo++; veces = 0; } }
     else { const d = this.conf.n - this.s.n; veces = d > 8 ? 2 : d < 2 ? 0 : 1; }
     if (this.s.n - this.conf.n > LEJOS) return 0;

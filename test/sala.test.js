@@ -41,7 +41,7 @@ test('la pelea espera a que carguen todos, sin quedarse esperando para siempre',
 test('si se cae el anfitrión, otro lleva la sala y al volver la recupera con su partida', async () => {
   const r = await sala(3), a = r.member('a').pid; r.saveCode = 'CLAVE'; r.drop('a'); ticks(r, 9 * TICK); assert.equal(r.host, r.member('b').pid); assert.match((await r.H('b', 'save')).error, /creó la sala/); assert.ok((await r.H('b', 'mode', 'lucha')).ok);
   r.rejoin('a2', 'a'); assert.equal(r.host, a); assert.equal(r.saveCode, 'CLAVE');
-  r.drop('a2'); ticks(r, 46 * TICK); assert.equal(r.size, 2); assert.equal(r.duena, r.host); assert.equal(r.saveCode, null);
+  r.drop('a2'); ticks(r, 181 * TICK); assert.equal(r.size, 2); assert.equal(r.duena, r.host); assert.equal(r.saveCode, null);
 });
 test('cambiar de modo tras una pelea no obliga a prepararse otra vez', async () => {
   const r = await sala(3, 'bronca'); await r.H('a', 'start', 'azotea'); await r.H('a', 'lobby', 'modo'); assert.equal(r.step, 'modo'); assert.equal(r.pending().length, 0); assert.ok((await r.H('a', 'mode', 'lucha')).ok); assert.ok((await r.H('a', 'start', 'bar')).ok);
