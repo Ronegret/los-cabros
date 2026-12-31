@@ -36,6 +36,7 @@ export class Local extends Bus {
   async ask(ev, d) {
     if (ev === 'create') return this.room.join('yo', d.name, 'solo');
     if (ev === 'load') { const s = store.get('solo'); if (!s) return { error: 'No hay partida guardada en este navegador.' }; this.room.restore('SOLO', s); return this.room.join('yo', d.name, 'solo'); }
+    if (ev === 'start' && window.__PIDE__) { try { await window.__PIDE__(this.room.mode); } catch { return { error: 'No se han podido descargar los dibujos. Mira la conexión y prueba otra vez.' }; } } // página de prueba: lo de las peleas llega mientras se elige
     return (await this.room.handle('yo', ev, d)) || { ok: true };
   }
   emit(ev, d) { this.room.handle('yo', ev, d); }

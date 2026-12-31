@@ -10,7 +10,9 @@ import { entrada as entraEtapa } from './aventura/entrada.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
 import { MODES } from '../../shared/modes.js';
-import { loadManifest } from './assets.js';
+import { loadManifest, assets } from './assets.js';
+import { ANIM } from './lucha/anim.js';
+import { CHARACTERS } from '../../shared/config.js';
 import { unlock, play, sfx } from './audio.js';
 import { input } from './input.js';
 import { Fluidez } from './fluidez.js';
@@ -56,9 +58,12 @@ function pelea(n, l) {
   const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
   if (ses) ses.escena = g; scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); return g;
 }
+// Mientras el grupo elige a qué jugar, el móvil ya va bajando los dibujos de quienes están en la sala
+const vienen = new Map();
+function adelanta(r) { if (input.control !== 'tactil') return; for (const m of r.members) { const id = CHARACTERS[m.ch].id; if (ANIM[id] && !vienen.has(id)) vienen.set(id, [...Array(ANIM[id].hojas)].map((_, h) => { const i = new Image(); i.src = assets.url(`lucha/${ANIM[id].de || id}-${h}.webp`); return i; })); } }
 function wire(n) {
   net = window.__red = n;
-  n.on('room', r => { const was = room?.state, jefe = room?.host; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
+  n.on('room', r => { const was = room?.state, jefe = room?.host; room = r; if (!pid) return; if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); if (r.step === 'modo') adelanta(r); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
   n.on('level', l => {
     if (l.pid) pid = l.pid; // al entrar con la partida empezada llega antes que la respuesta de la sala
     result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); cuadro?.quita(); cuadro = MODES[l.mode].torneo ? new Cuadro(ui) : null; if (!cuadro) ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();
@@ -81,7 +86,7 @@ async function enter(Kind, ev, data) {
   if (r.error) { n.close(); net = null; ui.note(r.error); return false; }
   pid = r.pid; if (!n.local) history.replaceState(null, '', `?sala=${r.code}`);
   if (n.local && ev === 'create') await n.ask('bot', {});
-  if (room?.state === 'lobby') { ui.lobby(room, pid, n.local); const m = game.scene.getScene('menu'); m.chosen = true; m.pick = room.members.find(q => q.pid === pid).ch; }
+  if (room?.state === 'lobby') { ui.lobby(room, pid, n.local); }
   return true;
 }
 // Página de prueba del duelo nuevo: sin lobby, de la elección a la pelea

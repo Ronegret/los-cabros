@@ -15,7 +15,7 @@ import { Extras, TIROS, TRAGOS, REMATES, AVISA } from './nueve/index.js';
 import { Sonido, COSA } from './sonido.js';
 import { Escuela } from './escuela.js';
 import { Relevos, Aros } from './relevos.js';
-import { puedeAyuda, puedeRelevo } from '../../../shared/lucha/parejas.js';
+import { puedeAyuda, puedeRelevo, compa } from '../../../shared/lucha/parejas.js';
 import { Bar, ANCHO, preload as cargaBar } from './bar.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,12 +37,16 @@ export class LuchaScene extends Phaser.Scene {
   preload() {
     if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
     const gl = this.game.renderer.gl, cabe = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, hd = cabe >= 4096 && input.control !== 'tactil' && this.scale.height > 900, pon = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, assets.url(f)); };
-    for (const id in ANIM) for (let h = 0; h < ANIM[id].hojas; h++) pon(`l_${id}_${h}`, `lucha/${ANIM[id].de || id}${hd ? '-hd' : ''}-${h}.webp`);
-    for (const id in ANIM) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
-    cargaBar(this, this.levelId); cargaPoderes(this, Object.keys(ANIM), true); for (const id in ANIM) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`);
+    // Solo los cabros de la sala (y su pareja, si se juega por parejas): los doce a la vez son 17 MB de descarga y varios cientos en la tarjeta gráfica
+    const sala = (this.room()?.members || []).map(m => CHARACTERS[m.ch].id); this.elenco = [...new Set([...sala, ...(this.mode === 'parejas' ? sala.map(compa) : [])])].filter(id => ANIM[id]); if (!this.elenco.length) this.elenco = Object.keys(ANIM);
+    for (const id in ANIM) if (!this.elenco.includes(id)) for (let h = 0; h < ANIM[id].hojas; h++) if (this.textures.exists(`l_${id}_${h}`)) this.textures.remove(`l_${id}_${h}`);
+    this.hoja = (id, h) => pon(`l_${id}_${h}`, `lucha/${ANIM[id].de || id}${hd ? '-hd' : ''}-${h}.webp`);
+    for (const id of this.elenco) for (let h = 0; h < ANIM[id].hojas; h++) this.hoja(id, h);
+    for (const id of this.elenco) { if (this.textures.exists(`r_${id}`) && !this.textures.get(`r_${id}`).lucha) this.textures.remove(`r_${id}`); pon(`r_${id}`, `lucha/cara/${id}.webp`); }
+    cargaBar(this, this.levelId); cargaPoderes(this, this.elenco, true); for (const id of this.elenco) for (const k of REMATES[id]?.objetos || []) pon('o_' + k, `poderes/obj/${k}.webp`);
   }
   create() {
-    for (const id in ANIM) this.textures.get(`r_${id}`).lucha = 1;
+    for (const id of this.elenco) this.textures.get(`r_${id}`).lucha = 1;
     this.quieto = this.tweens.paused = this.time.paused = false; this.anims.resumeAll(); this.bar = new Bar(this, this.levelId); this.son = new Sonido();
     this.X = new Espectaculo(this); this.X.ui.limpia(); this.X.combo0(); this.X.tam = 0.5; // la cámara de la lucha está más cerca
     Object.assign(this, { v: [], par: null, tiros: new Map(), cosas: new Map(), cuenta: null, sinEscena: false, cam: { x: 0, y: -90, z: 0 }, acc: 0, now: 0, golpeZ: 0, tiembla: 0, cine: null, fin: null, oyeN: 0, hudT: 1, rastros: [], trozos: [], letras: new Map(), nube: null, noche: null, tose: false });
@@ -61,9 +65,14 @@ export class LuchaScene extends Phaser.Scene {
   llega(m) { // ha llegado algo del servidor: si ha obligado a rebobinar, los muñecos se deslizan hasta su sitio
     const S = this.ses; S.llega(m, this.pid); this.orden = m.o; if (!this.lista || !S.s) return; if (!this.v.length) this.monta(); this.par?.toma(S.s, true); this.v.forEach((v, i) => v.toma(S.s.a[i], true));
   }
-  monta() { this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); const igual = this.ses.s.a[0].c === this.ses.s.a[1].c; if (!this.ses.s.eq && igual) this.v[1].frio = this.v[1].gemelo = 1; this.aros = this.ses.s.eq || igual ? new Aros(this) : null; this.par = this.ses.s.eq ? new Relevos(this, this.ses.s) : null; this.X.colores(this.ses.s.a[0].c); if ([...this.ses.s.a, ...this.ses.s.eq || []].some(f => f.c === 'tono')) this.X.creaNiebla(); this.extra = new Extras(this); if (this.net.escuela && !this.escuela) this.escuela = new Escuela(this); }
+  // Si pelea alguien que no estaba en la sala al empezar, se bajan sus dibujos y se le espera
+  falta() {
+    const L = [...this.ses.s.a, ...this.ses.s.eq || []].map(f => f.c).filter(id => !this.textures.exists(`l_${id}_${ANIM[id].hojas - 1}`) || !this.textures.exists(`r_${id}`)); if (!L.length) return false;
+    if (!this.bajando) { this.bajando = true; for (const id of new Set(L)) { for (let h = 0; h < ANIM[id].hojas; h++) this.hoja(id, h); if (!this.textures.exists(`r_${id}`)) this.load.image(`r_${id}`, assets.url(`lucha/cara/${id}.webp`)); } cargaPoderes(this, [...new Set(L)], true); this.load.once('complete', () => { this.bajando = false; }); this.load.start(); } return true;
+  }
+  monta() { if (this.falta()) return; this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); const igual = this.ses.s.a[0].c === this.ses.s.a[1].c; if (!this.ses.s.eq && igual) this.v[1].frio = this.v[1].gemelo = 1; this.aros = this.ses.s.eq || igual ? new Aros(this) : null; this.par = this.ses.s.eq ? new Relevos(this, this.ses.s) : null; this.X.colores(this.ses.s.a[0].c); if ([...this.ses.s.a, ...this.ses.s.eq || []].some(f => f.c === 'tono')) this.X.creaNiebla(); this.extra = new Extras(this); if (this.net.escuela && !this.escuela) this.escuela = new Escuela(this); }
   update(_, ms) {
-    const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta();
+    const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) { this.monta(); if (!this.v.length) return; }
     const quieto = !!(this.ui.paused && this.net.local); if (quieto !== this.quieto) this.para(quieto); if (quieto) { this.acc = 0; this.son.paso(S.s, dt, this.bar.animo, false, true); return; }
     this.acc = Math.min(0.1, this.acc + ms / 1000);
     while (this.acc >= TIC) {
