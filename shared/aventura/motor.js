@@ -357,7 +357,7 @@ function tiros(s) {
       if (T.queda && !p.on && p.t > 14 && Math.abs(f.x - p.x) < 3600 && Math.abs(f.y - p.y) < 6000 && junto(f, p, 3000) && vivo(f)) { p.fin = 1; f.sin = 0; ev({ t: 'recoge', p: p.p, x: p.x, y: p.y }); }
       if (p.t > T.vida && !p.fin) { p.fin = 1; if (T.queda) { f.sin = 0; ev({ t: 'recoge', p: p.p, x: f.x, y: f.y + 5000 }); } } continue;
     }
-    const T = TIRO_E[p.k], R = T.r * 100; if (p.w > 0) { p.w--; if (p.w === 0) ev({ t: 'silba', k: p.id, x: p.x, i: p.k }); continue; } const y0 = p.y;
+    const T = TIRO_E[p.k], R = T.r * 100; if (p.w > 0) { p.w--; p.t = 0; if (p.w === 0) ev({ t: 'silba', k: p.id, x: p.x, i: p.k }); continue; } const y0 = p.y;
     if (p.m === 'dev') { p.x += p.vx; p.y += p.vy; p.vy -= 12; if (p.t > 70) p.fin = 1; for (const e of s.en) if (!p.fin && f && e.hp > 0 && junto(e, p, 2800) && cruza([p.x - R, p.x + R, p.y - R, p.y + R], cuerpoE(e))) { p.fin = 1; da(s, f, e, { d: 110, p: 8, at: 26, em: 6, vy: 5, peso: 2, g: 20 }, p.x, p.y, p.vx > 0 ? 1 : -1, 1); } continue; }
     if (T.vuelve && p.t > 6) p.vx -= p.m * T.vuelve; p.vy -= T.g; p.x += p.vx; p.y += p.vy; if (HO) p.ho = lim(p.ho + p.vh, 0, HO);
     if (T.coche) { coche(s, p, T); continue; }

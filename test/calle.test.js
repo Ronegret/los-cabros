@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ANCHAS } from '../shared/aventura/etapas.js';
 import { crea, entra, paso, empaca, desempaca } from '../shared/aventura/motor.js';
-import { HONDO } from '../shared/aventura/calle.js';
+import { HONDO, caera } from '../shared/aventura/calle.js';
 import { mente, piensaCabro } from '../shared/aventura/colega.js';
 import { siguiente } from '../shared/aventura/sala.js';
 import { BTN } from '../shared/config.js';
@@ -51,5 +51,14 @@ test('súper a dos: solo si el segundo llega a tiempo, y una sola vez', () => {
     ve(BTN.U, 0, 1); ve(BTN.U | BTN.SPEC, 0, 4); ve(0, 0, espera); ve(0, BTN.U, 1); ve(0, BTN.U | BTN.SPEC, 4); ve(0, 0, 240); assert.equal(L.filter(q => q.t === 'cine').length, 2); assert.equal(L.filter(q => q.t === 'duopum').length, sale ? 1 : 0, `espera ${espera}`); }
 });
 test('los jefes usan la calle entera y siempre dejan una franja libre', () => {
-  for (const [et, k] of [['poligono2', 'abanico'], ['paseo2', 'carriles'], ['feria2', 'corro'], ['torre2', 'carriles']]) { let v = 0; for (let q = 1; q < 6 && !v; q++) { const s = crea(et, q); entra(s, 1, 'rodrigo'); entra(s, 2, 'charles'); const m = [mente(q), mente(q + 9)]; for (let i = 0; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map((p, j) => piensaCabro(s, p.pid, m[j], !j)), L); if (L.some(e => e.t === 'jefe' && e.k === k)) v++; const C = s.pr.filter(p => (p.k === 'ola' || p.k === 'monedaza') && p.w === 70 && !p.t); if (k === 'carriles' && C.length > 1) assert.ok([2600, 7200, 11800].some(h => C.every(p => p.ho !== h))); } } assert.ok(v, `${et}: ${k}`); }
+  for (const [et, k] of [['poligono2', 'abanico'], ['paseo2', 'carriles'], ['feria2', 'corro'], ['torre2', 'carriles']]) { let v = 0, par = 0; for (let q = 1; q < 6 && !v; q++) { const s = crea(et, q); entra(s, 1, 'rodrigo'); entra(s, 2, 'charles'); const m = [mente(q), mente(q + 9)]; for (let i = 0; i < 60 * 400 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map((p, j) => piensaCabro(s, p.pid, m[j], !j)), L); if (L.some(e => e.t === 'jefe' && e.k === k)) v++; const C = s.pr.filter(p => (p.k === 'ola' || p.k === 'monedaza') && p.w === 73); if (k === 'carriles' && C.length > 1) { par++; assert.ok([2600, 7200, 11800].some(h => C.every(p => p.ho !== h))); } } } assert.ok(v, `${et}: ${k}`); if (k === 'carriles') assert.ok(par, `${et}: sin parejas de franjas`); }
+});
+
+test('el cubo cae donde avisa y el coche cruza la pantalla entera', () => {
+  const s = crea('calle', 3); entra(s, 1, 'rodrigo'); s.fase = 'juega'; let cubos = 0, coches = 0; const donde = new Map(); s.a[0].x = 420000; const m = mente(4);
+  for (let i = 0; i < 60 * 150 && s.fase !== 'fin'; i++) { const L = []; paso(s, s.a.map(p => { p.hp = Math.max(p.hp, 500); return piensaCabro(s, p.pid, m, true); }), L);
+    for (const q of L) if (q.t === 'estalla' && donde.has(q.i)) { const o = donde.get(q.i); cubos++; assert.ok(Math.abs(q.x - o.x) < 1600 && Math.abs(q.ho - o.ho) < 1600, `cae fuera ${JSON.stringify([q, o])}`); }
+    for (const p of s.pr) { if (p.p) continue; if (p.k === 'agua' || p.k === 'lejia') { const c = caera(p); if (!donde.has(p.id)) donde.set(p.id, c); const o = donde.get(p.id); assert.ok(Math.abs(c.x - o.x) < 60 && Math.abs(c.ho - o.ho) < 60, 'el redondel se mueve'); }
+      if (p.k === 'coche') { const o = donde.get(p.id) || donde.set(p.id, { x: p.x, l: 0 }).get(p.id); o.l = Math.abs(p.x - o.x); if (o.l > 88000 + 45000) coches++; } } }
+  assert.ok(cubos, 'sin cubos'); assert.ok(coches, 'el coche no llega al otro lado');
 });
