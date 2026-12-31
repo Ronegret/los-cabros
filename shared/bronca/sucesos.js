@@ -1,13 +1,14 @@
 // Lo que pasa en cada escenario mientras se pelea (en la fiesta no): cada 25 s, avisado con tiempo y sin mirar a quién le toca.
 // azotea: tres cubos de agua de las vecinas, uno detrás de otro, donde estaba cada uno al avisar. noria: un coche de choque sin frenos cruza el suelo; se salta, o se le cae encima y hace de trampolín.
 // bodega: revienta una cuba y el vino empuja a quien esté en el suelo; en las tablas no llega.
+// mirador: tiembla el cerro, tres sacudidas con su compás. Tira a quien esté pisando el suelo; en el aire o subido a algo no se nota.
 // s.vv: { t: tics desde el aviso, d: hacia qué lado va, b: a quién ha dado (un bit por cubo y cabro), o: cuándo empezó, x0 x1 x2: dónde caen los cubos }
 import { ESCENARIOS } from './datos.js';
 import { azar, vivo, suelta, cubierto, enActo } from './motor.js';
 
 export const CADA = 1500, PRIMERO = 560, AVISA = 95;
-export const CUBOS = { n: 3, cada: 48, cae: 14, w: 5600 }, COCHE = { v: 640, w: 6000, h: 6000, sale: 60000 }, VINO = { v: 1300, dura: 210, tira: 190 };
-export const FIN = { azotea: AVISA + CUBOS.cada * 2 + 30, noria: AVISA + 215, bodega: AVISA + VINO.dura + 85 };
+export const CUBOS = { n: 3, cada: 48, cae: 14, w: 5600 }, COCHE = { v: 640, w: 6000, h: 6000, sale: 60000 }, VINO = { v: 1300, dura: 210, tira: 190 }, TEMBLOR = { n: 3, cada: 78 };
+export const FIN = { azotea: AVISA + CUBOS.cada * 2 + 30, noria: AVISA + 215, bodega: AVISA + VINO.dura + 85, mirador: AVISA + TEMBLOR.cada * 2 + 24 };
 const NO = ['baja', 'preso', 'cuelga', 'trepa', 'tirado', 'vuela', 'fuera', 'ko', 'victoria'], lim = (v, m) => (v < -m ? -m : v > m ? m : v);
 // Dónde está el coche: cae desde fuera sobre el borde, cruza y se despeña por el otro lado
 export function coche(s) {
@@ -37,6 +38,10 @@ export function sucede(s, ev, c) {
       if (!f.g && f.vy < 0 && f.e !== 'vuela' && h > COCHE.h - 2600 && h < COCHE.h + 1200) { V.b |= 1 << f.i; Object.assign(f, { e: 'salto', t: 0, m: null, vy: 1750, y: y + COCHE.h, sa: 0, da: 0, re: 0, hs: 0 }); ev.push({ t: 'bote', p: f.i, x: f.x, y: f.y }); continue; } // le cae encima: trampolín, y recupera los saltos
       if (!toca(f) || h > COCHE.h - 2600 || h < -9000) continue; V.b |= 1 << f.i; const c = cubierto(f); if (c) { f.gu = Math.max(1, f.gu - 45); f.vx = V.d * 700; } else tumba(s, f, 110, V.d * 760, 980, 30); ev.push({ t: 'atropello', p: f.i, c: c ? 1 : 0, n: V.d, x: f.x, y: f.y + 5000 });
     }
+  } else if (E === 'mirador') {
+    const n = t - AVISA, i = n / TEMBLOR.cada; if (n < 0 || n % TEMBLOR.cada || i >= TEMBLOR.n) return; ev.push({ t: 'tiembla', n: i, x: 0, y: 0 });
+    for (const f of s.a) if (f.g === 1 && toca(f)) { const c = cubierto(f); if (c) f.gu = Math.max(1, f.gu - 30); else tumba(s, f, 50, 160 * (azar(s, 2) ? 1 : -1), 980, 22); ev.push({ t: 'sacudon', p: f.i, c: c ? 1 : 0, x: f.x, y: 4000 }); }
+    for (const o of s.ob) if (o.q && o.g === 1 && o.p < 0 && !o.on) { o.q = 0; o.g = 0; o.vy = 620; o.y += 1; } // lo que haya por el suelo también bota
   } else {
     if (t === AVISA) ev.push({ t: 'riada', n: V.d, x: -V.d * ESCENARIOS[E].x * 100, y: 0 }); const R = riada(s); if (!R) return;
     for (const f of s.a) if (vivo(f) && f.g === 1 && !['preso', 'baja'].includes(f.e) && !enActo(s, f) && f.x >= R[0] && f.x <= R[1]) { f.x += V.d * (cubierto(f) ? 60 : VINO.tira); if (!(V.b >> f.i & 1)) { V.b |= 1 << f.i; ev.push({ t: 'empapa', p: f.i, x: f.x, y: 0 }); } }
@@ -48,6 +53,7 @@ export function esquiva(s, f) {
   const V = s.vv, E = s.esc; if (!V || !f.g) return null; const X = ESCENARIOS[E].x * 100;
   if (E === 'azotea') { for (let i = 0; i < CUBOS.n; i++) { const n = V.t - i * CUBOS.cada, x = V[`x${i}`]; if (n < 25 || n > AVISA + CUBOS.cae || Math.abs(f.x - x) > CUBOS.w + 1200) continue; const l = f.x >= x ? 1 : -1; return [Math.abs(x + l * 9000) > X - 2500 ? -l : l, 0]; } return null; }
   if (f.g !== 1) return null;
+  if (E === 'mirador') { const n = V.t - AVISA + 12; return n >= 0 && n % TEMBLOR.cada < 11 && n < TEMBLOR.cada * 2 + 11 ? [0, 1] : null; }
   if (E === 'noria') { if (V.t < AVISA) return null; const l = (f.x - coche(s)[0]) * V.d; return l > 0 && l < 13500 ? [0, 1] : null; }
   if (V.t < AVISA - 20 || (f.x * V.d > X - 3000 && V.t < AVISA)) return null; const R = riada(s); return V.t < AVISA || R && f.x > R[0] - 9000 && f.x < R[1] + 9000 ? [-V.d, Math.abs(Math.abs(f.x) - 32000) < 9500 || Math.abs(f.x) < 13000 ? 1 : 0] : null;
 }

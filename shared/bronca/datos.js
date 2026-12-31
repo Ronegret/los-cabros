@@ -12,14 +12,22 @@ export const ESCENARIOS = {
   // Por el suelo bajan barriles rodando: se saltan o se devuelven de un golpe
   bodega: { id: 'bodega', name: 'La bodega del vino', x: 520, tablas: [[-420, -230, 118], [230, 420, 118], [-130, 130, 168]], barriles: { cada: 560, avisa: 90, x: 500, y: 175 }, fuera: { x: 980, arriba: 640, abajo: -400 }, salen: [-320, 320, -130, 130, 0], nacen: [-200, 200, -80, 80, 0] },
 };
+// El mirador del cerro: dos cabinas de funicular, una a cada lado, tiradas por el mismo cable. Mientras una sube la otra baja, y abajo quedan fuera del borde: quien sale despedido puede caer encima y volver.
+// Aún sin pintar: no sale en las listas (Object.keys, Object.values), así que la sala no lo ofrece. Al pintarlo, pasarlo arriba con los demás y quitar EN_OBRAS
+export const EN_OBRAS = ['mirador'];
+Object.defineProperty(ESCENARIOS, 'mirador', { enumerable: false, value: { id: 'mirador', name: 'El mirador del cerro', x: 420, tablas: [[-85, 85, 232]], funi: { x0: 680, y0: -130, x1: 188, y1: 178, w: 60, va: 300, para: 130 }, fuera: { x: 950, arriba: 660, abajo: -420 }, salen: [-300, 300, -120, 120, 0], nacen: [-200, 200, -80, 80, 0] } });
 // Seno de 0 a 90 grados en 16 pasos: con una tabla, todos los navegadores calculan lo mismo. Una vuelta son 6400
 const SEN = [0, 980, 1951, 2903, 3827, 4714, 5556, 6344, 7071, 7730, 8315, 8819, 9239, 9569, 9808, 9952, 10000], cuarto = a => { const i = Math.trunc(a / 100); return i > 15 ? 10000 : SEN[i] + Math.trunc((SEN[i + 1] - SEN[i]) * (a - i * 100) / 100); };
 export const seno = a => { a = ((a % 6400) + 6400) % 6400; const q = Math.trunc(a / 1600), r = a - q * 1600, v = q & 1 ? cuarto(1600 - r) : cuarto(r); return q > 1 ? -v : v; };
+// El funicular: cuánto ha subido la cabina de la izquierda, de 0 a 10000. Una vuelta es subir, parar, bajar y parar; arranca y frena suave
+export const vuelta = C => 2 * (C.va + C.para);
+const sube = (C, t) => { const m = C.va + C.para, u = t % m, q = u >= C.va ? 10000 : Math.trunc((10000 - seno(1600 + Math.trunc(u * 3200 / C.va))) / 2); return t % (2 * m) < m ? q : 10000 - q; };
 // Tablas en centésimas [izquierda, derecha, alto] con la noria en el giro dado
-const FIJAS = Object.fromEntries(Object.values(ESCENARIOS).map(e => [e.id, e.tablas.map(t => t.map(v => v * 100))])), VISTAS = new Map();
+const FIJAS = Object.fromEntries([...Object.values(ESCENARIOS), ESCENARIOS.mirador].map(e => [e.id, e.tablas.map(t => t.map(v => v * 100))])), VISTAS = new Map();
 export function tablasEn(esc, giro) {
-  const N = ESCENARIOS[esc].noria; if (!N) return FIJAS[esc]; const k = `${esc}${giro}`; let L = VISTAS.get(k); if (L) return L;
-  L = Array.from({ length: N.n }, (_, i) => { const a = giro + i * 6400 / N.n, x = Math.trunc(seno(a + 1600) * N.r / 100), y = N.y * 100 + Math.trunc(seno(a) * N.r / 100); return [x - N.w * 100, x + N.w * 100, y]; }); if (VISTAS.size > 400) VISTAS.clear(); VISTAS.set(k, L); return L;
+  const N = ESCENARIOS[esc].noria, C = ESCENARIOS[esc].funi; if (!N && !C) return FIJAS[esc]; const k = `${esc}${giro}`; let L = VISTAS.get(k); if (L) return L; if (VISTAS.size > 1400) VISTAS.clear();
+  if (C) { const q = sube(C, giro), en = (l, q) => { const x = l * (C.x0 * 100 - Math.trunc((C.x0 - C.x1) * q / 100)), y = C.y0 * 100 + Math.trunc((C.y1 - C.y0) * q / 100); return [x - C.w * 100, x + C.w * 100, y]; }; VISTAS.set(k, L = [...FIJAS[esc], en(-1, q), en(1, 10000 - q)]); return L; }
+  L = Array.from({ length: N.n }, (_, i) => { const a = giro + i * 6400 / N.n, x = Math.trunc(seno(a + 1600) * N.r / 100), y = N.y * 100 + Math.trunc(seno(a) * N.r / 100); return [x - N.w * 100, x + N.w * 100, y]; }); VISTAS.set(k, L); return L;
 }
 
 export const VIDAS = 3, TIEMPO = 240 * 60;

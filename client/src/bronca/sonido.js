@@ -4,7 +4,7 @@ import { Sonido, COSA, PESA, PIES } from '../lucha/sonido.js';
 import { LUCHADOR } from '../../../shared/bronca/datos.js';
 
 const TIRO = { pesa: 'metal', lata: 'lata', bloques: 'madera', coche: 'lata', patito: 'blando' }, az = (a, b) => a + Math.random() * (b - a);
-const SITIO = { azotea: ['ciudad', 6, 0.2], noria: ['feria', 7.2, 0.17], bodega: ['bodega', 6, 0.26] }, PROPIOS = ['sirena', 'vacio', 'cobra', 'tela', 'cascotes'];
+const SITIO = { azotea: ['ciudad', 6, 0.2], noria: ['feria', 7.2, 0.17], bodega: ['bodega', 6, 0.26], mirador: ['ciudad', 6, 0.16] }, PROPIOS = ['sirena', 'vacio', 'cobra', 'tela', 'cascotes'];
 const LAZOS = ['sitio', 'motor', 'rueda'];
 export class SonidoArena extends Sonido {
   constructor(esc) { super(); this.esc = esc; for (const k of LAZOS) this[k] = null; }

@@ -1,7 +1,7 @@
 // Motor de la arena: de 2 a 5 cabros, tejado, tablas y vacío. Determinista como el del duelo (posiciones y velocidades enteras, azar dentro del estado),
 // para que cada navegador calcule la pelea entera y pueda rebobinar: ver red.js. Alturas (y) hacia arriba; el tejado está en 0.
 import { BTN } from '../config.js';
-import { LUCHADOR, ESCENARIOS, VIDAS, TIEMPO, FUERZA, EURO, COSAS, tablasEn, tiroDe } from './datos.js';
+import { LUCHADOR, ESCENARIOS, VIDAS, TIEMPO, FUERZA, EURO, COSAS, tablasEn, tiroDe, vuelta } from './datos.js';
 import { campos, mando, empieza, cambia, veloz, brinco, cadaTic, cursa, echa, traga, ajusta, alcanza, toca, antes, despues, vive, suelo } from './propios.js';
 import { monta, juega, corta, atropella, toma, cobra, pasa, REGLAS } from './fiesta.js';
 import { sucede } from './sucesos.js';
@@ -66,9 +66,10 @@ export function paso(s, B, ev = []) {
 }
 // Lo propio de cada escenario
 function sitio(s, ev) {
-  const { noria: N, barriles: B } = E(s); if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c);
-  if (N) { // la noria gira y se lleva a quien esté encima
-    const q = c % N.cada, A = T(s); if (q === N.cada - N.dura - 70) ev.push({ t: 'aviso', k: 'noria' }); s.ga = s.gn; s.gn = (s.gn + (q >= N.cada - N.dura ? N.corre : N.va)) % 6400; const Z = T(s);
+  const { noria: N, barriles: B, funi: C } = E(s); if (s.fase === 'intro') return; const c = s.mt++; if (!s.fi) sucede(s, ev, c);
+  if (N || C) { // la noria y el funicular se llevan a quien esté encima
+    const q = N && c % N.cada, A = T(s); s.ga = s.gn; if (C) { s.gn = (s.gn + 1) % vuelta(C); if (s.gn % (C.va + C.para) === 0) ev.push({ t: 'funi', n: s.gn ? 1 : -1, x: 0, y: 0 }); }
+    if (N && q === N.cada - N.dura - 70) ev.push({ t: 'aviso', k: 'noria' }); if (N) s.gn = (s.gn + (q >= N.cada - N.dura ? N.corre : N.va)) % 6400; const Z = T(s);
     const lleva = o => { const a = A[o.g - 2], z = Z[o.g - 2]; o.x += z[0] - a[0]; o.y += z[2] - a[2]; }; for (const f of s.a) if (f.g > 1 && vivo(f)) lleva(f); for (const o of [...s.ob, ...s.pr]) if (o.q && o.g > 1) lleva(o);
   }
   if (B && !s.fi && s.fase === 'lucha') { const q = c % B.cada; if (q === B.cada - B.avisa) { s.bl = azar(s, 2) ? 1 : -1; ev.push({ t: 'aviso', k: 'barril', x: -s.bl * B.x * 100, y: B.y * 100 }); } if (q === B.cada - 1) { Object.assign(pone(s, 'barril', -s.bl * B.x * 100, B.y * 100), { on: 1, vx: s.bl * 420, bo: 1 }); ev.push({ t: 'suelta', k: 'barril', x: -s.bl * B.x * 100, y: B.y * 100 }); } }
@@ -77,7 +78,7 @@ const mejor = (x, y) => x.deu - y.deu || y.vi - x.vi || x.pc - y.pc;
 // Antes de cobrar: el último en caer vuelve al suelo, mareado, y el que ha ganado tiene unos segundos para hacerle un CABROTITI
 function alremate(s, ev) {
   s.hecho = 1; const f = s.a[s.gana], L = s.a.filter(r => !gana(s, r) && !r.ido), r = L.filter(q => q.vi > 0).sort((x, y) => mejor(y, x))[0] || L.sort((x, y) => y.sal - x.sal)[0]; if (!r || !f.g || !vivo(f)) return;
-  s.fase = 'remate'; s.ft = 0; s.lenta = 0; s.pr = []; s.ob = []; s.reo = r.i; for (const q of s.a) { q.lo = 0; q.hs = 0; q.bA = q.bE = q.bK = q.bD = q.bJ = q.bB = 0; } if (f.e === 'golpe') entra(f, 'quieto'); if (f.g > 1) { f.y = 0; f.vy = 0; f.g = 1; entra(f, 'aterriza'); } // en el suelo: el rótulo no le tapa
+  s.fase = 'remate'; s.ft = 0; s.lenta = 0; s.pr = []; s.ob = []; s.reo = r.i; for (const q of s.a) { q.lo = 0; q.hs = 0; q.bA = q.bE = q.bK = q.bD = q.bJ = q.bB = 0; } if (f.e === 'golpe') entra(f, 'quieto'); if (f.g > 1) { f.x = lim(f.x, -E(s).x * 100 + 6000, E(s).x * 100 - 6000); f.y = 0; f.vy = 0; f.g = 1; entra(f, 'aterriza'); } // en el suelo: el rótulo no le tapa
   entra(r, 'salto'); const d = f.x > 0 ? -1 : 1; Object.assign(r, { ...campos(), x: lim(f.x + d * 13000, -28000, 28000), y: 36000, vx: 0, vy: -900, g: 0, f: -d, sal: r.sal, st: 0, ba: 150, inv: 40, pc: Math.max(r.pc, 1400), ar: 0, rap: 0, fue: 0 }); f.f = d; for (const q of s.a) if (q !== f && q !== r && !q.ido && !vivo(q)) { entra(q, 'quieto'); Object.assign(q, { ...campos(), inv: 0, st: 0 }); } /* los que ya habían caído suben a mirar */ mirones(s, f, r); ev.push({ t: 'remate', p: f.i, q: r.i });
 }
 // Los demás se quedan detrás del que gana: nadie tapa el remate
