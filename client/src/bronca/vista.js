@@ -14,6 +14,7 @@ const BAILE = {
   carreno: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['baile', 0, 1], ['baile', 1, 1], ['selfi', 1], ['agachado', 0]],
   tono: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['baile', 0, 1], ['baile', 1, 1], ['burla', 1], ['burla', 2]],
   isa: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['zarpazoalto', 1], ['agachado', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
+  tono: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['soplahumo', 3], ['agachado', 0], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
 }, PASO = 60 / 138;
 
 
@@ -24,7 +25,7 @@ export class VistaBronca extends Vista {
     this.pre = g.add.image(0, 0, this.im.texture.key, 'reposo0').setVisible(false); if (ropa) this.pre.setPipeline('ropa').setTint(ropa); this.mez = 0; this.vuelta = 0;
     this.K = this.A.clips.aire3.f[0]; this.manos = -this.K[7] * 100 / this.A.alto; // alto de las manos al colgarse
   }
-  foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; if (this.fot && this.pre && !(this.liso && C.f.length > 7 && this.fot.startsWith(c))) { this.pre.setTexture(this.im.texture.key, this.im.frame.name).setOrigin(this.im.originX, this.im.originY); this.mez = 1; } this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
+  foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; if (this.fot && this.pre && !(this.liso && C.f.length > 7 && this.fot.startsWith(c))) { this.pre.setTexture(this.im.texture.key, this.im.frame.name).setOrigin(this.im.originX, this.im.originY); this.mez = 1; } this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.br = this.cu === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
   ve(on) { this.mez = 0; this.pre.setVisible(false); this.im.setVisible(on); this.som.setVisible(on); this.borde?.forEach(b => b.setVisible(on)); this.tag?.setVisible(on); }
 
   // suelo: alto del suelo que tiene debajo, o null si debajo hay vacío
