@@ -6,7 +6,7 @@ import { OTRA, bloques } from '../../../shared/bronca/datos.js';
 import { sfx } from '../audio.js';
 import { vibra } from '../input.js';
 import { lienzo } from './mirador.js';
-import { Plantas, dibujaPlantas } from './plantas.js';
+import { Plantas, dibujaPlantas, pintada } from './plantas.js';
 
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, T = '#1c1018', TN = 0x1c1018, az = (a, b) => a + Math.random() * (b - a), W0 = 2300, x = u => W0 / 2 + u * 2, y = u => 660 - u * 2;
 const onda = (v, a, b, c) => Math.sin(v / a) * b + Math.sin(v / (a * 0.37) + 2) * c;
@@ -81,7 +81,7 @@ const DIBUJO = {
   },
 };
 export function dibujaMundo(G, esc) {
-  if (MUNDOS[esc].moviles) dibujaPlantas(G, esc); const D = DIBUJO[esc]; lienzo(G, `${esc}_cielo`, 1920, 1080, D.cielo); lienzo(G, `${esc}_fondo`, W0, 900, D.fondo); lienzo(G, `${esc}_casa`, W0, 1500, D.casa);
+  if (MUNDOS[esc].moviles) dibujaPlantas(G, esc); const D = DIBUJO[esc]; if (!pintada(esc)) { lienzo(G, `${esc}_cielo`, 1920, 1080, D.cielo); lienzo(G, `${esc}_fondo`, W0, 900, D.fondo); lienzo(G, `${esc}_casa`, W0, 1500, D.casa); }
   if (esc === 'tren') lienzo(G, 'mu_boca', 260, 1200, (c, p, r) => { r('#4a4360', 0, 0, 260, 1190, 8); for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) r(['#5a5272', '#524a69', '#625a7c'][(i + j * 2) % 3], 6 + j * 84 - i % 2 * 30, i * 96, 80, 90, 5); for (let i = 0; i < 7; i++) p(i % 2 ? '#1c1018' : '#ffd23a', [[i * 40 - 20, 1194], [i * 40 + 20, 1194], [i * 40 + 44, 1150], [i * 40 + 4, 1150]], 0); c.lineWidth = 7; c.strokeRect(3, 1148, 254, 48); });
   if (esc === 'cubos') for (const [n, C] of [[0, ['#ff9a4a', '#ffc27a']], [1, ['#b07aff', '#d0aaff']], [2, ['#3fc8c0', '#8aeae0']]]) lienzo(G, `mu_cubo${n}`, 248, 124, (c, p, r) => { for (const i of [0, 1]) { r(C[0], 4 + i * 120, 4, 120, 116, 7); r(C[1], 16 + i * 120, 14, 96, 18, 0); r('rgba(0,0,0,.16)', 34 + i * 120, 50, 60, 48, 0); r(C[1], 44 + i * 120, 58, 40, 30, 4); } });
   if (esc === 'cubos') lienzo(G, 'mu_grieta', 248, 124, c => { c.lineWidth = 8; for (const L of [[[60, 6], [80, 44], [56, 70], [84, 116]], [[170, 6], [150, 50], [186, 74], [170, 118]], [[80, 44], [124, 58], [150, 50]]]) { c.beginPath(); L.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](a, b)); c.stroke(); } });
