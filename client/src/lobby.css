@@ -179,3 +179,5 @@
 body:has(:is(.sala, .cubre)) #juego canvas { visibility: hidden; }
 /* Si la hoja no cabe entera, el botón de cerrar se queda a la vista y lo demás se desliza */
 .panel:has(> .hoja) .hoja > .btn[data-a=cierra] { position: sticky; bottom: 0; z-index: 2; }
+/* De pie, los cabros no llegan a pisar el texto del cartel */
+@media (orientation: portrait) and (max-width: 560px) { .cartel .dibu.n3 { padding-right: 52%; } .cartel .dibu.n3 img { height: 78%; } .cartel .dibu.n3 img:nth-child(2) { height: 69%; } .cartel .dibu.n2 { padding-right: 47%; } .cartel .dibu.n5 { padding-right: 50%; } .cartel .dibu.n5 img { height: 66%; } .cartel .dibu.n5 img:nth-child(odd) { height: 58%; } }
