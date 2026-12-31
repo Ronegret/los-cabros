@@ -2,11 +2,12 @@ import { esLucha } from '../../shared/modes.js';
 import { CHARACTERS, FX, WEAPONS, KI_MAX } from '../../shared/config.js';
 import { RACHA } from './racha.js';
 import { face } from './assets.js';
-import { lobby, frase, mira, presenta } from './lobby.js';
+import { lobby, frase, mira, presenta, retrato } from './lobby.js';
 import { marcaArena, marcaDuelo, pintaArena, pintaDuelo, pintaMio, final, foto, suma } from './marcador.js';
 import { finEtapa } from './aventura/marca.js';
 import { portada } from './portada.js';
-import { esc, clock, I } from './comun.js';
+import { esc, clock, I, COLOR } from './comun.js';
+import { jugables } from '../../shared/aventura/sala.js';
 import { CABROS } from '../../shared/cabros/index.js';
 import { setupInput, input, limpia, vibra, ajustes, ajusta } from './input.js';
 import { htmlTactil, setupTactil } from './tactil.js';
@@ -108,16 +109,26 @@ export class UI {
   layer(html, fn) { this.top.innerHTML = html ? `<div class="capa"><div class="panel" role="dialog" aria-modal="true">${html}</div></div>` : ''; if (fn) this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => fn(b.dataset.k))); }
   // ver: nada, 'como' (o el control que se quiere ver), 'ajustes' o 'salir'
   pause(ver) {
-    if (this.view !== 'game') return; this.paused = true; this.act('pausa', true); this.manos.suelta(); const host = this.r.host === this.pid, C = ['teclado', 'mando', 'tactil'], op = (k, t) => `<button class="op" data-k="${k}">${t}</button>`, vuelve = '<button class="btn" data-k="menu">Volver</button>';
+    if (this.view !== 'game') return; this.paused = true; this.act('pausa', true); this.manos.suelta(); const host = this.r.host === this.pid, solo = this.r.code === 'SOLO', abre = this.mode === 'etapas' && !window.__DEMO__ && this.r.members.length < 5, C = ['teclado', 'mando', 'tactil'], op = (k, t) => `<button class="op" data-k="${k}">${t}</button>`, vuelve = '<button class="btn" data-k="menu">Volver</button>';
     const html = ver === 'como' || C.includes(ver) ? `<h2 class="cx p-pausa">Cómo se juega</h2>${ayuda(this.mode, C.includes(ver) ? ver : input.control)}${vuelve}`
       : ver === 'ajustes' ? `<div class="hoja p-menu"><h2 class="cx">Ajustes</h2>${op('son', `Sonido: ${sound.on ? 'sí' : 'no'}`)}${input.control === 'teclado' ? '' : op('vib', `Vibración: ${ajustes.vibra ? 'sí' : 'no'}`)}${input.control === 'tactil' ? op('tam', `Botones: ${{ chico: 'pequeños', normal: 'normales', grande: 'grandes' }[ajustes.botones]}`) : ''}${puedeLlenar() ? op('llena', 'Pantalla completa') : ''}${vuelve}</div>`
       : ver === 'salir' ? `<div class="hoja p-menu"><h2 class="cx">¿Lo dejamos aquí?</h2>${host ? '<button class="btn gor pri" data-k="modalidad">Elegir otro juego</button>' : ''}<button class="btn gor" data-k="salir">${host ? 'Salir a la portada' : 'Salir de la sala'}</button>${op('menu', 'Volver')}</div>`
-      : `<div class="hoja p-menu"><h2 class="cx">Pausa</h2><button class="btn gor pri" data-k="seguir">Seguir jugando</button>${op('como', 'Cómo se juega')}${op('ajustes', 'Ajustes')}${op('dejar', 'Salir')}</div>`;
+      : `<div class="hoja p-menu p-pral"><h2 class="cx">${solo ? 'Pausa' : 'Menú'}</h2><button class="btn gor pri" data-k="seguir">Seguir jugando</button>
+        ${solo ? (abre ? '<button class="btn dentro" data-k="invitar">Jugar con más gente</button>' : '') : `<div class="dentro codigo"><span>${this.r.members.length < 5 ? 'Código para entrar' : 'Partida completa'}</span><b class="cod" aria-label="${[...this.r.code].join(' ')}">${esc(this.r.code)}</b>${this.r.members.length < 5 ? '<button class="btn" data-k="enlace">Compartir</button>' : ''}</div>`}
+        <div class="trozos"><button class="op" data-k="son" aria-pressed="${!sound.on}">${sound.on ? I.son : I.mudo}<span>${sound.on ? 'Quitar sonido' : 'Poner sonido'}</span></button><button class="op" data-k="como">${I.duda}<span>Cómo se juega</span></button><button class="op" data-k="ajustes">${I.ruedas}<span>Ajustes</span></button></div><button class="op fuera" data-k="dejar">Salir</button></div>`;
     this.layer(html, a => {
       const otra = () => this.pause(ver); if (a === 'son') { toggleSound(); otra(); } else if (a === 'vib') { ajusta('vibra', !ajustes.vibra); vibra(40); otra(); } else if (a === 'tam') { ajusta('botones', { chico: 'normal', normal: 'grande', grande: 'chico' }[ajustes.botones]); this.manos.ver(); otra(); }
-      else if (a === 'menu') this.pause(); else if (a === 'dejar') this.pause('salir'); else if (['como', 'ajustes'].includes(a)) this.pause(a);
+      else if (a === 'enlace') this.act('compartir', { enlace: 1 }); else if (a === 'menu') this.pause(); else if (a === 'dejar') this.pause('salir'); else if (['como', 'ajustes'].includes(a)) this.pause(a);
       else if (a.startsWith('ver-')) this.pause(a.slice(4)); else { this.resume(); if (a === 'llena') llena(); else if (a !== 'seguir') this.act(a); }
     });
+  }
+  // Entrar con la partida empezada: un cabro libre y a la calle. Si se acaba la cuenta, entra con el que toque
+  ficha(r, pid) {
+    const me = r.members.find(m => m.pid === pid), va = this.top.querySelector('.p-ficha'); if (!me?.elige || r.state !== 'playing') { if (va) this.layer(); clearInterval(this.cuenta); return; }
+    const L = jugables(r.progress, r.members.length), de = c => r.members.find(m => m !== me && !m.elige && m.ch === c), clave = L.map(c => `${c}${de(c) ? 'x' : ''}`).join(); if (va?.dataset.v === clave) return;
+    const fin = va ? this.fin : this.fin = Date.now() + me.elige * 1000; clearInterval(this.cuenta);
+    this.layer(`<div class="hoja p-menu p-ficha" data-v="${clave}"><h2 class="cx">Elige y entra</h2><p>La partida ya ha empezado. Entras en <b></b></p><div class="fichas">${L.map(c => `<button data-k="${c}" style="--k:${COLOR[CHARACTERS[c].id]}" ${de(c) ? 'disabled' : ''}><img src="${retrato(CHARACTERS[c].id)}" alt=""><span>${de(c) ? esc(de(c).name) : CHARACTERS[c].name}</span></button>`).join('')}</div><button class="op" data-k="salir">Volver a la portada</button></div>`, k => this.act(...(k === 'salir' ? ['salir'] : ['entra', +k])));
+    const b = this.top.querySelector('.p-ficha p b'), di = () => { if (!b.isConnected) return clearInterval(this.cuenta); b.textContent = `${Math.max(0, Math.ceil((fin - Date.now()) / 1000))} s`; }; di(); this.cuenta = setInterval(di, 250);
   }
   resume() { this.paused = false; this.layer(); limpia(); this.act('pausa', false); }
   result(R, pid) {

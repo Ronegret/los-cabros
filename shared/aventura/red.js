@@ -1,5 +1,5 @@
 // La aventura online. El servidor manda; cada navegador adelanta la partida con sus propios botones y se corrige con cada foto que llega.
-import { crea, entra, paso, copia, empaca, desempaca, vivo, CABROS } from './motor.js';
+import { crea, entra, retoma, paso, copia, empaca, desempaca, vivo, CABROS } from './motor.js';
 import { mente, piensaCabro } from './colega.js';
 
 const BOTONES = 1023, AUSENTE = 90, ESPERA = 90, CADA = 2; // una foto de cada dos paquetes: 15 por segundo
@@ -8,6 +8,7 @@ export class EtapaSim {
   get time() { return this.s.n / 60; }
   addPlayer(pid, ch, c, bot) { if (this.players.has(pid)) return; const f = entra(this.s, pid, c); this.players.set(pid, { id: pid, ch, bot: bot ? mente(pid * 13) : null, suple: mente(pid * 13), mudo: 0, ack: 0, queue: [], ult: 0 }); if (this.s.n > 200) { f.y = 20000; f.gr = 0; f.e = 'salto'; } }
   removePlayer(pid) { this.players.delete(pid); this.s.a = this.s.a.filter(p => p.pid !== pid); }
+  retoma(d) { retoma(this.s, d); }
   spawn() {}
   ev() {}
   // d: [número del primero, botones, botones...]. Se repiten los últimos por si se pierde un envío
