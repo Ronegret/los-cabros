@@ -28,7 +28,7 @@ export class BroncaSim {
     if (!this.s) { if (this.orden.length < 2) return; this.empieza(); } const s = this.s, n = s.n + 1;
     const b = this.cola.map((q, i) => { const v = q.get(n); q.delete(n); if (v !== undefined) { this.mudo[i] = 0; return (this.ult[i] = v); } if (++this.mudo[i] > MUDO) this.ult[i] = 0; return this.mudo[i] > SOLO && !this.idos?.has(this.orden[i]) ? piensa(s, i, this.m[i], 1) & ~BTN.BURLA : this.ult[i]; }); // si faltan botones se repiten los últimos; si dejan de llegar, se queda quieto, y si tarda en volver juega la máquina por él
     paso(s, b); this.sale.push(...b);
-    this.orden.forEach((pid, i) => { if (this.players.get(pid)?.bot && !this.idos?.has(pid)) this.cola[i].set(s.n + ADELANTO, piensa(s, i, this.m[i], this.nivel)); });
+    this.orden.forEach((pid, i) => { if (this.players.get(pid)?.bot && !this.idos?.has(pid)) this.cola[i].set(s.n + ADELANTO, this.guia?.boton(s, i) ?? piensa(s, i, this.m[i], this.nivel)); }); if (this.guia?.tras(s)) this.pide = true; // en la partida guiada manda el paso que toque
     if (s.fase === 'fin' && s.ft > 20) this.done = true;
   }
   paquete() {
@@ -59,6 +59,8 @@ export class Sesion {
   // Si el navegador se ha parado (otra pestaña, una llamada) y va por detrás del servidor, salta a lo último en vez de alcanzarlo poco a poco
   llega(m, yo) {
     if (!m) return; const J = m.o.length; this.lado = m.o.indexOf(yo);
+    // Un estado entero sustituye a los tics que lo acompañan: antes se recorren, para no perder lo que ha pasado en ellos
+    if (m.e && this.conf && m.n <= this.conf.n + 1) for (let k = 0; k < m.i.length / J; k++) { if (m.n + k <= this.conf.n) continue; const ev = []; paso(this.conf, m.i.slice(k * J, k * J + J), ev); this.avisa(ev, m.n + k, true); }
     if (m.e) { this.conf = copia(m.e); if (!this.s || Math.abs(this.s.n - m.e.n) > LEJOS * 2) { this.s = copia(m.e); this.vistos.clear(); this.ultB.clear(); } this.sucia = true; }
     if (!this.conf) { this.manda('E'); return; }
     const c = this.conf; for (let k = 0; k < m.i.length / J; k++) {

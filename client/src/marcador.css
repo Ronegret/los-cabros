@@ -260,3 +260,9 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 @media(max-height:460px) and (min-aspect-ratio:1/1){.final .bajo{flex-wrap:nowrap;gap:8px}.final .btn{flex:0 1 auto;min-width:0;min-height:44px;padding:6px clamp(8px,2vw,20px);font-size:clamp(14px,2.7vw,20px);white-space:nowrap}}
 @media(max-height:340px) and (min-aspect-ratio:1/1){.final .gan{--u:min(.9vw,1.6vh)}}
 @media(max-height:700px) and (max-aspect-ratio:9/10){.final .btn{min-height:44px;padding:6px 16px;font-size:18px}.final .bajo{gap:10px}.final.n5{--u:min(2.4vw,.97vh)}}
+
+/* Primera partida guiada de la arena: el paso, bajo el reloj; una fila de puntos dice cuánto queda */
+.escuela.guiada{top:calc(max(66px,min(1vw,1.78vh)*13) + var(--sa-t))}.escuela.guiada .va{background:var(--ambar)}
+@media(max-height:460px){.escuela.guiada{top:calc(min(1vw,1.78vh)*12 + var(--sa-t))}}
+@media(max-aspect-ratio:9/10){.escuela.guiada{top:calc(148px + var(--sa-t))}body:has(.guiada) .gira{visibility:hidden}}
+@media(min-height:461px) and (min-aspect-ratio:9/10){.escuela.guiada p{font-size:clamp(17px,2.6vh,22px)}}

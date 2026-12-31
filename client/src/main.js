@@ -22,7 +22,7 @@ import { cuenta, cierra } from './aventura/vinetas.js';
 import { entrada } from './lucha/entrada.js';
 
 const Phaser = window.Phaser, params = new URLSearchParams(location.search);
-let net = null, ses = null, pid = 0, room = null, result = null, cuadro = null, prologo = false, contado = '';
+let guiada = false, net = null, ses = null, pid = 0, room = null, result = null, cuadro = null, prologo = false, contado = '';
 await loadManifest();
 await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f).catch(() => {})));
 
@@ -100,8 +100,9 @@ async function duelo(ch, level, donde = 'bar', forma = 0) {
   net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', ['lucha', 'parejas', 'torneo'][forma]); await n.ask('char', ch); for (let k = forma === 2 ? 3 : 1; k--;) await n.ask('bot', {}); await n.ask('bot', { level: level || 1 }); n.escuela = level === 0 && !forma; pid = r.pid; const q = await n.ask('start', donde); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la arena nueva: tu cabro, los rivales y a pelear
-async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0) { // eq: equipo de cada uno, tú el primero. fiesta: las tres pruebas en vez de la pelea
-  net?.close(); const n = new Local(); pid = 0; wire(n); const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'bronca'); await n.ask('char', ch); pid = r.pid;
+async function arena(ch, rivales, level, esc = 'azotea', eq = null, fiesta = 0, guia = null) { // guia: la primera partida guiada; si se salta, se llama a guia()
+  // eq: equipo de cada uno, tú el primero. fiesta: las tres pruebas en vez de la pelea
+  net?.close(); const n = new Local(); pid = 0; wire(n); n.escuela = !!guia; n.salta = guia; const r = await n.ask('create', { name: 'Tú' }); await n.ask('mode', 'bronca'); await n.ask('char', ch); pid = r.pid;
   for (const c of rivales) { await n.ask('bot', {}); await n.ask('char', { pid: n.room.members.at(-1).pid, ch: c }); } await n.ask('bot', { level }); if (fiesta) await n.ask('reparto', 'fiesta'); if (eq) { const R = n.room, va = R.start.bind(R); R.start = id => { va(id); R.sim.o.eq = Object.fromEntries(R.members.map((m, i) => [m.pid, eq[i]])); }; } const q = await n.ask('start', esc); if (q?.error) ui.note(q.error);
 }
 // Página de prueba de la aventura nueva
@@ -126,9 +127,10 @@ async function act(a, d) {
     case 'cerrado': ui.layer(); if (result) ui.result(result, pid); return;
     case 'compartir': { const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
-    case 'aprender': { await net.ask('mode', 'lucha'); await net.ask('doble', false); if (room.members.length < 2) await net.ask('bot', {}); net.escuela = true; const r = await net.ask('start', d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
+    case 'aprender': { const arena = room.mode === 'bronca'; if (arena) { await net.ask('reparto', 'todos'); store.set('arena-guia', 1); for (const m of room.members.filter(q => q.bot).slice(1)) await net.ask('kick', m.pid); } else { await net.ask('mode', 'lucha'); await net.ask('doble', false); } if (room.members.length < 2) await net.ask('bot', {}); if (arena) await net.ask('bot', { level: 1 }); net.escuela = true; const r = await net.ask('start', arena ? 'azotea' : d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
     case 'doble': { const r = await net.ask(a, d); if (r?.error) { ui.note(r.error); return; } if (d === 'torneo') while (room.members.length < 4 && !(await net.ask('bot', {}))?.error); return; } // el torneo se completa con la máquina
-    case 'empezar': net.escuela = false; // sin interrupción: sigue abajo
+    case 'empezar': // la primera arena contra una máquina en la azotea sale guiada, y se puede saltar
+      net.escuela = !!(net.local && room.mode === 'bronca' && room.reparto === 'todos' && room.members.length === 2 && room.botLevel === 1 && d === 'azotea' && !guiada && !store.get('arena-guia')); if (net.escuela) { guiada = true; store.set('arena-guia', 1); } // sin interrupción: sigue abajo
     case 'lobby': case 'mode': case 'dif': case 'reparto': case 'char': case 'bot': case 'ready': case 'step': case 'vote': case 'kick': { const r = await net.ask(a === 'empezar' ? 'start' : a, d); if (r?.error) ui.note(r.error); return; }
   }
 }
