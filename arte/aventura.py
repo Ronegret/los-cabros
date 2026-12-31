@@ -13,23 +13,32 @@ def pinta(D): # D: {nombre: (ancho px, alto px, svg)}
     return {n:Image.open(TMP/f'{n}.png').convert('RGBA') for n in D}
 from acabado import acaba,ilumina
 K=5
+MG=16;SIN={'ola1'} # MG: aire alrededor de cada dibujo, para que nada (ni el contorno) se corte con su lienzo. SIN: piezas que se repiten seguidas, sin acabado para que casen por los lados
 def hoja(Z,sale): # junta los dibujos sueltos en una sola imagen y devuelve dónde está cada uno
+    Z={n:((x,y,w,h) if n in SIN else (x-MG,y-MG,w+2*MG,h+2*MG),s) for n,((x,y,w,h),s) in Z.items()}
     D={n:(w*K,h*K,f'<svg xmlns="http://www.w3.org/2000/svg" style="display:block" width="{w*K}" height="{h*K}" viewBox="{x} {y} {w} {h}">{s}</svg>') for n,((x,y,w,h),s) in Z.items()}
     I=pinta(D);W=3072;x=y=al=0;P={};im=Image.new('RGBA',(W,4096))
     for n in sorted(I,key=lambda n:-I[n].height):
-        q=acaba(I[n],K);b=q.getbbox();q=q.crop(b);(bx,by,_,_),_=Z[n]
+        q=I[n] if n in SIN else acaba(I[n],K);b=q.getbbox();(bx,by,_,_),_=Z[n]
+        if n not in SIN and min(b[0],b[1],q.width-b[2],q.height-b[3])<1:print('SE CORTA',sale,n,b,q.size)
+        q=q.crop(b)
         if x+q.width+4>W:x=0;y+=al+4;al=0
         im.paste(q,(x,y));P[n]=[x,y,q.width,q.height,round(-bx*K-b[0]),round(-by*K-b[1])];x+=q.width+4;al=max(al,q.height)
     assert y+al+2<=4096,sale;im=im.crop((0,0,W,y+al+2));im.save(SAL/f'{sale}.webp',quality=90,method=6);print(sale,im.size);return P
 HJ=R.parent/'client/src/aventura/hoja.js'
 def apunta(clave,P): # cambia solo su línea en hoja.js
+    import fcntl;cj=open(TMP.parent/'hoja.lock','w');fcntl.flock(cj,fcntl.LOCK_EX) # por si se dibujan varias partes a la vez
     L=[l for l in HJ.read_text().split('\n') if l and not l.startswith(f'export const {clave} =')];HJ.write_text('\n'.join(L+[f'export const {clave} = '+json.dumps(P,separators=(',',':'))+';'])+'\n')
 if 'bichos' in QUE:
     from aventura_bichos import Z;import poligono_bichos;apunta('HOJA',hoja(Z,'cosas'))
 if 'costa' in QUE:from costa_bichos import Z as ZC;apunta('COSTA',hoja(ZC,'cosas3'))
 def jefe(id,JEFE):
     B=R.parent/f'client/assets/bosses/{id}';B.mkdir(exist_ok=True)
-    for n,q in pinta({'jefe_'+k:(1024,1024,s) for k,s in JEFE.items()}).items():acaba(q,5.4,.8).resize((512,512),Image.LANCZOS).save(B/f'{n[5:]}.webp',quality=92,method=6)
+    D={'jefe_'+k:(1280,1280,s.replace('width="1024" height="1024" viewBox="0 0 512 512"','width="1280" height="1280" viewBox="-64 -64 640 640"')) for k,s in JEFE.items()}
+    for n,q in pinta(D).items(): # se pinta con aire de sobra y, si algo se sale del cuadro de 512, se corre lo justo para que entre entero
+        q=acaba(q,5.4,.8).resize((640,640),Image.LANCZOS);x0,y0,x1,y1=q.getbbox();v=[(64 if a>=67 and b<=573 else a-3 if a<67 and b-a<=506 else b-509 if b-a<=506 else (a+b)//2-256) for a,b in((x0,x1),(y0,y1))]
+        if v!=[64,64]:print(id,n,'corrido',v[0]-64,v[1]-64,'' if max(x1-x0,y1-y0)<=512 else 'SE CORTA')
+        q.crop((v[0],v[1],v[0]+512,v[1]+512)).save(B/f'{n[5:]}.webp',quality=92,method=6)
 if 'feriantes' in QUE:from feria_bichos import Z as ZF,JEFE as J4;apunta('FERIA',hoja(ZF,'cosas4'));jefe('batidora',J4)
 if 'viajeros' in QUE:from metro_bichos import Z as ZM,JEFE as J5;apunta('METRO',hoja(ZM,'cosas5'));jefe('revisor',J5)
 if 'cobradores' in QUE:from torre_bichos import Z as ZT,JEFE as J6;apunta('TORRE',hoja(ZT,'cosas6'));jefe('dolorosa',J6)
