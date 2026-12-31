@@ -8,6 +8,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 POSES = {'vegano': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='berenjenazo_01', hurt='dano_00', win='victoria_03'),
          'sammy': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='girosalsa_02', hurt='dano_00', win='victoria_00'),
          'jano': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='saque_02', hurt='dano_00', win='victoria_00'),
+         'polonio': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='teclea_01', hurt='dano_00', win='victoria_03'),
+         'peter': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='anestesia_01', hurt='dano_00', win='victoria_03'),
          'migue': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='rasguea_01', hurt='dano_00', win='victoria_03'),
          'carreno': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='selfi_01', hurt='dano_00', win='victoria_03'),
          'isa': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='sueltagato_01', hurt='dano_00', win='victoria_03'),

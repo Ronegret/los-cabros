@@ -1,12 +1,12 @@
 """Andar con algo en alto: el tronco de «lleva» sobre las piernas de «retro», cosidos por la cintura. CINTURA: fila (lienzo de 720) donde acaba la ropa de arriba en «lleva»."""
 import os, glob, numpy as np; from PIL import Image
-CINTURA = {'rodrigo': 486, 'charles': 492, 'tono': 483, 'carreno': 482, 'isa': 482, 'migue': 460, 'luis': 478, 'vegano': 498, 'sammy': 437, 'jano': 468}
+CINTURA = {'rodrigo': 486, 'charles': 492, 'tono': 483, 'carreno': 482, 'isa': 482, 'migue': 460, 'luis': 478, 'vegano': 498, 'sammy': 437, 'jano': 468, 'polonio': 488, 'peter': 506}
 # De negro sobre negro no hay costura que buscar: a mano, el bajo de la chaqueta en «lleva» y en los cuatro dibujos de «atras»
 BAJO = {'charles': (497, 480, (498, 492, 498, 500)), 'tono': (481, 464, (497, 487, 486, 485)), 'vegano': (498, 480, (503, 504, 488, 486)), 'sammy': (437, 436, (468, 463, 452, 451))}
 LOMO = {'vegano': -14, 'sammy': 2}  # se casan por la espalda, mirando esta fila respecto a la costura: la rodilla alta de delante no cuenta
 RODILLA = {'vegano': 26, 'sammy': 24}  # filas por encima de la costura donde se conserva la rodilla que sube
 # Palma de la mano de delante en «lleva» (lienzo de 720): ahí se apoya lo que carga
-PALMA = {'rodrigo': (486, 307), 'charles': (480, 270), 'tono': (457, 283), 'carreno': (470, 302), 'isa': (448, 288), 'migue': (474, 228), 'luis': (470, 250), 'vegano': (488, 288), 'sammy': (502, 232), 'jano': (501, 290)}
+PALMA = {'rodrigo': (486, 307), 'charles': (480, 270), 'tono': (457, 283), 'carreno': (470, 302), 'isa': (448, 288), 'migue': (474, 228), 'luis': (470, 250), 'vegano': (488, 288), 'sammy': (502, 232), 'jano': (501, 290), 'polonio': (506, 247), 'peter': (508, 292)}
 # Remiendos a mano donde asoma la camisa de las piernas por debajo de la costura: (color, puntos del lienzo de 720) y al final la línea de fuera
 def remienda(o, id_, k, q):
     if (id_, k) != ('luis', 6): return o
@@ -21,6 +21,23 @@ def borde(A, y, x):  # tramo opaco de esa fila que pasa por x
     while v[a - 1]: a -= 1
     while v[b + 1]: b += 1
     return a, b
+def polonio(T, R, q):
+    # Lleva el portátil bajo el brazo en estas piernas: se queda solo el pantalón y se le pone encima la ropa de «lleva», casada por el pico de la camiseta blanca
+    import cv2; from PIL import ImageDraw; n = T.shape[0]
+    def pico(A):
+        m = (A[..., :3].min(-1) > 185) & (A[..., 3] > 200); m[:round(400 * q)] = 0; _, L, S, _ = cv2.connectedComponentsWithStats(m.astype('u1')); y, x = np.nonzero(L == 1 + S[1:, 4].argmax()); y0 = y.max() - round(4 * q); return x[y >= y0 - round(6 * q)].max(), y.max()
+    def vaquero(A):
+        M = A[..., :3].max(-1); m = (A[..., 2] - A[..., 0] > 9) & (M < 100) & (A[..., 3] > 60); _, L, S, _ = cv2.connectedComponentsWithStats(m.astype('u1')); return L == 1 + S[1:, 4].argmax()
+    (xt, yt), (xr, yr) = pico(T), pico(R); dx, dy = xr - xt, yr - yt; U = np.roll(T, (dy, dx), (0, 1)); v = vaquero(R); fin = yr + round(24 * q)
+    piel = (R[..., 0] - R[..., 2] > 45) & (R[..., 0] > 120) & (R[..., 3] > 128); piel[:, xr:] = 0; piel[fin + round(20 * q):] = 0; fin = max(fin, np.nonzero(piel.any(1))[0].max() + round(3 * q))
+    gordo = cv2.dilate(v.astype('u1'), np.ones((round(5 * q) | 1,) * 2)) > 0; o = R.copy(); arriba = np.arange(n)[:, None] < fin; o[arriba & ~(gordo & (R[..., :3].max(-1) < 100))] = 0; izq = lambda y: np.nonzero(v[y])[0][0] - round(2 * q)
+    for y in range(yr + round(6 * q), fin + round(16 * q)): o[y, :max(izq(y), 0)] = 0  # nada del portátil por fuera de la pierna
+    e = izq(fin + round(2 * q)); e2 = izq(fin + round(14 * q)); tela = (U[..., 3] > 60) & ~vaquero(U); tela[yr + round(22 * q):] = 0; hx = np.nonzero(tela[yr - round(6 * q)])[0][0] + round(9 * q)
+    hx = max(min(hx, e + round(6 * q)), e - round(16 * q)); g = 4; C = Image.new('RGBA', (n * g, n * g)); d = ImageDraw.Draw(C); V = lambda P: [(x * g, y * g) for x, y in P]; yh = yr - round(10 * q)
+    d.polygon(V([(hx, yh), (xr, yh), (xr, yr + 4), (xr - 20 * q, fin + 3 * q), (e + 1, fin + 3 * q)]), fill=(35, 41, 66, 255)); d.polygon(V([(hx, yh), (hx + 8 * q, yh), (e + 8 * q, fin + 3 * q), (e + 1, fin + 3 * q)]), fill=(26, 29, 52, 255)); d.line(V([(hx, yh), (e + .8 * q, fin + 2 * q), (e2 + .8 * q, fin + 14 * q)]), fill=(14, 12, 20, 255), width=round(1.7 * q * g), joint='curve')
+    c = np.asarray(C.resize((n, n), Image.BOX)).astype('f4'); a = o[..., 3:] / 255; a = np.where(arriba[..., None] & (o[..., :3].max(-1, keepdims=True) < 34) & (np.arange(n)[None, :, None] < e + 14 * q), 0, a); o[..., :3] = o[..., :3] * a + c[..., :3] * (1 - a); o[..., 3:] = np.maximum(a * 255, c[..., 3:])
+    k = U.copy(); w = vaquero(U); w[:yr - round(12 * q)] = 0; _, L = cv2.connectedComponents((~w & (U[..., 3] > 0) & (np.arange(n)[:, None] < yr + round(14 * q))).astype('u1')); m = (L == L[yr - round(60 * q), xr - round(8 * q)]).astype('u1'); z = np.ones((round(5 * q) | 1,) * 2); z = cv2.morphologyEx(m, cv2.MORPH_OPEN, z); z[:yr - round(14 * q)] = m[:yr - round(14 * q)]; k[z == 0] = 0
+    a = k[..., 3:] / 255; o[..., :3] = o[..., :3] * (1 - a) + k[..., :3] * a; o[..., 3:] = np.maximum(o[..., 3:], k[..., 3:]); return o, dx, dy
 def cose(sale, id_, clips, meta):
     n = clips.get('retro', {}).get('n'); f = f'{sale}/lleva_00.png'
     if not n or id_ not in CINTURA or not os.path.exists(f): return
@@ -28,6 +45,8 @@ def cose(sale, id_, clips, meta):
     if id_ == 'vegano': F = T[487:, 390:]; F[(F[..., :3].min(-1) > 130) & (F[..., 3] > 60), :3] = (56, 122, 190)  # el arranque de las rayas del pantalón, que en estas piernas no van
     for k in range(n):
         R = np.array(Image.open(f'{sale}/retro_{k:02d}.png').convert('RGBA')).astype('f4'); t = P(T[c - b:c + b]); mejor = None
+        if id_ == 'polonio':
+            o, dx, dy = polonio(T, R, q); Image.fromarray(o.clip(0, 255).astype('u1')).save(f'{sale}/llevanda_{k:02d}.png'); meta[f'llevanda_{k:02d}'] = [float(PALMA[id_][0] * q + dx), float(PALMA[id_][1] * q + dy)]; os.remove(f'{sale}/retro_{k:02d}.png'); del meta[f'retro_{k:02d}']; continue
         if id_ in BAJO:
             c, y1, L = BAJO[id_]; h = k / n * 4; i = int(h); yr = round(L[i] + (L[(i + 1) % 4] - L[i]) * (h - i)); m = lambda A, y: int(np.median(np.nonzero(A[y, :, 3] > 128)[0]))
             a, z = borde(T, y1, m(T, y1)); fy = yr + LOMO.get(id_, -14); u, w = borde(R, fy, m(R, fy)); mejor = (0, u - a if id_ in LOMO else round((u + w - a - z) / 2), yr - c); T = T.copy(); T[y1:c + 2, :a - 1] = 0; T[y1:c + 2, z + 2:] = 0

@@ -9,7 +9,8 @@ import luis from './anim-luis.js';
 import vegano from './anim-vegano.js';
 import sammy from './anim-sammy.js';
 import jano from './anim-jano.js';
+import polonio from './anim-polonio.js';
+import peter from './anim-peter.js';
 import { LISTOS } from '../../../shared/lucha/golpes.js';
-import { figurin, NUEVE } from './nueve/clips.js';
-const TODOS = { rodrigo, charles, tono, ...Object.fromEntries(NUEVE.map((id, i) => [id, i % 2 ? figurin('charles', charles) : figurin('rodrigo', rodrigo)])), carreno, isa, migue, luis, vegano, sammy, jano };
+const TODOS = { rodrigo, charles, tono, carreno, isa, migue, luis, vegano, sammy, jano, polonio, peter };
 export const ANIM = Object.fromEntries(Object.keys(LISTOS).map(id => [id, TODOS[id]])); // los provisionales no se cargan

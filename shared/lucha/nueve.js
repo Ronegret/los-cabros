@@ -39,7 +39,7 @@ export function nueve(G, cuerpo) {
     },
     // Agarrador grande: lento, largo y pesado. El sabotaje deja los mandos al revés
     polonio: {
-      prov: 1, vida: 1040, anda: 3, atras: 2.4, corre: 7.4, salto: 10.9, avance: 3.6, peso: 1.12, ancho: 26, alto: 96,
+      vida: 1040, anda: 3, atras: 2.4, corre: 7.4, salto: 10.9, avance: 3.6, peso: 1.12, ancho: 26, alto: 96,
       trago: { nombre: 'Cubata', ki: 30, rojo: 1, largo: 1 },
       golpes: {
         ...cuerpo({ i: 1, d: 102, l: 8 }), ...manos({ i: 1, d: 100, l: 10, ag: 14 }, {
@@ -134,7 +134,7 @@ export function nueve(G, cuerpo) {
     },
     // Borracho imprevisible. Un golpe fuerte le baja la cremallera; la segunda copa le duerme
     peter: {
-      prov: 1, vida: 1050, anda: 3.4, atras: 2.8, corre: 8, salto: 11.2, avance: 3.9, peso: 1, ancho: 23, alto: 92, torpe: 'cremallera',
+      vida: 1110, anda: 3.4, atras: 2.8, corre: 8, salto: 11.2, avance: 3.9, peso: 1, ancho: 23, alto: 92, torpe: 'cremallera',
       trago: { nombre: 'Copa', ki: 25, rojo: 1, fuerza: 300 }, tragos: 2,
       golpes: {
         ...cuerpo({ d: 108 }), ...manos({ d: 108, l: 2 }, {

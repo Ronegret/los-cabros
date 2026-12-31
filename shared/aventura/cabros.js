@@ -13,7 +13,7 @@ const EN_GRUPO = {
   // Su vida del duelo se ajusta contra un solo rival; aquí se queda como estaba
   rodrigo: C => ({ ...C, vida: 1000 }),
   // El saque sale en un momento fijo y con la fuerza de medio cargar; atraviesa a la fila, como la bola del remate
-  jano: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, ea: { ...G.ea, carga: undefined, saca: undefined, tiro: { ...G.ea.tiro, en: 13, mas: undefined, vx: 15, pasa: 1, d: 50 } }, eA: { ...G.eA, saca: undefined, tiro: { ...G.eA.tiro, en: 8 } } } }; },
+  jano: C => { const G = C.golpes; return { ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...G, ea: { ...G.ea, carga: undefined, saca: undefined, tiro: { ...G.ea.tiro, en: 13, vx: 15, pasa: 1, d: 50 } } } }; },
   // El selfi deja tontos a todos los que salen en la foto; los electrodos, si agarran, sueltan la descarga a los de alrededor
   carreno: C => ({ ...C, trago: { ...C.trago, duro: 1 }, golpes: { ...C.golpes, e: { ...C.golpes.e, gs: C.golpes.e.gs.map(h => ({ ...h, ef: { para: 96 } })) }, ea: { ...C.golpes.ea, sigue: 'chispa' }, chispa: { ...C.golpes.chispa, gs: C.golpes.chispa.gs.map(h => ({ ...h, caja: [-60, 190, -10, 150] })) } } }),
   // El patito va más bajo y tumba más; desde el aire vacía la caja. La calada pega y deja una nube: quien entra va lento y tose (nube() en motor.js)
@@ -26,8 +26,13 @@ const EN_GRUPO = {
   isa: C => { const T = C.golpes.e.tiro, n = T.varios.find(v => v.k === 'negro'); return { ...C, golpes: { ...C.golpes, e: { ...C.golpes.e, tiro: { ...n, en: T.en, y: 46, vy: 2, d: 62, ef: { para: 60 } } } } }; },
 };
 
-// El motor de la aventura lanza un solo proyectil por golpe: de los que eligen al azar, se queda el primero
-const uno = C => ({ ...C, golpes: Object.fromEntries(Object.entries(C.golpes).map(([k, g]) => [k, g.tiro?.varios ? { ...g, tiro: { ...g.tiro, ...g.tiro.varios[0], varios: undefined } } : g])) });
+// El motor de la aventura lanza un solo proyectil cada vez: de los que eligen al azar, se queda el primero.
+// Los que en el duelo salen con `saca` (Polonio, Sammy, Jano) aquí salen en esos mismos momentos; `mas` es la lista de los que siguen al primero
+const uno = C => ({ ...C, golpes: Object.fromEntries(Object.entries(C.golpes).map(([k, g]) => {
+  if (!g?.tiro) return [k, g]; let T = g.tiro.varios ? { ...g.tiro, ...g.tiro.varios[0], varios: undefined } : { ...g.tiro };
+  if (T.en < 0 && g.saca) T = { ...T, en: g.saca[0], mas: g.saca.slice(1) }; else if (!Array.isArray(T.mas)) T.mas = undefined;
+  return [k, { ...g, tiro: T }];
+})) });
 
 // Los que aún no tienen sus golpes pelean con los de Rodrigo sin la pesa y se ven con su dibujo de siempre
 const prestado = c => {
