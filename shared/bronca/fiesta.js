@@ -9,10 +9,10 @@ import { azar, entra, vivo, pone, acaba, nuevo, suelta, pegando } from './motor.
 
 export const DEBEN = 150, REGLAS = 230, CORTE = 210; // euros al empezar; tics del cartel de cada prueba y del recuento
 export const PRUEBAS = [
-  { k: 'cuenta', esc: 'azotea', nom: 'La cuenta quema', que: 'Toca a otro para pasarle la cuenta. Quien la lleva paga, y si explota, 20 € más.' },
+  { k: 'cuenta', esc: 'azotea', nom: 'La cuenta quema', que: 'Toca a otro para pasarle la cuenta. Quien la lleva paga, y si explota, 20 € más, y 10 a quien pille cerca.' },
   { k: 'jarras', esc: 'noria', nom: 'Llueven jarras', que: 'Cada jarra te quita 5 €, y la petaca, 15 €. Los barriles suben 10 €.', dura: 2100 },
   { k: 'barriles', esc: 'bodega', nom: 'Ruedan barriles', que: 'Sáltalos o devuélvelos de un golpe. Cada uno que te dé son 10 €.', dura: 2100 },
-  { k: 'mesa', esc: 'azotea', nom: 'Mesa reservada', que: 'Súbete a la mesa que brilla y échalos a todos: estando solo, tu cuenta baja.', dura: 2100 },
+  { k: 'mesa', esc: 'azotea', nom: 'Mesa reservada', que: 'Súbete a una mesa que brille y échalos a todos: estando solo, tu cuenta baja.', dura: 2100 },
   { k: 'simpa', esc: 'bodega', nom: 'El simpa', que: 'Corre de una salida a la otra: 10 € menos. Si el camarero mira, quieto, o son 15 € más.', dura: 2100 },
   { k: 'agua', esc: 'azotea', nom: '¡Agua va!', que: 'Las vecinas tiran cubos: sal de lo rojo. Cada remojón son 10 €.', dura: 2100 },
   { k: 'tragaperras', esc: 'noria', nom: 'La tragaperras', que: 'Dale golpes y coge las jarras que suelte. Cuidado, también salen barriles.', dura: 2100 },
@@ -25,7 +25,9 @@ const AGUA = [
   (s, n) => (n < 2 ? 63 & ~(3 << azar(s, 5)) : 0), (s, n) => { if (n > 2) return 0; let z = 0; for (let i = 0; i < 3; i++) z |= 1 << azar(s, CALLES); return z; },
 ];
 export const RONDAS = 3;
-const VUELTAS = 3; // veces que explota la cuenta
+const VUELTAS = 3, muchos = s => dentro(s).length > 3; // veces que explota la cuenta; con cuatro o cinco, cinco y con la mecha más corta
+export const ONDA = 11000; // hasta dónde alcanza la cuenta al explotar
+export const mesas = s => (s.fi.z < 0 ? [] : s.fi.m ? [s.fi.z, s.fi.m - 1] : [s.fi.z]); // con cuatro o cinco hay dos mesas
 export const prueba = s => PRUEBAS[(s.fi.l >> 3 * s.fi.i) & 7];
 export const quedan = s => (prueba(s).dura ? Math.max(0, prueba(s).dura - (s.fase === 'lucha' ? s.ft : s.fase === 'intro' ? 0 : prueba(s).dura)) : 0);
 const dentro = s => s.a.filter(f => !f.ido);
@@ -48,9 +50,9 @@ export function pasa(s, f, r, ev) { const F = s.fi; if (prueba(s).k !== 'cuenta'
 const JUEGA = {
   cuenta(s, ev) {
     const F = s.fi; if (F.cd > 0) F.cd--;
-    if (F.de < 0) { if (F.cd > 0) return false; if (F.b >= VUELTAS) return true; const L = dentro(s).filter(f => vivo(f) && f.i !== F.ul), f = L[azar(s, Math.max(1, L.length))]; if (!f) return false; F.de = f.i; F.q = 520 + azar(s, 260); F.cd = 30; ev.push({ t: 'toca', p: f.i, x: f.x, y: f.y + 9000 }); return false; }
+    if (F.de < 0) { if (F.cd > 0) return false; if (F.b >= (muchos(s) ? 5 : VUELTAS)) return true; const L = dentro(s).filter(f => vivo(f) && f.i !== F.ul), f = L[azar(s, Math.max(1, L.length))]; if (!f) return false; F.de = f.i; F.q = muchos(s) ? 290 + azar(s, 200) : 520 + azar(s, 260); F.cd = 30; ev.push({ t: 'toca', p: f.i, x: f.x, y: f.y + 9000 }); return false; }
     const f = s.a[F.de]; if (f.ido) { F.de = -1; F.cd = 40; return false; } f.rap = Math.max(f.rap, 2); F.q--; if (F.q % 30 === 0) f.deu++;
-    if (F.q <= 0 && vivo(f) && f.e !== 'baja') { cobra(s, f, 20, 'cuenta', ev); suelta(s, f); Object.assign(f, { e: 'vuela', t: 0, m: null, g: 0, y: f.y + 1, vx: -500 * f.f, vy: 1500, st: 40, hs: 6, by: -1, su: 0 }); ev.push({ t: 'explota', p: f.i, x: f.x, y: f.y + 6000 }); Object.assign(F, { de: -1, ul: f.i, cd: 110, b: F.b + 1 }); return false; }
+    if (F.q <= 0 && vivo(f) && f.e !== 'baja') { cobra(s, f, 20, 'cuenta', ev); suelta(s, f); Object.assign(f, { e: 'vuela', t: 0, m: null, g: 0, y: f.y + 1, vx: -500 * f.f, vy: 1500, st: 40, hs: 6, by: -1, su: 0 }); ev.push({ t: 'explota', p: f.i, x: f.x, y: f.y + 6000 }); if (dentro(s).length > 2) for (const r of s.a) if (r !== f && vivo(r) && r.e !== 'baja' && r.inv <= 0 && Math.abs(r.x - f.x) < ONDA && Math.abs(r.y - f.y) < ONDA) { cobra(s, r, 10, 'onda', ev); suelta(s, r); Object.assign(r, { e: 'vuela', t: 0, m: null, g: 0, y: r.y + 1, vx: r.x < f.x ? -900 : 900, vy: 1100, st: 30, hs: 6, by: -1, su: 0 }); } Object.assign(F, { de: -1, ul: f.i, cd: 110, b: F.b + 1 }); return false; }
     if (F.cd <= 0 && vivo(f) && !['baja', 'vuela', 'tirado', 'dano', 'mareo'].includes(f.e)) for (const r of s.a) if (r !== f && vivo(r) && r.inv <= 0 && r.e !== 'baja' && Math.abs(r.x - f.x) < 4000 && Math.abs(r.y - f.y) < 6000) { pasa(s, f, r, ev); break; }
     return false;
   },
@@ -67,8 +69,8 @@ const JUEGA = {
     return s.ft >= D;
   },
   mesa(s, ev) {
-    const F = s.fi, D = prueba(s).dura; if (--F.q <= 0) { const n = F.z < 0 ? 2 : (F.z + 1 + azar(s, 2)) % 3; F.z = n; F.q = 420 + azar(s, 120); const t = tablasEn(s.esc, 0)[n]; ev.push({ t: 'mesa', n, x: (t[0] + t[1]) / 2, y: t[2] }); }
-    const L = s.a.filter(f => vivo(f) && f.g === F.z + 2 && f.e !== 'baja'); if (L.length === 1) { if (F.de !== L[0].i) { F.de = L[0].i; F.sg = 24; } else if (--F.sg <= 0) { F.sg = 30; cobra(s, L[0], -4, 'mesa', ev); } } else F.de = -1;
+    const F = s.fi, D = prueba(s).dura; if (--F.q <= 0) { const n = F.z < 0 ? 2 : (F.z + 1 + azar(s, 2)) % 3; F.z = n; F.m = muchos(s) ? (n + 1 + azar(s, 2)) % 3 + 1 : 0; F.q = (F.m ? 260 : 420) + azar(s, 120); for (const k of mesas(s)) { const t = tablasEn(s.esc, 0)[k]; ev.push({ t: 'mesa', n: k, x: (t[0] + t[1]) / 2, y: t[2] }); } }
+    if (s.ft % 30 === 0) for (const k of mesas(s)) { const L = s.a.filter(f => vivo(f) && f.g === k + 2 && f.e !== 'baja'); if (L.length === 1) cobra(s, L[0], F.m ? -3 : -4, 'mesa', ev); }
     return s.ft >= D;
   },
   simpa(s, ev) {
@@ -114,7 +116,7 @@ export function pensar(s, f, m, nivel, toca, sal, rnd) {
       if (dy > 6000 && Math.abs(r.x - f.x) < 16000 && !aire) return toca(h | BTN.JUMP, 9); if (dy < -6000 && f.g > 1) return toca(BTN.D, 8); if (aire && dy > 3000 && f.vy < 0 && !f.sa) return toca(h | BTN.JUMP, 5); if (rnd() < 0.02 && Math.abs(r.x - f.x) < 7000) return toca(h | BTN.PATADA); return sal(h);
     }
     const c = s.a[F.de], d = c ? Math.abs(c.x - f.x) : 1e9; if (!c || d > 26000 || F.ul === f.i && F.cd > 0 && d > 9000) { if (--m.esp > 0) return sal(m.anda); m.esp = 20 + Math.floor(rnd() * 30); m.anda = Math.abs(f.x) > X * 0.6 ? hacia(0) : rnd() < 0.5 ? 0 : rnd() < 0.5 ? BTN.L : BTN.R; return sal(m.anda); }
-    if (--m.esp > 0) return sal(m.anda); m.esp = 4 + Math.floor(rnd() * (22 - nivel * 5)); let h = hacia(c.x) ^ 3; const borde = f.x * (h === BTN.R ? 1 : -1) > X - 9000;
+    if (--m.esp > 0) return sal(m.anda); m.esp = 4 + Math.floor(rnd() * (F.q < 150 ? 5 : 22 - nivel * 5)); let h = hacia(c.x) ^ 3; const borde = f.x * (h === BTN.R ? 1 : -1) > X - 9000;
     if (borde || rnd() > listo + 0.25) h = hacia(c.x); m.anda = h; if (!aire && d < 9000 && rnd() < listo) return borde || rnd() < 0.4 ? toca(h | BTN.JUMP, 9) : toca(h | BTN.DASH, 2); if (aire && !f.sa && borde && f.vy < 200) return toca(h | BTN.JUMP, 6); return sal(h);
   }
   if (P === 'jarras') {
@@ -129,8 +131,8 @@ export function pensar(s, f, m, nivel, toca, sal, rnd) {
     const r = s.a.find(q => q !== f && vivo(q) && Math.abs(q.x - f.x) < 6000 && Math.abs(q.y - f.y) < 5000), h = f.la < 0 ? BTN.R : BTN.L; if (!F.m && r && rnd() < 0.012 * nivel) return toca(h | (rnd() < 0.5 ? BTN.ATK : BTN.PATADA)); if (!F.m && r && !aire && rnd() < 0.02) return toca(h | BTN.JUMP, 7); return sal(h);
   }
   if (P === 'mesa') {
-    const t = tablasEn(s.esc, 0)[F.z]; if (!t) return sal(0); const c = (t[0] + t[1]) / 2, w = (t[1] - t[0]) / 2, r = s.a.filter(q => q !== f && vivo(q) && q.inv <= 0 && Math.abs(q.x - f.x) < 7000 && Math.abs(q.y - f.y) < 6000)[0];
-    if (f.g === F.z + 2) { if (r && rnd() < 0.06 + listo * 0.2) return toca(hacia(r.x) | (rnd() < 0.45 ? BTN.ATK : BTN.PATADA)); return sal(Math.abs(f.x - c) > w * 0.6 ? hacia(c) : 0); }
+    if (m.tan !== F.z * 9 + F.m || rnd() < 0.006) { m.tan = F.z * 9 + F.m; const T = tablasEn(s.esc, 0), va = k => Math.abs((T[k][0] + T[k][1]) / 2 - f.x) + 5000 * s.a.filter(q => q !== f && q.g === k + 2).length; m.mesa = mesas(s).sort((a, b) => va(a) - va(b))[0]; } const z = m.mesa, t = tablasEn(s.esc, 0)[z]; if (!t) return sal(0); const c = (t[0] + t[1]) / 2, w = (t[1] - t[0]) / 2, r = s.a.filter(q => q !== f && vivo(q) && q.inv <= 0 && Math.abs(q.x - f.x) < 7000 && Math.abs(q.y - f.y) < 6000)[0];
+    if (f.g === z + 2) { if (r && rnd() < 0.06 + listo * 0.2) return toca(hacia(r.x) | (rnd() < 0.45 ? BTN.ATK : BTN.PATADA)); return sal(Math.abs(f.x - c) > w * 0.6 ? hacia(c) : 0); }
     if (aire) { if (f.y < t[2] + 1500 && f.vy < 0 && !f.sa) return toca(hacia(c) | BTN.JUMP, 9); if (r && rnd() < 0.03 * nivel) return toca(hacia(r.x) | BTN.PATADA); return sal(Math.abs(f.x - c) > w * 0.5 ? hacia(c) : 0); }
     if (r && rnd() < 0.01 * nivel) return toca(hacia(r.x) | BTN.ATK); if (f.g > 1 && f.y > t[2] + 2000) return toca(BTN.D, 8); if (--m.esp > 0) return sal(m.anda); m.esp = 6 + Math.floor(rnd() * (28 - nivel * 7)); m.anda = Math.abs(f.x - c) > w * 0.7 ? hacia(c) : 0; return Math.abs(f.x - c) < w + 5000 ? toca((Math.abs(f.x - c) > w * 0.5 ? hacia(c) : 0) | BTN.JUMP, 9) : sal(m.anda);
   }

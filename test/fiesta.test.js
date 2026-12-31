@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crea, paso, huella, pone } from '../shared/bronca/motor.js';
-import { DEBEN, REGLAS, PRUEBAS, orden } from '../shared/bronca/fiesta.js';
+import { DEBEN, REGLAS, PRUEBAS, mesas, orden } from '../shared/bronca/fiesta.js';
+import { tablasEn } from '../shared/bronca/datos.js';
 import { BroncaSim, Sesion } from '../shared/bronca/red.js';
 import { mente, piensa } from '../shared/bronca/cpu.js';
 import { BTN } from '../shared/config.js';
@@ -55,6 +56,10 @@ test('salen tres pruebas distintas, y con otra semilla cambian', () => { const L
 test('mesa reservada: solo baja la cuenta de quien está solo encima', () => {
   const s = nueva(3); corre(s, 2); const t = [[-330, -150, 112], [150, 330, 112], [-95, 95, 216]][s.fi.z], pon = (f, d) => Object.assign(f, { x: (t[0] + t[1]) * 50 + d, y: t[2] * 100, g: s.fi.z + 2, vx: 0, inv: 0 }); s.fi.q = 1e6; quieto(s.a[1], 40000); quieto(s.a[2], -40000);
   pon(s.a[0], -3000); corre(s, 130); assert.ok(s.a[0].deu <= DEBEN - 12); const ya = s.a[0].deu; pon(s.a[1], 5000); corre(s, 130); assert.deepEqual([s.a[0].deu, s.a[1].deu], [ya, DEBEN]);
+});
+test('con cinco: la cuenta salpica a quien está cerca y hay dos mesas a la vez', () => {
+  const s = fiesta(5); s.a.forEach((f, i) => quieto(f, [0, 7000, -9000, 30000, -30000][i])); Object.assign(s.fi, { de: 0, q: 1, cd: 9 }); corre(s, 2); assert.deepEqual(s.a.slice(1).map(f => f.deu), [DEBEN + 10, DEBEN + 10, DEBEN, DEBEN]);
+  const m = crea(ids, 'azotea', 5, null, [3, 0, 1]); while (m.fase !== 'lucha') paso(m, []); corre(m, 2); const L = mesas(m); assert.equal(new Set(L).size, 2); L.forEach((k, i) => { const t = tablasEn(m.esc, 0)[k]; Object.assign(m.a[i], { x: (t[0] + t[1]) / 2, y: t[2], g: k + 2, vx: 0, inv: 0 }); }); m.a.slice(2).forEach((f, i) => quieto(f, i * 3000)); m.fi.q = 1e6; corre(m, 95); assert.ok(m.a[0].deu < DEBEN - 6 && m.a[1].deu < DEBEN - 6);
 });
 test('el simpa: cruzar quita 10; si el camarero mira, paga quien se mueve y no a quien le pegan', () => {
   const s = nueva(4); s.fi.sg = 1e6; quieto(s.a[0], 38500); corre(s, 12, [BTN.R]); assert.equal(s.a[0].deu, DEBEN - 10); assert.equal(s.a[0].la, 1);
