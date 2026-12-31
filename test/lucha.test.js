@@ -97,4 +97,4 @@ test('Toño: sus juguetes salen los tres, el coche va por abajo y los bloques lo
   for (const quien of [0, 1]) { const s = lista('tono', 'charles', 400); s.pr.push({ id: 99, p: 0, c: 'tono', m: 'e', v: 2, k: 'bloques', x: s.a[quien].x, y: 1400, vx: 0, vy: 0, t: 0, on: 0, q: 1, u: 0 }); run(s, 80); assert.equal(son(s, 'pisa').length, 1); assert.equal(son(s, 'pisa')[0].p, quien); assert.ok(CABROS[s.a[quien].c].vida - s.a[quien].hp >= (quien ? 40 : 20)); }
   const s = lista('tono', 'charles', 300); s.a[0].tn = 1; run(s, 45, i => (i < 3 ? BTN.D | BTN.SPEC : 0)); run(s, 30, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'tira').length, 2, 'con el botellín, de dos en dos');
 });
-test('los siete cabros con dibujos propios se pueden elegir', () => { for (const c of ['rodrigo', 'charles', 'tono', 'carreno', 'isa', 'migue', 'luis']) assert.ok(MODES.lucha.pelean[c], c); });
+test('los nueve cabros con dibujos propios se pueden elegir', () => { for (const c of ['rodrigo', 'charles', 'tono', 'carreno', 'isa', 'migue', 'luis', 'vegano', 'sammy']) assert.ok(MODES.lucha.pelean[c], c); });
