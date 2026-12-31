@@ -20,7 +20,7 @@ SELLO = ['dosmanos', 'dospies', 'cabezazo']; GESTO = ['trago', 'burla', 'victori
 AIRE = {'taconazo', 'portatilazo', 'zanahoria', 'panzazo', 'remateaire', 'siesta', 'girosalsa', 'crujido'}  # golpes que se dan saltando
 MEZCLA = {'gancho': 'gancho_00|gancho_02|agarre_05 gancho_05', 'lanza': 'lanza_00|lanza_02|agarre_05 lanza_05', 'agarre': 'agarre_00|agarre_02 agarre_03|agarre_05', 'patada': 'patada_00|patada_02|patadafrontal_04 patada_03',
           'deslizada': 'deslizada_00|deslizada_02|deslizada_04 agachado_01', 'picado': 'picado_00|picado_02|picado_03 aterriza_02', 'suelta': 'suelta_00|suelta_02|agarre_05 suelta_05', 'barrido': 'barrido_00|barrido_02|barrido_05 agachado_01'}
-NUEVOS = {'lleva': ('agarre_02', 1), 'tira': ('agarre_02|agarre_03|agarre_05', .4)}  # coger y tirar cosas, con los dibujos de su agarre
+NUEVOS = {'frenazo': ('aterriza_00', .12), 'lleva': ('agarre_02', 1), 'tira': ('agarre_02|agarre_03|agarre_05', .4)}  # coger y tirar cosas, con los dibujos de su agarre
 SUYO = {'isa': {'escudazo': 'escudazo_00|dosmanos_03|escudazo_02'}}  # golpes propios con otro reparto de sus dibujos
 dato = lambda i: json.load(open(f'{ENC}/{i}.json'))
 
@@ -111,7 +111,7 @@ def monta(i, orig, sale):
 
 # ---------- De fotogramas a hoja ----------
 def hoja(i, dib, sale):
-    from dibujados import encaja, N, claves, CLAVES as CD
+    from dibujados import encaja, entre, N, claves, CLAVES as CD
     from estudio_medidas import PIE
     os.makedirs(sale, exist_ok=True); [os.remove(f'{sale}/{f}') for f in os.listdir(sale)]; S = suple(); t = open(f'{RAIZ}/client/src/lucha/anim-charles.js').read(); C = json.loads(t[t.index('{'):t.rindex('}') + 1])['clips']; T = tabla(i)
     fx, fy = N / 2, PIE * N / 480; meta = {}; clips = {}; mal = []
@@ -133,7 +133,7 @@ def hoja(i, dib, sale):
     for c, (q, d) in NUEVOS.items():
         if c not in clips: L = q.split('|'); [pone(c, j, k) for j, k in enumerate(L)]; clips[c] = dict(n=len(L), p=(1, 1, 1) if len(L) == 3 else None, d=d, l=0)
     if mal: sys.exit('Faltan fotogramas: ' + ' '.join(mal))
-    json.dump(meta, open(f'{sale}/meta0.json', 'w')); json.dump(dict(solo=True, clips=clips), open(f'{sale}/clips.json', 'w')); print(len(meta), 'fotogramas,', len(clips), 'clips')
+    entre(dib, sale, clips, meta); json.dump(meta, open(f'{sale}/meta0.json', 'w')); json.dump(dict(solo=True, clips=clips), open(f'{sale}/clips.json', 'w')); print(len(meta), 'fotogramas,', len(clips), 'clips')
 
 if __name__ == '__main__':
     que, i, *r = sys.argv[1:]

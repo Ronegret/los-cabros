@@ -34,7 +34,8 @@ export class Cabro extends Vista {
   dibuja(s, f, k, dt) {
     const m = 1 - Math.exp(-dt * 16), x0 = this.x; this.t += dt; this.off.x -= this.off.x * m; this.off.y -= this.off.y * m;
     this.x = lerp(this.a.x, this.b.x, k) + this.off.x; this.y = lerp(this.a.y, this.b.y, k) + this.off.y; this.face = f.f; this.sq *= Math.exp(-dt * 13);
-    this.pose(s, f, Math.abs(this.x - x0)); const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0;
+    const h = this.g.E.hondo ? lerp(this.h0, this.h1, k) : 0, dh = h - (this.hv ?? h); this.hv = h; // subiendo o bajando por la calle, los pies también andan
+    this.pose(s, f, Math.hypot(this.x - x0, dh)); const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0;
     const M = this.suaviza(f, dt); this.im.setPosition(this.x + T + M.x, this.y + M.y).setRotation(M.a).setScale(this.k * this.gira * (1 + this.sq) * M.sx, this.k * (1 - this.sq) * M.sy); this.color(f, dt); pisa(this.som, s, this.x, this.y, f.e === 'tirado' || f.e === 'ko' ? 1.5 : 1, this.g.E.hondo ? lerp(this.h0, this.h1, k) : undefined);
   }
   // De una postura a otra: la anterior se desvanece en unas centésimas, el giro pasa por el perfil y el cuerpo coge impulso y se estira (movimiento.js). Los golpes que recibe entran de golpe, para que duelan

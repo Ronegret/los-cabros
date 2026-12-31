@@ -90,6 +90,15 @@ def prestado(q, dib, obj):
     if q.get('g'): im = im.rotate(-q['g'], Image.BICUBIC, center=(L / 2, 1258))
     return encaja(im, q.get('dx', 0), q.get('dy', 0))
 
+def entre(dib, sale, clips, meta):
+    """Dibujos intermedios (extra/anda_00m02.png va entre anda_00 y anda_02): solo en los bucles suaves y si están todos los del clip. Mismo tiempo, más dibujos"""
+    for c in ('reposo', 'anda', 'dash'):
+        K = CLAVES[c]; F = [f'{dib}/extra/{c}_{a:02d}m{b:02d}.png' for a, b in zip(K, K[1:] + K[:1])]; n = len(K)
+        if c not in clips or clips[c]['n'] != n or not all(map(os.path.exists, F)): continue
+        for j in reversed(range(n)): os.rename(f'{sale}/{c}_{j:02d}.png', f'{sale}/{c}_{2 * j:02d}.png'); meta[f'{c}_{2 * j:02d}'] = meta[f'{c}_{j:02d}']
+        for j, f in enumerate(F): a, b = meta[f'{c}_{2 * j:02d}'], meta[f'{c}_{2 * j + 2 if j < n - 1 else 0:02d}']; encaja(Image.open(f)).save(f'{sale}/{c}_{2 * j + 1:02d}.png'); meta[f'{c}_{2 * j + 1:02d}'] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+        clips[c]['n'] = 2 * n; print(c, 'con intermedios:', 2 * n)
+
 if __name__ == '__main__':
     que, id_, src = sys.argv[1:4]; lucha.instala(id_)
     if que == 'guias': guias(src, sys.argv[4]); sys.exit()
@@ -111,6 +120,7 @@ if __name__ == '__main__':
             im = Image.open(f)
             if alfa(im).mean() > .9: sys.exit(f'{f}: no tiene el fondo transparente')
             k = f'{c}_{i:02d}'; dx, dy = ajuste.get(k, (0, 0)); o = encaja(im, dx, dy); o.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = meta[k]
+            if not os.path.exists(f'{src}/{k}.png'): continue  # arte/guias/<id> solo trae las medidas: basta para montar
             g = caja(alfa(Image.open(f'{src}/{k}.png'))); d = caja(alfa(o)); print(k, 'guía', *g, '| dibujo', *d)
         clips[c] = dict(n=len(K), p=p)
     for c, (q, d, l) in {**EXTRA, **DE.get(id_, {})}.items():
@@ -121,4 +131,4 @@ if __name__ == '__main__':
         for f in glob.glob(f'{sale}/{c}_??.png'): os.remove(f)
         for j, (im, m) in enumerate(L): im.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = m
         clips[c] = dict(n=len(L), p=tuple(map(len, T)) if len(T) > 1 else None, **(dict(d=d, l=l) if d else {})); print(c, 'con extra:', len(L))
-    json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
+    entre(dib, sale, clips, nuevo); json.dump(nuevo, open(f'{sale}/meta0.json', 'w')); json.dump(clips, open(f'{sale}/clips.json', 'w'))
