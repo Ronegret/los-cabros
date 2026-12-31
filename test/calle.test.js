@@ -1,7 +1,7 @@
 // La calle ancha: subir y bajar, pegar solo en la misma línea, malos nuevos y grupo siempre junto
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ANCHAS } from '../shared/aventura/etapas.js';
+import { ANCHAS, etapa } from '../shared/aventura/etapas.js';
 import { crea, entra, paso, empaca, desempaca } from '../shared/aventura/motor.js';
 import { HONDO, caera } from '../shared/aventura/calle.js';
 import { mente, piensaCabro } from '../shared/aventura/colega.js';
@@ -69,7 +69,7 @@ test('el humo de Toño frena a los malos y los hace toser, sin quitarles vida ni
   assert.ok(humo > 60); assert.ok(tose > 0); assert.equal(e.hp, 400);
 });
 test('el patito y la caja de Toño vuelan, pegan y desaparecen', () => {
-  for (const m of ['e', 'eA']) { const [s, e] = con('barra'), f = s.a[0]; f.c = 'tono'; f.x = e.x - (m === 'e' ? 22000 : 9500); f.f = 1; f.gr = m === 'e' ? 1 : 0; f.y = m === 'e' ? 0 : 6000; f.ho = e.ho; f.e = 'golpe'; f.m = m; f.t = 0; e.e = 'mareo'; e.t = 0; e.st = 200; e.hp = 400; let vio = 0; for (let i = 0; i < 400; i++) { paso(s, s.a.map(() => 0), []); vio += s.pr.some(p => p.p === f.i || ['patito', 'bloques'].includes(p.k)); for (const p of s.pr) assert.ok(Number.isInteger(p.x) && Number.isInteger(p.y)); } assert.ok(vio > 2, m); assert.ok(e.hp < 400, `${m}: ${e.hp}`); assert.ok(!s.pr.some(p => ['patito', 'bloques'].includes(p.k)), m); }
+  for (const m of ['e', 'eA']) { const [s, e] = con('barra'), f = s.a[0]; f.c = 'tono'; f.vx = 0; f.x = e.x - (m === 'e' ? 22000 : 12000); f.f = 1; f.gr = m === 'e' ? 1 : 0; f.y = m === 'e' ? 0 : 6000; f.ho = e.ho; f.e = 'golpe'; f.m = m; f.t = 0; e.e = 'mareo'; e.t = 0; e.st = 200; e.hp = 400; let vio = 0; for (let i = 0; i < 400; i++) { paso(s, s.a.map(() => 0), []); vio += s.pr.some(p => p.p === f.i || ['patito', 'bloques'].includes(p.k)); for (const p of s.pr) assert.ok(Number.isInteger(p.x) && Number.isInteger(p.y)); } assert.ok(vio > 2, m); assert.ok(e.hp < 400, `${m}: ${e.hp}`); assert.ok(!s.pr.some(p => ['patito', 'bloques'].includes(p.k)), m); }
 });
 
 test('las notas y el taconazo de Migue atraviesan a la fila, y a compás pega más', () => {
@@ -117,7 +117,7 @@ test('Peter: la pasta deja un charco donde resbalan, la anestesia duerme y lleva
 });
 
 // ---------- El momento propio y las chapas doradas de cada etapa a lo ancho ----------
-const enMomento = (id, n = 3) => { const s = crea(id, 11, 'normal'); for (let i = 0; i < n; i++) entra(s, i + 1, ['rodrigo', 'charles', 'isa'][i]); s.zh = 1; s.a.forEach((p, i) => { p.x = (2700 - i * 30) * 100; p.ho = 3000 + i * 2200; }); return s; };
+const enMomento = (id, n = 3) => { const s = crea(id, 11, 'normal'); for (let i = 0; i < n; i++) entra(s, i + 1, ['rodrigo', 'charles', 'isa'][i]); const Z = etapa(id).zonas, r = Z.findIndex(z => z.reto); s.zh = (1 << r) - 1; s.a.forEach((p, i) => { p.x = (Z[r].x0 + 40 - i * 30) * 100; p.ho = 3000 + i * 2200; }); return s; };
 test('cada etapa a lo ancho tiene su momento, distinto, y tres chapas doradas', () => {
   assert.equal(new Set(ANCHAS.map(E => E.zonas.find(z => z.reto)?.reto.k)).size, ANCHAS.length);
   for (const E of ANCHAS) { assert.deepEqual(E.oros.map(q => q.k), ['aire', 'barril', 'reto'], E.id); const b = E.oros[1]; assert.ok(E.enemigos.some(e => e.k === 'barril' && e.x === b.x && e.y === b.y), `${E.id}: la dorada está dentro de un barril que existe`); }

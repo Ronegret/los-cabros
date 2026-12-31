@@ -4,9 +4,9 @@ import { BTN } from '../config.js';
 import { COSAS as BASE, PREMIOS, dado, cualCae } from '../cosas.js';
 // Solo en la aventura: la caja con mecha del puerto (momentos.js, agua), el vaso, que al romperse deja un charco en el que resbalan, y el cohete, que vuela recto y revienta alcanzando a los que estén cerca (zona)
 export const COSAS = { ...BASE, caja: { n: 'Caja con mecha', que: 'revienta', peso: 0, r: 20, h: 50, vx: 7.6, vy: 4.4, alta: 10, gr: 0.44, vida: 200, golpe: { d: 90, p: 14, at: 30, cu: 20, em: 8, vyg: 7, g: 22, ch: 1, tumba: 1, peso: 3 } },
-  vaso: { n: 'Vaso de cerveza', que: 'revienta', peso: 0, r: 11, h: 36, vx: 11.6, vy: 2.6, alta: 10, gr: 0.34, vida: 160, golpe: { d: 40, p: 8, at: 24, cu: 12, em: 3.6, g: 8, peso: 1 } },
+  vaso: { n: 'Vaso de cerveza', que: 'revienta', peso: 0, r: 11, h: 42, vx: 11.6, vy: 2.6, alta: 10, gr: 0.34, vida: 160, golpe: { d: 40, p: 8, at: 24, cu: 12, em: 3.6, g: 8, peso: 1 } },
   charco: { n: 'Charco de cerveza', que: 'resbala', peso: 0, r: 11, h: 15, vx: 0, vy: 0, alta: 0, gr: 0.5, vida: 420, golpe: { ...BASE.platano.golpe, d: 18 } },
-  cohete: { n: 'Cohete', que: 'revienta', zona: 9000, peso: 0, r: 12, h: 46, vx: 11, vy: 0.5, alta: 4.6, gr: 0.02, vida: 52, golpe: { d: 72, p: 12, at: 30, cu: 18, em: 6.5, vyg: 7.4, g: 20, tumba: 1, peso: 3 } } };
+  cohete: { n: 'Cohete', que: 'revienta', zona: 9000, peso: 0, r: 12, h: 66, vx: 11, vy: 0.5, alta: 4.6, gr: 0.02, vida: 52, golpe: { d: 72, p: 12, at: 30, cu: 18, em: 6.5, vyg: 7.4, g: 20, tumba: 1, peso: 3 } } };
 
 const ent = Math.trunc, c2 = v => Math.round(v * 100), FUERZA = 1.9, CADA = 540; // FUERZA: lo que se multiplica el daño, porque aquí hay más enemigos y con menos vida
 export const aMano = (s, f) => s.cs.find(p => p.e === 1 && Math.abs(p.x - f.x) < 4200 && Math.abs(p.y - f.y) < 5000 && Math.abs(p.ho - f.ho) < 2600);
