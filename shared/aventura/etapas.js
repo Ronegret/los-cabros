@@ -33,6 +33,7 @@ class Obra {
   // Calle con profundidad (calle.js): la segunda medida de lo que se pone en ella es lo cerca que está de la pantalla
   ancha() { this.hondo = HONDO; this.abuelos = []; return this; }
   cruza(k, x, per = 480, fase = 0, radio = 420) { (this.cruces ??= []).push({ k, x, per, fase, radio }); return this; } // carretillas, olas, trenes… de lado a lado
+  alto(x0, x1, y = 78, hh = 54, rampa = 90) { (this.altos ??= []).push({ x0, x1, y, hh, rampa }); return this; } // suelo elevado junto a la pared, con una rampa a cada lado
   abuelo(k, x, per = 330, fase = 0) { this.abuelos.push({ k, x, per, fase }); return this; }
   cartel(x, t) { this.carteles.push({ x, t }); return this; }
   casa(...l) { this.casas.push(...l.map(([k, x]) => ({ k, x }))); return this; }
@@ -318,12 +319,14 @@ const LUGARES = [
   // El puerto: contenedores colgados de la grúa y cajas con mecha que hay que tirar al agua
   new Obra('puerto2', 'El puerto, a lo ancho', 'Contrabando de petardos en el muelle. El Capitán vigila desde el yate.', 4240).ancha()
     .calle([-1600, 8400])
-    .tira(['barril', 420, 90], ['vino', 1420, 20], ['cohete', 1640, 100], ['barril', 1960, 60], ['vaso', 2300, 100], ['cohete', 2620, 30], ['sorpresa', 2960, 60], ['barril', 3180, 20], ['vino', 3420, 80], ['jamon', 3820, 40])
+    .tira(['barril', 420, 90], ['vino', 1420, 20], ['cohete', 1640, 100], ['barril', 1960, 60], ['barril', 2420, 30], ['cohete', 2620, 30], ['barril', 2520, 36], ['sorpresa', 2960, 60], ['barril', 3180, 20], ['vino', 3420, 80], ['jamon', 3820, 40])
     // Las cajas ya están encendidas al llegar al muelle
     .ch(280, 60, 5).cartel(420, 'agua')
     .zona(500, 1260, [['ladron', 1], ['borracho', 0]], [['cadena', 1], ['ladron', 0]]).reto('agua').tapas(['aire', 1950, 60, 190], ['barril', 3000, 12], ['reto', 880, 80])
     .cartel(1340, 'contenedor').ch(1360, 24, 6).ch(1400, 108, 6).e('barril', [1520, 8], [1560, 12]).cruza('contenedor', 1700, 300, 60).e('petardos', [1660, 60]).e('maton', [1840, 90]).e('borracho', [1940, 24]).i('burger', 1980, 100).punto(2020)
-    .zona(2140, 2880, [['guardaespaldas', 1], ['petardos', 0], ['cadena', 1]], [['capitan', 1], ['maton', 0], ['borracho', 1]]).cruza('contenedor', 2510, 420, 120)
+    // El muelle elevado: arriba no llegan los contenedores y hay barriles para tirar abajo
+    .alto(2220, 2800).ch(2330, 28, 9, 40)
+    .zona(2140, 2880, [['petardos', 0.5], ['guardaespaldas', 1], ['cadena', 0]], [['capitan', 0.5], ['maton', 0], ['borracho', 1]]).cruza('contenedor', 2510, 420, 120)
     .ch(2940, 40, 8, 40).i('semilla', 3080, 40).i('burger', 3140, 90).punto(3160).cruza('contenedor', 3060, 300, 0).e('barril', [3000, 12]).e('cadena', [3080, 70])
     .final(3300, 4040, [['guardaespaldas', 1], ['guardaespaldas', 0]], [['maton', 1], ['cadena', 0], ['petardos', 1]], [['capitan', 1], ['capitan', 0], ['cadena', 1], ['guardaespaldas', 0]])
     .es({ mundo: 'puerto2', tras: 'poligono2', musica: 'w2', fin: '¡Muelle despejado!', limpia: '¡MUELLE LIMPIO!', hoyo: '¡AL AGUA!' })
