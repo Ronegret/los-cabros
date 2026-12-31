@@ -9,7 +9,7 @@ else: lucha.instala(id_)
 if Q and not Q.get('solo'):  # clips dibujados (dibujados.py): traen sus propios fotogramas y tramos
     for c, q in Q.items(): A.CLIPS[c] = (q['n'], *(A.CLIPS[c][1:] if c in A.CLIPS else (q['d'], q['l'], None))); A.FASES.pop(c, None); q['p'] and A.FASES.__setitem__(c, tuple(q['p']))
 meta = {}; [meta.update(json.load(open(f))) for f in glob.glob(f'{src}/meta*.json')]
-FILO = 5 if id_ in ('tono', 'charles') else 0  # los que van de negro llevan un filo de luz por fuera de la línea: sin él se pierden en los escenarios oscuros
+FILO = 5 if id_ in ('tono', 'charles', 'migue') else 0  # los que van de negro llevan un filo de luz por fuera de la línea: sin él se pierden en los escenarios oscuros
 from brasa import punta; brasas = {}
 def filo(a):
     import cv2; r = FILO; b = np.pad(a, ((r, r), (r, r), (0, 0))); A3 = b[..., 3]; k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r - 1, 2 * r - 1))
