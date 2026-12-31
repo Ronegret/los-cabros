@@ -1,3 +1,4 @@
+import { cuantas } from './aventura/momentos.js';
 import { BTN, TICK, SNAP_EVERY, MAX_PLAYERS, CHARACTERS, WEAPONS, STARTERS, UNLOCKS } from './config.js';
 import { LEVELS, levelIndex } from './levels.js';
 import { newStats } from './sim.js';
@@ -285,7 +286,7 @@ export class Room {
   finishEtapa() {
     const L = this.sim.filas(), time = Math.round(this.sim.time), rows = this.members.map(m => ({ pid: m.pid, name: m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name, ch: m.ch, bot: !!m.bot, ...newStats(), ...L.find(q => q.pid === m.pid) }));
     for (const r of rows) if (!r.bot) for (const k in this.progress.totals) this.progress.totals[k] += Math.round(r[k] || 0);
-    const g = apunta(this.progress, this.levelId, time, this.sim.s?.se === 2); this.dirty = true; this.state = 'result'; this.result = { mode: this.mode, ...g, level: this.levelId, time, rows, awards: awards(rows), next: siguiente(this.levelId) };
+    const g = apunta(this.progress, this.levelId, time, this.sim.s?.se === 2, this.sim.s?.oro ? cuantas(this.sim.s) : 0); this.dirty = true; this.state = 'result'; this.result = { mode: this.mode, ...g, level: this.levelId, time, rows, awards: awards(rows), next: siguiente(this.levelId) };
     this.sync(); this.broadcast('result', this.result);
   }
   finish() {
