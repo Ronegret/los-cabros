@@ -120,6 +120,7 @@ if __name__ == '__main__':
             im = Image.open(f)
             if alfa(im).mean() > .9: sys.exit(f'{f}: no tiene el fondo transparente')
             k = f'{c}_{i:02d}'; dx, dy = ajuste.get(k, (0, 0)); o = encaja(im, dx, dy); o.save(f'{sale}/{c}_{j:02d}.png'); nuevo[f'{c}_{j:02d}'] = meta[k]
+            if not os.path.exists(f'{src}/{k}.png'): continue  # arte/guias/<id> solo trae las medidas: basta para montar
             g = caja(alfa(Image.open(f'{src}/{k}.png'))); d = caja(alfa(o)); print(k, 'guía', *g, '| dibujo', *d)
         clips[c] = dict(n=len(K), p=p)
     for c, (q, d, l) in {**EXTRA, **DE.get(id_, {})}.items():
