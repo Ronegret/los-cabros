@@ -75,7 +75,7 @@ export class Cabrotiti {
   }
   // Las piernas fuera del barril siguen moviéndose hasta que se limpia; en el baile llevan el ritmo
   // Lo que queda por debajo de la boca no asoma por los lados
-  patalea(b, y) { const m = this.g.make.graphics({ add: false }).fillStyle(0xffffff).fillRect(b.x - 200, y - 200, 400, y * -1 + 200 - 84).fillEllipse(b.x, -82, 92, 22); b.im.setMask(m.createGeometryMask()); const quita = this.limpia; this.limpia = () => { if (b.im.active) b.im.clearMask(true); quita.call(this); }; const e = this.g.time.addEvent({ delay: 16, loop: true, callback: () => { if (this.roto() || !b.im.active) { e.remove(); return; } const t = this.g.time.now / (this.fin ? 234 : 90); b.y = y + Math.sin(t * PI) * 2; b.ang = PI + Math.sin(t * PI) * 0.09; if (Math.floor(t) !== b.pat) { b.pat = Math.floor(t); this.pose(b, 'salto', b.pat % 2 ? 1 : 2); } } }); }
+  patalea(b, y) { const m = this.g.make.graphics({ add: false }).fillStyle(0xffffff).fillRect(b.x - 200, y - 200, 400, 200 - y - 108).fillRect(b.x - 44, -110, 88, 26).fillEllipse(b.x, -82, 92, 22); b.im.setMask(m.createGeometryMask()); const quita = this.limpia; this.limpia = () => { if (b.im.active) b.im.clearMask(true); quita.call(this); }; const e = this.g.time.addEvent({ delay: 16, loop: true, callback: () => { if (this.roto() || !b.im.active) { e.remove(); return; } const t = this.g.time.now / (this.fin ? 234 : 90); b.y = y + Math.sin(t * PI) * 2; b.ang = PI + Math.sin(t * PI) * 0.09; if (Math.floor(t) !== b.pat) { b.pat = Math.floor(t); this.pose(b, 'salto', b.pat % 2 ? 1 : 2); } } }); }
 
   // Partida borrada: pausa, «¿borrar?», SÍ o SÍ, y el rival en pequeño acaba guardado en la caja
   async charles(a, b) {
