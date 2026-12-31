@@ -41,10 +41,12 @@ export function reparte(s, E, Z, M) {
   if (!Z) { s.prox = 150; return; } if (--s.prox > 0) return; s.prox = CADA + dado(s, 200); const a = Z.x0 * 100, b = Z.x1 * 100; if (s.cs.filter(p => p.x > a && p.x < b).length > 2) return; const k = cualCae(s), x = a + 9000 + dado(s, ent((b - a) / 100) - 180) * 100; pon(s, k, x, 36000, 0, E.hondo ? 2000 + dado(s, E.hondo - 4000) : 0); M.ev({ t: 'cosa', k, x });
 }
 export function mueveCosas(s, M) {
+  const E = etapa(s.et);
   for (const p of s.cs) {
     const T = COSAS[p.k], R = T.r * 100, f = s.a.find(q => q.pid === p.p), y0 = p.y - R; p.t++;
     if (p.e === 2) { if (!f || f.ob !== p.id) { p.e = 0; p.p = 0; } else { p.x = f.x; p.y = f.y + 5000; p.ho = f.ho; } continue; }
     if (p.e === 1 || p.e === 4) p.x += M.cinta(s, p.x, p.y - (p.e === 1 ? R : 0));
+    if (p.e < 2 && E.altos) { const u = alza(E, p.x, p.ho, s.rj), d = u - (p.y - R); if (d > 0 && d <= 1500 || p.e === 1 && u && d < 0 && d >= -1200) p.y = u + R; } // la plataforma se lleva lo que tiene encima
     if (p.e === 0) {
       p.vy = Math.max(p.vy - 34, -1100); p.x += p.vx; p.y += p.vy; const h = p.vy <= 0 ? M.debajo(s, p.x, y0, p.ho) : null;
       if (h !== null && p.y - R <= h) { p.y = h + R; if (p.vy < -500) { p.vy = ent(-p.vy * 0.3); M.ev({ t: 'bota', i: p.id, x: p.x, y: h }); } else { p.e = 1; p.t = 0; p.vx = p.vy = 0; } }
@@ -53,7 +55,7 @@ export function mueveCosas(s, M) {
       if (p.t > T.vida) p.fin = 1; if (p.t < 8 || !f) continue; const e = s.en.find(q => q.hp > 0 && q.gr && !['tirado', 'vuela', 'muere', 'levanta'].includes(q.e) && Math.abs(q.x - p.x) < 2600 && Math.abs(q.y - p.y) < 1500 && Math.abs(q.ho - p.ho) < 1800 && Math.abs(q.vx) > 40);
       if (e && M.da(s, f, e, golpe(T), p.x, p.y + 1200, Math.sign(e.vx), 1)) { p.fin = 1; M.ev({ t: 'resbala', q: e.id, k: p.k, x: p.x, y: p.y }); }
     } else {
-      p.vy -= c2(T.gr); p.x += p.vx; p.y += p.vy; if (p.vh) p.ho = Math.max(0, Math.min(13200, p.ho + p.vh)); if (alza(etapa(s.et), p.x, p.ho) > p.y + 600) { rompe(s, p, f, M); continue; } const h = p.vy <= 0 ? M.debajo(s, p.x, y0, p.ho) : null; let choca = 0;
+      p.vy -= c2(T.gr); p.x += p.vx; p.y += p.vy; if (p.vh) p.ho = Math.max(0, Math.min(13200, p.ho + p.vh)); if (alza(etapa(s.et), p.x, p.ho, s.rj) > p.y + 600) { rompe(s, p, f, M); continue; } const h = p.vy <= 0 ? M.debajo(s, p.x, y0, p.ho) : null; let choca = 0;
       if (h !== null && p.y - R <= h) { p.y = h + R; p.vh = 0; if (T.que === 'rueda') p.vy = p.vy < -500 ? ent(-p.vy * 0.25) : 0; else if (T.que === 'resbala') { Object.assign(p, { e: 4, t: 0, y: h, vx: 0, vy: 0 }); continue; } else if (T.que === 'queda') { p.vx = ent(p.vx * 0.4); cansa(s, p, T, f, M); continue; } else choca = 1; }
       const A = [p.x - R, p.x + R, p.y - R, p.y + R], e = f && s.en.find(q => q.hp > 0 && q.id !== p.w && Math.abs(q.ho - p.ho) < 2800 && M.cruza(A, M.cuerpoE(q)));
       if (e && M.da(s, f, e, golpe(T), ...M.punto(A, M.cuerpoE(e)), p.vx > 0 ? 1 : -1, 1)) { p.w = e.id; if (T.que === 'rueda' && ++p.u < 4 && !M.grande(e)) continue; if (T.que === 'queda') { p.vx = ent(-p.vx * 0.25); p.vy = 420; cansa(s, p, T, f, M); continue; } choca = 1; }

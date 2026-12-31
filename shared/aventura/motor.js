@@ -56,12 +56,12 @@ const cerca = (s, x) => { let b = null, m = 1e9; for (const p of s.a) if (vivo(p
 export const zona = s => (s.zo >= 0 ? etapa(s.et).zonas[s.zo] : null);
 // Piso que hay justo a esa altura (con un margen) bajo x
 // El margen de 600 es el mismo que al aterrizar: si no, en el filo de un tejado se cae y se posa sin parar
-const suelo = (s, x, y, ho) => (etapa(s.et).altos && (ho === undefined || Math.abs(alza(etapa(s.et), x, ho) - y) < 300)) || ahora(s).some(q => x >= q.x0 * 100 - 600 && x <= q.x1 * 100 + 600 && Math.abs(q.y * 100 - y) < 300);
+const suelo = (s, x, y, ho) => (etapa(s.et).altos && (ho === undefined || Math.abs(alza(etapa(s.et), x, ho, s.rj) - y) < 300)) || ahora(s).some(q => x >= q.x0 * 100 - 600 && x <= q.x1 * 100 + 600 && Math.abs(q.y * 100 - y) < 300);
 // Solo pisos que no se mueven: ahí se vuelve después de caer al agua
 const fijo = (s, x, y) => etapa(s.et).pisos.some(q => !q.mv && x >= q.x0 * 100 && x <= q.x1 * 100 && Math.abs(q.y * 100 - y) < 300);
 // El piso más alto entre y y lo más hondo: para sombras y para aterrizar
-export function debajo(s, x, y, ho = HONDO) { let h = null; const u = alza(etapa(s.et), x, ho); if (u && u <= y + 50) h = u; for (const q of ahora(s)) if (x >= q.x0 * 100 && x <= q.x1 * 100 && q.y * 100 <= y + 50 && (h === null || q.y * 100 > h)) h = q.y * 100; return h; }
-function posa(s, f, y0) { if (f.vy > 0) return null; const u = alza(etapa(s.et), f.x, f.ho); if (u && y0 >= u && f.y <= u) return u; for (const q of ahora(s)) { const y = q.y * 100; if (y0 + (q.mv ? 300 : 0) >= y && f.y <= y && f.x >= q.x0 * 100 - 600 && f.x <= q.x1 * 100 + 600 && !(f.baj > 0 && q.k !== 'suelo')) return y; } return null; }
+export function debajo(s, x, y, ho = HONDO) { let h = null; const u = alza(etapa(s.et), x, ho, s.rj); if (u && u <= y + 50) h = u; for (const q of ahora(s)) if (x >= q.x0 * 100 && x <= q.x1 * 100 && q.y * 100 <= y + 50 && (h === null || q.y * 100 > h)) h = q.y * 100; return h; }
+function posa(s, f, y0) { if (f.vy > 0) return null; const u = alza(etapa(s.et), f.x, f.ho, s.rj); if (u && y0 >= u && f.y <= u) return u; for (const q of ahora(s)) { const y = q.y * 100; if (y0 + (q.mv ? 300 : 0) >= y && f.y <= y && f.x >= q.x0 * 100 - 600 && f.x <= q.x1 * 100 + 600 && !(f.baj > 0 && q.k !== 'suelo')) return y; } return null; }
 const nace = (s, k, x, y, f = -1, z = 1, e = 'entra') => { const D = ENEMIGOS[k], n = Math.max(1, s.a.length), mx = D.quieto && !D.poste ? 1 : Math.round(D.vida * ajuste(s, 'vida') * (D.jefe && HO ? vidaJefe(n) : 1 + (n - 1) * (D.jefe ? AYUDA.jugadorJefe : D.poste ? AYUDA.jugadorPoste : AYUDA.jugador))); const q = { id: s.id++, k, x: ent(x * 100), y: ent(y * 100), vx: 0, vy: 0, f, e: D.quieto ? 'quieto' : e, t: 0, gr: D.vuela || y > 1 ? 0 : 1, hp: mx, mx, hs: 0, st: 0, cx: 0, o: 0, n: 0, gu: D.dura || 0, u: 0, ul: 0, inv: 0, z, q: 0, o2: 0, n2: 0, ho: 0, vh: 0, bo: 0, bk: 0, vz: 0 }; if (etapa(s.et).hondo) q.ho = 6000; s.en.push(q); return q; };
 const tira = (s, e, k, x, y, vx, vy, w = 0) => { s.pr.push({ id: s.id++, p: 0, c: 0, m: 0, k, x: e.x + x, y: e.y + y, vx, vy, t: 0, on: 1, q: 0, hs: 0, w, ho: e.ho, vh: 0 }); const q = s.pr.at(-1), o = HO && s.a.find(p => p.pid === e.o); if (!o) return q; if (APUNTA[k]) q.vh = lim(ent((o.ho - e.ho) / APUNTA[k]), -200, 200); else if (k === 'calderilla') q.vh = azar(s, 3) * 70 - 70; else if (w) q.ho = s.pr.filter(p => p.k === k).length === 1 ? o.ho : azar(s, HO); return q; };
 // En la calle ancha, lo que se tira por alto va a donde estás; el número son los tics que tarda en llegar
@@ -103,7 +103,7 @@ function aparece(s) { const E = etapa(s.et); E.enemigos.forEach((q, i) => { cons
 function oleadas(s) {
   const E = etapa(s.et);
   E.puntos.forEach((x, i) => { if (i > s.cp && s.a.some(p => vivo(p) && p.gr && p.x > x * 100)) { s.cp = i; for (const p of s.a) if (vivo(p)) { p.hp = Math.min(cab(p).vida, p.hp + 250); p.tn = cab(p).tragos || 1; } ev({ t: 'punto', k: i, x: x * 100, y: 0 }); } });
-  if (s.zo < 0) { const i = E.zonas.findIndex((z, j) => !(s.zh & (1 << j))), z = E.zonas[i]; if (z && s.a.some(p => vivo(p) && p.gr && p.y < 4000 && p.x > (z.x0 + 150) * 100)) { s.zo = i; s.ol = 0; s.ze = 40; ev({ t: 'zona', k: i, j: z.jefe ? 1 : 0 }); s.en = s.en.filter(e => ENEMIGOS[e.k].quieto || e.x > (z.x0 - 100) * 100); for (const e of s.en) if (!ENEMIGOS[e.k].quieto && e.x < z.x1 * 100 + 20000) e.z = 1; } return; }
+  if (s.zo < 0) { const i = E.zonas.findIndex((z, j) => !(s.zh & (1 << j))), z = E.zonas[i]; if (z && s.a.some(p => vivo(p) && p.gr && (p.y < 4000 || p.y === alza(E, p.x, p.ho, s.rj)) && p.x > (z.x0 + 150) * 100)) { s.zo = i; s.ol = 0; s.ze = 40; ev({ t: 'zona', k: i, j: z.jefe ? 1 : 0 }); s.en = s.en.filter(e => ENEMIGOS[e.k].quieto || e.x > (z.x0 - 100) * 100); for (const e of s.en) if (!ENEMIGOS[e.k].quieto && e.x < z.x1 * 100 + 20000) e.z = 1; } return; }
   const z = E.zonas[s.zo];
   // Quien se haya quedado atrás entra cayendo del cielo: nadie se pierde la pelea
   if (!HO) for (const p of s.a) if (vivo(p) && (p.x < z.x0 * 100 || p.x > z.x1 * 100) && s.ze < 0) { p.x = (z.x0 + 90) * 100; p.y = 26000; p.gr = 0; p.vx = p.vy = 0; pasa(p, 'salto'); p.inv = 40; }
@@ -112,7 +112,7 @@ function oleadas(s) {
   if (s.ze < 0) { if (s.ol >= z.olas.length) { s.zh |= 1 << s.zo; s.zo = -1; if (z.jefe || z.fin) gana(s); else { ev({ t: 'sigue' }); suelta1(s, 'burger', z.x1 * 100 - 6000, 12000, 0, 0, HO / 2); } return; } s.ze = 34; return; }
   const n = s.a.length, O = z.olas[s.ol++], L = [...O]; if (!z.jefe) for (let i = HO ? 1 : 2; i < n; i++) L.push(O[i % O.length]); /* a lo ancho caben más: un malo más por cada compañero */
   ev({ t: 'ola', k: s.ol, n: z.olas.length }); L.forEach((q, i) => refuerzo(s, z, q, i)); }
-function refuerzo(s, z, [k, d], i) { const D = ENEMIGOS[k], borde = d === 0 || d === 1, x = d === 0 ? z.x0 - 50 - i * 34 : d === 1 ? z.x1 + 50 + i * 34 : z.x0 + (z.x1 - z.x0) * d, q = nace(s, k, x, D.jefe ? 0 : D.vuela ? 260 : borde ? 0 : 330, d === 0 ? 1 : -1, 1, D.vuela ? 'anda' : 'entra'); if (D.jefe) { q.gr = 1; if (s.jv) q.hp = Math.min(q.mx, s.jv); } else if (!borde && !HO) q.e = D.vuela ? 'anda' : 'cae'; if (HO) { q.ho = D.jefe ? HO / 2 : borde ? 1400 + (i * 4 + s.ol * 3 + s.zo) % 11 * 1000 : 0; if (!borde) { q.y = 0; q.gr = 1; } } }
+function refuerzo(s, z, [k, d], i) { const D = ENEMIGOS[k], borde = d === 0 || d === 1, x = d === 0 ? z.x0 - 50 - i * 34 : d === 1 ? z.x1 + 50 + i * 34 : z.x0 + (z.x1 - z.x0) * d, q = nace(s, k, x, D.jefe ? 0 : D.vuela ? 260 : borde ? 0 : 330, d === 0 ? 1 : -1, 1, D.vuela ? 'anda' : 'entra'); if (D.jefe) { q.gr = 1; if (s.jv) q.hp = Math.min(q.mx, s.jv); } else if (!borde && !HO) q.e = D.vuela ? 'anda' : 'cae'; if (HO) { q.ho = D.jefe ? HO / 2 : borde ? 1400 + (i * 4 + s.ol * 3 + s.zo) % 11 * 1000 : 0; if (!borde) { q.y = alza(etapa(s.et), q.x, q.ho, s.rj); q.gr = 1; } } }
 function gana(s) { s.fase = 'fin'; s.ft = 0; for (const e of s.en) if (!ENEMIGOS[e.k].jefe && !ENEMIGOS[e.k].quieto) { e.hp = 0; muere(s, e); } s.pr = s.pr.filter(p => p.p); for (const p of s.a) { p.inv = 9999; if (!vivo(p)) revive(s, p, p.x); } ev({ t: 'gana' }); }
 
 function lee(f, b) {
@@ -149,9 +149,11 @@ function elige(s, f, or = 0, tras = '') {
 function salta(f, k = 1) { const C = cab(f), a = (f.al === 1 ? 1.28 : 1) + f.c3 * 0.08; pasa(f, 'salto'); f.gr = 0; f.vy = c2(C.salto * k * a * 1.02); f.bJ = 0; }
 // Tras moverse junto a una tarima: por la rampa se sube y se baja andando; contra el canto no se pasa. Devuelve 1 si ha chocado
 function tarima(s, f, x0, ho0) {
-  const E = etapa(s.et); if (!E.altos) return 0; const u = alza(E, f.x, f.ho); if (f.y >= u) { if (f.gr && u && f.y - u <= 1200) f.y = u; else if (f.gr && !u && f.y <= 1200) f.y = 0; return 0; }
+  const E = etapa(s.et); if (!E.altos) return 0; const u = alza(E, f.x, f.ho, s.rj); if (f.y >= u) { if (f.gr && u && f.y - u <= 1200) f.y = u; else if (f.gr && !u && f.y <= 1200) f.y = 0; return 0; }
   if (u - f.y <= 1200) { if (f.gr || f.vy <= 0) f.y = u; return 0; }
-  if (alza(E, f.x, ho0) <= f.y + 1200) f.ho = ho0; else if (alza(E, x0, f.ho) <= f.y + 1200) f.x = x0; else f.y = u; return 1;
+  if (alza(E, f.x, ho0, s.rj) <= f.y + 1200) f.ho = ho0; else if (alza(E, x0, f.ho, s.rj) <= f.y + 1200) f.x = x0; else { // un empujón lo ha metido en el canto: sale por el lado más cercano
+    const q = E.altos.find(q => f.x >= q.x0 * 100 && f.x < q.x1 * 100 && f.ho <= q.hh * 100), L = [[f.x - q.x0 * 100, q.x0 * 100 - 1, f.ho], [q.x1 * 100 - f.x, q.x1 * 100, f.ho], [q.hh * 100 - f.ho, f.x, q.hh * 100 + 1]].filter(o => o[0] < 4000 && alza(E, o[1], o[2], s.rj) <= f.y + 1200).sort((a, b) => a[0] - b[0])[0]; if (L) { f.x = L[1]; f.ho = L[2]; } else f.y = u;
+  } return 1;
 }
 const LIBRE = new Set(['quieto', 'anda', 'cubre', 'corre', 'dash', 'salto']);
 
@@ -320,7 +322,7 @@ function premio(s, e) { const D = ENEMIGOS[e.k]; let n = D.chapas || 0; if (D.su
 
 // ---------- Enemigos ----------
 function mueveE(s, e) {
-  const D = ENEMIGOS[e.k], y0 = e.y, x0 = e.x, ho0 = e.ho; e.t++; if (e.inv > 0) e.inv--; if (D.quieto) { if (e.y === 0) e.y = alza(etapa(s.et), e.x, e.ho); return; }
+  const D = ENEMIGOS[e.k], y0 = e.y, x0 = e.x, ho0 = e.ho; e.t++; if (e.inv > 0) e.inv--; if (D.quieto) { if (e.y === 0) e.y = alza(etapa(s.et), e.x, e.ho, s.rj); return; }
   switch (e.e) {
     case 'dano': e.vx = ent(e.vx * 0.86); if (e.t >= e.st) { pasa(e, 'anda'); e.cx = 0; } break;
     case 'mareo': e.vx = 0; if (e.t >= e.st) { pasa(e, 'anda'); if (D.jefe) e.t = 26; e.cx = 0; e.gu = D.dura || 0; } break;
@@ -334,7 +336,7 @@ function mueveE(s, e) {
   if (HO) { if (!D.calle) sigue(s, e, D); else if (['dano', 'mareo', 'vuela', 'tirado', 'levanta', 'cae'].includes(e.e)) e.vh = 0; if (e.e === 'cae' && etapa(s.et).altos) { const p = s.a.find(q => q.pid === e.o); e.vh = p && e.vx === 0 && p.y > 3000 ? lim(p.ho - e.ho, -220, 220) : 0; } e.ho = lim(e.ho + e.vh, 0, HO); }
   const planea = D.vuela && !['vuela', 'tirado', 'dano', 'levanta'].includes(e.e); if (planea) { e.y += e.vy; e.gr = 0; const h = debajo(s, e.x, y0, e.ho); if (h !== null && e.y < h + 800) { e.y = h + 800; if (e.e === 'ataca') { e.vy = 420; } } }
   else if (!e.gr) { e.vy = Math.max(e.vy - (e.e === 'vuela' ? GRAV - 6 + Math.min(16, e.cx) : GRAV), -1500); e.y += e.vy; const h = posa(s, e, y0); if (h !== null) { e.y = h; e.vy = 0; e.gr = 1; if (e.e === 'vuela') { pasa(e, 'tirado'); e.q = 0; ev({ t: 'caeE', e: e.id, x: e.x, y: h, g: D.grande ? 2 : 0 }); } else if (e.e === 'cae') { pasa(e, 'anda'); ev({ t: 'caeE', e: e.id, x: e.x, y: h, g: 0 }); } } }
-  e.x += e.vx + (e.gr ? cinta(s, e.x, e.y) : 0); if (tarima(s, e, x0, ho0) && e.gr && e.e === 'anda' && !D.jefe) { const p = s.a.find(q => q.pid === e.o); if (p && p.y > 3000 && e.t > 20) { pasa(e, 'cae'); e.gr = 0; e.vx = 0; e.vy = 1080; ev({ t: 'trepa', e: e.id, x: e.x, y: e.y }); } } if (e.gr && !planea && !suelo(s, e.x, e.y, e.ho)) { e.gr = 0; e.vy = 0; if (e.e !== 'vuela' && e.e !== 'ataca') pasa(e, e.hp > 0 ? 'cae' : 'vuela'); }
+  e.x += e.vx + (e.gr ? cinta(s, e.x, e.y) : 0); if (tarima(s, e, x0, ho0) && e.gr && e.e === 'anda' && !D.jefe) { const p = s.a.find(q => q.pid === e.o); if (p && p.y > 3000 && e.t > 20) { pasa(e, 'cae'); e.gr = 0; e.vx = 0; e.vy = Math.max(1080, Math.floor(Math.sqrt(112 * (alza(etapa(s.et), e.x, 0, s.rj) + 1800)))); ev({ t: 'trepa', e: e.id, x: e.x, y: e.y }); } } if (e.gr && !planea && !suelo(s, e.x, e.y, e.ho)) { e.gr = 0; e.vy = 0; if (e.e !== 'vuela' && e.e !== 'ataca') pasa(e, e.hp > 0 ? 'cae' : 'vuela'); }
   if (e.hp <= 0 && !['vuela', 'tirado', 'muere'].includes(e.e)) { pasa(e, 'vuela'); e.gr = 0; } // un enemigo sin vida nunca puede quedarse en pie: cerraría la emboscada para siempre
   const Z = zona(s); if (Z && e.z && !['entra', 'vuela', 'huye'].includes(e.e)) e.x = lim(e.x, Z.x0 * 100 - 1500, Z.x1 * 100 + 1500); if (Z && e.z && e.e === 'vuela') { if (e.x < Z.x0 * 100 + 1000 || e.x > Z.x1 * 100 - 1000) { if (Z.reto?.k === 'peso' && s.ze < 0 && Math.abs(e.vx) > 260) { e.q = 9; const p = s.a.find(q => q.pid === e.o); if (p) p.ba++; ev({ t: 'fuera', e: e.id, x: e.x, y: e.y + 3000 }); return; } e.x = lim(e.x, Z.x0 * 100 + 1000, Z.x1 * 100 - 1000); if (Math.abs(e.vx) > 500) ev({ t: 'muro', x: e.x, y: e.y + 3000 }); e.vx = ent(-e.vx * 0.5); } }
   if (e.y < HOYO) { if (e.hp > 0) { e.hp = 0; const p = s.a.find(q => q.pid === e.o); if (p) p.ba++; } ev({ t: 'zanjaE', e: e.id, k: e.k, x: e.x }); e.q = 9; }
@@ -383,7 +385,7 @@ function tiros(s) {
     const T = TIRO_E[p.k], R = T.r * 100; if (p.w > 0) { p.w--; p.t = 0; if (p.w === 0) ev({ t: 'silba', k: p.id, x: p.x, i: p.k }); continue; } const y0 = p.y;
     if (p.m === 'dev') { p.x += p.vx; p.y += p.vy; p.vy -= 12; if (p.t > 70) p.fin = 1; for (const e of s.en) if (!p.fin && f && e.hp > 0 && junto(e, p, 2800) && cruza([p.x - R, p.x + R, p.y - R, p.y + R], cuerpoE(e))) { p.fin = 1; da(s, f, e, { d: 110, p: 8, at: 26, em: 6, vy: 5, peso: 2, g: 20 }, p.x, p.y, p.vx > 0 ? 1 : -1, 1); } continue; }
     if (T.vuelve && p.t > 6) p.vx -= p.m * T.vuelve; p.vy -= T.g; p.x += p.vx; p.y += p.vy; if (HO) p.ho = lim(p.ho + p.vh, 0, HO);
-    if (T.coche) { coche(s, p, T); continue; } if (!T.suelo && etapa(s.et).altos && alza(etapa(s.et), p.x, p.ho) > p.y + 1500) { p.fin = 1; ev({ t: 'estalla', k: p.k, i: p.id, x: p.x, y: p.y, ho: p.ho }); continue; } // contra el canto de la tarima
+    if (T.coche) { coche(s, p, T); continue; } if (!T.suelo && etapa(s.et).altos && alza(etapa(s.et), p.x, p.ho, s.rj) > p.y + 1500) { p.fin = 1; ev({ t: 'estalla', k: p.k, i: p.id, x: p.x, y: p.y, ho: p.ho }); continue; } // contra el canto de la tarima
     if (T.suelo) { if (T.bum && p.t > T.vida) { ev({ t: 'bum', x: p.x, y: 1200, ho: p.ho, k: p.k }); moja(s, p, T); } if (p.t > T.vida || p.vx && !suelo(s, p.x, p.y - 1400, p.ho)) p.fin = 1; } else { const h = debajo(s, p.x, y0, p.ho); if (h !== null && p.y - R < h) { p.fin = 1; ev({ t: 'estalla', k: p.k, i: p.id, x: p.x, y: h, ho: p.ho }); if (T.moja) moja(s, p, T); if (T.deja) { const { fin, ...o } = p; mas.push({ ...o, id: s.id++, k: T.deja, y: h + 700, vx: 0, vy: 0, vh: 0, t: 0, w: 0 }); } } else if (p.y < HOYO || p.t > (T.vida || 9999)) p.fin = 1; }
     if (s.fase === 'juega') for (const q of s.a) { if (p.fin && T.suelo || !vivo(q) || q.inv > 0 || q.e === 'tirado' || T.moja || !junto(q, p, T.wh || 2000)) continue; if (cruza([p.x - R, p.x + R, p.y - R, p.y + R], cuerpo(q))) { const z = recibe(s, q, { d: T.d, sale: !T.flojo }, Math.sign(p.vx) || (q.x < p.x ? -1 : 1), q.x, q.y + 4500); if (!T.queda) p.fin = 1; if (z === 3 && !T.suelo) { p.fin = 0; p.p = q.pid; p.c = q.c; p.m = 'dev'; p.vx = c2(9) * q.f; p.vy = 200; p.t = 0; } break; } }
   }
@@ -427,7 +429,7 @@ function nube(s, p, T) {
 }
 // Un coche que cruza la calle: se lleva por delante a todos, a los suyos también. Con un buen salto pasa por debajo
 function coche(s, p, T) {
-  if (p.t > T.vida) { p.fin = 1; return; } if (s.fase !== 'juega') return; const A = [p.x - T.an * 100, p.x + T.an * 100, 0, T.al * 100], d = Math.sign(p.vx);
+  if (p.t > T.vida) { p.fin = 1; if (T.rueda) ev({ t: 'rompecosa', k: 'barril', i: p.id, x: p.x, y: p.y, ho: p.ho }); return; } if (s.fase !== 'juega') return; const y = T.rueda ? alza(etapa(s.et), p.x, p.ho, s.rj) : 0, A = [p.x - T.an * 100, p.x + T.an * 100, y, y + T.al * 100], d = Math.sign(p.vx); if (T.rueda) p.y = y + 2600;
   for (const q of s.a) if (vivo(q) && q.inv <= 0 && q.e !== 'tirado' && junto(q, p, T.wh) && cruza(A, cuerpo(q))) { recibe(s, q, { d: T.d, sale: 1, fijo: 1 }, d, q.x, q.y + 4500); ev({ t: 'atropello', p: q.pid, x: q.x, y: q.y + 5000 }); }
   for (const e of s.en) if (e.hp > 0 && e.inv <= 0 && !['muere', 'vuela'].includes(e.e) && junto(e, p, T.wh) && cruza(A, cuerpoE(e))) { sacude(s, e, 210, d, 0); ev({ t: 'atropello', e: e.id, x: e.x, y: e.y + 4000 }); }
 }

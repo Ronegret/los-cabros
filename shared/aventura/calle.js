@@ -35,6 +35,7 @@ export const TIROS_CALLE = {
   balonazo: { r: 30, an: 62, al: 125, d: 115, g: 0, vida: 180, vel: 1000, suelo: 1, queda: 1, wh: 2300, coche: 1 },
   contenedor: { r: 30, an: 86, al: 80, d: 135, g: 0, vida: 240, vel: 760, suelo: 1, queda: 1, wh: 2400, coche: 1 },
   cabina: { r: 30, an: 84, al: 110, d: 130, g: 0, vida: 190, vel: 940, suelo: 1, queda: 1, wh: 2300, coche: 1 },
+  rodillo: { r: 26, an: 24, al: 44, d: 85, g: 0, vida: 190, vel: 400, suelo: 1, queda: 1, wh: 2000, coche: 1, rueda: 1 }, // el barril que baja la escalera del cerro
   balon: { r: 14, d: 0, g: 0, flojo: 1 }, maceta: { r: 18, d: 60, g: 46, flojo: 1 }, // balon: el de meter goles, lo mueve momentos.js
   agua: { r: 14, d: 45, g: 40, moja: 4000, frio: 110 }, lejia: { r: 14, d: 85, g: 40, moja: 3800, deja: 'charcolejia' }, charcolejia: { r: 24, d: 45, g: 0, vida: 240, suelo: 1, flojo: 1, queda: 1, wh: 1600 },
 };
@@ -56,7 +57,7 @@ export function ronda(s, e, p, D, M, N, lejos, margen = 1400, turno = true) {
   return true;
 }
 export const grita = (e, M) => M.ev({ t: 'grita', e: e.id, k: e.k });
-export function pideCoche(s, e, M, x, ho, lado, w = COCHE.avisa, k = 'coche') { const T = TIROS_CALLE[k], q = M.tira(s, e, k, 0, 0, -(T.vel || COCHE.vel) * lado, 0, w); if (T.fijo) ho = T.fijo; q.x = x + lado * COCHE.lejos; q.y = 3000; const A = etapa(s.et).altos; q.ho = lim(ho, A ? A[0].hh * 100 + (T.wh || 2000) + 400 : 2600, HONDO); q.vh = 0; q.m = s.id % 3; M.ev({ t: 'claxon', k, x, y: 0, ho: q.ho, f: lado }); return q; }
+export function pideCoche(s, e, M, x, ho, lado, w = COCHE.avisa, k = 'coche') { const T = TIROS_CALLE[k], q = M.tira(s, e, k, 0, 0, -(T.vel || COCHE.vel) * lado, 0, w); if (T.fijo) ho = T.fijo; q.x = x + lado * COCHE.lejos; q.y = 3000; const A = (etapa(s.et).altos || []).find(a => a.x1 * 100 > x - 120000 && a.x0 * 100 < x + 120000); q.ho = lim(ho, A ? A.hh * 100 + (T.wh || 2000) + 400 : 2600, HONDO); q.vh = 0; q.m = s.id % 3; M.ev({ t: 'claxon', k, x, y: 0, ho: q.ho, f: lado }); return q; }
 
 export const NUEVOS = {
   // De lejos tira la jarra; de cerca se marea y vomita: deja un charco que quema el orgullo
@@ -128,6 +129,8 @@ export function azoteas(s, E, M) {
 }
 // Lo que cruza cada cierto tiempo en los sitios marcados. Los que tienen carril fijo van siempre por él; los demás, por la línea de alguien
 export function cruces(s, E, M) {
+  // Barriles escaleras abajo: solo mientras haya pelea y nadie haya llegado al mirador
+  for (const q of E.ruedan || []) { const Z = M.zona(s); if ((s.rj + 60) % q.per || !Z || Z.x0 > q.x || Z.x1 < q.x || !s.en.some(e => e.hp > 0) || s.a.some(p => M.vivo(p) && p.gr && p.y >= q.alto * 100 - 600 && Math.abs(p.x - q.x * 100) < 26000)) continue; const p = M.tira(s, { x: q.x * 100, y: alza(E, q.x * 100, 2700, s.rj), ho: 2700, o: 0 }, 'rodillo', 0, 2600, -TIROS_CALLE.rodillo.vel, 0, 46); p.vh = 0; M.ev({ t: 'rodillo', x: q.x * 100, y: p.y, ho: 2700 }); }
   (E.cruces || []).forEach((q, i) => { if ((s.rj + q.fase) % q.per) return; const X = q.x * 100, L = s.a.filter(p => M.vivo(p) && Math.abs(p.x - X) < q.radio * 100); if (!L.length || s.pr.some(p => p.k === q.k && p.w > 0)) return; const p = L[(s.rj + i) % L.length]; pideCoche(s, { x: X, y: 0, ho: 0, o: 0 }, M, p.x, p.ho, (ent(s.rj / q.per) + i) % 2 ? 1 : -1, undefined, q.k); });
 }
 // Dónde va a caer un cubo
@@ -160,7 +163,7 @@ const lleva = (b, dx, dh, f) => { if (Math.abs(dx) > 1500) b |= dx > 0 ? BTN.R :
 // Con tarimas: si el canto corta el paso hacia donde va, salta
 export function piensaCalle(s, f, m, solo, M) {
   const b = piensa(s, f, m, solo, M), E = etapa(s.et); if (!E.altos || !b) return b; if (!f.gr && f.y < 9000 && f.vy > 0 && b & (BTN.U | BTN.L | BTN.R)) return b | BTN.JUMP;
-  return f.gr && b & BTN.U && f.e !== 'golpe' && alza(E, f.x, f.ho - 400) > f.y + 1200 ? (s.n % 5 < 3 ? b | BTN.JUMP : b) : b;
+  return f.gr && b & BTN.U && f.e !== 'golpe' && alza(E, f.x, f.ho - 400, s.rj) > f.y + 1200 ? (s.n % 5 < 3 ? b | BTN.JUMP : b) : b;
 }
 function piensa(s, f, m, solo, M) {
   let b = 0; const { BICHOS, vivo, zona, az } = M, Z = zona(s), pulsa = k => { if (s.n % 5 < 3) b |= k; }, va = (dx, dh, mx = 700, mh = 500) => { if (Math.abs(dx) > mx) b |= dx > 0 ? BTN.R : BTN.L; if (Math.abs(dh) > mh) b |= dh > 0 ? BTN.D : BTN.U; };
