@@ -13,8 +13,8 @@ const sala = async (n, modo) => {
 };
 const ticks = (r, n) => { for (let i = 0; i < n; i++) r.tick(); };
 
-test('la sala ofrece cuatro modos y todos arrancan con un grupo de cinco', async () => {
-  assert.deepEqual(MENU.map(k => MODES[k].name), ['Arena', 'Duelo', 'Aventura', 'Barrilazo']);
+test('la sala ofrece cinco modos y todos arrancan con un grupo de cinco', async () => {
+  assert.deepEqual(MENU.map(k => MODES[k].name), ['Arena', 'Duelo', 'Aventura', 'Barrilazo', 'Chapazo']);
   for (const k of MENU) { const r = await sala(5, k); assert.ok((await r.H('a', 'start', MODES[k].stages[0].id)).ok, k); ticks(r, 400); assert.equal(r.state, 'playing'); assert.ok(r.sim.time > 0, k); assert.equal(new Set(r.members.map(m => m.ch)).size, 5, k); }
 });
 test('duelo por turnos: pelean dos con cabros que ya saben, quien gana se queda y pasa el siguiente', async () => {

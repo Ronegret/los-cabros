@@ -1,0 +1,5 @@
+/* Chapazo: reutiliza el marcador de Barrilazo (.bz) */
+.m-chapas { --m: #14708a; --r: #0c4e63; }
+.cz .bz-gente i svg { width: 14px; height: 13px; fill: #e2402b; margin-right: 2px; } .cz .bz-gente i svg.no { fill: #6a5560; }
+.cz .bz-medio b { min-width: 58px; text-align: right; } .cz .bz-medio b.ya { color: #ff8a5a; }
+@media (max-height: 460px), (orientation: portrait) and (max-width: 700px) { .cz .bz-gente > div:not(.es-tu) span { display: block; } .cz .bz-gente > div:not(.es-tu) b { display: none; } .cz .bz-gente i svg { width: 9px; height: 9px; margin-right: 1px; } }

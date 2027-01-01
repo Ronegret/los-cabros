@@ -141,3 +141,12 @@ export async function foto(R) {
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+// Chapazo: gana quien conserva vidas; paga la primera que salió de la mesa
+export function finalChapa(R, reloj, host) {
+  const g = R.rows.find(r => r.pid === R.winner), L = R.rows.at(-1), id = g && cid(g);
+  return marco({
+    color: g ? COLOR[id] : '#14708a', clase: 'coop', izq: `<h1>${g ? `Gana ${esc(nom(g))}` : 'Empate'}</h1><div class="panda de1">${g ? `<img style="--i:0" src="${has(`sala/${id}.webp`) ? assets.url(`sala/${id}.webp`) : pose(id, 'win')}" alt="">` : ''}</div><div class="placa"><p>La última portería en pie, en ${reloj}</p></div>`,
+    donde: 'La mesa de las chapas', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(r.kills, 'gol', 'goles')}, ${n1(r.golpes, 'golpe', 'golpes')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: `PAGA ${esc(nom(L)).toUpperCase()}`,
+    botones: host ? `<button class="btn pri gor" data-k="otra">Jugar otra vez</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
+  });
+}

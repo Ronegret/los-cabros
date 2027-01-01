@@ -26,12 +26,12 @@ export class BarrilSim {
 // Sucesos que solo cuentan cuando los confirma el servidor: los de los demás y los del azar
 const PROPIOS = new Set(['pone', 'rueda']);
 export class SesionBarril {
-  constructor({ manda, suceso }) { Object.assign(this, { manda, suceso, s: null, yo: 0, sec: 0, pend: [], ritmo: 0, margen: 2, dicho: new Map(), sin: 0 }); }
+  constructor({ manda, suceso, paso: p = paso, abre = desempaca, propios = PROPIOS }) { Object.assign(this, { manda, suceso, paso: p, abre, propios, s: null, yo: 0, sec: 0, pend: [], ritmo: 0, margen: 2, dicho: new Map(), sin: 0 }); }
   get lado() { return this.s ? this.s.a.findIndex(f => f.pid === this.yo) : -1; }
-  avisa(ev, n, firme) { for (const e of ev) { const mio = PROPIOS.has(e.t) && e.p === this.yo; if (!firme && !mio) continue; if (mio) { const u = this.dicho.get(e.t); if (u !== undefined && Math.abs(u - n) < 14 && firme) continue; this.dicho.set(e.t, n); } this.suceso(e); } }
-  un(s, b, callado) { const ev = paso(s, s.a.map(f => (f.pid === this.yo ? b : f.pb))); if (!callado) this.avisa(ev, s.n, false); }
+  avisa(ev, n, firme) { for (const e of ev) { const mio = this.propios.has(e.t) && e.p === this.yo; if (!firme && !mio) continue; if (mio) { const u = this.dicho.get(e.t); if (u !== undefined && Math.abs(u - n) < 14 && firme) continue; this.dicho.set(e.t, n); } this.suceso(e); } }
+  un(s, b, callado) { const ev = this.paso(s, s.a.map(f => (f.pid === this.yo ? b : f.pb))); if (!callado) this.avisa(ev, s.n, false); }
   llega(m, yo) {
-    this.yo = yo; const q = m.q.find(l => l[0] === yo); if (q) { this.pend = this.pend.filter(l => l[0] > q[1]); this.margen += (q[2] - this.margen) * 0.2; } const s = desempaca(m.s);
+    this.yo = yo; const q = m.q.find(l => l[0] === yo); if (q) { this.pend = this.pend.filter(l => l[0] > q[1]); this.margen += (q[2] - this.margen) * 0.2; } const s = this.abre(m.s);
     for (const [, b] of this.pend) this.un(s, b, true); this.s = s; for (const [n, ev] of m.v) this.avisa(ev, n, true);
   }
   get prisa() { const m = this.margen; return !this.suave ? 1 : m < 0.6 ? 1 + Math.min(0.1, 0.04 + (0.6 - m) * 0.1) : m > 4 ? 1 - Math.min(0.08, 0.02 + (m - 4) * 0.03) : 1; }
