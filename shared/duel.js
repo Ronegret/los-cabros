@@ -29,11 +29,11 @@ const GOLPES = {
 // Parón al impactar, en tics: lo que da peso a cada golpe
 const PARON = { suelto: 4, uno: 4, dos: 5, tres: 9, lanza: 10, aire: 4, aire2: 5, aire3: 6, remate: 11 };
 // Quién sale a ayudar a cada uno
-export const COLEGA = { rodrigo: 'sammy', charles: 'vegano', migue: 'tono', polonio: 'peter', tono: 'migue', vegano: 'charles', carreno: 'luis', luis: 'carreno', isa: 'jano', jano: 'isa', peter: 'polonio', sammy: 'rodrigo' };
+export const COLEGA = { rodrigo: 'sammy', charles: 'vegano', migue: 'tono', polonio: 'peter', tono: 'migue', vegano: 'charles', carreno: 'luis', luis: 'carreno', isa: 'jano', jano: 'isa', peter: 'polonio', sammy: 'rodrigo', marcial: 'luchin', luchin: 'marcial' };
 // Equilibrio propio del duelo: [vida, daño] por personaje, encima de los valores de config.js
 export const AJUSTE = {
   rodrigo: [1.00, 1.00], charles: [0.86, 0.86], migue: [0.92, 0.92], polonio: [0.87, 0.87], tono: [1.01, 1.01], vegano: [1.11, 1.11],
-  carreno: [1.21, 1.21], luis: [1.07, 1.07], isa: [0.91, 0.91], jano: [1.00, 1.00], peter: [1.06, 1.06], sammy: [1.06, 1.06],
+  carreno: [1.21, 1.21], luis: [1.07, 1.07], isa: [0.91, 0.91], jano: [1.00, 1.00], peter: [1.06, 1.06], sammy: [1.06, 1.06], marcial: [1, 1], luchin: [1, 1],
 };
 
 // ---------- Escenarios ----------

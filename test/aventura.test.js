@@ -38,7 +38,7 @@ test('online con retraso: el navegador responde al instante y no se separa del s
 });
 test('en la sala: el compañero de la máquina entra, al acabar se une Toño y solo guarda el Host', async () => {
   const visto = {}, caja = [], abre = () => new Room('X', (id, ev, d) => { (visto[id] ??= {})[ev] = d; }, { save: async (c, d) => { caja.push(JSON.parse(JSON.stringify(d))); return c || 'COD'; } }), r = abre(), tono = CHARACTERS.findIndex(c => c.id === 'tono');
-  for (const k of ['a', 'b']) r.join(k, k, k); await r.handle('b', 'ready', true); assert.ok((await r.handle('a', 'mode', 'etapas')).ok); assert.ok(!r.chars().includes(tono)); assert.equal(r.chars().length, 2); await r.handle('a', 'bot', true);
+  for (const k of ['a', 'b']) r.join(k, k, k); await r.handle('b', 'ready', true); assert.ok((await r.handle('a', 'mode', 'etapas')).ok); assert.ok(!r.chars().includes(tono)); assert.equal(r.chars().length, 4); await r.handle('a', 'bot', true);
   assert.ok((await r.handle('b', 'start', 'barrio')).error); assert.ok((await r.handle('a', 'start', 'barrio')).ok); assert.equal(r.sim.s.a.length, r.members.length);
   for (let i = 0; i < 200; i++) r.tick(); assert.ok(visto.b.l); Object.assign(r.sim.s, { fase: 'fin', ft: 550 }); for (let i = 0; i < 40; i++) r.tick();
   assert.equal(r.state, 'result'); assert.deepEqual(visto.b.result.unlocked, [tono]); assert.ok(visto.b.result.record); assert.ok(r.chars().includes(tono));

@@ -29,7 +29,7 @@ test('cinco acaban la etapa con retraso y cortes, y solo guarda quien creó la s
   assert.equal(sala.state, 'result'); assert.equal(sala.host, G[0].pid); assert.ok(G.every(c => c.fin?.level === 'barrio'), 'los cinco ven el final');
   assert.equal(disco.size, 0); for (const i of [1, 2, 3, 4]) assert.ok((await H(i, 'save')).error); assert.equal(disco.size, 0, 'los invitados no guardan');
   const v = await H(0, 'save'); assert.ok(v.ok); const d = JSON.parse(disco.get(v.saveCode)); assert.ok(d.progress.etapas.barrio > 0); assert.ok(hallado(d.progress, 'migue')); assert.ok(!('saveCode' in G[1].sala));
-  const otra = new Room('BBBB', () => {}, { save: async () => 'X' }); otra.restore(v.saveCode, d); assert.deepEqual(otra.progress.etapas, sala.progress.etapas); assert.deepEqual(vuestros(otra.progress), vuestros(sala.progress)); assert.equal(vuestros(otra.progress).length, 4, 'Rodrigo, Charles, Toño y Migue');
+  const otra = new Room('BBBB', () => {}, { save: async () => 'X' }); otra.restore(v.saveCode, d); assert.deepEqual(otra.progress.etapas, sala.progress.etapas); assert.deepEqual(vuestros(otra.progress), vuestros(sala.progress)); assert.equal(vuestros(otra.progress).length, 6, 'Rodrigo, Charles, Toño, Migue, Marcial y Luchín');
 });
 test('si el anfitrión se cae, quien lleva la sala termina la etapa pero no puede guardar la partida ajena', async () => {
   const { sala, G, H, disco } = await partida('poligono', [[3600, 0]], 3, { barrio: 300 }); const t = sala.ticks;

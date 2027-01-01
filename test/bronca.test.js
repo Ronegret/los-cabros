@@ -29,7 +29,7 @@ test('cinco navegadores con retraso y saltos acaban igual que el servidor, tambi
   for (const c of C) { assert.equal(c.fallos || 0, 0, 'huellas'); assert.ok(c.margen > 0.5, `margen ${c.margen}`); } assert.equal(S.s.a[4].vi, 0); console.log('rebobinado máx', C.map(c => c.peor).join());
 });
 test('en la sala: entran los cinco con cualquier cabro y sale la cuenta con todos', async () => {
-  const visto = {}, r = new Room('X', (id, ev, d) => { (visto[id] ??= {})[ev] = d; }, {}); r.join('a', 'a', 'a'); assert.ok((await r.handle('a', 'mode', 'bronca')).ok); for (let i = 0; i < 4; i++) await r.handle('a', 'bot', {}); await r.handle('a', 'bot', { level: 3 }); assert.equal(r.chars().length, 12);
+  const visto = {}, r = new Room('X', (id, ev, d) => { (visto[id] ??= {})[ev] = d; }, {}); r.join('a', 'a', 'a'); assert.ok((await r.handle('a', 'mode', 'bronca')).ok); for (let i = 0; i < 4; i++) await r.handle('a', 'bot', {}); await r.handle('a', 'bot', { level: 3 }); assert.equal(r.chars().length, 14);
   assert.ok((await r.handle('a', 'start', 'azotea')).ok); for (let i = 0; i < 60 * 300 && r.state === 'playing'; i++) r.tick(); assert.equal(r.state, 'result'); assert.equal(visto.a.result.rows.length, 5); assert.ok(visto.a.result.rows.some(q => q.kills > 0));
 });
 test('cubrirse en el momento justo para el golpe; mantenerlo solo lo cubre', () => {

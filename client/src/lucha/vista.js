@@ -11,6 +11,8 @@ const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cerca = (P, q) => { let m = 0, d = 9; for (let i = 0; i < P.length; i++) { const e = Math.abs(P[i] % 1 - q), r = Math.min(e, 1 - e); if (r < d) { d = r; m = i; } } return m; };
 const SIGUE = { golpe: 1, aterriza: 1, rueda: 1 };
 const QUIETOS = new Set(['baile', 'derrama', 'victoria']); // clips que dan vueltas, pero en las escenas se piden por postura y ahí se quedan
+// Marcial llora cuando va perdiendo: le queda menos de un tercio de vida, o en la arena debe más de 90 € o está en la última vida
+export const pierde = (s, f) => (f.hp === undefined ? f.pc >= 900 || f.vi === 1 : f.hp < CABROS[f.c].vida * 0.33 || (s.fase === 'ko' && s.gana === 1 - f.i));
 export class Vista {
   constructor(g, i, id) {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
@@ -88,7 +90,7 @@ export class Vista {
       case 'tirado': this.pon('tirado', f.t / 8); break;
       case 'levanta': if (f.t < 3) this.pon('tirado', 1); else this.pon('levanta', f.t / 13); break;
       case 'victoria': this.pon('victoria', this.t / D.victoria.d); break;
-      case 'quieto': this.libre(this.suave(this.alerta(s, f, r) ? 'cubre' : 'reposo')); break;
+      case 'quieto': if (D.llora && pierde(s, f) && !this.alerta(s, f, r)) { this.pon('llora', (this.t / 0.7) % 1); break; } this.libre(this.suave(this.alerta(s, f, r) ? 'cubre' : 'reposo')); break;
       default: this.pon('reposo', this.t / D.reposo.d);
     }
   }

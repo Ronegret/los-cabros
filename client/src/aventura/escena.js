@@ -150,11 +150,11 @@ export class EtapaScene extends Phaser.Scene {
       case 'toldo': sfx('bounce'); this.mundo.bota(x, y); X.onda(x, y, 60, 240, 0.3, ORO); v.sq = -0.2; break;
       case 'zanja': this.hoyo(x); this.rotulo(lim(x, this.cam.x - 200, this.cam.x + 200), -40, this.E.hoyo, '#ff8a6a'); sfx('down'); if (yo) { this.ui.hurt(); this.sacude(8); } break;
       case 'zanjaE': this.rotulo(x, -30, this.E.hoyo, '#8dff7a'); this.hoyo(x); sfx('down', 1.4); break;
-      case 'trago': X.destello(v.x, v.y - 80, 120, col); if (v.id !== 'luis') this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', carreno: '¡CON EMBUDO!', tono: '¡QUÉ CALMA!', migue: '¡SIEMPRE A COMPÁS!', vegano: '¡TODO VERDE!', sammy: '¡CON RITMO!', jano: '¡LOS SAQUES VUELVEN!', polonio: '¡BRAZOS LARGOS!', peter: '¡PEGA MÁS!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
+      case 'trago': X.destello(v.x, v.y - 80, 120, col); if (v.id !== 'luis') this.rotulo(v.x, v.y - 116, { rodrigo: '¡AGUANTA MÁS!', charles: '¡ACELERADO!', carreno: '¡CON EMBUDO!', tono: '¡QUÉ CALMA!', migue: '¡SIEMPRE A COMPÁS!', vegano: '¡TODO VERDE!', sammy: '¡CON RITMO!', jano: '¡LOS SAQUES VUELVEN!', polonio: '¡BRAZOS LARGOS!', peter: '¡PEGA MÁS!', marcial: '¡PEGA MÁS!' }[v.id] || '¡UN TRAGO!', hex(col[1])); sfx('drink'); break;
       case 'cargado': X.destello(v.x, v.y - 60, 150, col); X.onda(v.x, v.y - 56, 70, 220, 1, col); if (yo || cerca) sfx('check', 1.4, 0.5); break;
       case 'sana': X.destello(v.x, v.y - 60, 130, [0x2fa84f, 0x8dff7a, 0xffffff]); if (v.id !== 'vegano') this.rotulo(v.x, v.y - 116, '+VIDA', '#8dff7a'); break;
       case 'contagia': X.destello(v.x, v.y - 60, 120, ORO); if (yo) this.rotulo(v.x, v.y - 116, '¡QUÉ RITMO!', '#ffcd46'); break;
-      case 'parado': if (this.now - (this.paradoT || -9) > 0.5) { this.paradoT = this.now; this.rotulo(x, y - 10, e.k === 1 ? '¡A BAILAR!' : e.k === 3 ? '¡DORMIDO!' : '¡COLGADO!', e.k === 1 ? '#ffcd46' : '#8fdcff'); } break;
+      case 'parado': if (this.now - (this.paradoT || -9) > 0.5) { this.paradoT = this.now; this.rotulo(x, y - 10, e.k === 1 ? '¡A BAILAR!' : e.k === 2 ? '¡SONRÍE!' : e.k === 3 ? '¡DORMIDO!' : '¡COLGADO!', e.k === 1 ? '#ffcd46' : '#8fdcff'); } break;
       case 'charco': X.salpica(x, y - 4, 1, 40, [0x7ab8d0, 0xd8f6ff, 0xffffff]); sfx('hit', 0.7, 0.4); break;
       case 'resbalon': X.estrella(x, y - 10, 50, ORO); if (this.now - (this.resbT || -9) > 0.7) { this.resbT = this.now; this.rotulo(x, y - 60, '¡RESBALÓN!', '#8fdcff'); } sfx('jump', 0.7); break;
       case 'contra': X.golpe(x, y, 1, 2, col); X.destello(x, y, 170, col); this.rotulo(v.x, v.y - 122, '¡QUÉ MODALES!', hex(col[1])); sfx('parry'); this.golpeZ = 0.05; if (yo) vibra(60, 0.5); break;
