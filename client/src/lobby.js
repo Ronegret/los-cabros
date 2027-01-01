@@ -159,14 +159,16 @@ function grupo(ui, r, me, host, local) {
     <main class="franjas" aria-label="Grupo">${r.members.map(franja).join('')}${Array.from({ length: libres }, (_, i) => hueco(i)).join('')}</main>
     <footer class="bajo">${host ? `<button class="btn pri gor" data-a="modo" data-foco="ok" ${faltan.length ? 'disabled' : ''}>${faltan.length ? `Falta${faltan.length > 1 ? 'n' : ''} ${faltan.length}` : 'Elegir juego'}</button>` : `<button class="btn gor ${me.ready ? '' : 'pri'}" data-a="listo" data-foco="ok" aria-pressed="${me.ready}">${me.ready ? 'Esperad, no estoy' : 'Estoy listo'}</button>`}</footer></div>`;
 }
-// ---------- A qué se juega: tres carteles y nada más ----------
+// ---------- A qué se juega: los carteles y nada más ----------
+// Dos filas que llenan el ancho con cualquier número de juegos: 6 son 3 y 3; 7, 4 y 3
+const rejilla = n => { const a = Math.ceil(n / 2), b = Math.max(1, n - a); return { cols: a * b, s: i => (i < a ? b : a) }; };
 const dibujo = (id, lugar) => { const k = CARTEL[id]; return `<div class="dibu n${k.who.length}" style="--f:url('${new URL(vista(id, lugar), document.baseURI)}');--liso:url('${new URL(liso(id, lugar), document.baseURI)}')">${k.who.map(([w, p]) => `<img src="${cuerpo(w, p)}" alt="">`).join('')}</div>`; };
 const letras = id => (titulo(TITULO[id]) ? `<img class="tit" src="${titulo(TITULO[id])}" alt="${MODES[id].name}">` : `<b class="an tit">${MODES[id].name}</b>`);
 function modo(ui, r, me, host, solo, local) {
   const gente = r.members.filter(m => !m.bot), faltan = gente.filter(m => m.on && !m.ready), M = MODES[r.mode], jefe = gente.find(m => m.pid === r.host);
-  const carta = id => { const v = gente.filter(q => r.votes[q.pid] === id); return `<article class="cartel m-${id} ${!solo && r.mode === id ? 'on' : ''} ${r.mode === id ? 'va' : ''}"><button class="tapa" data-voto="${id}" data-foco="v${id}" aria-pressed="${r.votes[me.pid] === id}" aria-label="${solo ? 'Jugar' : 'Votar'} ${MODES[id].name}"></button>${dibujo(id)}
+  const R = rejilla(MENU.length), carta = (id, i) => { const v = gente.filter(q => r.votes[q.pid] === id); return `<article class="cartel m-${id} ${!solo && r.mode === id ? 'on' : ''} ${r.mode === id ? 'va' : ''}" style="--s:${R.s(i)}"><button class="tapa" data-voto="${id}" data-foco="v${id}" aria-pressed="${r.votes[me.pid] === id}" aria-label="${solo ? 'Jugar' : 'Votar'} ${MODES[id].name}"></button>${dibujo(id)}
       <div class="inf">${letras(id)}<b class="an sub">${CARTEL[id].tag}</b><span class="lema">${CARTEL[id].mas}</span></div>${solo ? '' : `<div class="votos">${v.map(q => `<i style="--k:${col(q)}"><img src="${retrato(CHARACTERS[q.ch].id)}" alt="${nom(q)}"></i>`).join('')}</div>`}</article>`; };
-  return `<div class="sala modo ${solo ? 'solo' : ''} m-${r.mode}" style="--noche:url(${new URL(assets.url('sala/noche.webp'), document.baseURI).href})"><header class="cabeza">${atras(host && !local ? 'data-a="grupo"' : 'data-a="cabro"', 'Volver')}${rot('a-que-jugamos', '¿A qué jugamos?')}${local ? '' : puntos}</header><main class="carteles">${MENU.map(carta).join('')}</main>
+  return `<div class="sala modo ${solo ? 'solo' : ''} m-${r.mode}" style="--noche:url(${new URL(assets.url('sala/noche.webp'), document.baseURI).href})"><header class="cabeza">${atras(host && !local ? 'data-a="grupo"' : 'data-a="cabro"', 'Volver')}${rot('a-que-jugamos', '¿A qué jugamos?')}${local ? '' : puntos}</header><main class="carteles" style="--cols:${R.cols}">${MENU.map(carta).join('')}</main>
     ${solo ? '' : `<footer class="bajo">${host ? `<button class="btn gor juega" data-a="fase" data-foco="ok" ${faltan.length ? 'disabled' : ''}>${faltan.length ? `Esperando a ${nom(faltan[0])}` : `Seguir con ${M.name}`}</button>` : `<span class="espera">Va ganando ${M.name}. Empieza ${nom(jefe)}</span>`}</footer>`}</div>`;
 }
 
