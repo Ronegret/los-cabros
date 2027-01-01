@@ -1,4 +1,5 @@
 // La lucha en pantalla: cámara, impactos, súper, marcador y sonido. Las reglas y el online están en shared/lucha.
+import { brazos } from './brazos.js';
 import { libera } from '../memoria.js';
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
 import { CABROS, tiroDe } from '../../../shared/lucha/golpes.js';
@@ -240,10 +241,10 @@ export class LuchaScene extends Phaser.Scene {
       if (p.e === 0) { o.n += dt * (Math.abs(p.vx) + 40) * 0.02; ang = Math.sin(o.n * 6) * 0.25; }
       else if (p.e === 1) { const pop = this.now - o.t0; y -= pop < 0.3 ? 0 : (calma ? 0 : Math.abs(Math.sin(this.now * 4 + p.id)) * 6); vis = p.t < RITMO.espera - 120 || p.t % 12 < 7; sx = 1 + Math.sin(this.now * 4 + p.id) * 0.025; d = 18; G = Math.min(1.35, Math.max(1, 1.5 * innerHeight / 720 / (this.cameras.main.zoom * innerWidth / this.cameras.main.width))); y -= h / 2 * (G - 1); }
       else if (p.e === 4) { y = -h / 2 + 1; d = 21; vis = p.t < T.vida - 120 || p.t % 12 < 7; }
-      else if (p.e === 2) { // en la mano: delante del pecho; al coger peso para tirarlo, por encima de la cabeza
-        const f = s.a[p.p], v = this.v[p.p], I = v.im, g = MANOS[p.k]; // sobre la palma de la mano de delante, que viene medida en cada dibujo; al cogerlo sube desde el suelo hasta ella
+      else if (p.e === 2) { // pegado al cuerpo; al tirarlo, sube por encima de la cabeza
+        const f = s.a[p.p], v = this.v[p.p], I = v.im, g = MANOS[p.k]; // las palmas en alto vienen medidas en cada dibujo; al cogerlo sube desde el suelo hasta el pecho
         if (v.pa) { const G = v.cen && T.r >= 17 ? v.cen : [0, 0], X = (v.pa[0] + G[0] * v.q) * I.scaleX, Y = (v.pa[1] + G[1] * v.q) * I.scaleY, c = Math.cos(I.rotation), z = Math.sin(I.rotation); o.pal = [(I.x + X * c - Y * z - v.x) * v.face, I.y + X * z + Y * c - v.y]; if (v.cen || o.pl) { const L = o.pl || o.pal, u = 1 - Math.exp(-dt * 30); o.pl = o.pal = [lerp(L[0], o.pal[0], u), lerp(L[1], o.pal[1], u)]; } } // de la palma a las dos manos, sin salto
-        const P = o.pal || (v.A.clips.lleva ? [34, -30] : [30, -56 + h / 2]); o.alza = lerp(o.alza || 0, v.pa || !v.A.clips.lleva ? 1 : 0.35, 1 - Math.exp(-dt * 26)); x = v.x + v.face * lerp(30, P[0], o.alza); y = v.y + lerp(-14, P[1], o.alza) - h / 2 + 3; ang = g ? 0 : v.face * 0.12; d = v.im.depth + 0.3; // siempre entero y por delante del que lo lleva: lo grande sobre la cabeza, lo pequeño en la palma
+        const B = brazos(v, h, f.e === 'anda' || f.e === 'corre' || f.e === 'dash'), P = o.pal || B, u = 1 - Math.exp(-dt * 26); o.cog = lerp(o.cog || 0, 1, u); o.alza = lerp(o.alza || 0, v.pa ? 1 : 0, 1 - Math.exp(-dt * 40)); if (!v.pa && o.alza < 0.05) o.pal = o.pl = null; x = v.x + v.face * lerp(lerp(30, B[0], o.cog), P[0], o.alza); y = v.y + lerp(lerp(-h / 2, B[1], o.cog), P[1] - h / 2 + 3, o.alza); ang = g ? 0 : v.face * 0.12; d = v.im.depth + (o.alza > 0.4 ? 0.3 : -0.04); // siempre entero y por delante del que lo lleva: lo grande sobre la cabeza, lo pequeño en la palma
       } else { const rueda = T.que === 'rueda' && p.y <= T.r * 100 + 50; o.g = (o.g || 0) + (rueda ? p.vx / 100 / (T.h / 2) : Math.sign(p.vx) * 0.24) * dt * 60; ang = o.g; d = 21; if (!calma && s.n - (o.eco || 0) > 2) { o.eco = s.n; const g = this.add.image(i.x, i.y, o.k).setScale(i.scaleX, i.scaleY).setRotation(i.rotation).setTintFill(0xfff0c0).setAlpha(0.4).setDepth(18.9); this.tweens.add({ targets: g, alpha: 0, duration: 150, onComplete: () => g.destroy() }); } if (rueda && s.n % 8 === 0) this.X.humo(x - Math.sign(p.vx) * 18, -4, 14, 0xe8d8cc); }
       i.setPosition(x, y).setRotation(ang).setScale(esc * sx * G, esc / sx * G).setDepth(d).setVisible(vis);
       if (p.e === 1 && vis) (o.luz ||= this.add.image(0, 0, 'e_luz').setTint(0xfff0c8).setBlendMode('ADD').setDepth(16.8)).setPosition(x, y).setScale(T.h / 80 * G).setAlpha(calma ? 0.45 : 0.4 + 0.15 * Math.sin(this.now * 4 + p.id)); o.luz?.setVisible(p.e === 1 && vis);
