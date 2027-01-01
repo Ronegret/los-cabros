@@ -48,8 +48,8 @@ export class UI {
   // Mientras alguien carga: a quién se espera. on: true al empezar, false cuando ya se mueve; sin nada, repasa la lista
   espera(on, para) {
     if (on !== undefined) this.para = para; para = this.para;
-    let e = this.hudEl.querySelector('.esperando'); if (on === false) { e?.remove(); return; }
-    if (on && !e) { e = document.createElement('div'); e.className = 'esperando'; e.setAttribute('role', 'status'); e.innerHTML = '<b class="an"></b><span></span><i></i>'; this.hudEl.prepend(e); } if (!e) return;
+    let e = this.hudEl.querySelector('.esperando'); if (on === false) { if (e) { clearTimeout(this.tarda); e.remove(); if (this.paused) this.act('pausa', true); } return; }
+    if (on && !e) { e = document.createElement('div'); e.className = 'esperando'; e.setAttribute('role', 'status'); e.innerHTML = '<b class="an"></b><span></span><i></i>'; this.hudEl.prepend(e); clearTimeout(this.tarda); this.tarda = setTimeout(() => { if (!e.isConnected) return; const b = document.createElement('button'), host = this.r?.host === this.pid; b.className = 'btn'; b.textContent = host ? 'Volver a los juegos' : 'Salir de la sala'; b.onclick = () => this.act(host ? 'modalidad' : 'salir'); e.append(b); }, 12000); } if (!e) return;
     if (para) { e.firstChild.textContent = `Esperando a ${this.r?.members.find(m => m.pid === para.q)?.name || 'tu rival'}`; e.children[1].textContent = `Se ha ido la conexión. Seguimos en ${para.z}`; return; }
     const F = (this.r?.cargan || []).filter(p => p !== this.pid).map(p => this.r.members.find(m => m.pid === p)?.name).filter(Boolean), yo = this.r?.cargan?.includes(this.pid);
     e.firstChild.textContent = yo || !F.length ? 'Cargando' : 'Esperando'; e.children[1].textContent = !yo && F.length ? `Falta${F.length > 1 ? 'n' : ''} ${F.join(', ')}` : 'Un momento';
