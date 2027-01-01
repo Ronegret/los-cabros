@@ -3,7 +3,7 @@ import { CHARACTERS, FX, WEAPONS, KI_MAX } from '../../shared/config.js';
 import { RACHA } from './racha.js';
 import { face } from './assets.js';
 import { lobby, frase, mira, presenta, retrato } from './lobby.js';
-import { marcaArena, marcaDuelo, pintaArena, pintaDuelo, pintaMio, final, finalBarril, finalChapa, foto, suma } from './marcador.js';
+import { marcaArena, marcaDuelo, pintaArena, pintaDuelo, pintaMio, final, finalBarril, finalChapa, finalParchis, foto, suma } from './marcador.js';
 import { finEtapa } from './aventura/marca.js';
 import { portada } from './portada.js';
 import { esc, clock, I, COLOR } from './comun.js';
@@ -57,7 +57,7 @@ export class UI {
 
   // ---------- Partida ----------
   game(on, mode) {
-    this.mode = { lucha: 'duelo', parejas: 'duelo', torneo: 'duelo', bronca: 'arena' }[mode] || mode; document.body.dataset.modo = esLucha(mode) ? 'lucha' : mode || ''; input.sinColega = esLucha(mode) || ['bronca', 'etapas', 'barriles', 'chapas'].includes(mode); input.parejas = mode === 'parejas'; input.bronca = mode === 'bronca'; this.versus = mode !== 'aventura'; this.scr.onclick = null; if (on) { this.scr.innerHTML = ''; this.view = 'game'; this.layer(); }
+    this.mode = { lucha: 'duelo', parejas: 'duelo', torneo: 'duelo', bronca: 'arena' }[mode] || mode; document.body.dataset.modo = esLucha(mode) ? 'lucha' : mode || ''; input.sinColega = esLucha(mode) || ['bronca', 'etapas', 'barriles', 'chapas', 'parchis'].includes(mode); input.parejas = mode === 'parejas'; input.bronca = mode === 'bronca'; this.versus = mode !== 'aventura'; this.scr.onclick = null; if (on) { this.scr.innerHTML = ''; this.view = 'game'; this.layer(); }
     this.hudEl.hidden = !on; this.hudEl.classList.remove('acabado'); this.hudEl.classList.toggle('pelea', this.mode !== 'aventura'); this.touch.classList.toggle('si', !!on); input.active = !!on; input.mira = false; this.paused = false; limpia(); if (!on) { input.yo = null; return; } input.modo = mode === 'etapas' ? 'duelo' : this.mode; input.onSinKi = () => this.noKi();
     this.cache = {}; this.hudEl.innerHTML = `<div class="golpeado"></div><div class="hyper"><img alt=""><b class="cx"></b></div><div class="marcador"></div><div class="feed"></div><div class="toast"><b class="cx"></b><span></span></div><div class="impacto"></div><div class="big cx"></div><div class="combo cx"></div><div class="dcha"><span class="chapas cx"></span><button class="ico" aria-label="Pausa">${I.pausa}</button></div>`;
     this.hudEl.querySelector('.ico').onclick = () => this.pause(); chuleta(this); giraMovil(this);
@@ -132,7 +132,7 @@ export class UI {
   }
   resume() { this.paused = false; this.layer(); limpia(); this.act('pausa', false); }
   result(R, pid) {
-    this.view = 'result'; input.active = false; this.touch.classList.remove('si'); if (['barriles', 'chapas'].includes(R.mode)) { this.hudEl.classList.add('acabado'); this.top.innerHTML = (R.mode === 'chapas' ? finalChapa : finalBarril)(R, clock(R.time), this.r.host === pid); this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => this.act(b.dataset.k === 'otra' ? 'empezar' : b.dataset.k, R.level))); return; }
+    this.view = 'result'; input.active = false; this.touch.classList.remove('si'); if (['barriles', 'chapas', 'parchis'].includes(R.mode)) { this.hudEl.classList.add('acabado'); this.top.innerHTML = (R.mode === 'chapas' ? finalChapa : R.mode === 'parchis' ? finalParchis : finalBarril)(R, clock(R.time), this.r.host === pid); this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => this.act(b.dataset.k === 'otra' ? 'empezar' : b.dataset.k, R.level))); return; }
     if (R.mode === 'etapas') { finEtapa(this, R, this.r.host === pid); return; } const host = this.r.host === pid, V = R.mode !== 'aventura', win = V && R.rows.find(r => r.pid === R.winner), nm = r => esc(r.name), n = v => Math.round(v || 0);
     const cols = R.mode !== 'arena' && V ? [['Combates', 'wins'], ['Rondas', 'rounds'], ['Mejor combo', 'maxCombo'], ['Daño', 'dmg']] : R.mode === 'arena' ? [['KO', 'kills'], ['Caídas', 'deaths'], ['Daño', 'dmg', 1]] : [['Bajas', 'kills'], ['Daño', 'dmg'], ['Copas', 'drinks'], ['Caídas', 'deaths', 1]];
     if (V) { this.hudEl.classList.add('acabado'); this.top.innerHTML = final(R, host); suma(this.top); this.top.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => (b.dataset.k === 'foto' ? foto(R) : this.act({ otra: 'empezar' }[b.dataset.k] || b.dataset.k, R.level)))); return; }

@@ -122,6 +122,15 @@ export function finalBarril(R, reloj, host) {
     botones: host ? `<button class="btn pri gor" data-k="otra">${bien ? 'Jugar otra vez' : 'Intentarlo otra vez'}</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
   });
 }
+// Cabrochís: quien gana, las fichas que metió cada uno y quien paga
+export function finalParchis(R, reloj, host) {
+  const g = R.rows.find(r => r.pid === R.winner), L = R.rows.at(-1);
+  return marco({
+    color: g ? COLOR[cid(g)] : '#7a4a9a', clase: 'coop', izq: `<h1>${g ? `Gana ${esc(nom(g))}` : 'Empate'}</h1><div class="panda de1">${g ? `<img src="${has(`sala/${cid(g)}-gana.webp`) ? assets.url(`sala/${cid(g)}-gana.webp`) : has(`sala/${cid(g)}.webp`) ? assets.url(`sala/${cid(g)}.webp`) : pose(cid(g), 'win')}" alt="">` : ''}</div><div class="placa"><p>${g?.metas > 1 ? `Sus dos fichas en la barra, en ${reloj}` : `La más adelantada al cerrar el bar, en ${reloj}`}</p></div>`,
+    donde: 'La mesa del bar', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(r.metas || 0, 'ficha', 'fichas')} en la barra, ${n1(r.kills || 0, 'comida', 'comidas')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: L && L !== g ? `PAGA ${esc(nom(L)).toUpperCase()}` : '',
+    botones: host ? `<button class="btn pri gor" data-k="otra">Revancha</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
+  });
+}
 const carga = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 // Foto de recuerdo: el mismo tique dibujado en un lienzo de 1080 x 1350
 export async function foto(R) {

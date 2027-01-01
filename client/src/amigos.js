@@ -3,7 +3,7 @@ import { store } from './net.js';
 import { esc } from './comun.js';
 
 // En la web pública la lista no sale hasta que se dé por buena; lo demás (saber si el servidor responde) funciona igual
-const SIN = !!window.__SIN_AMIGOS__ || location.hostname === 'los-cabros.onrender.com', OCULTA = 5 * 60e3, X = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>';
+const SIN = !!window.__SIN_AMIGOS__, OCULTA = 5 * 60e3, X = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>';
 const azar = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 export class Amigos {
