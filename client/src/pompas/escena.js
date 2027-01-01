@@ -42,7 +42,7 @@ export class PompaScene extends BarrilScene {
   encuadra(ya) {
     const C = this.cameras.main, w = this.scale.width, h = this.scale.height, d = w / innerWidth, pie = w > h ? 0 : 0.25 * h, cab = (w > h ? innerHeight < 460 ? 30 : 48 : 96) * d, hh = h - cab - pie; let z = Math.min(w / W, hh / (H + 12)); this.sigue = w < h && z < 0.62 * d; if (this.sigue) z = Math.min(hh / (H + 12), w / 560);
     C.setZoom(z); this.cam.z = z; this.cy = H / 2 + 6 + (pie - cab) / 2 / z; C.centerOn(W / 2, this.cy); C.setBackgroundColor('#171024'); if (ya) this.cam.x = 0;
-    const vw = Math.max(W, w / z), vh = h / z; this.fondo.setPosition(W / 2, this.cy).setScale(Math.max(vw / this.fondo.width, vh / this.fondo.height)); const G = this.velo.clear(); G.fillStyle(0x120a24, 0.26).fillRect(W / 2 - vw, this.cy - vh, vw * 2, vh * 2); G.fillStyle(0x120a24, 0.5).fillRect(W / 2 - vw, this.cy - vh, vw - W / 2, vh * 2).fillRect(W, this.cy - vh, vw - W / 2, vh * 2); // fuera de las paredes, más oscuro
+    const vw = Math.max(W, w / z), vh = h / z; this.fondo.setPosition(W / 2, this.cy).setScale(Math.max(vw / this.fondo.width, vh / this.fondo.height)); const G = this.velo.clear(); G.fillStyle(0x120a24, 0.36).fillRect(W / 2 - vw, this.cy - vh, vw * 2, vh * 2); G.fillStyle(0x120a24, 0.5).fillRect(W / 2 - vw, this.cy - vh, vw - W / 2, vh * 2).fillRect(W, this.cy - vh, vw - W / 2, vh * 2); // fuera de las paredes, más oscuro
   }
   update(_, ms) {
     const S = this.ses, dt = Math.min(0.05, ms / 1000); if (!S?.s || this.dead) return; this.now += dt; this.acc = Math.min(0.1, this.acc + dt * (S.prisa || 1));
