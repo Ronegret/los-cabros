@@ -31,7 +31,7 @@ export class BarrilScene extends Phaser.Scene {
   }
   create() {
     Object.assign(this, { acc: 0, now: 0, v: new Map(), m: new Map(), b: new Map(), po: new Map(), cajas: [], clave: '', cam: { z: 0, x: 0, y: 0 }, tiembla: 0, hudT: 1, aro: 0 });
-    const T = this.textures.get('bz_malos'), q = T.source[0].width / 3072; this.qm = q; for (const k in CALLE) { const f = CALLE[k]; if (/^(borracho|ladron|barra|bombo)_/.test(k) && !T.has(k)) T.add(k, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q); }
+    const T = this.textures.get('bz_malos'), q = T.source[0].width / 2560; this.qm = q; for (const k in CALLE) { const f = CALLE[k]; if (/^(borracho|ladron|barra|bombo)_/.test(k) && !T.has(k)) T.add(k, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q); }
     this.suelo(); this.chorro = this.add.graphics().setDepth(3); this.somb = this.add.graphics().setDepth(2); this.encima = this.add.graphics().setDepth(900);
     input.pelea = false; input.bronca = false; input.barril = true; input.solo = ['golpe']; input.yo = { hondo: 1, ki: 0, tn: 0, stun: 0 }; play([`arena_${this.levelId}`, 'arena']); this.boton(true); this.marca = new Marca(this.ui, this.pid);
     this.encuadra(); const enc = () => this.encuadra(true); this.scale.on('resize', enc);
@@ -47,6 +47,7 @@ export class BarrilScene extends Phaser.Scene {
       const P = this.textures.get('bz_pared').getSourceImage(); g.drawImage(P, 300, 560, 1800, 1800 * 100 / MUNDO.w, MUNDO.x, MUNDO.y, MUNDO.w, 100); const s = g.createLinearGradient(0, -6, 0, 34); s.addColorStop(0, '#12080eb0'); s.addColorStop(1, '#12080e00'); g.fillStyle = s; g.fillRect(0, -4, ANCHO * U, 38);
       g.fillStyle = '#3c2630'; g.fillRect(MUNDO.x, -4, 38, ALTO * U + 34); g.fillRect(ANCHO * U, -4, 38, ALTO * U + 34); g.fillRect(MUNDO.x, ALTO * U, MUNDO.w, 30); g.fillStyle = '#543743'; for (let y = 0; y < ALTO * 2 + 1; y++) for (const x of [MUNDO.x + 3, ANCHO * U + 3]) g.fillRect(x, y * 32, 32, 27); for (let x = 0; x < ANCHO + 1; x++) g.fillRect(x * U - 30, ALTO * U + 4, 57, 22);
       for (let y = 1; y < ALTO; y += 2) for (let x = 1; x < ANCHO; x += 2) this.pilar(g, x * U, y * U); t.refresh(); }
+    const P = this.textures.get('bz_pared').getSourceImage(); this.add.image(MUNDO.x + MUNDO.w / 2, MUNDO.y + MUNDO.h / 2, 'bz_pared').setScale(2600 / P.width).setTint(0x5a4656).setDepth(-1);
     this.add.image(MUNDO.x, MUNDO.y, k).setOrigin(0).setScale(1 / E).setDepth(0);
   }
   pilar(g, x, y) {
@@ -85,18 +86,18 @@ export class BarrilScene extends Phaser.Scene {
   }
   sigueA(o, x, y, dt, k) { if (o.x === undefined || Math.hypot(x - o.x, y - o.y) > 110) { o.x = x; o.y = y; } else { const q = Math.min(1, dt * k); o.x += (x - o.x) * q; o.y += (y - o.y) * q; } }
   gente(s, dt) {
-    const Z = this.somb.clear(), E = this.encima.clear(), M = this.room()?.members || []; for (const [k, v] of this.v) if (!s.a.some(f => f.pid === k)) { v.im.destroy(); v.tag.destroy(); this.v.delete(k); }
+    const Z = this.somb.clear(), E = this.encima.clear(), M = this.room()?.members || []; for (const [k, v] of this.v) if (!s.a.some(f => f.pid === k)) { v.im.destroy(); v.tag.destroy(); v.esc.destroy(); this.v.delete(k); }
     for (const f of s.a) {
       let v = this.v.get(f.pid); const A = ANIM[f.c], yo = f.pid === this.pid, col = num(COLOR[f.c]); if (!this.textures.exists(`l_${f.c}_0`)) continue;
-      if (!v) { const T = [...Array(A.hojas)].map((_, h) => this.textures.get(`l_${f.c}_${h}`)), q = T[0].source[0].width / A.w; for (const c in A.clips) A.clips[c].f.forEach((a, n) => T[a[8]].has(c + n) || T[a[8]].add(c + n, 0, a[0] * q, a[1] * q, a[2] * q, a[3] * q)); const m = M.find(u => u.pid === f.pid); v = { q, fa: 0, im: this.add.image(0, 0, `l_${f.c}_0`), tag: this.add.text(0, 0, `${m && !m.bot && !yo ? m.name : yo ? 'TÚ' : CHARACTERS.find(c => c.id === f.c).name}`, { fontFamily: 'Anton', fontSize: 15, color: '#fff', stroke: '#1c1016', strokeThickness: 5, resolution: 3 }).setOrigin(0.5, 1) }; this.v.set(f.pid, v); }
+      if (!v) { const T = [...Array(A.hojas)].map((_, h) => this.textures.get(`l_${f.c}_${h}`)), q = T[0].source[0].width / A.w; for (const c in A.clips) A.clips[c].f.forEach((a, n) => T[a[8]].has(c + n) || T[a[8]].add(c + n, 0, a[0] * q, a[1] * q, a[2] * q, a[3] * q)); const m = M.find(u => u.pid === f.pid); v = { q, fa: 0, esc: this.add.image(0, 0, 'o_cosa_bocata').setVisible(false), im: this.add.image(0, 0, `l_${f.c}_0`), tag: this.add.text(0, 0, `${m && !m.bot && !yo ? m.name : yo ? 'TÚ' : CHARACTERS.find(c => c.id === f.c).name}`, { fontFamily: 'Anton', fontSize: 15, color: '#fff', stroke: '#1c1016', strokeThickness: 5, resolution: 3 }).setOrigin(0.5, 1) }; v.esc.setScale(26 / v.esc.width); this.v.set(f.pid, v); }
       const ax = v.x, ay = v.y; this.sigueA(v, X(f.x), X(f.y), dt, yo ? 32 : 18); const y = v.y + 22, paso = ax === undefined ? 0 : Math.hypot(v.x - ax, v.y - ay); v.mov = f.anda > 0 ? 6 : (v.mov || 0) - 1;
       let c = 'reposo', n = 0; const C = k => A.clips[k], tum = f.e === 'caido' || f.e === 'fuera';
       if (tum) { c = 'tirado'; n = 0; } else if (s.fase === 'gana' && (!s.vs || s.gan === f.pid) || s.fase === 'corte' && !s.vs) { c = 'baile'; n = Math.floor(this.now * 2.4 + f.i) % C(c).f.length; }
       else if (v.mov > 0) { c = 'anda'; v.fa += paso / 96; const P = C(c).ph, w = v.fa % 1; n = P ? Math.max(0, P.findLastIndex(u => u <= w)) : Math.floor(w * C(c).f.length); } else n = Math.floor(this.now / C(c).d * C(c).f.length + f.i) % C(c).f.length;
       const a = C(c).f[n], k = (f.e === 'fuera' ? 76 : 88) / A.alto / v.q; v.im.setTexture(`l_${f.c}_${a[8]}`, c + n).setOrigin(a[4] / a[2], a[5] / a[3]).setScale(k * f.f, k).setPosition(v.x, y).setDepth(10 + y).setAlpha(f.e === 'fuera' ? Math.max(0, 1 - f.t / 50) : f.inv > 0 && f.e === 'pie' && Math.floor(this.now * 12) % 2 ? 0.45 : 1).setVisible(!(f.e === 'fuera' && f.t > 50));
-      v.tag.setPosition(v.x, y - (tum ? 46 : 92)).setDepth(901).setVisible(v.im.visible && (yo ? s.fase === 'intro' || s.t < 240 : M.some(u => u.pid === f.pid && !u.bot))); if (!v.im.visible) continue;
-      Z.fillStyle(0x120a10, 0.4).fillEllipse(v.x, y, 46, 15); if (!tum) { Z.lineStyle(yo ? 4 : 3, yo ? 0xffffff : col, 0.9).strokeEllipse(v.x, y, 48, 17); Z.fillStyle(col, 0.45).fillEllipse(v.x, y, 44, 14); }
-      if (f.esc && !tum) { const o = 40 + Math.sin(this.now * 5) * 2; E.lineStyle(4, 0xffcd46, 0.8).strokeEllipse(v.x, y - 42, o * 1.5, o * 2.3); }
+      v.tag.setPosition(v.x, y - (tum ? 46 : 92)).setDepth(901).setVisible(v.im.visible && (yo ? s.fase === 'intro' || s.t < 240 : M.some(u => u.pid === f.pid && !u.bot))); if (!v.im.visible) { v.esc.setVisible(false); continue; }
+      Z.fillStyle(0x120a10, 0.4).fillEllipse(v.x, y, 46, 15); if (!tum) { Z.fillStyle(col, yo ? 0.95 : 0.6).fillEllipse(v.x, y, 46, 15); }
+      v.esc.setVisible(f.esc && !tum).setPosition(v.x + 24, y - 78 + Math.sin(this.now * 5) * 3).setDepth(899);
       if (f.e === 'caido') { const q = f.res / RESCATA, t = Math.max(0, 1 - f.t / CAIDO), cx = v.x, cy = y - 72; E.fillStyle(0x1c1016, 0.85).fillCircle(cx, cy, 19); E.lineStyle(6, q > 0 ? 0x6fe08a : 0xff6a4a, 1).beginPath().arc(cx, cy, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (q > 0 ? q : t)).strokePath(); E.fillStyle(0xffffff, 1).fillRect(cx - 2.5, cy - 8, 5, 16).fillRect(cx - 8, cy - 2.5, 16, 5); v.tag.setVisible(false); }
     }
   }
@@ -111,8 +112,8 @@ export class BarrilScene extends Phaser.Scene {
   barriles(s) {
     for (const [k, v] of this.b) if (!s.ba.some(b => b.id === k)) { v.destroy(); this.b.delete(k); }
     for (const b of s.ba) {
-      let v = this.b.get(b.id); if (!v) { this.b.set(b.id, v = this.add.image(0, 0, 'o_cosa_barril').setOrigin(0.5, 0.94)); v.z = 54 / v.width; v.gx = X(b.x); if (b.c) { v.alto = 340; this.tweens.add({ targets: v, alto: 0, duration: 420, ease: 'Quad.in' }); } }
-      const u = b.t / MECHA, r = 1 + Math.sin(this.now * (u < 0.35 ? 30 : 11)) * (u < 0.35 ? 0.1 : 0.045), x = X(b.x), y = X(b.y) + 26; if (b.d >= 0) v.setAngle(v.angle + (b.d === 1 || b.d === 3 ? -14 : 14)).setOrigin(0.5).setPosition(x, y - 26); else v.setAngle(0).setOrigin(0.5, 0.94).setPosition(x, y - (v.alto || 0)); v.setScale(v.z * r, v.z * (2 - r)).setDepth(10 + y - 4).setTint(u < 0.35 && Math.sin(this.now * 30) > 0 ? 0xff8a70 : 0xffffff); this.somb.fillStyle(0x120a10, 0.4).fillEllipse(x, y, 52, 15);
+      let v = this.b.get(b.id); if (!v) { this.b.set(b.id, v = this.add.image(0, 0, 'o_cosa_barril').setOrigin(0.5, 0.94)); v.talla = 54 / v.width; if (b.c) { v.alto = 340; this.tweens.add({ targets: v, alto: 0, duration: 420, ease: 'Quad.in' }); } }
+      const u = b.t / MECHA, r = 1 + Math.sin(this.now * (u < 0.35 ? 30 : 11)) * (u < 0.35 ? 0.1 : 0.045), x = X(b.x), y = X(b.y) + 26; if (b.d >= 0) v.setAngle(v.angle + (b.d === 1 || b.d === 3 ? -14 : 14)).setOrigin(0.5).setPosition(x, y - 26); else v.setAngle(0).setOrigin(0.5, 0.94).setPosition(x, y - (v.alto || 0)); v.setScale(v.talla * r, v.talla * (2 - r)).setDepth(10 + y - 4).setTint(u < 0.35 && Math.sin(this.now * 30) > 0 ? 0xff8a70 : 0xffffff); this.somb.fillStyle(0x120a10, 0.4).fillEllipse(x, y, 52, 15);
       if (b.d < 0) { const G = this.encima, px = x + 6, py = y - 54 - (v.alto || 0), q = 4 + Math.random() * 4; G.fillStyle(0xff8a1f, 1).fillCircle(px, py, q + 2); G.fillStyle(0xfff0a0, 1).fillCircle(px, py, q * 0.6); }
     }
   }
@@ -125,7 +126,7 @@ export class BarrilScene extends Phaser.Scene {
     if (!this.lista || this.dead) return; const cx = e.x * U + U / 2, cy = e.y * U + U / 2, px = X(e.x), py = X(e.y), yo = e.p === this.pid, s = this.ses.s;
     switch (e.t) {
       case 'ronda': this.ui.big(s.vs ? `RONDA ${e.k + 1}` : RONDAS[e.k].n.toUpperCase(), 1700); sfx('redoble', 1, 0.5); break;
-      case 'ya': this.ui.big(s.vs ? '¡BARRILAZO!' : '¡A LIMPIAR LA BODEGA!', 900); sfx('campana', 1, 0.6); break;
+      case 'ya': this.ui.big(s.vs ? '¡BARRILAZO!' : '¡A LIMPIAR!', 900); sfx('campana', 1, 0.6); break;
       case 'pone': sfx('barril', yo ? 1.15 : 1, yo ? 0.55 : 0.25); break;
       case 'rueda': sfx('arena-rodar', 1.2, 0.5); break;
       case 'boom': this.estalla(cx, cy, 130 + e.a * 8); this.tiembla = Math.min(9, this.tiembla + 4 + e.a * 0.5); sfx('boom', az(0.9, 1.15), 0.6); sfx('water', 1.3, 0.3); vibra(25, 0.4); break;

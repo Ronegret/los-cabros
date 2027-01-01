@@ -32,7 +32,7 @@ export class SesionBarril {
   un(s, b, callado) { const ev = paso(s, s.a.map(f => (f.pid === this.yo ? b : f.pb))); if (!callado) this.avisa(ev, s.n, false); }
   llega(m, yo) {
     this.yo = yo; const q = m.q.find(l => l[0] === yo); if (q) { this.pend = this.pend.filter(l => l[0] > q[1]); this.margen += (q[2] - this.margen) * 0.2; } const s = desempaca(m.s);
-    for (const [n, ev] of m.v) this.avisa(ev, n, true); for (const [, b] of this.pend) this.un(s, b, true); this.s = s;
+    for (const [, b] of this.pend) this.un(s, b, true); this.s = s; for (const [n, ev] of m.v) this.avisa(ev, n, true);
   }
   get prisa() { const m = this.margen; return !this.suave ? 1 : m < 0.6 ? 1 + Math.min(0.1, 0.04 + (0.6 - m) * 0.1) : m > 4 ? 1 - Math.min(0.08, 0.02 + (m - 4) * 0.03) : 1; }
   tic(btn) {
