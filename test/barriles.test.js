@@ -27,3 +27,8 @@ test('en la sala: a solas se puede, cualquiera elige forma solo si es el Host, y
   for (let i = 0; i < 1500; i++) { r.tick(); while (cola[0]?.[0] <= r.ticks) { const [, id, d] = cola.shift(); S[id === 'a' ? 0 : 1].llega(d, r.member(id).pid); } while (envia[0]?.[0] <= r.ticks) { const [, id, d] = envia.shift(); H(id, 'in', d); } S.forEach((q, k) => q.tic([BTN.R, BTN.D, BTN.L, BTN.U][(Math.floor(i / 40) + k) % 4])); const v = r.sim.s.a[0], k = S[0].s; if (k) donde.set(k.n, [k.a[0].x, k.a[0].y, k.a[0].e]); const t = donde.get(r.sim.s.n); if (t && t[2] === 'pie' && v.e === 'pie') { mide++; if (Math.abs(t[0] - v.x) + Math.abs(t[1] - v.y) > 300) mal++; } }
   console.log('separación', mal, mide); assert.ok(S[0].s.n > 900); assert.ok(mide > 300 && mal < mide * 0.05);
 });
+test('por equipos en la sala: las dos personas van juntas, el compañero puede rescatar y nadie puede elegirlo sin ser el Host', async () => {
+  const r = new Room('Y', () => {}, {}); r.join('a', 'a', 'a'); const H = (i, e, d) => r.handle(i, e, d); await H('a', 'mode', 'barriles'); assert.ok((await H('a', 'barril', 'equipos')).ok); await H('a', 'bot', {}); await H('a', 'bot', {}); r.join('b', 'b', 'b'); await H('b', 'ready', true); assert.ok((await H('b', 'barril', 'todos')).error);
+  assert.ok((await H('a', 'start', 'metro')).ok); const s = r.sim.s, f = k => s.a.find(q => q.pid === r.member(k).pid); assert.equal(s.vs, 2); assert.equal(s.es, 'metro'); assert.equal(f('a').eq, f('b').eq); assert.equal(s.a.filter(q => q.eq === 1).length, 2);
+  for (let i = 0; i < 400; i++) r.tick(); Object.assign(f('a'), { e: 'caido', t: 0, res: 0 }); Object.assign(f('b'), { e: 'pie', x: f('a').x, y: f('a').y, inv: 500 }); for (let i = 0; i < 80; i++) r.tick(); assert.equal(f('a').e, 'pie');
+});
