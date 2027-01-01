@@ -124,10 +124,10 @@ export function finalBarril(R, reloj, host) {
 }
 // Cabrochís: quien gana, las fichas que metió cada uno y quien paga
 export function finalParchis(R, reloj, host) {
-  const g = R.rows.find(r => r.pid === R.winner), L = R.rows.at(-1);
+  const g = R.rows.find(r => r.pid === R.winner), L = R.rows.at(-1), G = R.parejas ? R.rows.filter(r => r.bando) : g ? [g] : [], P = R.rows.filter(r => !r.bando), figura = r => `<img src="${has(`sala/${cid(r)}-gana.webp`) ? assets.url(`sala/${cid(r)}-gana.webp`) : has(`sala/${cid(r)}.webp`) ? assets.url(`sala/${cid(r)}.webp`) : pose(cid(r), 'win')}" alt="">`;
   return marco({
-    color: g ? COLOR[cid(g)] : '#7a4a9a', clase: 'coop', izq: `<h1>${g ? `Gana ${esc(nom(g))}` : 'Empate'}</h1><div class="panda de1">${g ? `<img src="${has(`sala/${cid(g)}-gana.webp`) ? assets.url(`sala/${cid(g)}-gana.webp`) : has(`sala/${cid(g)}.webp`) ? assets.url(`sala/${cid(g)}.webp`) : pose(cid(g), 'win')}" alt="">` : ''}</div><div class="placa"><p>${g?.metas > 1 ? `Sus dos fichas en la barra, en ${reloj}` : `La más adelantada al cerrar el bar, en ${reloj}`}</p></div>`,
-    donde: 'La mesa del bar', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(r.metas || 0, 'ficha', 'fichas')} en la barra, ${n1(r.kills || 0, 'comida', 'comidas')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: L && L !== g ? `PAGA ${esc(nom(L)).toUpperCase()}` : '',
+    color: g ? COLOR[cid(g)] : '#7a4a9a', clase: 'coop', izq: `<h1>${g ? `Gana${G.length > 1 ? 'n' : ''} ${G.map(r => esc(nom(r))).join(' y ')}` : 'Empate'}</h1><div class="panda de${G.length || 1}">${G.map(figura).join('')}</div><div class="placa"><p>${R.todas ? `${R.me === 4 ? 'Todas sus' : R.parejas ? 'Cuatro' : 'Dos'} fichas en la barra, en ${reloj}` : `Iba${G.length > 1 ? 'n' : ''} por delante al cerrar el bar, en ${reloj}`}</p></div>`,
+    donde: MODES.parchis.stages.find(q => q.id === R.level)?.name || 'La mesa del bar', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(r.metas || 0, 'ficha', 'fichas')} en la barra, ${n1(r.kills || 0, 'comida', 'comidas')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: R.parejas ? !r.bando : r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: R.parejas ? `PAGAN ${P.map(r => esc(nom(r)).toUpperCase()).join(' Y ')}` : L && L !== g ? `PAGA ${esc(nom(L)).toUpperCase()}` : '',
     botones: host ? `<button class="btn pri gor" data-k="otra">Revancha</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
   });
 }
