@@ -152,10 +152,10 @@ export async function foto(R) {
 }
 // Chapazo: gana quien conserva vidas; paga la primera que salió de la mesa
 export function finalChapa(R, reloj, host) {
-  const g = R.rows.find(r => r.pid === R.winner), L = R.rows.at(-1), id = g && cid(g);
+  const g = R.rows.find(r => r.pid === R.winner), L = R.rows.at(-1), id = g && cid(g), E = R.eq, V = g ? E ? R.rows.filter(r => E[r.pid] === E[g.pid]) : [g] : [], C = (r, c) => (E ? E[r.pid] ? '#2f8cff' : '#ff7a1a' : c);
   return marco({
-    color: g ? COLOR[id] : '#14708a', clase: 'coop', izq: `<h1>${g ? `Gana ${esc(nom(g))}` : 'Empate'}</h1><div class="panda de1">${g ? `<img style="--i:0" src="${has(`sala/${id}.webp`) ? assets.url(`sala/${id}.webp`) : pose(id, 'win')}" alt="">` : ''}</div><div class="placa"><p>La última portería en pie, en ${reloj}</p></div>`,
-    donde: 'La mesa de las chapas', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(r.kills, 'gol', 'goles')}, ${n1(r.golpes, 'golpe', 'golpes')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: `PAGA ${esc(nom(L)).toUpperCase()}`,
+    color: g ? C(g, COLOR[id]) : '#14708a', clase: 'coop', izq: `<h1>${!g ? 'Empate' : E ? E[g.pid] ? 'Ganan los azules' : 'Ganan los naranjas' : `Gana ${esc(nom(g))}`}</h1><div class="panda de${V.length || 1}">${V.map((r, i) => `<img style="--i:${i}" src="${has(`sala/${cid(r)}.webp`) ? assets.url(`sala/${cid(r)}.webp`) : pose(cid(r), 'win')}" alt="">`).join('')}</div><div class="placa"><p>${E ? 'Cuatro goles a favor' : 'La última portería en pie'}, en ${reloj}</p></div>`,
+    donde: MODES.chapas.stages.find(e => e.id === R.level)?.name || 'La mesa de las chapas', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(r.kills, 'gol', 'goles')}, ${n1(r.golpes, 'golpe', 'golpes')}`, eu: `${r.paga} €`, color: C(r, COLOR[cid(r)]), paga: E ? !V.includes(r) : r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: E && g ? E[g.pid] ? 'PAGAN LOS NARANJAS' : 'PAGAN LOS AZULES' : `PAGA ${esc(nom(L)).toUpperCase()}`,
     botones: host ? `<button class="btn pri gor" data-k="otra">Jugar otra vez</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
   });
 }
