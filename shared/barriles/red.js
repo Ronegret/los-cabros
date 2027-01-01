@@ -1,12 +1,12 @@
 // Barrilazo online. El servidor manda; cada navegador adelanta la partida con sus propios botones y se corrige con cada foto que llega (como shared/aventura/red.js).
-import { crea, entra, paso, copia } from './motor.js';
+import { crea, entra, paso, copia, ORDEN } from './motor.js';
 import { mente, piensa } from './cpu.js';
 
 const BOTONES = 1023, AUSENTE = 90, ESPERA = 60;
 // Las casillas viajan en una cadena: ocupan la cuarta parte
 const empaca = s => ({ ...copia(s), g: s.g.join('') }), desempaca = s => ({ ...s, g: [...s.g].map(Number) });
 export class BarrilSim {
-  constructor(id, o = {}) { Object.assign(this, { id, o, players: new Map(), orden: [], done: false, nivel: 2, sale: [], s: crea(o.semilla ?? 1 + Math.floor(Math.random() * 1e9), o.todos) }); }
+  constructor(id, o = {}) { Object.assign(this, { id, o, players: new Map(), orden: [], done: false, nivel: 2, sale: [], s: crea(o.semilla ?? 1 + Math.floor(Math.random() * 1e9), { todos: 1, equipos: 2 }[o.modo] || (o.todos ? 1 : 0), id) }); }
   get time() { return this.s.n / 60; }
   addPlayer(pid, ch, c, bot) { if (this.players.has(pid) || !entra(this.s, pid, c)) return; this.orden.push(pid); this.players.set(pid, { id: pid, ch, bot: !!bot, m: mente(pid * 13 + this.s.r % 97), mudo: 0, ack: 0, queue: [], ult: 0 }); }
   removePlayer(pid) { this.players.delete(pid); this.orden = this.orden.filter(p => p !== pid); this.s.a = this.s.a.filter(f => f.pid !== pid); }
@@ -18,8 +18,8 @@ export class BarrilSim {
   }
   paquete() { const m = { s: empaca(this.s), q: [...this.players].filter(([, p]) => !p.bot).map(([k, p]) => [k, p.ack, p.queue.length]), v: this.sale }; this.sale = []; return m; }
   result() {
-    const s = this.s, gana = s.vs ? s.gan : null, L = s.a.map(f => ({ pid: f.pid, ch: this.players.get(f.pid)?.ch, kills: f.ba, deaths: f.ko, salva: f.sa, cajas: f.cj, wins: f.gan, paga: f.ko * 10 })).sort((a, b) => (b.pid === gana) - (a.pid === gana) || b.wins - a.wins || b.kills + b.salva - a.kills - a.salva || a.deaths - b.deaths);
-    return { winner: gana, rows: L.map((r, i) => ({ ...r, pos: i + 1 })), extra: { todos: s.vs, logro: s.vs ? 1 : s.a.some(f => f.e !== 'fuera') ? 1 : 0, ronda: s.ro } };
+    const s = this.s, gana = s.vs ? s.gan : null, bien = (p, q) => s.vs === 2 ? p.eq === s.ge : p.pid === q, L = s.a.map(f => ({ pid: f.pid, eq: f.eq, ch: this.players.get(f.pid)?.ch, kills: f.ba, deaths: f.ko, salva: f.sa, cajas: f.cj, wins: f.gan, paga: f.ko * 10 })).sort((a, b) => bien(b, gana) - bien(a, gana) || b.wins - a.wins || b.kills + b.salva - a.kills - a.salva || a.deaths - b.deaths);
+    return { winner: gana, rows: L.map((r, i) => ({ ...r, pos: i + 1 })), extra: { todos: s.vs, eq: s.ge, sig: s.vs ? null : ORDEN[ORDEN.indexOf(s.es) + 1] || null, logro: s.vs ? 1 : s.a.some(f => f.e !== 'fuera') ? 1 : 0, ronda: s.ro } };
   }
 }
 

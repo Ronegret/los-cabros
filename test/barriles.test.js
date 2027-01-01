@@ -1,13 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BarrilSim, SesionBarril } from '../shared/barriles/red.js';
+import { ORDEN } from '../shared/barriles/motor.js';
 import { Room } from '../shared/room.js';
 import { BTN } from '../shared/config.js';
 
-const juega = (n, todos, semilla, nivel = 3) => { const m = new BarrilSim('bodega', { todos, semilla }); m.nivel = nivel; for (let i = 0; i < n; i++) m.addPlayer(i + 1, i, 'rodrigo', true); let k = 0; while (!m.done && k++ < 60 * 60 * 12) m.step(); return m; };
+const juega = (n, modo, semilla, nivel = 3, etapa = 'bodega') => { const m = new BarrilSim(etapa, { modo, semilla }); m.nivel = nivel; for (let i = 0; i < n; i++) m.addPlayer(i + 1, i, 'rodrigo', true); let k = 0; while (!m.done && k++ < 60 * 60 * 12) m.step(); return m; };
 test('partidas enteras entre máquinas: todas acaban, en grupo y a solas', () => {
-  const r = { gana: 0, t: [] }; for (let i = 1; i <= 24; i++) { const m = juega(1 + i % 5, false, i * 77); assert.ok(m.done, `coop ${i}`); r.gana += m.result().extra.logro; r.t.push(Math.round(m.time)); } console.log('coop', r);
-  for (let i = 1; i <= 8; i++) { const m = juega(2 + i % 4, true, i * 91); assert.ok(m.done, `todos ${i}`); assert.ok(m.result().winner); }
+  const r = { gana: 0, t: [] }; for (let i = 1; i <= 24; i++) { const m = juega(1 + i % 5, 'juntos', i * 77); assert.ok(m.done, `coop ${i}`); r.gana += m.result().extra.logro; r.t.push(Math.round(m.time)); } console.log('coop', r);
+  for (let i = 1; i <= 8; i++) { const m = juega(2 + i % 4, 'todos', i * 91); assert.ok(m.done, `todos ${i}`); assert.ok(m.result().winner); }
+});
+for (const e of ORDEN) test(`etapa ${e}: acaba en los tres modos y la máquina sobrevive lo bastante`, () => {
+  const r = { gana: 0, t: [] }; for (let i = 1; i <= 10; i++) { const m = juega(1 + i % 5, 'juntos', i * 77, 3, e); assert.ok(m.done, `${e} juntos ${i}`); r.gana += m.result().extra.logro; r.t.push(Math.round(m.time)); } console.log(e, r);
+  for (let i = 1; i <= 5; i++) { const n = 3 + i % 3, m = juega(n, 'equipos', i * 13, 3, e), R = m.result(); assert.ok(m.done); assert.ok(R.extra.eq >= 0 && R.rows[0].eq === R.extra.eq); assert.ok(juega(n, 'todos', i * 17, 3, e).result().winner); }
 });
 test('un compañero rescata al que cae y el barril propio también tumba', () => {
   const m = new BarrilSim('bodega', { semilla: 5 }); m.addPlayer(1, 0, 'rodrigo'); m.addPlayer(2, 1, 'charles'); const pon = (a, b) => { const s = m.s; m.players.forEach(p => { p.queue = [[p.ack + 1, p.id === 1 ? a : b]]; }); m.step(); return s; };

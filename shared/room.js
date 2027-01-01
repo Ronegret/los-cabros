@@ -177,7 +177,7 @@ export class Room {
       case 'dif': { if (!isHost || typeof data !== 'string' || !Object.hasOwn(NIVELES, data)) return { error: 'Solo el Host cambia la dificultad.' }; this.dif = data; this.sync(); return { ok: true }; }
       case 'doble': { if (!isHost) return { error: 'Solo el Host cambia el duelo.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.doble = data === 'torneo' ? data : data === true; this.fit(); this.sync(); return { ok: true }; }
       case 'reparto': { if (!isHost || !REPARTO.includes(data)) return { error: 'Solo el Host elige los equipos.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.reparto = data; this.sync(); return { ok: true }; }
-      case 'barril': { if (!isHost || !['juntos', 'todos'].includes(data)) return { error: 'Solo el Host elige cómo se juega.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.barril = data; this.sync(); return { ok: true }; }
+      case 'barril': { if (!isHost || !['juntos', 'todos', 'equipos'].includes(data)) return { error: 'Solo el Host elige cómo se juega.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.barril = data; this.sync(); return { ok: true }; }
       case 'mode': {
         if (!isHost) return { error: 'Solo el Host cambia el modo.' };
         if (this.state !== 'lobby' || !Object.hasOwn(MODES, data)) return { error: 'Modo no válido.' };
@@ -246,9 +246,9 @@ export class Room {
     this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = !MODES[this.juega].torneo && (M.versus || M.etapas) ? PRESENTA : 0; // el torneo ya presenta con su cuadro
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit(); this.cargan = new Set(this.esperaCarga ? this.humans.filter(m => m.on).map(m => m.pid) : []); this.desde = this.ticks;
-    this.sim = MODES[this.juega].make(id, this.mode === 'barriles' ? { todos: this.barril === 'todos' && this.size > 1 } : M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
+    this.sim = MODES[this.juega].make(id, this.mode === 'barriles' ? { modo: this.size > (this.barril === 'equipos' ? 2 : 1) ? this.barril : 'juntos' } : M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
     this.eqs = this.mode === 'bronca' ? this.equipos() : null; if (this.eqs) this.sim.o.eq = this.eqs; if (this.fiesta) this.sim.o.fiesta = 1;
-    this.sim.nivel = Math.min(this.botLevel, M.niveles || 3); for (const m of M.turnos ? this.fila() : this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
+    this.sim.nivel = Math.min(this.botLevel, M.niveles || 3); for (const m of M.turnos ? this.fila() : this.mode === 'barriles' ? [...this.members].sort((a, b) => !!a.bot - !!b.bot) : this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
     // La vida de los enemigos depende de cuántos sois
     if (!M.versus) for (const e of this.sim.enemies.splice(0)) this.sim.spawn(e.k, e.x, e.y);
     this.sync(); this.broadcast('level', { id: this.levelId, state: this.state, mode: this.juega, fiesta: this.fiesta });
