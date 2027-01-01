@@ -31,7 +31,7 @@ export class VistaBronca extends Vista {
     this.pre = g.add.image(0, 0, this.im.texture.key, 'reposo0').setVisible(false); if (ropa) this.pre.setPipeline('ropa').setTint(ropa); this.mez = 0; this.vuelta = 0;
     this.K = this.A.clips.aire3.f[0]; this.manos = -this.K[7] * 100 / this.A.alto; // alto de las manos al colgarse
   }
-  foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; if (this.fot && this.pre && !(this.liso && C.f.length > 7 && this.fot.startsWith(c))) { this.pre.setTexture(this.im.texture.key, this.im.frame.name).setOrigin(this.im.originX, this.im.originY); this.mez = 1; } this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.br = this.cu === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.pa = c === 'lleva' || c === 'llevanda' || c === 'tira' && !n ? [a[6] * this.q, a[7] * this.q] : null; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
+  foto(c, n) { const C = this.A.clips[c], k = c + (n = Math.min(n, C.f.length - 1)); if (this.fot === k) return; if (this.fot && this.pre && !(this.liso && C.f.length > 7 && this.fot.startsWith(c))) { this.pre.setTexture(this.im.texture.key, this.im.frame.name).setOrigin(this.im.originX, this.im.originY); this.mez = 1; } this.fot = k; const a = C.f[n], t = `l_${this.cu}_${a[8]}`, x = a[4] / a[2], y = a[5] / a[3]; this.br = this.cu === 'tono' ? (a.length > 9 ? [a[9] * this.q, a[10] * this.q] : 0) : undefined; this.pa = c === 'tira' && !n ? [a[6] * this.q, a[7] * this.q] : null; this.im.setTexture(t, k).setOrigin(x, y); this.borde?.forEach(b => b.setTexture(t, k).setOrigin(x, y)); }
   ve(on) { this.mez = 0; this.pre.setVisible(false); this.im.setVisible(on); this.som.setVisible(on); this.borde?.forEach(b => b.setVisible(on)); this.tag?.setVisible(on); }
 
   // Con cinco y mala conexión las correcciones son grandes: se deslizan hasta 420 px y solo a partir de ahí el muñeco salta de golpe
@@ -71,15 +71,14 @@ export class VistaBronca extends Vista {
     if (s.fase === 'intro' && f.e === 'quieto') { const t = s.ft - ENTRA; if (t < 0) { this.paso += Math.min(d, 12) / (D.anda.z || 90); this.pon('anda', this.paso); } else if (t < 42) this.pon('burla', t / 42); else this.pon('cubre', 1); return; }
     // Entre golpe y golpe, o al caer corriendo, el motor pasa un tic por la guardia: se aguanta el último dibujo para que no parpadee
     if (f.e === 'quieto' && f.t < 2 && this.fot && ['golpe', 'aterriza', 'rueda'].includes(this.ea)) return; this.ea = f.e;
-    if (f.lo && this.encima && D.lleva && (f.e === 'quieto' || f.e === 'salto')) { this.foto('lleva', 0); return; } // barriles y cajas, por encima de la cabeza
     // Los pies van con el suelo: el paso avanza lo que avanza el cabro. Si aún resbala hacia el otro lado, o acaba de soltar, clava los talones
     const v = f.vx * f.f, sp = Math.abs(f.vx); this.frena = 0; if (f.e !== 'anda' && f.e !== 'corre') this.andaba = '';
     if ((f.e === 'anda' || f.e === 'corre') && v < -110 || f.e === 'quieto' && sp > 130 && s.fase === 'lucha') { this.frena = Math.min(1, sp / 520); this.cambia = v < 0 ? 1 : 0; this.pon(D.frenazo ? 'frenazo' : 'atras', 0); this.ex = 'quieto'; this.andaba = ''; return; }
     switch (f.e) {
-      case 'anda': case 'corre': { // cargando con algo grande, manos en alto (llevanda), a cuatro ciclos por segundo como mucho
-        const c = f.lo && this.encima && D.llevanda ? 'llevanda' : f.e === 'corre' || sp > 400 || f.t < 10 ? 'dash' : 'anda'; if (this.andaba !== c && D[c].ph) this.paso = c === 'anda' ? 0.1 : D[c].ph[1]; // arranca con el pie ya apoyado, no en mitad de la zancada
+      case 'anda': case 'corre': {
+        const c = f.e === 'corre' || sp > 400 || f.t < 10 ? 'dash' : 'anda'; if (this.andaba !== c && D[c].ph) this.paso = c === 'anda' ? 0.1 : D[c].ph[1]; // arranca con el pie ya apoyado, no en mitad de la zancada
         this.andaba = c;
-        this.paso += c === 'llevanda' ? -d / Math.max(D.llevanda.z, sp * 0.144) : d / (D[c].z || (c === 'dash' ? 118 : 74)); this.pon(c, this.paso); this.ex = 'quieto'; break; }
+        this.paso += d / (D[c].z || (c === 'dash' ? 118 : 74)); this.pon(c, this.paso); this.ex = 'quieto'; break; }
       case 'cubre': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubre', 1); break;
       case 'guarda': if (f.b & 8) this.pon('cubrebajo', 0); else this.pon('cubregolpe', f.hs > 0 ? 0 : 0.4 + 0.6 * f.t / Math.max(1, f.st)); break;
       case 'golpe': { const g = LUCHADOR[f.c].golpes[f.m]; if (f.m === 'super' && s.pausa > 0) { this.pon('carga', this.t / D.carga.d * 1.6); break; } this.fase(f.sin && g.clip === 'pesazo' ? 'directo' : f.m === 'tira' && D.tira ? 'tira' : g.clip, f.t, Math.max(1, g.i), Math.max(1, g.a), g.r, f.g > 0 && !g.echa); break; }

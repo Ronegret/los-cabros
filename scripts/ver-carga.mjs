@@ -1,4 +1,4 @@
-// Fotos de cada cabro quieto y andando con un barril y con un plátano en alto: node scripts/ver-carga.mjs [carpeta] [id...]
+// Fotos de cada cabro quieto y andando con un barril y con un plátano cogidos: node scripts/ver-carga.mjs [carpeta] [id...]
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 const { startServer } = await import('../server/index.js'), { chromium } = createRequire(import.meta.url)('playwright');
