@@ -124,3 +124,8 @@ test('una aventura en solitario pasa a una sala desde su último punto, y los da
   assert.ok((await r.H('a', 'traslado', { id: 'calle', cp: 0, zh: 1, chapas: 37, vi: 2, n: 6000, dif: 'normal', ch: 0, etapas: {} })).ok); const s = r.sim.s; assert.deepEqual([s.cp, s.zh, s.ch, s.a[0].vi, r.mode, r.state], [0, 1, 37, 2, 'etapas', 'playing']); ticks(r, 300); assert.ok(s.a[0].hp > 0); assert.ok((await r.H('a', 'traslado', { id: 'calle' })).error);
   for (const v of [NaN, -5, 1e99, 'x', {}, [], null]) { const q = await sala(1); await q.H('a', 'traslado', { id: 'calle', cp: v, zh: v, ev: v, ev2: v, oro: v, chapas: v, vi: v, n: v, ch: v, dif: v, etapas: v, maquinas: v }); ticks(q, 200); for (const k of ['cp', 'zh', 'ev', 'ev2', 'oro', 'ch', 'n']) assert.ok(Number.isInteger(q.sim.s[k]), `${k} ${v}`); }
 });
+test('el servidor deja pasar todo lo que la sala entiende', async () => {
+  const { readFile } = await import('node:fs/promises'), lee = f => readFile(new URL(f, import.meta.url), 'utf8'), [sala, servidor] = await Promise.all([lee('../shared/room.js'), lee('../server/index.js')]);
+  const pasan = new Set([...servidor.matchAll(/for \(const ev of \[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(q => q[1]))), faltan = [...sala.matchAll(/case '(\w+)':/g)].map(m => m[1]).filter(e => !pasan.has(e));
+  assert.deepEqual(faltan, []);
+});
