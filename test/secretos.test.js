@@ -30,7 +30,7 @@ test('El Vegano: las cinco lechugas se alcanzan saltando sin ayuda, hasta con el
 });
 test('la máquina baila y hace ruido contigo', () => { for (const id of ['feria', 'paseo']) { const [s] = pon(id, 2, -40), m = mente(3); s.se = 1; const ev = corre(s, 1500, (p, j) => (j ? piensaCabro(s, p.pid, m) : 0)); assert.ok(id === 'feria' ? ev.some(e => e.t === 'clavado' && e.p === 2) : s.se === 2 || ev.some(e => e.t === 'golpe' && e.p === 2), id); } });
 test('se guarda, sale una vez y nunca faltan cabros para el grupo', () => {
-  const pr = { etapas: {} }; assert.deepEqual(nom(vuestros(pr)), ['rodrigo', 'charles']); assert.equal(jugables(pr).length, 5); assert.equal(jugables(pr, 1).length, 2); assert.equal(jugables(pr, 4).length, 4);
+  const pr = { etapas: {} }; assert.deepEqual(nom(vuestros(pr)), ['rodrigo', 'charles', 'marcial', 'luchin']); assert.equal(jugables(pr).length, 5); assert.equal(jugables(pr, 1).length, 4); assert.equal(jugables(pr, 4).length, 4);
   assert.deepEqual(nom(apunta(pr, 'barrio', 300, true).unlocked), ['tono', 'migue']); assert.deepEqual(apunta(pr, 'barrio', 290, true).unlocked, []); assert.deepEqual(lee({ ...pr.etapas, s_nadie: 1 }, v => v), { barrio: 290, s_migue: 1 });
-  for (const e of ETAPAS) apunta(pr, e.id, 100, true); assert.equal(vuestros(pr).length, 12);
+  for (const e of ETAPAS) apunta(pr, e.id, 100, true); assert.equal(vuestros(pr).length, 14);
 });

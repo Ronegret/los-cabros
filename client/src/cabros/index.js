@@ -13,4 +13,4 @@ import jano from './jano.js';
 import peter from './peter.js';
 import sammy from './sammy.js';
 const mix = m => ({ ...base, ...m, pose: { ...base.pose, ...m.pose } });
-export const ESTILO = Object.fromEntries(Object.entries({ rodrigo, charles, migue, polonio, tono, vegano, carreno, luis, isa, jano, peter, sammy }).map(([k, m]) => [k, mix(m)]));
+export const ESTILO = Object.fromEntries(Object.entries({ rodrigo, charles, migue, polonio, tono, vegano, carreno, luis, isa, jano, peter, sammy, marcial: rodrigo, luchin: tono }).map(([k, m]) => [k, mix(m)]));

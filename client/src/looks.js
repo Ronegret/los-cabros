@@ -46,6 +46,8 @@ export const LOOKS = {
     torso(p) { p.d('M28 1 L36 15 L44 1Z', '#f3bd98', 2.2).r(43, 20, 9, 9, 1, '#4da39d', 1.8).l('M46 20 v-5 M49 20 v-4', '#e8ecf2', 1.8); } },
   sammy: { cara: cara(0.45, 0.93, 0.19), skin: '#8f5533', top: '#d8432c', topHi: '#f0673f', sleeve: 'larga', puno: '#ffd04a', volante: true, w: 13, pants: '#2b2830', shoe: '#1d1b20', sole: '#000', belt: '#ffd04a',
     torso(p) { flores(p, ['#ff9a3d', '#ffc62e', '#a82a1e'], 31); p.d('M26 1 L36 24 L46 1Z', '#8f5533', 2.2).d('M24 0 l4 6 l-3 3 l5 3 l-1 5 l5 1 l2 7 l-9 -5 l-6 -11Z M48 0 l-4 6 l3 3 l-5 3 l1 5 l-5 1 l-2 7 l9 -5 l6 -11Z', '#ffd04a', 1.8); } },
+  marcial: { cara: cara(0.45, 0.9), skin: '#eba983', top: '#23222b', topHi: '#41414b', sleeve: 'corta', w: 15, pants: '#33475f', shoe: '#ffffff', sole: '#cfd6dd', torso() {} },
+  luchin: { cara: cara(0.45, 0.9), skin: '#9a623c', top: '#1d1b20', topHi: '#3a3742', sleeve: 'corta', w: 13, pants: '#1d1b20', shoe: '#23222b', sole: '#000', torso() {} },
   // ----- Enemigos humanos -----
   patinete: {
     skin: '#e6b48f', top: '#7d4fd1', topHi: '#a07ae6', sleeve: 'larga', pants: '#23222b', shoe: '#ffc62e', sole: '#fff',

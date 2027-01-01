@@ -14,4 +14,4 @@ import isa from './isa.js';
 import jano from './jano.js';
 import peter from './peter.js';
 import sammy from './sammy.js';
-export const PELEA = { rodrigo, charles, migue, polonio, tono, vegano, carreno, luis, isa, jano, peter, sammy };
+export const PELEA = { rodrigo, charles, migue, polonio, tono, vegano, carreno, luis, isa, jano, peter, sammy, marcial: { ...rodrigo, frase: '¡Segundos fuera!' }, luchin: { ...tono, frase: '¡En directo!' } };

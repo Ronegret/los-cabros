@@ -136,6 +136,21 @@ export const PODERES = {
     a.x = b.x - d * 58; a.y = y0; a.face = d; b.face = -d; X.posa(a, 'girosalsa', 0, 'carga'); await X.hasta(M[8]); X.posa(a, 'girosalsa', 1, 'golpeup'); X.arco(b.x - d * 10, y1 - 66, -.8 * d, 130, d); X.tiembla(9, 150); da(1); X.posa(b, 'vuela', 1, 'dano'); X.a(b, { x: b.x + d * 30, y: y1 - 96 }, 220, 'Quad.out').then(() => X.a(b, { y: y1 }, 200, 'Quad.in'));
     await X.hasta(M[8] + 200); X.posa(a, 'victoria', 0, 'burla'); X.gris(true); X.destello(a.x - d * 40, a.y - 70, 300); X.rotuloMundo('¡Y TIEMPO!', a.x, a.y - 128); await X.hasta(M[9] - 190); X.gris(false);
     for (let i = 0; i < 4; i++) { const g = i * PI * .5 + .6; X.columna(b.x + Math.cos(g) * 84, y1 + Math.sin(g) * 13, 220, 54, 560); await X.hasta(M[9] - 140 + i * 40); } await X.hasta(M[9]); X.columna(b.x, y1, 330, 120, 700); X.grieta(b.x, y1, 340); X.pixeles(b.x, y1 - 70, 34, X.s); da(3); X.posa(b, 'tirado', 0, 'dano'); X.posa(a, 'victoria', 1, 'burla'); await X.t(520); } },
+  marcial: { n: '¡POR NOCAUT!', c: [0xb01028, 0xff5a4a, 0xffe8d0], s: [0xe01030, 0xffcd46, 0xffffff], tiro: 'marcial_billetera', mot: 'marcial_camara', async acto(X, a, b, da) {
+    // Cinco puñetazos que le vacían la cartera, foto con flash y plancha de lucha libre desde lo alto
+    const M = X.empieza('marcial'), d = a.face, y0 = a.y, y1 = b.y; X.posa(a, 'burla', 1, 'burla'); X.aura(a, X.s, 2000, .8); X.rotuloMundo('¡SEGUNDOS FUERA!', a.x, a.y - 122); await X.hasta(M[0] - 130);
+    X.posa(a, 'dash', 3, 'embiste'); await X.a(a, { x: b.x - d * 54 }, X.queda(M[0] - 10), 'Quad.out');
+    for (let i = 0; i < 5; i++) { X.posa(a, i === 4 ? 'lanza' : i % 2 ? 'gancho' : 'jab', i === 4 ? 2 : 1, 'golpe'); X.arco(b.x - d * 12, b.y - 62, az(-.6, .6) * d, 110, d); X.tiembla(3 + i, 80); da(1); X.posa(b, i % 2 ? 'dano' : 'danobajo', 0, 'dano'); const o = X.obj('marcial_billetera', b.x, b.y - 66, 30); X.a(o, { x: b.x + d * az(50, 150), y: b.y - az(90, 190), angle: d * 300, alpha: 0 }, 460, 'Quad.out').then(() => o.destroy()); await X.hasta(i < 4 ? M[i + 1] : M[4] + 90); }
+    X.posa(a, 'camara', 0, 'carga'); await X.a(a, { x: b.x - d * 124 }, 120, 'Quad.out'); X.rotuloMundo('¡SONRÍE!', b.x, b.y - 128); await X.hasta(M[5]); X.posa(a, 'camara', 1, 'suelta'); X.blanco(130); X.destello(b.x, b.y - 60, 320); da(1); X.posa(b, 'mareo', 0, 'dano'); await X.hasta(M[5] + 180);
+    X.posa(a, 'salto', 1, 'embiste'); X.ecos(a, 200, 5); await X.a(a, { x: b.x, y: y0 - 215 }, X.queda(M[5] + 480), 'Quad.out'); X.gris(true); X.posa(a, 'plancha', 1, 'golpe'); X.destello(a.x, a.y - 50, 300); await X.hasta(M[6] - 130); X.gris(false); X.sombra(b.x, y1, 190, 120);
+    await X.a(a, { y: y0 - 16 }, X.queda(M[6]), 'Quad.in'); X.posa(b, 'tirado', 0, 'dano'); X.grieta(b.x, y1, 340); X.columna(b.x, y1, 300, 120, 600); da(3); await X.a(a, { x: b.x - d * 90, y: y0 }, 220, 'Quad.out'); X.posa(a, 'victoria', 1, 'burla'); await X.t(400); } },
+  luchin: { n: '¡EPISODIO FINAL!', c: [0x3a1a9a, 0x9a6bff, 0xf0e6ff], s: [0x6b3fd4, 0xff5ac8, 0xffffff], tiro: 'luchin_micro', mot: 'luchin_micro', async acto(X, a, b, da) {
+    // Abre el programa, le llueven los juguetes de su hijo, grito al micro y patada voladora de anime
+    const M = X.empieza('luchin'), d = a.face, y0 = a.y, y1 = b.y, J = ['robot', 'dino', 'oso', 'robot', 'dino']; X.posa(a, 'podcast', 0, 'burla'); X.aura(a, X.s, 2000, .8); X.rotuloMundo('¡EN DIRECTO!', a.x, a.y - 122);
+    await Promise.all(J.map(async (k, i) => { const o = X.obj('luchin_' + k, b.x + az(-70, 70), y1 - 420, 46).setVisible(false); await X.hasta(M[i] - 190); o.setVisible(true); await X.a(o, { x: b.x + az(-12, 12), y: y1 - 74, angle: az(-200, 200) }, X.queda(M[i]), 'Quad.in'); X.estrella(o.x, o.y, 70); X.trozo('luchin_' + k, o.x, o.y, 30); o.destroy(); X.tiembla(3 + i, 80); da(1); X.posa(b, i % 2 ? 'dano' : 'danobajo', 0, 'dano'); }));
+    X.posa(a, 'podcast', 1, 'suelta'); await X.hasta(M[5]); X.posa(a, 'podcast', 2, 'suelta'); X.rotuloMundo('¡SUSCRÍBETE!', a.x, a.y - 128); for (let i = 0; i < 3; i++) X.onda(a.x + d * (40 + i * 40), a.y - 66, 90 + i * 40, 260 + i * 60); X.tiembla(8, 160); da(1); X.posa(b, 'mareo', 1, 'dano'); await X.hasta(M[5] + 180);
+    X.posa(a, 'salto', 1, 'embiste'); X.ecos(a, 200, 5); await X.a(a, { x: b.x - d * 170, y: y0 - 200 }, X.queda(M[5] + 480), 'Quad.out'); X.gris(true); X.posa(a, 'volador', 0, 'carga'); X.destello(a.x, a.y - 60, 300); await X.hasta(M[6] - 130); X.gris(false); X.posa(a, 'volador', 1, 'golpe'); X.ecos(a, 120, 6);
+    await X.a(a, { x: b.x - d * 30, y: y0 - 20 }, X.queda(M[6]), 'Quad.in'); X.arco(b.x, y1 - 60, 0, 150, d); X.grieta(b.x, y1, 320); X.pixeles(b.x, y1 - 70, 30, X.s); da(3); X.posa(b, 'vuela', 1, 'dano'); X.a(b, { x: b.x + d * 90 }, 260, 'Quad.out').then(() => X.posa(b, 'tirado', 0, 'dano')); await X.a(a, { y: y0 }, 180, 'Quad.in'); X.posa(a, 'victoria', 1, 'burla'); await X.t(400); } },
 };
 
 const OBJETOS = {
@@ -151,6 +166,8 @@ const OBJETOS = {
   jano: ['jano_pelota', 'jano_pelota_fuego', 'jano_raqueta'],
   peter: ['peter_charco', 'peter_dentadura', 'peter_jeringa', 'peter_muela', 'peter_pasta', 'peter_torno', 'peter_torno_gigante'],
   sammy: ['migue_notas', 'sammy_jarra', 'sammy_maracas', 'sammy_onda'],
+  marcial: ['marcial_billetera', 'marcial_camara'],
+  luchin: ['luchin_micro', 'luchin_robot', 'luchin_dino', 'luchin_oso'],
 };
 export const COSAS_TEX = ['cosa_platano', 'cosa_cascara', 'cosa_barril', 'cosa_vino', 'cosa_sorpresa', 'cosa_botella', 'cosa_taburete', 'cosa_jamon', 'cosa_bocata', 'cosa_tabla', 'cabro_barril', 'cabro_barril_boca', 'cabro_nube', 'cabro_unicornio', 'cabro_rotulo', 'jarra_atras', 'jarra_cerveza', 'jarra_cristal', 'jarra_espuma'];
 export const TODOS = Object.keys(PODERES);

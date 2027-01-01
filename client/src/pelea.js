@@ -94,7 +94,7 @@ const rayo = (g, a, b, tint, ms = 260) => { const G = g.add.graphics().setDepth(
 const arco = (g, v, key, ms, r, a0, a1, k = 1, o) => con(g, v, key, ms, (im, q) => { const e = 1 - (1 - q) ** 2, a = a0 + (a1 - a0) * e; espejo(im, v.face, k).setPosition(v.x + v.face * Math.cos(a) * r, v.y - 48 + Math.sin(a) * r).setRotation(v.face * (a + 1.57)); }, o);
 
 // Objeto que crece mientras se carga, y dónde se sujeta
-const CARGA = { rodrigo: ['s_pesa', 22, -30, 0.9, 1.25], vegano: ['s_berenjena', -8, -84, 0.55, 1.5], isa: ['s_escudo', 26, -44, 0.95, 1.25], charles: ['s_mando', 24, -44, 0.9, 1.15], migue: ['s_sombrero', 0, -106, 0.8, 1], polonio: ['x_onda', 0, -2, 0.5, 0.9], tono: ['s_cigarro', 22, -68, 0.9, 1.15], carreno: ['s_electrodo', 26, -50, 0.9, 1.3], luis: ['w_p_luis', 26, -52, 0.8, 1], peter: ['s_jeringa', 26, -50, 0.6, 1.1], sammy: ['s_cana', 22, -80, 0.9, 1.15] };
+const CARGA = { rodrigo: ['s_pesa', 22, -30, 0.9, 1.25], vegano: ['s_berenjena', -8, -84, 0.55, 1.5], isa: ['s_escudo', 26, -44, 0.95, 1.25], charles: ['s_mando', 24, -44, 0.9, 1.15], migue: ['s_sombrero', 0, -106, 0.8, 1], polonio: ['x_onda', 0, -2, 0.5, 0.9], tono: ['s_cigarro', 22, -68, 0.9, 1.15], carreno: ['s_electrodo', 26, -50, 0.9, 1.3], luis: ['w_p_luis', 26, -52, 0.8, 1], peter: ['s_jeringa', 26, -50, 0.6, 1.1], sammy: ['s_cana', 22, -80, 0.9, 1.15], marcial: ['s_pesa', 22, -30, 0.9, 1.25], luchin: ['s_cigarro', 22, -68, 0.9, 1.15] };
 const cargaDe = id => (g, v, lv, col) => {
   BASE.carga(g, v, lv, col); if (!CARGA[id]) return; const [key, x, y, k0, k1] = CARGA[id]; v.obLv = lv; v.obT = g.now + 0.12; if (v.ob?.active) return;
   v.ob = g.add.image(v.x, v.y, key).setDepth(26); const im = v.ob, tw = g.tweens.addCounter({ from: 0, to: 1, duration: 1000, repeat: -1, onUpdate: () => {
@@ -189,10 +189,10 @@ const HACE = {
     derrama: (g, v) => { g.float(v.x, v.y - 118, '¡MI CERVEZA!', '#ffc62e', 24); suelta(g, 's_cana', v.x + v.face * 20, v.y - 70, v.face * 40, 66, 420, { gira: 5 }); g.burst('trozo', v.x + v.face * 20, v.y - 60, 8, 0xffd75a); g.gesto(v, 'susto', 1.2); },
     rueda: (g, v, e) => { if (!e.q) return; const q = otro(g, e.q, v); for (let k = 0; k < 4; k++) { const id = 'x_onda'; con(g, q, id, 1150, (im, t) => { const a = t * 11 + k * 1.571; im.setPosition(q.x + Math.cos(a) * 66, q.y - 8 + Math.sin(a) * 14).setScale(0.32).setTint([ORO, 0xff5b45, 0x7be07a, 0xff94d0][k]).setDepth(Math.sin(a) > 0 ? 27 : 17); }); } for (let i = 0; i < 7; i++) g.time.delayedCall(i * 150, () => suelta(g, 's_nota', q.x + az(-60, 60), q.y - 70, 0, -50, 480)); },
   },
-};
+}; HACE.marcial = HACE.rodrigo; HACE.luchin = HACE.tono;
 const zeta = (g, v) => { if (v.rig.box.active) suelta(g, 'x_zeta', v.x + v.face * 14, v.y - 86, v.face * az(16, 44), -58, 900, { k: az(0.6, 1) }); };
 
-const VASO = { rodrigo: 's_cana', charles: 's_lata', migue: 's_tequila', polonio: 's_cubata', tono: 'w_botella', vegano: 's_batido', carreno: 's_embudo', luis: 'i_chupito', isa: 's_cana', jano: 's_cana', peter: 's_copa', sammy: 's_cana' };
+const VASO = { rodrigo: 's_cana', charles: 's_lata', migue: 's_tequila', polonio: 's_cubata', tono: 'w_botella', vegano: 's_batido', carreno: 's_embudo', luis: 'i_chupito', isa: 's_cana', jano: 's_cana', peter: 's_copa', sammy: 's_cana', marcial: 's_cana', luchin: 's_lata' };
 export const sucesos = {
   bebe: (g, v, id) => { con(g, v, VASO[id], id === 'sammy' ? 520 : 700, (im, q) => espejo(im, v.face, 1.05).setPosition(v.x + v.face * (20 - q * 6), v.y - 62 - Math.min(1, q * 2.4) * 16).setRotation(-v.face * Math.min(1.5, q * 2.2)), { d: 30 }); sfx('say'); },
   trago: (g, v, e, id) => { g.float(v.x, v.y - 116, `¡${e.n}!`, '#ffc62e', 21); brillo(g, v.x, v.y - 46, ORO, 2); g.burst('chispa', v.x, v.y - 60, 8, 0xffe9a0); sfx('check'); },
@@ -236,7 +236,7 @@ const FIESTA = {
   jano: (g, v, n) => { suelta(g, 's_pelota', v.x + v.face * 20, v.y - 60, az(-160, 160), -190, 800, { gira: 9, k: 1.2 }); if (n === 0) g.float(v.x, v.y - 150, 'JUEGO, SET Y CUENTA', '#d8f03a', 24); },
   peter: (g, v, n) => { suelta(g, ['s_dentadura', 's_pasta', 's_copa'][n % 3], v.x + az(-70, 70), v.y - 40, 0, -110, 800, { gira: 2 }); if (n === 3) for (let i = 0; i < 4; i++) g.time.delayedCall(i * 250, () => zeta(g, v)); },
   sammy: (g, v, n) => { g.aro(v.x, v.y - 2, 20, 90, [ORO, 0xff5b45, 0x7be07a][n % 3], 400, 7, 0.24); suelta(g, 's_nota', v.x + az(-70, 70), v.y - 60, 0, -80, 800); con(g, v, 's_cana', 440, (im, q) => im.setPosition(v.x + Math.cos(q * 6.28) * 30, v.y - 92)); },
-};
+}; FIESTA.marcial = FIESTA.rodrigo; FIESTA.luchin = FIESTA.tono;
 export function fiesta(g, v, id, dt) { v.fiT = (v.fiT ?? 0.25) - dt; if (v.fiT > 0) return; v.fiT = 0.45; v.fiN = (v.fiN ?? -1) + 1; FIESTA[id](g, v, v.fiN); }
-export const armas = { sin: new Set(['polonio', 'tono', 'sammy']), de: id => ({ carreno: 'w_p_carreno', luis: 'w_p_luis', rodrigo: 's_pesa', charles: 's_mando' })[id] };
+export const armas = { sin: new Set(['polonio', 'tono', 'sammy', 'marcial', 'luchin']), de: id => ({ carreno: 'w_p_carreno', luis: 'w_p_luis', rodrigo: 's_pesa', charles: 's_mando' })[id] };
 export const nombres = id => PELEA[id].nombres;

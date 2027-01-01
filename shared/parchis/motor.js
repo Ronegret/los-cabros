@@ -26,6 +26,8 @@ export const ATAQUES = {
   luis: A('luis_chupito_fuego', 'Chupito', 'roba', 4, 'Retrocede {n} y tu ficha más adelantada avanza {n}'),
   polonio: A('polonio_portatil', 'Hackeo', 'vacia', 5, 'Retrocede {n} y su dueño se queda sin ataque'),
   sammy: A('sammy_maracas', 'Salseo', 'vacia', 5, 'Retrocede {n} y su dueño se queda sin ataque'),
+  marcial: A('marcial_billetera', 'Cartera vacía', 'vacia', 5, 'Retrocede {n} y su dueño se queda sin ataque'),
+  luchin: A('luchin_micro', 'Podcast eterno', 'duerme', 3, 'Retrocede {n} y su dueño pierde el turno'),
 };
 export const ataque = c => ATAQUES[c] || A('cosa_botella', 'Botellazo', 'atras', 6, 'Una ficha retrocede 6 casillas');
 // Con 4 o 5 cabros llueven más ataques: cada uno empuja una casilla menos
