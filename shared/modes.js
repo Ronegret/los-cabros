@@ -10,10 +10,11 @@ import { LUCHADOR as BRONCAN, ESCENARIOS as BRONCAS } from './bronca/datos.js';
 import { EtapaSim } from './aventura/red.js';
 import { ETAPAS, CABROS as ANDAN } from './aventura/motor.js';
 import { ANCHAS } from './aventura/etapas.js';
+import { BarrilSim } from './barriles/red.js';
 import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './duel.js';
 
-// Los tres modos que se ofrecen en la sala. arena, duelo y aventura son las versiones antiguas: siguen aquí hasta que se retiren, pero no se enseñan.
-export const MENU = ['bronca', 'lucha', 'etapas'];
+// Los modos que se ofrecen en la sala. arena, duelo y aventura son las versiones antiguas: siguen aquí hasta que se retiren, pero no se enseñan.
+export const MENU = ['bronca', 'lucha', 'etapas', 'barriles'];
 // Escenarios del duelo. Uno nuevo: arte/escenarios/LEEME.md
 const LUGARES = [
   { id: 'bar', name: 'El bar de los jamones', donde: 'El barrio' }, { id: 'playa', name: 'El chiringuito al atardecer', donde: 'Barcelona' }, { id: 'feria', name: 'La feria de noche', donde: 'El barrio' },
@@ -36,4 +37,6 @@ export const MODES = {
   aventura: { id: 'aventura', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Tres mundos con jefe final. Cada nivel superado desbloquea un personaje.', versus: false, stages: LEVELS, level: id => LEVELS[levelIndex(id)], make: (s, o) => new Sim(s, o), rules: RULES.aventura },
   // Aventura nueva: motor propio (shared/aventura), con compañeros de la máquina
   etapas: { id: 'etapas', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Oleadas, plataformas y jefe final. Al ganar se suma un cabro.', versus: false, etapas: true, stages: [...ANCHAS, ...ETAPAS].map(e => ({ id: e.id, name: e.nombre })), make: (s, o) => new EtapaSim(s, o), pelean: ANDAN, rules: RULES.aventura },
+  // Laberinto de casillas con barriles que explotan en cruz (shared/barriles). Entre todos contra los malos, o todos contra todos. solo: se puede jugar sin rival
+  barriles: { id: 'barriles', name: 'Barrilazo', tag: 'Entre todos', desc: 'Un laberinto, barriles que explotan en cruz y una bodega llena de malos. De 1 a 5 cabros.', versus: true, solo: true, stages: [{ id: 'bodega', name: 'La bodega' }], make: (s, o) => new BarrilSim(s, o), pelean: LUCHAN, niveles: 4, rules: RULES.arena },
 };
