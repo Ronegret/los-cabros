@@ -115,7 +115,8 @@ export class BarrilScene extends Phaser.Scene {
   cuadro(e, fa = 0, pose) {
     const c = pose || (e.e === 'dano' ? 'dano' : e.e === 'avisa' ? 'avisa' : e.e === 'pega' ? 'ataca' : `anda${1 + Math.floor((fa % 1) * 8)}`), q = (this.piel || PIEL[this.es])?.[e.k];
     if (e.k !== 'bombo' && e.k === this.jefe) return [`bz_j_${e.k}_${{ dano: 'golpeado', avisa: 'aviso', ataca: 'ataque' }[c] || (fa * 2 % 1 < 0.5 ? 'andar' : 'quieto')}`, undefined, [0, 0, 700, 700, 350, 632], 122 / 570];
-    return q ? [`bz_${q}`, `${q}_${c}`, BANDA[`banda_${q}`][`${q}_${c}`], 0.86 / KP * 1.06] : ['bz_malos', `${e.k}_${c}`, CALLE[`${e.k}_${c}`], TALLA[e.k] / KP / this.qm];
+    if (q) { const B = BANDA[`banda_${q}`], d = B[`${q}_${c}`] ? `${q}_${c}` : `${q}_ataca`; return [`bz_${q}`, d, B[d], 0.86 / KP * 1.06]; } // heredero y esquiador no tienen dibujo de aviso
+    return ['bz_malos', `${e.k}_${c}`, CALLE[`${e.k}_${c}`], TALLA[e.k] / KP / this.qm];
   }
   ponCuadro(im, [t, f, a, z], lado) { im.setTexture(t, f).setOrigin(a[4] / a[2], a[5] / a[3]); const q = f === undefined ? z * 700 / im.width : z; return im.setScale(q * lado, q); }
   malos(s, dt) {

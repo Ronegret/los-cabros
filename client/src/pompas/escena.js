@@ -1,6 +1,6 @@
 // Pompazo en pantalla: una sola pantalla con plataformas. Cabros y malos salen como en Barrilazo (client/src/barriles/escena.js). Las reglas están en shared/pompas.
 import { BTN, CHARACTERS } from '../../../shared/config.js';
-import { W, H, P, ETAPAS, PRESA, tablas, viento, radio } from '../../../shared/pompas/motor.js';
+import { W, H, P, ETAPAS, tablas, viento, radio } from '../../../shared/pompas/motor.js';
 import { assets } from '../assets.js';
 import { libera } from '../memoria.js';
 import { input, readButtons, vibra } from '../input.js';
@@ -67,7 +67,7 @@ export class PompaScene extends BarrilScene {
   tono(s, pid) { const f = s.a.find(q => q.pid === pid); return f ? num(s.vs === 2 ? LADOS[f.eq] : COLOR[f.c]) : 0xbfe8ff; }
   va(o, x, y, dt, k) { if (o.x === undefined || Math.hypot(x - o.x, y - o.y) > 130) { o.x = x; o.y = y; } else { const q = Math.min(1, dt * k); o.x += (x - o.x) * q; o.y += (y - o.y) * q; } }
   gente(s, dt) {
-    const E = this.encima, M = this.room()?.members || []; for (const [k, v] of this.v) if (!s.a.some(f => f.pid === k)) { v.im.destroy(); v.tag.destroy(); v.esc.destroy(); v.globo?.destroy(); this.v.delete(k); }
+    const M = this.room()?.members || []; for (const [k, v] of this.v) if (!s.a.some(f => f.pid === k)) { v.im.destroy(); v.tag.destroy(); v.esc.destroy(); v.globo?.destroy(); this.v.delete(k); }
     for (const f of s.a) {
       let v = this.v.get(f.pid); const A = ANIM[f.c], yo = f.pid === this.pid, col = this.tono(s, f.pid); if (!this.textures.exists(`l_${f.c}_0`)) continue; if (!v) v = this.nace(f, A, yo, s, M);
       const ax = v.x; this.va(v, f.x / P, f.y / P, dt, yo ? 40 : 20); const paso = ax === undefined ? 0 : Math.abs(v.x - ax), C = k => A.clips[k], preso = f.e === 'pompa', baila = s.fase === 'gana' && (!s.vs || (s.vs === 2 ? s.ge === f.eq : s.gan === f.pid)) || s.fase === 'corte'; v.sopla = Math.max(0, (v.sopla || 0) - dt); let c = 'reposo', n = 0;
@@ -77,7 +77,6 @@ export class PompaScene extends BarrilScene {
       v.tag.setPosition(v.x, y - 92).setDepth(901).setVisible(ve && !preso && (yo ? s.fase === 'intro' || s.t < 200 : s.vs === 2 && s.fase === 'intro' || M.some(u => u.pid === f.pid && !u.bot))); v.esc.setVisible(ve && !!f.esc && !preso).setPosition(v.x + 26, y - 84 + Math.sin(this.now * 5) * 3).setDepth(899); if (!ve) continue;
       if (!preso) { this.sombra(v.x, v.y, 46); if (f.su) this.somb.fillStyle(col, yo ? 0.95 : 0.6).fillEllipse(v.x, v.y + 3, 46, 10); }
       const carga = f.e === 'pie' ? f.ca / 40 : 0; v.globo ??= this.add.image(0, 0, 'pz_pompa').setDepth(330); v.globo.setVisible(carga > 0.25).setPosition(v.x + f.f * (26 + carga * 12), y - 46).setScale(Math.min(1, carga) * 76 / v.globo.width * (carga >= 1 ? 1 + Math.sin(this.now * 22) * 0.06 : 1)).setTint(mezcla(col, 0.35));
-      if (preso && !s.vs) { const o = s.bu.find(b => b.q.some(q => q.pid === f.pid)); if (o) { const q = Math.max(0, Math.min(1, o.t / PRESA)); E.lineStyle(6, q > 0.3 ? 0x6fe08a : 0xff6a4a, 1).beginPath().arc(v.x, v.y - 35, 51, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * q).strokePath(); } }
     }
   }
   malos(s, dt) {
@@ -95,7 +94,7 @@ export class PompaScene extends BarrilScene {
     for (const [k, v] of this.b) if (!s.bu.some(b => b.id === k)) { v.im.destroy(); v.d.forEach(d => d.destroy()); this.b.delete(k); }
     for (const b of s.bu) {
       let v = this.b.get(b.id); const sp = b.k === 'birra' || b.k === 'rayo'; if (!v) { this.b.set(b.id, v = { im: this.add.image(0, 0, sp ? `pz_${b.k}` : 'pz_pompa').setDepth(430), d: [], r: 6, fa: b.id }); if (!sp && b.p) v.im.setTint(mezcla(this.tono(s, b.p), s.vs ? 0.62 : 0.34)); } this.va(v, b.x / P, b.y / P, dt, b.p === this.pid && b.s > 0 ? 40 : 22); v.r += (radio(b) - v.r) * Math.min(1, dt * 11);
-      const u = this.now * 3.4 + v.fa, late = b.t < 130 && !sp, m = calma ? 0 : late ? Math.sin(this.now * 26) * 0.07 : Math.sin(u) * 0.035, z = v.r * 2.1 / v.im.width; v.im.setPosition(v.x, v.y).setScale(z * (1 + m), z * (1 - m)).setAngle(sp ? Math.sin(u / 2) * 8 : 0).setAlpha(late && Math.floor(this.now * 10) % 2 ? 0.55 : 1);
+      const u = this.now * 3.4 + v.fa, late = b.t < (b.q.some(q => q.pid) ? 200 : 130) && !sp, m = calma ? 0 : late ? Math.sin(this.now * 26) * 0.07 : Math.sin(u) * 0.035, z = v.r * 2.1 / v.im.width; v.im.setPosition(v.x, v.y).setScale(z * (1 + m), z * (1 - m)).setAngle(sp ? Math.sin(u / 2) * 8 : 0).setAlpha(late && Math.floor(this.now * 10) % 2 ? 0.55 : 1);
       const Q = b.q.filter(q => q.k); while (v.d.length > Q.length) v.d.pop().destroy(); Q.forEach((q, i) => { const im = v.d[i] ??= this.add.image(0, 0, 'bz_malos').setDepth(425), D = this.cuadro({ k: q.k }, 0, 'dano'); D[3] *= 0.68; this.ponCuadro(im, D, 1).setOrigin(0.5).setPosition(v.x + (i - (Q.length - 1) / 2) * 30, v.y + Math.sin(u + i) * 3).setAngle(this.now * 70 + i * 120); });
     }
   }

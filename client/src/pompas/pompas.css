@@ -3,3 +3,6 @@
 .pz .bz-gente i em { font-style: normal; color: #ffcd46; } .pz .bz-medio strong { font-weight: 400; font-size: 1.35em; } .pz .bz-medio em { align-items: center; }
 .tactil .b-golpe .pz-bot { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 9%, transparent 11%), radial-gradient(circle at 46% 42%, #ffffff22 30%, #a8e4ffaa 62%, #fff 72%); pointer-events: none; }
 @media (max-height: 460px), (orientation: portrait) and (max-width: 700px) { .pz .bz-gente > div:not(.es-tu) span { display: block; } .pz .bz-gente > div:not(.es-tu) :is(b, i img) { display: none; } }
+/* De pie con cinco caben todos al lado de la pausa; los botones dejan ver el suelo que tapan */
+@media (orientation: portrait) and (max-width: 700px) { .pz .bz-gente { gap: 3px; } .pz .bz-gente > .es-tu b { display: none; } .pz .bz-gente > div { padding-right: 5px; gap: 4px; } }
+body[data-modo=burbujas] .tactil .b-golpe { opacity: .78; }
