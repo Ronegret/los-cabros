@@ -113,6 +113,15 @@ export function finalEtapa(R, E, reloj, host) {
     botones: host ? `<button class="btn pri gor" data-k="${R.next ? 'sigue' : 'otra'}">${R.next ? 'Siguiente etapa' : 'Jugar otra vez'}</button><button class="btn" data-k="modalidad">${window.__ETAPA__ ? 'Elegir etapa' : 'Otro juego'}</button>${otras([R.next && ['otra', 'Repetir esta etapa'], !window.__ETAPA__ && ['guardar', 'Guardar partida'], !window.__ETAPA__ && ['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
   });
 }
+// Barrilazo: entre todos contra la bodega, o todos contra todos
+export function finalBarril(R, reloj, host) {
+  const g = R.rows.find(r => r.pid === R.winner), bien = R.logro, pj = g ? [g] : R.rows, L = R.rows.at(-1), cuerpo = (id, i) => `<img style="--i:${i}" src="${has(`sala/${id}.webp`) ? assets.url(`sala/${id}.webp`) : pose(id, 'win')}" alt="">`;
+  return marco({
+    color: !bien ? '#6a3a4a' : g ? COLOR[cid(g)] : '#c8601c', clase: 'coop', izq: `<h1>${R.todos ? g ? `Gana ${esc(nom(g))}` : 'Empate' : bien ? '¡Bodega limpia!' : 'Os han echado'}</h1><div class="panda de${pj.length}">${pj.map((r, i) => cuerpo(cid(r), i)).join('')}</div><div class="placa"><p>${R.todos ? `El último en pie, en ${reloj}` : bien ? `Tres rondas en ${reloj}` : `Habéis llegado a la ronda ${R.ronda + 1} de 3`}</p></div>`,
+    donde: 'La bodega', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: R.todos ? `${n1(r.wins, 'ronda', 'rondas')}, ${n1(r.cajas, 'caja', 'cajas')}` : `${n1(r.kills, 'tumbado', 'tumbados')}, ${n1(r.salva, 'rescate', 'rescates')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: R.todos && r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: R.todos ? `PAGA ${esc(nom(L)).toUpperCase()}` : bien ? 'INVITA LA CASA' : 'A FREGAR',
+    botones: host ? `<button class="btn pri gor" data-k="otra">${bien ? 'Jugar otra vez' : 'Intentarlo otra vez'}</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
+  });
+}
 const carga = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 // Foto de recuerdo: el mismo tique dibujado en un lienzo de 1080 x 1350
 export async function foto(R) {

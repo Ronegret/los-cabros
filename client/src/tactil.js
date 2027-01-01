@@ -53,7 +53,7 @@ export function setupTactil(capa) {
   const bp = capa.querySelector('.b-poder'), pista = capa.querySelector('.pista'); let cara = '', veces = 0, jugando = false;
   const verFacil = () => {
     const si = capa.classList.contains('si'), m = input.yo, k = poder(m, gestos.d);
-    if (si && !jugando) { veces = store.get('dedo-peleas') || 0; store.set('dedo-peleas', veces + 1); if (veces < 2) PISTAS.forEach((t, i) => setTimeout(() => { if (jugando && !input.yo?.guia) pista.textContent = t; /* la aventura ya lleva sus consejos */ }, 1600 + i * 3600)); setTimeout(() => { pista.textContent = ''; }, 12400); } jugando = si;
+    if (si && !jugando) { veces = store.get('dedo-peleas') || 0; store.set('dedo-peleas', veces + 1); if (veces < 2) PISTAS.forEach((t, i) => setTimeout(() => { if (jugando && !input.yo?.guia && !input.barril) pista.textContent = t; /* la aventura ya lleva sus consejos */ }, 1600 + i * 3600)); setTimeout(() => { pista.textContent = ''; }, 12400); } jugando = si;
     if (k !== cara) { cara = k; const [d, n] = CARA[k]; bp.innerHTML = `${DIBU[d]}<span>${n}</span>`; }
     const c = ['tactil facil', si ? 'si' : '', input.mira ? 'mira' : '', m?.cine ? 'cine' : '', veces < 3 ? 'letras' : '', k === 'poder' ? '' : 'ambar', m?.co > 0 ? 'con-compa' : '', ...(input.solo ? ['golpe', 'salto', 'poder', 'compa'].filter(b => !input.solo.includes(b)).map(b => `sin-${b}`) : []), ajustes.botones].filter(Boolean).join(' '); if (capa.className !== c) capa.className = c;
   };

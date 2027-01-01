@@ -5,6 +5,7 @@ import { ESCENARIOS } from '../../shared/bronca/datos.js';
 const SITIOS = new Set([...MODES.lucha.stages.map(e => e.id), ...Object.getOwnPropertyNames(ESCENARIOS)]), FONDOS = { test: k => SITIOS.has(k.split('_')[0]) }, CALLE = /^(av_|jefe_)/, SIEMPRE = new Set(['av_agua']); // el agua la usan la aventura y la arena
 let ultimo, calle = null; // la última calle cargada: repetirla no obliga a cargar otra vez
 export function libera(g, modo, sitio) {
+  if (modo !== 'barriles') for (const k of g.textures.getTextureKeys()) if (k.startsWith('bz_')) g.textures.remove(k);
   const misma = modo === 'etapas' && calle === sitio; calle = modo === 'etapas' ? sitio : null;
   // Los fuegos de la arena y del duelo se llaman igual y miden distinto: al cambiar de modo se van con su animación
   if (ultimo !== modo) for (const k of g.textures.getTextureKeys()) if (k.startsWith('fuego_')) { g.anims.remove(k); g.textures.remove(k); } ultimo = modo;

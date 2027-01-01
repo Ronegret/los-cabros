@@ -7,6 +7,8 @@ import { entradaArena } from './bronca/entrada.js';
 import { EtapaScene } from './aventura/escena.js';
 import { SesionEtapa } from '../../shared/aventura/red.js';
 import { entrada as entraEtapa } from './aventura/entrada.js';
+import { BarrilScene } from './barriles/escena.js';
+import { SesionBarril } from '../../shared/barriles/red.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
 import { Amigos } from './amigos.js';
@@ -29,7 +31,7 @@ await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => do
 
 // El lienzo se dibuja a la densidad real de la pantalla (hasta x2) y se escala por CSS. Si el aparato no llega, baja sola
 // Modos con motor propio: su pantalla y su sesión online
-const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaScene, Sesion], torneo: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa] };
+const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaScene, Sesion], torneo: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa], barriles: ['barriles', BarrilScene, SesionBarril] };
 const PELEAS = ['juego', ...new Set(Object.values(NUEVOS).map(q => q[0]))], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
@@ -49,7 +51,7 @@ game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, fals
 
 const ui = new UI(document.getElementById('ui'), act), amigos = window.__DEMO__ ? null : new Amigos(ui, act, () => (net && !net.local && room?.code) || null);
 // Mientras se mira la portada llegan las caras y los rótulos de las dos pantallas siguientes: si no, salen de color liso
-setTimeout(() => vienen.set('caras', ['sala/rodrigo', ...CHARACTERS.map(c => `sala/cab-${c.id}`), 'titulos/elige-tu-cabro', 'titulos/a-que-jugamos', 'titulos/arena', 'titulos/duelo', 'titulos/aventura'].filter(k => has(`${k}.webp`)).map(k => trae(`${k}.webp`))), 300);
+setTimeout(() => vienen.set('caras', ['sala/rodrigo', ...CHARACTERS.map(c => `sala/cab-${c.id}`), 'titulos/elige-tu-cabro', 'titulos/a-que-jugamos', 'titulos/arena', 'titulos/duelo', 'titulos/aventura', 'titulos/barriles'].filter(k => has(`${k}.webp`)).map(k => trae(`${k}.webp`))), 300);
 const scene = (on, d) => { game.anims.resumeAll(); // salir de un duelo en pausa dejaba paradas las animaciones de los otros modos
   for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
 const inGame = () => PELEAS.some(k => game.scene.isActive(k) || game.scene.getScene(k)?.sys.settings.status === Phaser.Scenes.LOADING);
@@ -61,7 +63,7 @@ function home(msg) { cierra();
 }
 // Prepara la escena para una pelea. En un torneo se hace una vez por duelo, detrás del cuadro
 function pelea(n, l) {
-  const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && l.mode !== 'etapas') g.v = [];
+  const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && !['etapas', 'barriles'].includes(l.mode)) g.v = [];
   if (ses) { ses.suave = !n.local; if (n.local) { const S = ses, tic = S.tic.bind(S); S.tic = b => { const r = tic(b); n.paso(); return r; }; } } // jugando solo, la sala da un paso por cada paso de la pantalla: dos relojes sueltos se corregían el uno al otro y todo temblaba
   if (ses) ses.escena = g; scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); return g;
 }
@@ -69,7 +71,7 @@ function pelea(n, l) {
 const vienen = new Map();
 const trae = f => { const i = new Image(); i.src = assets.url(f); return i; };
 function adelanta(r) {
-  if (r.step !== 'modo') { if (!vienen.has('carteles')) { vienen.set('carteles', 1); setTimeout(() => { vienen.set('carteles', ['noche', 'cartel-bronca', 'cartel-lucha', 'cartel-etapas'].map(k => trae(`sala/${k}.webp`))); window.__PIDE__?.().catch(() => {}); }, 1500); } return; }
+  if (r.step !== 'modo') { if (!vienen.has('carteles')) { vienen.set('carteles', 1); setTimeout(() => { vienen.set('carteles', ['noche', 'cartel-bronca', 'cartel-lucha', 'cartel-etapas', 'cartel-barriles'].map(k => trae(`sala/${k}.webp`))); window.__PIDE__?.().catch(() => {}); }, 1500); } return; }
   if (input.control === 'tactil') setTimeout(() => { for (const m of r.members) { const id = CHARACTERS[m.ch].id; if (ANIM[id] && !vienen.has(id)) vienen.set(id, [...Array(ANIM[id].hojas)].map((_, h) => trae(`lucha/${ANIM[id].de || id}-${h}.webp`))); } }, 1500); // un respiro para que la pantalla de modos salga entera antes
 }
 function wire(n) {
@@ -89,7 +91,7 @@ function wire(n) {
     if (cuadro) { if (m.t) { cuadro.pon(m.t, room, pid); if (m.t.j !== ses.j && m.t.j < m.t.p.length) { if (ses.j !== undefined) pelea(n, { id: room.level, mode: 'torneo' }); ses.j = m.t.j; } } if (m.j !== undefined && ses.j === undefined) n.emit('in', 'E'); if (!m.o || m.j !== ses.j) return; }
     const g = ses.escena; if (g.lista && g.ses === ses) g.llega(m); else { ses.llega(m, pid); g.orden = m.o; } });
   n.on('s', s => { ui.espera(false); const g = game.scene.getScene('juego'); if (g && g.L && g.sys.isActive()) g.onSnap(s); });
-  n.on('result', r => { result = r; cuadro?.quita(); play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
+  n.on('result', r => { result = r; cuadro?.quita(); if (r.logro !== 0) play('victory'); setTimeout(() => { if (result === r) ui.result(r, pid); }, r.mode === 'aventura' ? 300 : 900); });
   n.on('lost', () => ui.offline(true)); n.on('back', () => ui.offline(false)); n.on('gone', m => home(m)); n.on('frase', d => ui.phrase(d)); n.on('mira', d => ui.mira(d)); n.on('fuera', m => { params.delete('sala'); history.replaceState(null, '', location.pathname); home(m); });
 }
 async function enter(Kind, ev, data) {
@@ -117,8 +119,9 @@ async function etapa(ch, con, cual = 'barrio', dif = 'normal', mas = []) {
 }
 // Jugando solo, la aventura empieza sin nadie más: quien quiera a la máquina de compañera la añade en «Quién juega». Para pelear sí hace falta un rival
 async function aSolas(antes) {
-  if (!MODES[room.mode].etapas) { if (room.members.length < 2) await net.ask('bot', {}); return; }
-  if (!MODES[antes].etapas) for (const m of room.members.filter(q => q.bot)) await net.ask('bot', { del: m.pid });
+  const M = MODES[room.mode], libre = M.etapas || M.solo;
+  if (!libre) { if (room.members.length < 2) await net.ask('bot', {}); return; }
+  if (!MODES[antes].etapas && !MODES[antes].solo) for (const m of room.members.filter(q => q.bot)) await net.ask('bot', { del: m.pid });
 }
 // Quien juega solo deja entrar a los demás: su aventura pasa a una sala de verdad y sigue desde el último punto. Si no se puede, no pierde nada
 async function abre() {
@@ -154,6 +157,7 @@ async function act(a, d) {
     case 'compartir': { if (amigos?.conectados && !d?.enlace) { ui.hoja = null; amigos.abre(); return; } const url = `${location.origin}${location.pathname}?sala=${room.code}`; try { if (navigator.share) await navigator.share({ title: 'Los Cabros', text: `Sala ${room.code}. Entra y elige a tu cabro.`, url }); else { await navigator.clipboard.writeText(url); ui.note('Enlace copiado. Pásalo por el grupo.', 1); } } catch (e) { if (e.name !== 'AbortError') ui.note(`Pasa este código a tus amigos: ${room.code}`, 1); } return; }
     case 'guardar': { const r = await net.ask('save'); if (r.error) return ui.note(r.error); if (!net.local) { store.set('codigo', r.saveCode); if (r.copia) store.set('copia', r.copia); } return ui.saved(r.saveCode, net.local); }
     case 'aprender': { const arena = room.mode === 'bronca'; if (arena) { await net.ask('reparto', 'todos'); store.set('arena-guia', 1); for (const m of room.members.filter(q => q.bot).slice(1)) await net.ask('kick', m.pid); } else { await net.ask('mode', 'lucha'); await net.ask('doble', false); } if (room.members.length < 2) await net.ask('bot', {}); if (arena) await net.ask('bot', { level: 1 }); net.escuela = true; const r = await net.ask('start', arena ? 'azotea' : d || 'bar'); if (r?.error) { net.escuela = false; ui.note(r.error); } return; }
+    case 'barril': { const r = await net.ask(a, d); if (r?.error) { ui.note(r.error); return; } if (d === 'todos') while (room.members.length < (net.local ? 4 : 2) && !(await net.ask('bot', {}))?.error); return; } // todos contra todos necesita rivales
     case 'doble': { const r = await net.ask(a, d); if (r?.error) { ui.note(r.error); return; } if (d === 'torneo') while (room.members.length < 4 && !(await net.ask('bot', {}))?.error); return; } // el torneo se completa con la máquina
     case 'empezar': // la primera arena contra una máquina en la azotea sale guiada, y se puede saltar
       net.escuela = !!(net.local && room.mode === 'bronca' && room.reparto === 'todos' && room.members.length === 2 && room.botLevel === 1 && d === 'azotea' && !guiada && !store.get('arena-guia')); if (net.escuela) { guiada = true; store.set('arena-guia', 1); } // sin interrupción: sigue abajo
