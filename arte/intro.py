@@ -4,7 +4,7 @@ from functools import lru_cache
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
 A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','client','')
-IDS='rodrigo charles isa tono migue polonio vegano carreno luis jano peter sammy'.split()
+IDS='rodrigo charles isa tono migue polonio vegano carreno luis jano peter sammy marcial luchin'.split()
 @lru_cache(None)
 def anim(i):
     s=open(A+f'src/lucha/anim-{i}.js').read(); s=s[s.index('export default')+14:].strip().rstrip(';')
@@ -20,9 +20,9 @@ OUT=A+'portada/a'; MA=sys.argv[1]+'/'; os.makedirs(OUT,exist_ok=True)
 AV=UN=A+'assets/'
 RUN=['dash0','dash2','dash4','dash6']
 F={ # hoja: {cabro: poses}
- 'bar':dict(rodrigo='trago0 trago1 mareo0',charles='trago1 trago2 mareo0',isa='trago0 trago1 mareo1',tono='trago1 trago2 danobajo0',migue='trago3 trago1 mareo1',polonio='trago0 trago1 mareo1',vegano='trago0 trago1 mareo1',carreno='trago0 trago1 mareo0',luis='trago1 trago2 trago3',jano='trago0 trago1 mareo1',peter='trago0 trago1 mareo1',sammy='burla0 cabezazo0 derrama1'),
+ 'bar':dict(rodrigo='trago0 trago1 mareo0',charles='trago1 trago2 mareo0',isa='trago0 trago1 mareo1',tono='trago1 trago2 danobajo0',migue='trago3 trago1 mareo1',polonio='trago0 trago1 mareo1',vegano='trago0 trago1 mareo1',carreno='trago0 trago1 mareo0',luis='trago1 trago2 trago3',jano='trago0 trago1 mareo1',peter='trago0 trago1 mareo1',sammy='burla0 cabezazo0 derrama1',marcial='trago0 trago2 llora0',luchin='trago0 trago2 mareo1'),
  'golpes':dict(rodrigo='arranque2 pesazo1 dash0 dash2 dash3',charles='panzazo1 barrigazo2 dash0',carreno='dash0 dash3 pistola0 pistola1',peter='anestesia0 anestesia1 salto2',jano='remateaire0 remateaire1 remate1',vegano='berenjenazo0 berenjenazo1 dash3 dash0',sammy='vueltaymedia0 girosalsa1 dash0',polonio='portatilazo0 portatilazo1 portatilazo2',migue='rasguea0 guirazo1 dash0 dash3',luis='bofetada0 bofetada1 aire12',isa='zarpazo0 zarpazo1 dash0 dash3',tono='aire10 picado1 aire12'),
- 'final':dict(rodrigo='victoria0 victoria2 '+' '.join(RUN),charles='victoria1 victoria2 '+' '.join(RUN),isa='victoria1 victoria2 '+' '.join(RUN),tono='burla3 golpeup1 '+' '.join(RUN),migue='victoria3 baile2 '+' '.join(RUN),polonio='victoria3 salto0 '+' '.join(RUN),vegano='salto2 baile2 '+' '.join(RUN),carreno='victoria2 victoria1 '+' '.join(RUN),luis='victoria2 tira0 '+' '.join(RUN),jano='victoria0 tira0 '+' '.join(RUN),peter='victoria1 salto2 '+' '.join(RUN),sammy='azucar1 salto0 '+' '.join(RUN)),
+ 'final':dict(rodrigo='victoria0 victoria2 '+' '.join(RUN),charles='victoria1 victoria2 '+' '.join(RUN),isa='victoria1 victoria2 '+' '.join(RUN),tono='burla3 golpeup1 '+' '.join(RUN),migue='victoria3 baile2 '+' '.join(RUN),polonio='victoria3 salto0 '+' '.join(RUN),vegano='salto2 baile2 '+' '.join(RUN),carreno='victoria2 victoria1 '+' '.join(RUN),luis='victoria2 tira0 '+' '.join(RUN),jano='victoria0 tira0 '+' '.join(RUN),peter='victoria1 salto2 '+' '.join(RUN),sammy='azucar1 salto0 '+' '.join(RUN),marcial='victoria0 burla2 '+' '.join(RUN),luchin='podcast0 burla3 '+' '.join(RUN)),
 }
 def bb(im):
     b=im.getchannel('A').point(lambda v:255 if v>20 else 0).getbbox(); return im.crop(b)
