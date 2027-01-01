@@ -9,6 +9,8 @@ import { SesionEtapa } from '../../shared/aventura/red.js';
 import { entrada as entraEtapa } from './aventura/entrada.js';
 import { BarrilScene } from './barriles/escena.js';
 import { SesionBarril } from '../../shared/barriles/red.js';
+import { ParchisScene } from './parchis/escena.js';
+import { SesionParchis } from '../../shared/parchis/red.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
 import { Amigos } from './amigos.js';
@@ -31,7 +33,7 @@ await Promise.all(['20px Anton', '700 20px "Barlow Semi Condensed"'].map(f => do
 
 // El lienzo se dibuja a la densidad real de la pantalla (hasta x2) y se escala por CSS. Si el aparato no llega, baja sola
 // Modos con motor propio: su pantalla y su sesión online
-const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaScene, Sesion], torneo: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa], barriles: ['barriles', BarrilScene, SesionBarril] };
+const NUEVOS = { lucha: ['lucha', LuchaScene, Sesion], parejas: ['lucha', LuchaScene, Sesion], torneo: ['lucha', LuchaScene, Sesion], bronca: ['bronca', BroncaScene, SesionBronca], etapas: ['etapa', EtapaScene, SesionEtapa], barriles: ['barriles', BarrilScene, SesionBarril], parchis: ['parchis', ParchisScene, SesionParchis] };
 const PELEAS = ['juego', ...new Set(Object.values(NUEVOS).map(q => q[0]))], fluidez = new Fluidez(window.devicePixelRatio || 1), dpr = () => fluidez.densidad;
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'juego', backgroundColor: '#0f1b2e', width: innerWidth * dpr(), height: innerHeight * dpr(), banner: false, disableContextMenu: true,
@@ -51,7 +53,7 @@ game.scene.add('menu', MenuScene, true); game.scene.add('juego', GameScene, fals
 
 const ui = new UI(document.getElementById('ui'), act), amigos = window.__DEMO__ ? null : new Amigos(ui, act, () => (net && !net.local && room?.code) || null);
 // Mientras se mira la portada llegan las caras y los rótulos de las dos pantallas siguientes: si no, salen de color liso
-setTimeout(() => vienen.set('caras', ['sala/rodrigo', ...CHARACTERS.map(c => `sala/cab-${c.id}`), 'titulos/elige-tu-cabro', 'titulos/a-que-jugamos', 'titulos/arena', 'titulos/duelo', 'titulos/aventura', 'titulos/barriles'].filter(k => has(`${k}.webp`)).map(k => trae(`${k}.webp`))), 300);
+setTimeout(() => vienen.set('caras', ['sala/rodrigo', ...CHARACTERS.map(c => `sala/cab-${c.id}`), 'titulos/elige-tu-cabro', 'titulos/a-que-jugamos', 'titulos/arena', 'titulos/duelo', 'titulos/aventura', 'titulos/barriles', 'titulos/parchis'].filter(k => has(`${k}.webp`)).map(k => trae(`${k}.webp`))), 300);
 const scene = (on, d) => { game.anims.resumeAll(); // salir de un duelo en pausa dejaba paradas las animaciones de los otros modos
   for (const k of ['menu', ...PELEAS]) if (k !== on || on !== 'menu') game.scene.stop(k); game.scene.start(on, d); };
 const inGame = () => PELEAS.some(k => game.scene.isActive(k) || game.scene.getScene(k)?.sys.settings.status === Phaser.Scenes.LOADING);
@@ -63,7 +65,7 @@ function home(msg) { cierra();
 }
 // Prepara la escena para una pelea. En un torneo se hace una vez por duelo, detrás del cuadro
 function pelea(n, l) {
-  const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && !['etapas', 'barriles'].includes(l.mode)) g.v = [];
+  const N = NUEVOS[l.mode], g = N && game.scene.getScene(N[0]); ses = N ? new N[2]({ manda: m => n.emit('in', m), suceso: (e, f) => g.suceso(e, f), retraso: n.local ? 0 : 1 }) : null; if (g && !['etapas', 'barriles', 'parchis'].includes(l.mode)) g.v = [];
   if (ses) { ses.suave = !n.local; if (n.local) { const S = ses, tic = S.tic.bind(S); S.tic = b => { const r = tic(b); n.paso(); return r; }; } } // jugando solo, la sala da un paso por cada paso de la pantalla: dos relojes sueltos se corregían el uno al otro y todo temblaba
   if (ses) ses.escena = g; scene(N ? N[0] : 'juego', { net: n, pid, level: l.id, mode: l.mode, ui, room: () => room, ses }); return g;
 }
@@ -71,7 +73,7 @@ function pelea(n, l) {
 const vienen = new Map();
 const trae = f => { const i = new Image(); i.src = assets.url(f); return i; };
 function adelanta(r) {
-  if (r.step !== 'modo') { if (!vienen.has('carteles')) { vienen.set('carteles', 1); setTimeout(() => { vienen.set('carteles', ['noche', 'cartel-bronca', 'cartel-lucha', 'cartel-etapas', 'cartel-barriles'].map(k => trae(`sala/${k}.webp`))); window.__PIDE__?.().catch(() => {}); }, 1500); } return; }
+  if (r.step !== 'modo') { if (!vienen.has('carteles')) { vienen.set('carteles', 1); setTimeout(() => { vienen.set('carteles', ['noche', 'cartel-bronca', 'cartel-lucha', 'cartel-etapas', 'cartel-barriles', 'cartel-parchis'].map(k => trae(`sala/${k}.webp`))); window.__PIDE__?.().catch(() => {}); }, 1500); } return; }
   if (input.control === 'tactil') setTimeout(() => { for (const m of r.members) { const id = CHARACTERS[m.ch].id; if (ANIM[id] && !vienen.has(id)) vienen.set(id, [...Array(ANIM[id].hojas)].map((_, h) => trae(`lucha/${ANIM[id].de || id}-${h}.webp`))); } }, 1500); // un respiro para que la pantalla de modos salga entera antes
 }
 function wire(n) {
@@ -120,6 +122,8 @@ async function etapa(ch, con, cual = 'barrio', dif = 'normal', mas = []) {
 // Jugando solo, la aventura empieza sin nadie más: quien quiera a la máquina de compañera la añade en «Quién juega». Para pelear sí hace falta un rival
 async function aSolas(antes) {
   const M = MODES[room.mode], libre = M.etapas || M.solo;
+  if (room.mode === 'parchis') { while (room.members.length < 4 && !(await net.ask('bot', {}))?.error); return; } // el tablero luce con cuatro
+  if (antes === 'parchis' && !libre) for (const m of room.members.filter(q => q.bot).slice(1)) await net.ask('bot', { del: m.pid });
   if (!libre) { if (room.members.length < 2) await net.ask('bot', {}); return; }
   if (!MODES[antes].etapas && !MODES[antes].solo) for (const m of room.members.filter(q => q.bot)) await net.ask('bot', { del: m.pid });
 }
