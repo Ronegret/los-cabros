@@ -24,7 +24,7 @@ const DICE = { barril: '¡OTRO BARRIL!', chorro: '¡MÁS CHORRO!', rapido: '¡M�
 const TINTE = (x, y) => ((x * 7 + y * 13) % 5) / 5;
 
 export class BarrilScene extends Phaser.Scene {
-  constructor() { super('barriles'); }
+  constructor(k = 'barriles') { super(k); } // Pompazo parte de esta pantalla (client/src/pompas/escena.js)
   init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false }); }
   preload() {
     libera(this, 'barriles', this.levelId); if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
@@ -90,11 +90,15 @@ export class BarrilScene extends Phaser.Scene {
     for (const e of s.en) if (e.e === 'avisa') { const on = Math.sin(e.t * 0.5) > -0.2; G.fillStyle(0xff3a20, on ? 0.5 : 0.25); for (const [c] of zona(s, e)) G.fillRoundedRect((c % ANCHO) * U + 3, Math.floor(c / ANCHO) * U + 3, U - 6, U - 6, 6); }
   }
   sigueA(o, x, y, dt, k) { if (o.x === undefined || Math.hypot(x - o.x, y - o.y) > 110) { o.x = x; o.y = y; } else { const q = Math.min(1, dt * k); o.x += (x - o.x) * q; o.y += (y - o.y) * q; } }
+  // La figura de un cabro con su nombre
+  nace(f, A, yo, s, M) {
+    const T = [...Array(A.hojas)].map((_, h) => this.textures.get(`l_${f.c}_${h}`)), q = T[0].source[0].width / A.w; for (const c in A.clips) A.clips[c].f.forEach((a, n) => T[a[8]].has(c + n) || T[a[8]].add(c + n, 0, a[0] * q, a[1] * q, a[2] * q, a[3] * q)); const m = M.find(u => u.pid === f.pid); const v = { q, fa: 0, esc: this.add.image(0, 0, 'o_cosa_bocata').setVisible(false), im: this.add.image(0, 0, `l_${f.c}_0`), tag: this.add.text(0, 0, `${m && !m.bot && !yo ? m.name : yo ? 'TÚ' : CHARACTERS.find(c => c.id === f.c).name}`, { fontFamily: 'Anton', fontSize: 15, color: '#fff', stroke: '#1c1016', strokeThickness: 5, resolution: 3 }).setOrigin(0.5, 1) }; if (s.vs === 2) v.tag.setColor(f.eq ? '#9cc8ff' : '#ffc08a'); v.esc.setScale(26 / v.esc.width); this.v.set(f.pid, v); return v;
+  }
   gente(s, dt) {
     const Z = this.somb.clear(), E = this.encima.clear(), M = this.room()?.members || []; for (const [k, v] of this.v) if (!s.a.some(f => f.pid === k)) { v.im.destroy(); v.tag.destroy(); v.esc.destroy(); this.v.delete(k); }
     for (const f of s.a) {
       let v = this.v.get(f.pid); const A = ANIM[f.c], yo = f.pid === this.pid, col = num(s.vs === 2 ? LADOS[f.eq] : COLOR[f.c]); if (!this.textures.exists(`l_${f.c}_0`)) continue;
-      if (!v) { const T = [...Array(A.hojas)].map((_, h) => this.textures.get(`l_${f.c}_${h}`)), q = T[0].source[0].width / A.w; for (const c in A.clips) A.clips[c].f.forEach((a, n) => T[a[8]].has(c + n) || T[a[8]].add(c + n, 0, a[0] * q, a[1] * q, a[2] * q, a[3] * q)); const m = M.find(u => u.pid === f.pid); v = { q, fa: 0, esc: this.add.image(0, 0, 'o_cosa_bocata').setVisible(false), im: this.add.image(0, 0, `l_${f.c}_0`), tag: this.add.text(0, 0, `${m && !m.bot && !yo ? m.name : yo ? 'TÚ' : CHARACTERS.find(c => c.id === f.c).name}`, { fontFamily: 'Anton', fontSize: 15, color: '#fff', stroke: '#1c1016', strokeThickness: 5, resolution: 3 }).setOrigin(0.5, 1) }; if (s.vs === 2) v.tag.setColor(f.eq ? '#9cc8ff' : '#ffc08a'); v.esc.setScale(26 / v.esc.width); this.v.set(f.pid, v); }
+      if (!v) v = this.nace(f, A, yo, s, M);
       const ax = v.x, ay = v.y; this.sigueA(v, X(f.x), X(f.y), dt, yo ? 32 : 18); const y = v.y + 22, paso = ax === undefined ? 0 : Math.hypot(v.x - ax, v.y - ay); v.mov = f.anda > 0 ? 6 : (v.mov || 0) - 1;
       let c = 'reposo', n = 0; const C = k => A.clips[k], tum = f.e === 'caido' || f.e === 'fuera';
       if (tum) { c = 'tirado'; n = 0; } else if (s.fase === 'gana' && (!s.vs || (s.vs === 2 ? s.ge === f.eq : s.gan === f.pid)) || s.fase === 'corte' && !s.vs) { c = 'baile'; n = Math.floor(this.now * 2.4 + f.i) % C(c).f.length; }
@@ -106,10 +110,10 @@ export class BarrilScene extends Phaser.Scene {
       if (f.e === 'caido') { const q = f.res / RESCATA, t = Math.max(0, 1 - f.t / CAIDO), cx = v.x, cy = y - 72; E.fillStyle(0x1c1016, 0.85).fillCircle(cx, cy, 19); E.lineStyle(6, q > 0 ? 0x6fe08a : 0xff6a4a, 1).beginPath().arc(cx, cy, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (q > 0 ? q : t)).strokePath(); E.fillStyle(0xffffff, 1).fillRect(cx - 2.5, cy - 8, 5, 16).fillRect(cx - 8, cy - 2.5, 16, 5); v.tag.setVisible(false); }
     }
   }
-  vuelta(k) { const q = PIEL[this.es]?.[k]; return q ? ANDA[q][1] / KP : VUELTA[k] || 46; }
+  vuelta(k) { const q = (this.piel || PIEL[this.es])?.[k]; return q ? ANDA[q][1] / KP : VUELTA[k] || 46; }
   // Dibujo de un malo: [textura, trozo, medidas, tamaño]
   cuadro(e, fa = 0, pose) {
-    const c = pose || (e.e === 'dano' ? 'dano' : e.e === 'avisa' ? 'avisa' : e.e === 'pega' ? 'ataca' : `anda${1 + Math.floor((fa % 1) * 8)}`), q = PIEL[this.es]?.[e.k];
+    const c = pose || (e.e === 'dano' ? 'dano' : e.e === 'avisa' ? 'avisa' : e.e === 'pega' ? 'ataca' : `anda${1 + Math.floor((fa % 1) * 8)}`), q = (this.piel || PIEL[this.es])?.[e.k];
     if (e.k !== 'bombo' && e.k === this.jefe) return [`bz_j_${e.k}_${{ dano: 'golpeado', avisa: 'aviso', ataca: 'ataque' }[c] || (fa * 2 % 1 < 0.5 ? 'andar' : 'quieto')}`, undefined, [0, 0, 700, 700, 350, 632], 122 / 570];
     return q ? [`bz_${q}`, `${q}_${c}`, BANDA[`banda_${q}`][`${q}_${c}`], 0.86 / KP * 1.06] : ['bz_malos', `${e.k}_${c}`, CALLE[`${e.k}_${c}`], TALLA[e.k] / KP / this.qm];
   }

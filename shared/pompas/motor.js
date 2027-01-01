@@ -49,7 +49,7 @@ function monta(s) {
   const E = ETAPAS[s.es].pan[s.ro], N = [...E.m, ...(JEFES[E.m[0]] ? [] : Array(s.a.length - 1).fill(0).map((_, i) => E.m[(i + 1) % E.m.length]))], T = tablas(s).filter(q => q[0] < 480 * P || q[0] === 480 * P && N.length > 3);
   N.forEach((k, i) => { const [y, a, b] = T[(i * 2 + azar(s, 2)) % T.length]; malo(s, k, a + 3000 + azar(s, Math.max(1, b - a - 6000)), y); });
 }
-function malo(s, k, x, y, ira = 0) { const J = JEFES[k], e = { id: s.id++, k, x: J ? W * P / 2 : x, y: J ? 360 * P : y, vx: 0, vy: 0, f: x > W * P / 2 ? -1 : 1, su: 1, e: 'anda', t: azar(s, 40), cd: 90, ira }; if (J) Object.assign(e, { j: 1, hp: CARNE, mx: CARNE, es: 0, nec: ESPUMA + 3 * (s.a.length - 1), sig: 0, inv: 60 }); e.va = e.f; s.en.push(e); return e; }
+function malo(s, k, x, y, ira = 0) { const J = JEFES[k], e = { id: s.id++, k, x: J ? W * P / 2 : x, y: J ? 360 * P : y, vx: 0, vy: 0, f: x > W * P / 2 ? -1 : 1, su: 1, e: 'anda', t: azar(s, 40), cd: 90, ira }; if (J) Object.assign(e, { j: 1, hp: s.a.length > 1 ? CARNE : 2, mx: s.a.length > 1 ? CARNE : 2, es: 0, nec: ESPUMA + 3 * (s.a.length - 1), sig: 0, inv: 60 }); e.va = e.f; s.en.push(e); return e; }
 
 // Mueve un cuerpo con gravedad sobre tablas que solo paran al caer. Devuelve true si acaba de pisar
 function cuerpo(s, q, ancho) {
