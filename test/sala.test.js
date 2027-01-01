@@ -101,7 +101,7 @@ test('el torneo se elige en el duelo: hacen falta tres, todos entran en el cuadr
   await r.H('a', 'lobby', 'modo'); await r.H('a', 'doble', false); assert.equal(new Set(r.members.map(m => m.ch)).size, 4);
 });
 test('la aventura guarda a quien se encuentra escondido y presta cabros solo si faltan', async () => {
-  const id = i => CHARACTERS[i].id, r = await sala(2, 'etapas'); assert.equal(r.chars().length, 2); assert.equal((await sala(5, 'etapas')).chars().length, 5);
+  const id = i => CHARACTERS[i].id, r = await sala(2, 'etapas'); assert.equal(r.chars().length, 4); assert.equal((await sala(5, 'etapas')).chars().length, 5);
   await r.H('a', 'start', 'barrio'); ticks(r, 300); r.sim.s.se = 2; r.finishEtapa();
   assert.deepEqual(r.result.unlocked.map(id), ['tono', 'migue']); await r.H('a', 'lobby', 'modo'); assert.ok(['rodrigo', 'charles', 'tono', 'migue'].every(k => r.chars().map(id).includes(k)));
 });

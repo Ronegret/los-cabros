@@ -69,8 +69,8 @@ test('todos los elementos del nivel son alcanzables en altura y están dentro de
   }
 });
 import { CHARACTERS } from '../shared/config.js';
-test('los 12 especiales hacen algo y gastan Ki', () => {
-  assert.equal(CHARACTERS.length, 12);
+test('los 14 especiales hacen algo y gastan Ki', () => {
+  assert.equal(CHARACTERS.length, 14);
   CHARACTERS.forEach((c, ch) => {
     const s = new Sim('1-1', { rng: seeded(5) }); s.addPlayer(1, ch); s.enemies = []; const p = run(s, 60); p.hp -= 30; const hp = p.hp;
     const e = s.spawn('jubilado', p.x + 70, p.y); e.hp = e.mx = 500; run(s, 1, BTN.SPEC); run(s, 2); assert.ok(p.ki < 100, c.id); run(s, 80);

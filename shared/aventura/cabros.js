@@ -43,4 +43,4 @@ const prestado = c => {
   return mio({ ...R, provisional: 1, vida: Math.round(c.hp * 9), anda: R.anda * c.speed, corre: R.corre * c.speed, salto: R.salto * Math.min(1.05, c.jump), golpes: { ...resto, e: G.sin, ea: G.hombro && { ...G.hombro, or: 5, ch: 1 }, eb: { ...G.lanza, or: 5 }, eA: { ...G.k2, or: 5 } } });
 };
 export const CABROS = Object.fromEntries(CHARACTERS.map(c => [c.id, DUELO[c.id] ? mio(uno((EN_GRUPO[c.id] || (C => C))(DUELO[c.id]))) : prestado(c)]));
-export const INICIALES = ['rodrigo', 'charles', 'migue', 'polonio', 'vegano']; // hacen falta cinco para que quepa el grupo entero
+export const INICIALES = ['rodrigo', 'charles', 'migue', 'polonio', 'vegano', 'marcial', 'luchin']; // hacen falta cinco para que quepa el grupo entero; Marcial y Luchín no tienen etapa que los libere

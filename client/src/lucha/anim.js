@@ -8,9 +8,11 @@ import migue from './anim-migue.js';
 import luis from './anim-luis.js';
 import vegano from './anim-vegano.js';
 import sammy from './anim-sammy.js';
+import marcial from './anim-marcial.js';
+import luchin from './anim-luchin.js';
 import jano from './anim-jano.js';
 import polonio from './anim-polonio.js';
 import peter from './anim-peter.js';
 import { LISTOS } from '../../../shared/lucha/golpes.js';
-const TODOS = { rodrigo, charles, tono, carreno, isa, migue, luis, vegano, sammy, jano, polonio, peter };
+const TODOS = { rodrigo, charles, tono, carreno, isa, migue, luis, vegano, sammy, jano, polonio, peter, marcial, luchin };
 export const ANIM = Object.fromEntries(Object.keys(LISTOS).map(id => [id, TODOS[id]])); // los provisionales no se cargan

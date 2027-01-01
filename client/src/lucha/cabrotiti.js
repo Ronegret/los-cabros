@@ -109,7 +109,7 @@ export class Cabrotiti {
 }
 
 // ---------- Lo que llama la escena del duelo ----------
-const nombres = { rodrigo: 'Rodrigo', charles: 'Charles', tono: 'Toño', migue: 'Migue', polonio: 'Polonio', vegano: 'El Vegano', carreno: 'El Carreño', luis: 'Luis', isa: 'Isa', jano: 'Jano', peter: 'Peter', sammy: 'Sammy' };
+const nombres = { rodrigo: 'Rodrigo', charles: 'Charles', tono: 'Toño', migue: 'Migue', polonio: 'Polonio', vegano: 'El Vegano', carreno: 'El Carreño', luis: 'Luis', isa: 'Isa', jano: 'Jano', peter: 'Peter', sammy: 'Sammy', marcial: 'Marcial', luchin: 'Luchín' };
 const pega = (g, extra = {}) => ({ son: (n, t = 1) => sfx(n, t), sacude: k => g.sacude?.(k), gag: () => g.gag?.(), anima: s => { if (g.bar) g.bar.animo = Math.max(g.bar.animo || 0, s); }, nombre: id => nombres[id] || id, ...extra });
 const tactil = matchMedia('(pointer: coarse)').matches;
 // «¡Hazle un CABROTITI!» y la jarra que se vacía en ms. mio: juega aquí el que gana, y se le dice qué pulsar

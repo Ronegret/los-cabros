@@ -14,7 +14,9 @@ POSES = {'carreno': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump=
          'sammy': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='vueltaymedia_01', hurt='dano_00', win='victoria_03'),
          'jano': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='derecha_01', hurt='dano_00', win='victoria_03'),
          'polonio': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='teclea_01', hurt='dano_00', win='victoria_03'),
-         'peter': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='lanzaconsulta_01', hurt='dano_00', win='victoria_03')}
+         'peter': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='lanzaconsulta_01', hurt='dano_00', win='victoria_03'),
+         'marcial': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='camara_01', hurt='dano_00', win='victoria_03'),
+         'luchin': dict(idle='reposo_00', run1='anda_02', run2='anda_07', jump='salto_03', attack='directo_02', special='podcast_01', hurt='dano_00', win='victoria_03')}
 LADO, PIES, ALTO = 512, 496, 440
 
 

@@ -14,15 +14,17 @@ import isa from './isa.js';
 import jano from './jano.js';
 import peter from './peter.js';
 import sammy from './sammy.js';
-export const REMATES = { migue, polonio, vegano, carreno, luis, isa, jano, peter, sammy };
+import marcial from './marcial.js';
+import luchin from './luchin.js';
+export const REMATES = { migue, polonio, vegano, carreno, luis, isa, jano, peter, sammy, marcial, luchin };
 
 // [textura, alto en px]
-export const TIROS = { nota: ['migue_notas', 34], onda: ['migue_onda', 30], ventana: ['polonio_ventanas', 38], lechuga: ['vegano_lechuga', 32], naranja: ['isa_gato_naranja', 38], negro: ['isa_gato_negro', 36], gordo: ['isa_gato_gordo', 46], pelota: ['jano_pelota', 24], saque: ['jano_pelota', 24], dentadura: ['peter_dentadura', 32], pasta: ['peter_pasta', 32], torno: ['peter_torno', 26], azucar: ['sammy_onda', 48] };
-export const FRASES = { migue: ['Güiro, tacón y compás', '#c65a12'], polonio: ['Salsa, agarres y errores', '#a87800'], vegano: ['Rápido como una lechuga', '#2447D8'], carreno: ['Masaje, corriente y selfi', '#7d2ab0'], luis: ['Pose, pañuelo y chupitos', '#c2392c'], isa: ['Escudo y gatos con opinión', '#b83a73'], jano: ['Saque, revés y pelota viva', '#54790a'], peter: ['Anestesia, torno y siesta', '#157f97'], sammy: ['Salsa sin derramar una gota', '#b0161f'] };
-export const TRAGOS = { migue: '¡SIEMPRE A COMPÁS!', polonio: '¡BRAZOS LARGOS!', vegano: '¡MÁS VIDA!', carreno: '¡EMPUJÓN DOBLE!', isa: '¡GATOS DOBLES!', jano: '¡TRES QUE VUELVEN!', peter: '¡PEGA MÁS!', sammy: '¡SIN DERRAMAR!' };
+export const TIROS = { nota: ['migue_notas', 34], onda: ['migue_onda', 30], ventana: ['polonio_ventanas', 38], lechuga: ['vegano_lechuga', 32], naranja: ['isa_gato_naranja', 38], negro: ['isa_gato_negro', 36], gordo: ['isa_gato_gordo', 46], pelota: ['jano_pelota', 24], saque: ['jano_pelota', 24], dentadura: ['peter_dentadura', 32], pasta: ['peter_pasta', 32], torno: ['peter_torno', 26], azucar: ['sammy_onda', 48], billetera: ['marcial_billetera', 25], camara: ['marcial_camara', 34], micro: ['luchin_micro', 32], robot: ['luchin_robot', 38], dino: ['luchin_dino', 36], oso: ['luchin_oso', 38] };
+export const FRASES = { migue: ['Güiro, tacón y compás', '#c65a12'], polonio: ['Salsa, agarres y errores', '#a87800'], vegano: ['Rápido como una lechuga', '#2447D8'], carreno: ['Masaje, corriente y selfi', '#7d2ab0'], luis: ['Pose, pañuelo y chupitos', '#c2392c'], isa: ['Escudo y gatos con opinión', '#b83a73'], jano: ['Saque, revés y pelota viva', '#54790a'], peter: ['Anestesia, torno y siesta', '#157f97'], sammy: ['Salsa sin derramar una gota', '#b0161f'], marcial: ['Guantes, cartera vacía y flash', '#c81e3a'], luchin: ['Micrófono, anime y juguetes', '#6b3fd4'] };
+export const TRAGOS = { migue: '¡SIEMPRE A COMPÁS!', polonio: '¡BRAZOS LARGOS!', vegano: '¡MÁS VIDA!', carreno: '¡EMPUJÓN DOBLE!', isa: '¡GATOS DOBLES!', jano: '¡TRES QUE VUELVEN!', peter: '¡PEGA MÁS!', sammy: '¡SIN DERRAMAR!', marcial: '¡PEGA MÁS!', luchin: '¡JUGUETES DOBLES!' };
 // Rótulos de cada uno: la escena los prepara al empezar, para no crear textos en plena pelea
 export const AVISA = {
-  luis: [...['¡PEGA MÁS!', '¡CORRE MÁS!', '¡SALTA MÁS!'].map(k => [k, '#ffb27a']), ['¿TÚ SABES QUIÉN SOY YO?', '#ffe08a']], polonio: [['¡ERROR DE MANDOS!', '#8dff7a']], sammy: [['¡AZÚCAR!', '#ffb13a'], ['¡MI CERVEZA!', '#ffcd46']],
+  luis: [...['¡PEGA MÁS!', '¡CORRE MÁS!', '¡SALTA MÁS!'].map(k => [k, '#ffb27a']), ['¿TÚ SABES QUIÉN SOY YO?', '#ffe08a']], polonio: [['¡ERROR DE MANDOS!', '#8dff7a']], sammy: [['¡AZÚCAR!', '#ffb13a'], ['¡MI CERVEZA!', '#ffcd46']], marcial: [['¡SONRÍE!', '#f0c8ff']],
   peter: [['¡CARA DORMIDA!', '#8fdcff'], ['Z Z Z', '#dfeaff'], ['¡LA CREMALLERA!', '#8fdcff']], isa: [['¡MIAU!', '#ff9ec6'], ['PASA DE TI', '#ffd6e6']], carreno: [['¡SONRÍE!', '#f0c8ff']]
 };
 const LUZ = [0x1c4bff, 0x8fdcff, 0xffffff], VERDE = [0x1f9a3a, 0x8dff7a, 0xffffff], CHUPITO = ['', '¡PEGA MÁS!', '¡CORRE MÁS!', '¡SALTA MÁS!'];
@@ -65,7 +67,7 @@ export class Extras {
     }
   }
   // Se ha ido: qué deja
-  adios(o) { const X = this.g.X; if (['naranja', 'negro', 'gordo'].includes(o.k)) X.humo(o.i.x, o.i.y, 22, 0xe8d8cc); else if (o.k === 'dentadura' || o.k === 'torno') X.trozo(TIROS[o.k][0], o.i.x, o.i.y, 24); else if (o.k === 'ventana') X.pixeles(o.i.x, o.i.y, 6, PODERES.polonio.c); }
+  adios(o) { const X = this.g.X; if (['naranja', 'negro', 'gordo'].includes(o.k)) X.humo(o.i.x, o.i.y, 22, 0xe8d8cc); else if (['dentadura', 'torno', 'billetera', 'camara', 'micro', 'robot', 'dino', 'oso'].includes(o.k)) X.trozo(TIROS[o.k][0], o.i.x, o.i.y, 24); else if (o.k === 'ventana') X.pixeles(o.i.x, o.i.y, 6, PODERES.polonio.c); }
   // true si el suceso era de aquí
   suceso(e, v, x, y) {
     const g = this.g, X = g.X, di = (s, c, q = v) => g.rotulo(q.x, q.y - 118, s, c);

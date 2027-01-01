@@ -6,13 +6,13 @@ import { CABROS, LISTOS, tiroDe } from '../shared/lucha/golpes.js';
 import { enCompas } from '../shared/lucha/propios.js';
 import { BTN } from '../shared/config.js';
 
-const NUEVE = ['migue', 'polonio', 'vegano', 'carreno', 'luis', 'isa', 'jano', 'peter', 'sammy'];
+const NUEVE = ['migue', 'polonio', 'vegano', 'carreno', 'luis', 'isa', 'jano', 'peter', 'sammy', 'marcial', 'luchin'];
 const lista = (a, b = 'charles', dx = 50, sem = 1) => { const s = crea(a, b, sem); for (let i = 0; i < 152; i++) paso(s, 0, 0); s.a[0].x = -dx * 50; s.a[1].x = dx * 50; s.prox = 1e6; s.log = []; return s; };
 const run = (s, n, b0 = 0, b1 = 0) => { for (let i = 0; i < n; i++) paso(s, typeof b0 === 'function' ? b0(i) : b0, typeof b1 === 'function' ? b1(i) : b1, s.log); return s; };
 const son = (s, t) => s.log.filter(e => e.t === t), pulsa = (b, n = 3) => i => (i < n ? b : 0), falta = s => CABROS[s.a[1].c].vida - s.a[1].hp;
 const TRAGO = pulsa(BTN.D | BTN.SPEC), E = pulsa(BTN.SPEC), EA = pulsa(BTN.R | BTN.SPEC);
 
-const DIBUJADOS = ['carreno', 'isa', 'migue', 'luis', 'vegano', 'sammy', 'jano', 'polonio', 'peter'];
+const DIBUJADOS = ['carreno', 'isa', 'migue', 'luis', 'vegano', 'sammy', 'jano', 'polonio', 'peter', 'marcial', 'luchin'];
 test('los nueve están, y solo se ofrecen los que ya tienen dibujos', () => { for (const c of NUEVE) { assert.ok(CABROS[c], c); assert.equal(!!LISTOS[c], DIBUJADOS.includes(c), c); } });
 test('su cadena de puños entra entera y todos sus golpes gastan lo mismo a los dos lados', () => {
   for (const c of NUEVE) { const H = [1, -1].map(m => { const s = lista(c); if (m < 0) { s.a.forEach(f => { f.x = -f.x; f.f = -f.f; }); } run(s, 70, i => (i % 8 < 4 ? BTN.ATK : 0)); assert.ok(son(s, 'da').length >= 3, `${c} ${son(s, 'da').length}`); assert.equal(['vuela', 'tirado', 'levanta'].includes(s.a[1].e), true, c); return s.a[1].hp; }); assert.equal(H[0], H[1], c); }
@@ -81,4 +81,13 @@ test('contra la máquina: todos los combates acaban y nadie gana ni pierde siemp
 test('si los dos golpean en el mismo instante, ningún lado sale siempre ganando', () => {
   const g = [0, 0]; for (let q = 0; q < 8; q++) { const s = lista('rodrigo', 'rodrigo', 22); run(s, q); const hp = s.a.map(f => f.hp); run(s, 9, pulsa(BTN.ATK), pulsa(BTN.ATK)); s.a.forEach((f, i) => { if (f.hp < hp[i]) g[1 - i]++; }); }
   assert.ok(g[0] > 0 && g[0] === g[1], g.join());
+});
+test('Marcial: la cartera pega de lejos y la cámara deja posando', () => {
+  let s = lista('marcial', 'charles', 200); run(s, 60, E); assert.equal(son(s, 'tira')[0]?.k, 'billetera'); assert.ok(falta(s) > 0);
+  s = lista('marcial', 'charles', 180); run(s, 50, EA); assert.equal(son(s, 'parado')[0]?.k, 2);
+});
+test('Luchín: micrófono recto y los tres juguetes de su hijo, dos a la vez después de beber', () => {
+  const s = lista('luchin', 'charles', 220); run(s, 60, E); assert.equal(son(s, 'tira')[0]?.k, 'micro'); assert.ok(falta(s) > 0);
+  const k = new Set(); for (let q = 1; q < 40; q++) { const t = lista('luchin', 'charles', 300, q * 977); t.sem = q * 7919; run(t, 30, EA); son(t, 'tira').forEach(e => k.add(e.k)); } assert.deepEqual([...k].sort(), ['dino', 'oso', 'robot']);
+  const t = lista('luchin', 'charles', 400); run(t, 45, TRAGO); run(t, 30, EA); assert.equal(son(t, 'tira').length, 2);
 });

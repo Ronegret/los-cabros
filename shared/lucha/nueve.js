@@ -3,7 +3,7 @@
 //   carga { en, max }: se queda preparado en el tic en mientras se mantiene Especial, hasta max tics. crece: alcance de más con la carga entera
 //   saca [tics]: suelta su proyectil en esos tics. para [de, a]: contraataque. escudo: aguanta de frente mientras carga
 //   ef: lo que le pasa al que recibe (ver despues() en propios.js)
-export const NUEVE = ['migue', 'polonio', 'vegano', 'carreno', 'luis', 'isa', 'jano', 'peter', 'sammy'];
+export const NUEVE = ['migue', 'polonio', 'vegano', 'carreno', 'luis', 'isa', 'jano', 'peter', 'sammy', 'marcial', 'luchin'];
 export function nueve(G, cuerpo) {
   // Puños, golpe bajo, lanzamiento, aire y agarre con las medidas de cada uno: i tics de más, d daño (100 = normal), l alcance en px
   const manos = ({ i = 0, d = 100, l = 0, ag = 0 }, propio = {}) => { const D = v => Math.round(v * d / 100), B = (a, b, c, e) => [a, b + l, c, e]; return {
@@ -167,6 +167,35 @@ export function nueve(G, cuerpo) {
         eA: G(6, 30, 12, null, { clip: 'picado', or: 5, aire: 1, cae: { vx: 8.4, vy: -10.5, en: 6 }, ch: 1, g: 11, gs: [{ t: 6, a: 30, caja: [-6, 50, -10, 52], d: 66, p: 12, at: 34, cu: 17, em: 4.4, vy: 5, peso: 2 }] }),
         trago: G(0, 0, 30, null, { clip: 'trago', or: 9, pasea: 1 }),
         derrama: G(0, 0, 30, null, { clip: 'derrama', or: 9 }),
+      },
+    },
+    // Boxeador: puños rápidos y cortos. La cámara deja posando a quien pilla; en el aire, plancha de lucha libre. Con poca vida llora (vista.js)
+    marcial: {
+      vida: 990, anda: 3.9, atras: 3.2, corre: 8.6, salto: 11.4, avance: 4.4, peso: 1, ancho: 23, alto: 92,
+      trago: { nombre: 'Trago del rincón', ki: 25, rojo: 1, fuerza: 300 },
+      golpes: {
+        ...cuerpo({ d: 97 }), ...manos({ d: 97 }, {
+          g1: G(4, 3, 8, [8, 60, 50, 84], { clip: 'jab', d: 31, p: 7, at: 17, cu: 11, em: 2.6, g: 5, peso: 0, mov: [[1, 2.6], [6, 0]] }),
+        }),
+        e: G(9, 1, 16, null, { clip: 'lanzalata', or: 5, tiro: { k: 'billetera', en: 9, x: 34, y: 62, vx: 9.4, vy: 1.6, gr: 0.16, r: 13, d: 40, p: 8, at: 24, cu: 14, em: 3.4, g: 7, vida: 90, peso: 1 } }),
+        ea: G(15, 1, 20, null, { clip: 'camara', or: 5, tiro: { k: 'camara', en: 15, x: 36, y: 58, vx: 7.4, vy: 1.4, gr: 0.14, r: 15, ch: 1, d: 30, p: 8, at: 24, cu: 16, em: 0.8, g: 9, vida: 80, peso: 1, ef: { para: 70, tipo: 2 } } }),
+        eb: G(5, 7, 24, [0, 58, 24, 138], { clip: 'lanza', or: 5, ch: 1, inv: [0, 9], d: 82, p: 14, at: 42, cu: 17, em: 2.6, vy: 11.6, g: 14, peso: 3, mov: [[3, 4.6], [10, 0]] }),
+        eA: G(8, 32, 18, null, { clip: 'plancha', or: 5, aire: 1, cae: { vx: 5, vy: -12.6, en: 8 }, ch: 1, g: 13, gs: [{ t: 8, a: 32, caja: [-40, 50, -12, 46], d: 82, p: 14, at: 38, cu: 18, em: 4, vy: -14, suelo: 1, peso: 3 }] }),
+      },
+    },
+    // Ligero y de lejos: micrófonos rectos y, al azar, un juguete de su hijo que salta, rueda o cae a plomo
+    luchin: {
+      vida: 1000, anda: 4, atras: 3.4, corre: 9.2, salto: 12, avance: 4.5, peso: 0.95, ancho: 22, alto: 92,
+      trago: { nombre: 'Ramune', ki: 30, rojo: 1, doble: 300 },
+      golpes: {
+        ...cuerpo({ d: 98 }), ...manos({ d: 98 }),
+        e: G(10, 1, 16, null, { clip: 'lanzalata', or: 5, tiro: { k: 'micro', en: 10, x: 34, y: 62, vx: 10.4, vy: 0, gr: 0, r: 13, d: 46, p: 8, at: 24, cu: 14, em: 3.6, g: 7, vida: 70, peso: 1 } }),
+        ea: G(10, 1, 18, null, { clip: 'lanzalata', or: 5, tiro: { en: 10, varios: [
+          { k: 'robot', x: 34, y: 60, vx: 8.2, vy: 2.4, gr: 0.3, r: 15, ch: 1, d: 64, p: 10, at: 26, cu: 15, em: 4.4, g: 9, vida: 90, peso: 2 },
+          { k: 'dino', x: 32, y: 60, vx: 6.8, vy: 3.6, gr: 0.34, r: 14, bota: 3, d: 54, p: 9, at: 24, cu: 14, em: 3, vyg: 5, g: 7, vida: 120, peso: 1 },
+          { k: 'oso', x: 34, y: 62, vx: 6.2, vy: 3, gr: 0.22, r: 17, d: 40, p: 8, at: 26, cu: 14, em: 1.6, vyg: 7, g: 6, vida: 90, peso: 1 }] } }),
+        eb: G(6, 8, 22, [-20, 84, 10, 130], { clip: 'podcast', or: 5, ch: 1, inv: [0, 10], d: 72, p: 13, at: 38, cu: 17, em: 5.4, vy: 9.4, g: 13, peso: 2 }),
+        eA: G(6, 30, 13, null, { clip: 'volador', or: 5, aire: 1, cae: { vx: 8.6, vy: -9.8, en: 6 }, ch: 1, g: 11, gs: [{ t: 6, a: 30, caja: [-4, 54, -8, 50], d: 68, p: 12, at: 34, cu: 17, em: 4.6, vy: 5, peso: 2 }] }),
       },
     },
   };

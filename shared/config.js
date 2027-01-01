@@ -93,6 +93,12 @@ export const CHARACTERS = [
   { id: "sammy", name: "Sammy", role: "El salsero", arma: "Maracas", speed: 1.07, jump: 1.07, hp: 95, melee: 1, range: 1, kiCost: 1,
     spec: { k: "azucar", ki: 28, call: "¡Azúcar!", desc: "Onda de ritmo que deja aturdido" }, perk: "Salta más que nadie",
     lines: ["¡Azúcar!", "¡Con sabor!", "¡Mueve esos pies!", "¡Echa p'allá!"] },
+  { id: "marcial", name: "Marcial", role: "El boxeador sin blanca", arma: "Guantes de boxeo", speed: 1, jump: 1, hp: 110, melee: 1.15, range: 1, kiCost: 1,
+    spec: { k: "barril", ki: 30, call: "¡Toma, ni un euro!", desc: "Lanza un barril que rueda y revienta" }, perk: "Cuando va perdiendo, llora",
+    lines: ["¡Segundos fuera!", "No llevo nada suelto.", "¡Sonríe, que te saco!", "¡No estoy llorando!"] },
+  { id: "luchin", name: "Luchín", role: "El del podcast", arma: "Micrófono", speed: 1.05, jump: 1.08, hp: 100, melee: 1, range: 1.1, kiCost: 1,
+    spec: { k: "molotov", ki: 30, call: "¡Estamos en directo!", desc: "Botella que deja el suelo ardiendo" }, perk: "Le quita los juguetes a su hijo",
+    lines: ["¡Estamos en directo!", "Eso da para un episodio.", "¡Nani!", "Ese juguete era de mi hijo."] },
 ];
 // En la aventura se empieza con los cinco primeros; el resto se gana superando niveles.
 export const STARTERS = 5;

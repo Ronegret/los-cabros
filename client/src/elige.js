@@ -13,7 +13,7 @@ import { COLOR, esc } from './comun.js';
 import MUEVE from './elige-datos.js';
 
 const TINTA = '#17101f', PAPEL = '#fff4dc', FRASE = { rodrigo: 'Pesa, puño y petaca', charles: 'Panzazo, trucos y energética', tono: 'Humo, juguetes y mucha calma' };
-const SUENA = { rodrigo: 'metal', charles: 'lata', migue: 'campana', polonio: 'check', tono: 'drink', vegano: 'eat', carreno: 'flash', luis: 'cristal', isa: 'uh', jano: 'bounce', peter: 'water', sammy: 'drink' };
+const SUENA = { rodrigo: 'metal', charles: 'lata', migue: 'campana', polonio: 'check', tono: 'drink', vegano: 'eat', carreno: 'flash', luis: 'cristal', isa: 'uh', jano: 'bounce', peter: 'water', sammy: 'drink', marcial: 'campana', luchin: 'uh' };
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches, id = i => CHARACTERS[i].id;
 
 // Barras de 1 a 5, sacadas de los datos de verdad del duelo

@@ -43,7 +43,7 @@ export const FUERZA = [[4.6, 0.016], [6.2, 0.047], [7.6, 0.092], [8.8, 0.118]];
 export const EURO = 1.15; // euros que suma cada 10 puntos de daño del duelo
 
 // Mientras un cabro no tenga dibujos propios pelea con el cuerpo de otro, en silueta y con sus propios objetos
-const PRESTA = { migue: 'rodrigo', polonio: 'charles', tono: 'rodrigo', vegano: 'charles', carreno: 'rodrigo', luis: 'charles', isa: 'rodrigo', jano: 'rodrigo', peter: 'charles', sammy: 'charles' };
+const PRESTA = { migue: 'rodrigo', polonio: 'charles', tono: 'rodrigo', vegano: 'charles', carreno: 'rodrigo', luis: 'charles', isa: 'rodrigo', jano: 'rodrigo', peter: 'charles', sammy: 'charles', marcial: 'rodrigo', luchin: 'charles' };
 export const cuerpoDe = c => (CABROS[c] ? c : PRESTA[c] || 'rodrigo');
 export const provisional = c => !CABROS[c];
 
@@ -52,7 +52,7 @@ const vuelan = g => (g.tiro ? g.tiro.varios || [g.tiro] : []), pon = g => { for 
 // Proyectil de un golpe; quien saca uno al azar guarda cuál en p.v
 export const tiroDe = p => { const T = LUCHADOR[p.c].golpes[p.m].tiro; return T.varios ? T.varios[p.v] : T; };
 // Con cuatro peleando, unos rinden más y otros menos que en el duelo: daño y peso retocados, medidos en 240 peleas de la máquina
-const RETOQUE = { charles: { d: 1.07 }, rodrigo: { d: 1.03 }, carreno: { d: 1.12, peso: 1.02 }, isa: { d: 0.92 }, polonio: { d: 0.76, peso: 1 }, tono: { d: 1.28, peso: 1.04 }, migue: { d: 1.2, peso: 1.05 }, vegano: { d: 1.18, peso: 1 }, luis: { d: 1.1, peso: 1 }, jano: { d: 1.1, peso: 0.99 }, peter: { d: 1.04 }, sammy: { d: 1.24, peso: 1.03 } };
+const RETOQUE = { charles: { d: 1.07 }, rodrigo: { d: 1.03 }, carreno: { d: 1.12, peso: 1.02 }, isa: { d: 0.92 }, polonio: { d: 0.76, peso: 1 }, tono: { d: 1.28, peso: 1.04 }, migue: { d: 1.2, peso: 1.05 }, vegano: { d: 1.18, peso: 1 }, luis: { d: 1.1, peso: 1 }, jano: { d: 1.1, peso: 0.99 }, peter: { d: 1.04 }, sammy: { d: 1.24, peso: 1.03 }, marcial: { d: 1.05 }, luchin: { d: 1.15 } };
 function golpes(c) {
   const G = {}; for (const [k, g] of Object.entries(CABROS[c].golpes)) G[k] = { ...g, k, gs: g.gs.map(h => ({ ...h })), tiro: g.tiro && { ...g.tiro, ...(g.tiro.varios && { varios: g.tiro.varios.map(t => ({ ...t })) }) } };
   // Más ágil que el duelo: con tanta gente, los parones del golpe y la recogida se acortan

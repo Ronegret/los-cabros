@@ -13,11 +13,11 @@ import json, os, re, sys, subprocess
 import numpy as np
 from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); ENC = f'{RAIZ}/arte/encargos'; GUIA = f'{RAIZ}/arte/dibujos/charles'
-NUEVE = 'migue polonio vegano carreno luis isa jano peter sammy'.split()
+NUEVE = 'migue polonio vegano carreno luis isa jano peter sammy marcial luchin'.split()
 COM = json.load(open(f'{ENC}/comunes.json')); L, SUELO, ALTO = 1440, 1258, 700
 CLAVES = {'dosmanos': [1, 3, 4], 'dospies': [0, 1, 3, 4], 'cabezazo': [0, 2, 3], 'trago': [0, 2, 4, 7], 'victoria': [0, 3, 6, 9], 'burla': [0, 4, 9, 13, 17]}  # los que ya existían conservan su número
-SELLO = ['dosmanos', 'dospies', 'cabezazo']; GESTO = ['trago', 'burla', 'victoria', 'baile']
-AIRE = {'taconazo', 'portatilazo', 'zanahoria', 'panzazo', 'remateaire', 'siesta', 'girosalsa', 'crujido'}  # golpes que se dan saltando
+SELLO = ['dosmanos', 'dospies', 'cabezazo']; GESTO = ['trago', 'burla', 'victoria', 'baile', 'llora']
+AIRE = {'taconazo', 'portatilazo', 'zanahoria', 'panzazo', 'remateaire', 'siesta', 'girosalsa', 'crujido', 'plancha', 'volador'}  # golpes que se dan saltando
 MEZCLA = {'gancho': 'gancho_00|gancho_02|agarre_05 gancho_05', 'lanza': 'lanza_00|lanza_02|agarre_05 lanza_05', 'agarre': 'agarre_00|agarre_02 agarre_03|agarre_05', 'patada': 'patada_00|patada_02|patadafrontal_04 patada_03',
           'deslizada': 'deslizada_00|deslizada_02|deslizada_04 agachado_01', 'picado': 'picado_00|picado_02|picado_03 aterriza_02', 'suelta': 'suelta_00|suelta_02|agarre_05 suelta_05', 'barrido': 'barrido_00|barrido_02|barrido_05 agachado_01'}
 NUEVOS = {'frenazo': ('aterriza_00', .12), 'lleva': ('agarre_02', 1), 'tira': ('agarre_02|agarre_03|agarre_05', .4)}  # coger y tirar cosas, con los dibujos de su agarre
@@ -124,7 +124,7 @@ def hoja(i, dib, sale):
     for c in dict.fromkeys(k.rsplit('_', 1)[0] for k in T):
         F = sorted(k for k in T if k.rsplit('_', 1)[0] == c); no = [k for k in F if not os.path.exists(f'{dib}/{k}.png')]
         if no: mal += no; continue
-        propio = c in dato(i)['clips']; p = tramos(c, len(F)) if propio else claves(c)[1] if c in CD else None; q = C.get(c) or C.get(S.get(c, ''), C['directo'])
+        propio = c in dato(i)['clips']; p = tramos(c, len(F)) if propio else claves(c)[1] if c in CD else None; p = (1, 1, 1) if p and sum(p) != len(F) == 3 else p; q = C.get(c) or C.get(S.get(c, ''), C['directo'])
         for j, k in enumerate(F):
             lee(k).save(f'{sale}/{c}_{j:02d}.png'); m = q['f'][min(j, len(q['f']) - 1)]; meta[f'{c}_{j:02d}'] = [m[6] + fx, m[7] + fy]
         clips[c] = dict(n=len(F), p=p, d=1.6 if c == 'baile' else q['d'], l=1 if c == 'baile' else q['l'])

@@ -10,6 +10,7 @@ export const SUPLE = {
   derecha: 'directo', reves: 'gancho', remate: 'dosmanos', saque: 'dosmanos', globo: 'lanza', remateaire: 'aire3',
   pincha: 'jab', lanzaconsulta: 'directo', anestesia: 'directo', tropiezo: 'cabezazo', siesta: 'picado', cremallera: 'mareo',
   pasito: 'patada', azucar: 'dosmanos', vueltaymedia: 'patadagiro', girosalsa: 'patadagiro', derrama: 'mareo', baile: 'victoria',
+  camara: 'directo', plancha: 'picado', llora: 'mareo', podcast: 'directo', volador: 'picado',
 };
 // Figurín solo para pruebas (window.__PROV__): las hojas de otro cabro con los nombres de clip de los nueve. Nunca se enseña
 export function figurin(de, A) { const clips = { ...A.clips }; for (const k in SUPLE) clips[k] ||= A.clips[SUPLE[k]]; return { ...A, clips, de }; }

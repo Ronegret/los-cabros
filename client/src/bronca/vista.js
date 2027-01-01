@@ -19,6 +19,8 @@ const BAILE = {
   vegano: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['zanahoria', 1], ['agachado', 0], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
   sammy: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['pasito', 0], ['pasito', 1], ['girosalsa', 0], ['girosalsa', 1], ['girosalsa', 2], ['baile', 0, 1], ['baile', 1, 1], ['azucar', 1]],
   jano: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['remate', 1], ['saque', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
+  marcial: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['burla', 1], ['burla', 2], ['burla', 3], ['victoria', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
+  luchin: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['burla', 1], ['burla', 2], ['burla', 3], ['victoria', 1], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
   polonio: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['caderazo', 1], ['salsa', 1], ['salsa', 2], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
   peter: [['baile', 0], ['baile', 1], ['baile', 2], ['baile', 3], ['cremallera', 1], ['agachado', 0], ['baile', 0, 1], ['baile', 1, 1], ['baile', 2, 1], ['baile', 3, 1]],
 }, PASO = 60 / 138, ENTRA = 50; // un paso de baile dura un golpe de música; tics que tarda cada uno en llegar a su sitio
