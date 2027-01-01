@@ -1,0 +1,23 @@
+// Fotos de Chapazo: node scripts/ver-chapas.mjs [carpeta]. A solas con 2, 4 y 5 en ordenador y móvil tumbado, y online con dos navegadores (ordenador y móvil de pie) más una máquina
+import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
+const { startServer } = await import('../server/index.js'), { chromium } = createRequire(import.meta.url)('playwright');
+const dir = process.argv[2] || '/tmp/v', port = 4000 + Math.floor(Math.random() * 3000), U = `http://localhost:${port}/`, fallos = new Set(); await mkdir(dir, { recursive: true }); await startServer({ port, savesDir: '/tmp/ver-saves' });
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const abre = async (w, h, movil) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!movil, isMobile: !!movil }), p = await c.newPage(); p.on('pageerror', e => fallos.add(e.message)); p.on('console', m => { if (m.type() === 'error') fallos.add(m.text()); }); await p.addInitScript(() => { window.__PRUEBA__ = 1; }); return p; };
+const manda = (p, ev, d) => p.evaluate(([ev, d]) => window.__red.ask(ev, d), [ev, d]), juega = p => p.waitForFunction(() => window.__chapa?.ses?.s && window.__chapa.mesa, null, { timeout: 60000 });
+const entra = async (p, botones, url = U) => { await p.goto(url); for (const t of botones) { await p.waitForSelector(t, { timeout: 20000, state: 'attached' }); await p.waitForTimeout(500); await p.evaluate(t => document.querySelector(t).click(), t); } await p.waitForFunction(() => window.__red?.ask, null, { timeout: 15000 }); await p.waitForTimeout(600); };
+const solo = async (w, h, movil, n, nom) => {
+  const p = await abre(w, h, movil); await entra(p, ['[data-a="jugar"]', '[data-k="solo"]']); await manda(p, 'step', 'modo'); await manda(p, 'mode', 'chapas'); await p.waitForTimeout(1800); await p.screenshot({ path: `${dir}/${nom}-modos.png` });
+  const hay = await p.evaluate(() => window.__red.room.members.length); for (let i = hay; i < n; i++) await manda(p, 'bot', {}); const q = await manda(p, 'start', 'mesa'); if (q?.error) fallos.add(q.error); await juega(p); await p.waitForFunction(() => window.__chapa.ses.s.fase === 'juega', null, { timeout: 60000 }); await p.waitForTimeout(1200); await p.screenshot({ path: `${dir}/${nom}.png` });
+  if (nom === 'dos') { const x = () => p.evaluate(() => { const s = window.__chapa, v = s.v.get(s.pid); return [v.x, v.y].map(Math.round); }), a = await x(); await p.keyboard.down('KeyD'); await p.waitForTimeout(500); await p.keyboard.up('KeyD'); const c = await x(); await p.keyboard.down('KeyS'); await p.waitForTimeout(400); await p.keyboard.up('KeyS'); console.log('derecha y abajo:', a, c, await x());
+    await p.evaluate(() => { const S = window.__red.room.sim; S.s.a.forEach(f => { f.vi = 1; }); }); await p.waitForFunction(() => document.querySelector('.final, .acabado [data-k]'), null, { timeout: 150000 }).catch(() => fallos.add('sin resultado')); await p.waitForTimeout(1500); await p.screenshot({ path: `${dir}/final.png` }); }
+  await p.context().close();
+};
+const online = async () => {
+  const p = await abre(1000, 560), m = await abre(390, 844, true); await entra(p, ['[data-a="jugar"]', '[data-k="crear"]']); const sala = await p.evaluate(() => new URLSearchParams(location.search).get('sala')); await entra(m, ['[data-a="unir"]'], `${U}?sala=${sala}`);
+  await manda(m, 'ready', true).catch(e => fallos.add('unir: ' + e.message)); await manda(p, 'ready', true); await manda(p, 'bot', {}); await manda(p, 'step', 'modo'); await manda(p, 'mode', 'chapas'); const q = await manda(p, 'start', 'mesa'); if (q?.error) fallos.add(q.error); await juega(p); await juega(m); await p.waitForFunction(() => window.__chapa.ses.s.fase === 'juega', null, { timeout: 60000 }); await p.waitForTimeout(900); await Promise.all([p.screenshot({ path: `${dir}/online-pc.png` }), m.screenshot({ path: `${dir}/online-movil.png` })]);
+  console.log('online', await Promise.all([p, m].map(x => x.evaluate(() => { const s = window.__chapa.ses.s; return [window.__chapa.pid, s.n, s.l.join(), s.a.map(f => f.vi).join()].join(' | '); }))));
+};
+const Q = process.argv[3]; await Promise.all([!Q || Q.includes('2') ? solo(1280, 720, false, 2, 'dos') : 0, !Q || Q.includes('5') ? solo(844, 390, true, 5, 'cinco') : 0, !Q || Q.includes('p') ? solo(390, 844, true, 2, 'pie') : 0, !Q || Q.includes('o') ? online() : 0].map(x => Promise.resolve(x).catch(e => fallos.add(e.message.slice(0, 300))))); if (!Q || Q.includes('4')) await solo(1280, 720, false, 4, 'cuatro').catch(e => fallos.add(e.message.slice(0, 300)));
+console.log([...fallos].join('\n') || 'sin fallos'); await b.close(); process.exit(0);

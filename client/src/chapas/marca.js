@@ -13,7 +13,7 @@ export class Marca {
   pon(c, h) { const k = `_${c}`; if (this[k] !== h) { this[k] = h; this.el.querySelector(c).innerHTML = h; } }
   pinta(s, M) {
     this.pon('.bz-gente', [...s.a].sort((a, b) => (b.pid === this.pid) - (a.pid === this.pid)).map(f => { const m = M.find(q => q.pid === f.pid); return `<div class="${f.e === 'juega' ? '' : 'ko'} ${f.pid === this.pid ? 'es-tu' : ''}" style="--k:${COLOR[f.c]}"><img class="c" src="${cara(f.c)}" alt=""><span><b class="cx">${m && !m.bot && m.name !== 'Cabro' ? esc(m.name) : CHARACTERS.find(c => c.id === f.c).name}</b><i role="img" aria-label="Vidas: ${f.vi}">${COR().repeat(f.vi)}${COR(1).repeat(Math.max(0, f.tot - f.vi))}</i></span></div>`; }).join(''));
-    const v = Math.max(V0, ...s.d.map(d => d.v)) / V0; this.pon('.bz-medio', `<span>Velocidad</span><b class="${v > 2.2 ? 'ya' : ''}">×${v.toFixed(1).replace('.', ',')}</b>`);
+    const v = Math.max(V0, ...s.d.map(d => d.v)) / V0; this.pon('.bz-medio', `<span>Velocidad</span><b class="${v > 2.2 ? 'ya' : ''}">x ${v.toFixed(1).replace('.', ',')}</b>`);
     const yo = s.a.find(f => f.pid === this.pid), K = k => `<kbd>${tecla(k)}</kbd>`, b = input.control === 'tactil' ? '<kbd>Empujón</kbd>' : input.control === 'mando' ? K('salto') : '<kbd>Espacio</kbd>', mueve = input.control === 'teclado' ? '<kbd>W A S D</kbd>' : K('mover');
     this.pon('.bz-pista', yo && s.fase !== 'gana' && s.fase !== 'fin' ? yo.e !== 'juega' ? 'Sin vidas: ahora te toca mirar' : this.veces < 3 && s.n < 900 ? s.n < 480 ? `${mueve} mueve tu mazo. ${b} da un empujón a la chapa` : 'Tapa tu portería, la de tu color, y mete la chapa en las demás' : '' : '');
   }

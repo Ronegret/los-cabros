@@ -42,7 +42,7 @@ export async function llena(gira) {
 let salio = false; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) salio = true; });
 export const llenaMovil = () => { if (!salio && input.control === 'tactil' && !window.__DEMO__ && puedeLlenar() && Math.min(screen.width, screen.height) < 600) llena(); };
 export function giraMovil(ui) {
-  if (!ui.versus || input.control !== 'tactil' || innerWidth > innerHeight || ui.girado) return; ui.girado = true;
+  if (!ui.versus || ui.mode === 'chapas' || input.control !== 'tactil' || innerWidth > innerHeight || ui.girado) return; ui.girado = true;
   const d = document.createElement('div'); d.className = 'gira'; d.innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="17" width="38" height="21" rx="4"/><path d="M14 10q10-7 20 0M34 4v6h-6"/></svg><span>Con el móvil tumbado se ve más grande</span>${puedeLlenar() && screen.orientation?.lock ? '<button class="btn min pri">Tumbar</button>' : ''}`;
   d.querySelector('button')?.addEventListener('click', async () => { d.remove(); if (!await llena(true)) ui.note('Gira el móvil con la rotación automática activada.', 1); }); ui.hudEl.append(d); setTimeout(() => d.remove(), 8800);
 }

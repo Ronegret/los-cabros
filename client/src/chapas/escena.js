@@ -52,13 +52,13 @@ export class ChapaScene extends Phaser.Scene {
     borde(64, TINTA, 14); borde(56, '#5a2f1c', 11); borde(64, TINTA); borde(56, '#a05a2c'); borde(44, '#b86d38'); borde(12, TINTA);
     const col = k => COLOR[s.a.find(f => f.pid === s.l[k]).c];
     M.lados.forEach((_, k) => { const L = M.planos.find(p => p.k === k), q = (u, d) => this.ve(L.x * d - L.y * u, L.y * d + L.x * u); traza([q(-M.G, M.A - 4), q(M.G, M.A - 4), q(M.G, M.A + 25), q(-M.G, M.A + 25)]); g.fillStyle = mezcla(col(k), '#000000', 0.55); g.fill(); traza([q(-M.G, M.A - 4), q(M.G, M.A - 4), q(M.G, M.A + 9), q(-M.G, M.A + 9)]); g.fillStyle = col(k); g.fill(); }); // las porterías, del color de su cabro
-    g.save(); traza(V); g.clip(); g.fillStyle = '#12475c'; g.fillRect(B.x, B.y, B.w, B.h);
-    const lejos = 1200, rayo = k => { const a = (k + 0.5) * 2 * Math.PI / n; return [-Math.sin(a) * lejos, Math.cos(a) * lejos]; }; M.lados.forEach((_, k) => { const a = k * 2 * Math.PI / n, P = [[0, 0], rayo(k - 1), [-Math.sin(a) * lejos * 2, Math.cos(a) * lejos * 2], rayo(k)].map(p => this.ve(...p)); traza(P); g.globalAlpha = 0.3; g.fillStyle = col(k); g.fill(); g.globalAlpha = 1; });
+    g.save(); traza(V); g.clip(); g.fillStyle = '#1b2440'; g.fillRect(B.x, B.y, B.w, B.h);
+    const lejos = 1200, rayo = k => { const a = (k + 0.5) * 2 * Math.PI / n; return [-Math.sin(a) * lejos, Math.cos(a) * lejos]; }; M.lados.forEach((_, k) => { const a = k * 2 * Math.PI / n, P = [[0, 0], rayo(k - 1), [-Math.sin(a) * lejos * 2, Math.cos(a) * lejos * 2], rayo(k)].map(p => this.ve(...p)); traza(P); g.fillStyle = mezcla(col(k), '#1b2440', 0.56); g.fill(); });
     g.fillStyle = '#ffffff1c'; for (let y = Math.ceil(B.y / 34) * 34; y < B.y + B.h; y += 34) for (let x = Math.ceil(B.x / 34) * 34; x < B.x + B.w; x += 34) { g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); } // los agujeros del aire
     g.strokeStyle = '#fff6e2a0'; g.lineWidth = 5; for (let k = 0; k < n; k++) { const [x, y] = this.ve(...rayo(k)), h = Math.hypot(x, y); g.beginPath(); g.moveTo(x / h * 70, y / h * 70); g.lineTo(x, y); g.stroke(); } g.beginPath(); g.arc(0, 0, 70, 0, 7); g.stroke(); M.lados.forEach((_, k) => { const p = M.planos.find(q => q.k === k), [x, y] = this.ve(p.x * M.A, p.y * M.A); g.beginPath(); g.arc(x, y, M.G, 0, 7); g.stroke(); }); g.restore(); t.refresh();
     this.mesa = this.add.image(B.x, B.y, 'cz_mesa').setOrigin(0).setScale(1 / E).setDepth(0); if (nueva && !calma) this.cameras.main.flash(260, 255, 246, 226);
     const C = this.cameras.main, d = W / innerWidth, ancha = W > H, pie = ancha ? 0 : 0.27 * H, cab = (ancha ? innerHeight < 460 ? 34 : 54 : 96) * d, z = Math.min(W / B.w, (H - cab - pie) / B.h); C.setZoom(z); this.cx = B.x + B.w / 2; this.cy = B.y + B.h / 2 + (pie - cab) / 2 / z; C.centerOn(this.cx, this.cy); C.setBackgroundColor(TINTA);
-    this.fondo.setPosition(this.cx, this.cy).setScale(Math.max(W / z / this.fondo.width, H / z / this.fondo.height) * 1.05);
+    this.marca.el.classList.toggle('pico', n > 2); this.fondo.setPosition(this.cx, this.cy).setScale(Math.max(W / z / this.fondo.width, H / z / this.fondo.height) * 1.05);
   }
   // ---------- Partida ----------
   llega(m) { this.corrige = true; this.ses.llega(m, this.pid); }
