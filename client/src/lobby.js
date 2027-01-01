@@ -44,6 +44,9 @@ const puntos = '<button class="redondo ed" data-hoja="ops" data-foco="ops" aria-
 
 export function lobby(ui, r, pid, local) {
   const me = r.members.find(m => m.pid === pid); if (!me) return;
+  // Con el dedo puesto no se cambia nada: si el botón desaparece a mitad de la pulsación, el móvil la pierde
+  if (ui.view === 'lobby' && performance.now() - (ui.dedo || -1e9) < 1200) { ui.r = r; ui.pend = () => lobby(ui, ui.r, pid, local); return; }
+  dedos(ui);
   const entra = ui.view !== 'lobby'; if (entra) { ui.layer(); ui.game(false); ui.vistos = new Set(); ui.listos = new Set(); ui.frases = {}; ui.hoja = null; ui.fase = false; ui.eligiendo = !ui.elegido && r.step === 'grupo'; }
   ui.view = 'lobby'; ui.r = r; ui.pid = pid; const host = r.host === pid, vota = r.step === 'modo' && (host || me.ready), solo = r.members.filter(m => !m.bot).length === 1; if (vota) { ui.eligiendo = false; ui.elegido = true; } else ui.fase = false; if (!host) ui.fase = false;
   ui.stage[r.mode] ??= MODES[r.mode].versus || MODES[r.mode].etapas ? MODES[r.mode].stages[0].id : LEVELS[r.progress.unlocked].id;
@@ -59,7 +62,7 @@ export function lobby(ui, r, pid, local) {
   const otra = () => lobby(ui, ui.r, pid, local), abre = h => { ui.hoja = h; hoja(ui, r, me, host, local, toca); };
   const mueve = n => { const L = lugares(r, r.mode); ui.stage[r.mode] = L[(L.findIndex(q => q.id === ui.stage[r.mode]) + n + L.length) % L.length].id; otra(); };
   // Quien elige el rival desde la misma pantalla (alLado) sigue como si hubiera elegido el suyo
-  const hecho = () => { const primera = !ui.elegido, para = ui.alLado ? null : ui.para; ui.elegido = true; ui.eligiendo = false; ui.para = null; ui.alLado = false; if (local && !para && (primera || ui.r.step === 'grupo' && !ui.rivales)) ui.act('step', 'modo'); else otra(); };
+  const hecho = () => { const primera = !ui.elegido, para = ui.alLado ? null : ui.para; ui.elegido = true; ui.eligiendo = false; ui.para = null; ui.alLado = false; if (local && !para && (primera || ui.r.step === 'grupo' && !ui.rivales)) ui.act('step', 'modo'); else { if (!local && !host && !para) ui.act('ready', true); otra(); } }; // quien entra con invitación ya está listo al elegir cabro
   // Lo mismo sirve para la pantalla y para la hoja de opciones
   function toca(b) {
     const d = b.dataset, a = d.a, cierra = () => { ui.hoja = null; ui.layer(); };
@@ -67,7 +70,7 @@ export function lobby(ui, r, pid, local) {
     else if (d.ch) { const q = toque(ui, b); if (q === 'elige') ui.act('char', ui.para ? { ch: +d.ch, pid: ui.para } : +d.ch); else if (q === 'hecho') celebra(ui, hecho); }
     else if (d.lado) { const x = ui.r.members.find(m => m.pid !== pid); if (d.lado === 'yo') ui.para = null; else if (x) ui.para = x.pid; else { ui.act('bot'); return; } ui.alLado = !!ui.para; otra(); }
     else if (d.abre !== undefined) { cierra(); ui.alLado = false; ui.para = +d.abre && +d.abre !== pid ? +d.abre : null; ui.eligiendo = true; otra(); }
-    else if (d.voto) { sfx('puno', 1, .7); ui.act('vote', d.voto); if (solo) { ui.fase = true; if (r.votes[pid] === d.voto) otra(); } }
+    else if (d.voto) { sfx('puno', 1, .7); if (host) { ui.fase = true; if (!local) ui.r = { ...ui.r, mode: d.voto }; ui.act(local ? 'vote' : 'mode', d.voto); if (!local || r.votes[pid] === d.voto) otra(); } else { ui.act('vote', d.voto); ui.note(`Has propuesto ${MODES[d.voto].name}. Lo abre ${ui.r.members.find(m => m.pid === ui.r.host)?.name}.`, 1); } } // quien manda entra al juego que toca; los demás lo proponen
     else if (d.mapa) mueve(+d.mapa);
     else if (d.lugar) { const L = lugares(r, r.mode).filter(q => q.id !== ui.stage[r.mode]); cierra(); ui.stage[r.mode] = d.lugar === 'azar' ? L[Math.floor(Math.random() * L.length)].id : d.lugar; otra(); }
     else if (d.barril) ui.act('barril', d.barril); else if (d.meter) ui.act('meter', +d.meter); else if (d.pareja) ui.act('duos', d.pareja === 'si'); else if (d.chapa) ui.act('chapa', d.chapa); else if (d.reparto) ui.act('reparto', d.reparto); else if (d.doble) ui.act('doble', d.doble === 'torneo' ? d.doble : d.doble === 'si'); else if (d.dureza) ui.act('dif', d.dureza); else if (d.nivel) ui.act('bot', { level: +d.nivel });
@@ -89,6 +92,13 @@ export function lobby(ui, r, pid, local) {
   const v = ui.fase && ui.q('.vista'); if (v) { let x = null; v.onpointerdown = e => { x = e.clientX; }; v.onpointerup = e => { const d = x === null ? 0 : e.clientX - x; x = null; if (Math.abs(d) > 36 && lugares(r, r.mode).length > 1) mueve(d < 0 ? 1 : -1); }; v.onpointercancel = () => { x = null; }; }
   if (ui.hoja) hoja(ui, r, me, host, local, toca);
 }
+function dedos(ui) {
+  if (ui.dedos) return; ui.dedos = true; const suelta = () => { ui.dedo = 0; const f = ui.pend; ui.pend = null; if (f && ui.view === 'lobby') f(); };
+  ui.root.addEventListener('pointerdown', () => { if (ui.view === 'lobby') ui.dedo = performance.now(); }, true);
+  ui.root.addEventListener('click', () => { ui.dedo = 0; }, true); // lo que haga el propio botón se pinta al momento
+  for (const e of ['pointerup', 'pointercancel']) ui.root.addEventListener(e, () => setTimeout(suelta, 80), true);
+}
+const invita = (r, local) => (local ? '' : `<button class="codigo an" data-a="compartir" data-foco="invita" aria-label="Invitar amigos. Código ${[...r.code].join(' ')}">${I.gente}<span>${r.members.length < MAX_PLAYERS ? 'Invitar' : 'Sala'}</span><b class="cod">${r.code}</b></button>`);
 const lugares = (r, id) => (MODES[id].etapas ? MODES[id].stages.filter(e => r.libre || abiertas(r.progress).includes(e.id)) : MODES[id].versus ? MODES[id].stages : LEVELS.filter(l => levelIndex(l.id) <= r.progress.unlocked).map(l => ({ id: l.id, name: `${l.id} ${l.name}` })));
 function echar(ui, id) {
   const m = ui.r.members.find(q => q.pid === id); if (!m) return;
@@ -153,16 +163,16 @@ function hoja(ui, r, me, host, local, toca) {
 
 // ---------- Quién juega: una franja por cabro. Se toca la franja para cambiar algo ----------
 function grupo(ui, r, me, host, local) {
-  const faltan = r.members.filter(m => m.on && !m.ready), libres = MAX_PLAYERS - r.members.length;
+  const libres = MAX_PLAYERS - r.members.length;
   const franja = (m, i) => { const q = CHARACTERS[m.ch], w = r.wins[m.pid], mirando = m !== me && m.on && m.mira != null, salta = m.ready && !ui.listos.has(m.pid) && ui.vistos.has(m.pid), va = m === me || host;
     return `<article class="franja ${m.on ? '' : 'off'} ${ui.vistos.has(m.pid) ? '' : 'nueva'} ${salta ? 'salta' : ''} ${i > 2 ? 'espejo' : ''}" data-pid="${m.pid}" style="--k:${COLOR[q.id]};--i:${i}">
       <img class="pj" src="${cuerpo(q.id, m.ready && m.pid !== r.host && !m.bot ? '-gana' : '')}" alt="">
       ${va ? `<button class="tapa" ${m === me && local ? 'data-abre="0"' : `data-hoja="${m.pid}"`} data-foco="p${m.pid}" aria-label="${m === me ? 'Cambiar tu cabro' : `Opciones de ${nom(m)}`}"></button>` : ''}
       <div class="nom"><b class="an">${nom(m)}</b><span class="est ${m.on && (!m.ready || mirando) ? 'no' : ''}">${!m.on ? 'Reconectando' : mirando ? 'Eligiendo' : m.bot ? `Máquina, ${NIVEL[r.botLevel - 1].toLowerCase()}` : m.pid === r.host ? `${COR}${local || m === me ? 'Tú' : 'Anfitrión'}` : m.ready ? `${OK}Listo` : 'Eligiendo'}</span>${w ? `<small>${w} ${w === 1 ? 'victoria' : 'victorias'}</small>` : ''}</div>${va ? `<i class="lapiz">${LAPIZ}</i>` : ''}</article>`; };
   const hueco = i => `<article class="franja vacia">${i ? '' : `<button class="tapa" ${local ? 'data-a="bot"' : host ? 'data-hoja="libre"' : 'data-a="compartir"'} data-foco="mas" aria-label="${local ? 'Añadir máquina' : 'Invitar'}"></button><i class="mas">${MAS}</i><div class="nom"><b class="an">${local ? 'Añadir' : 'Invitar'}</b></div>`}</article>`;
-  return `<div class="sala grupo mesa" style="--mesa:url(${new URL(assets.url('sala/mesa.webp'), document.baseURI).href})"><header class="cabeza">${atras(local ? 'data-a="modo"' : 'data-a="salir"', local ? 'Volver' : 'Salir')}${rot('estamos-todos', '¿Estamos todos?')}${puntos}</header>${local ? '' : `<p class="codigo an">Sala <b class="cod">${r.code}</b></p>`}
+  return `<div class="sala grupo mesa" style="--mesa:url(${new URL(assets.url('sala/mesa.webp'), document.baseURI).href})"><header class="cabeza">${atras(local ? 'data-a="modo"' : 'data-a="salir"', local ? 'Volver' : 'Salir')}${rot('estamos-todos', '¿Estamos todos?')}${puntos}</header>${invita(r, local)}
     <main class="franjas" aria-label="Grupo">${r.members.map(franja).join('')}${Array.from({ length: libres }, (_, i) => hueco(i)).join('')}</main>
-    <footer class="bajo">${host ? `<button class="btn pri gor" data-a="modo" data-foco="ok" ${faltan.length ? 'disabled' : ''}>${faltan.length ? `Falta${faltan.length > 1 ? 'n' : ''} ${faltan.length}` : 'Elegir juego'}</button>` : `<button class="btn gor ${me.ready ? '' : 'pri'}" data-a="listo" data-foco="ok" aria-pressed="${me.ready}">${me.ready ? 'Esperad, no estoy' : 'Estoy listo'}</button>`}</footer></div>`;
+    <footer class="bajo">${host ? `<button class="btn pri gor" data-a="modo" data-foco="ok" >Elegir juego</button>` : `<button class="btn gor ${me.ready ? '' : 'pri'}" data-a="listo" data-foco="ok" aria-pressed="${me.ready}">${me.ready ? 'Esperad, no estoy' : 'Estoy listo'}</button>`}</footer></div>`;
 }
 // ---------- A qué se juega: los carteles y nada más ----------
 // Dos filas que llenan el ancho con cualquier número de juegos: 6 son 3 y 3; 7, 4 y 3
@@ -170,11 +180,11 @@ const rejilla = n => { const a = Math.ceil(n / 2), b = Math.max(1, n - a); retur
 const dibujo = (id, lugar) => { const k = CARTEL[id]; return `<div class="dibu n${k.who.length}" style="--f:url('${new URL(vista(id, lugar), document.baseURI)}');--liso:url('${new URL(liso(id, lugar), document.baseURI)}')">${k.who.map(([w, p]) => `<img src="${cuerpo(w, p)}" alt="">`).join('')}</div>`; };
 const letras = id => (titulo(TITULO[id]) ? `<img class="tit" src="${titulo(TITULO[id])}" alt="${MODES[id].name}">` : `<b class="an tit">${MODES[id].name}</b>`);
 function modo(ui, r, me, host, solo, local) {
-  const gente = r.members.filter(m => !m.bot), faltan = gente.filter(m => m.on && !m.ready), M = MODES[r.mode], jefe = gente.find(m => m.pid === r.host);
-  const R = rejilla(MENU.length), carta = (id, i) => { const v = gente.filter(q => r.votes[q.pid] === id); return `<article class="cartel m-${id} ${!solo && r.mode === id ? 'on' : ''} ${r.mode === id ? 'va' : ''}" style="--s:${R.s(i)}"><button class="tapa" data-voto="${id}" data-foco="v${id}" aria-pressed="${r.votes[me.pid] === id}" aria-label="${solo ? 'Jugar' : 'Votar'} ${MODES[id].name}"></button>${dibujo(id)}
+  const gente = r.members.filter(m => !m.bot), jefe = gente.find(m => m.pid === r.host);
+  const R = rejilla(MENU.length), carta = (id, i) => { const v = gente.filter(q => r.votes[q.pid] === id); return `<article class="cartel m-${id} ${!solo && r.mode === id ? 'on' : ''} ${r.mode === id ? 'va' : ''}" style="--s:${R.s(i)}"><button class="tapa" data-voto="${id}" data-foco="v${id}" aria-pressed="${r.votes[me.pid] === id}" aria-label="${host ? 'Jugar' : 'Proponer'} ${MODES[id].name}"></button>${dibujo(id)}
       <div class="inf">${letras(id)}<b class="an sub">${CARTEL[id].tag}</b><span class="lema">${CARTEL[id].mas}</span></div>${solo ? '' : `<div class="votos">${v.map(q => `<i style="--k:${col(q)}"><img src="${retrato(CHARACTERS[q.ch].id)}" alt="${nom(q)}"></i>`).join('')}</div>`}</article>`; };
-  return `<div class="sala modo ${solo ? 'solo' : ''} m-${r.mode}" style="--noche:url(${new URL(assets.url('sala/noche.webp'), document.baseURI).href})"><header class="cabeza">${atras(host && !local ? 'data-a="grupo"' : 'data-a="cabro"', 'Volver')}${rot('a-que-jugamos', '¿A qué jugamos?')}${local ? '' : puntos}</header><main class="carteles" style="--cols:${R.cols}">${MENU.map(carta).join('')}</main>
-    ${solo ? '' : `<footer class="bajo">${host ? `<button class="btn gor juega" data-a="fase" data-foco="ok" ${faltan.length ? 'disabled' : ''}>${faltan.length ? `Esperando a ${nom(faltan[0])}` : `Seguir con ${M.name}`}</button>` : `<span class="espera">Va ganando ${M.name}. Empieza ${nom(jefe)}</span>`}</footer>`}</div>`;
+  return `<div class="sala modo ${solo ? 'solo' : ''} m-${r.mode}" style="--noche:url(${new URL(assets.url('sala/noche.webp'), document.baseURI).href})"><header class="cabeza">${atras(host && !local ? 'data-a="grupo"' : 'data-a="cabro"', 'Volver')}${rot('a-que-jugamos', '¿A qué jugamos?')}${local ? '' : puntos}</header>${invita(r, local)}<main class="carteles" style="--cols:${R.cols}">${MENU.map(carta).join('')}</main>
+    ${solo ? '' : `<footer class="bajo"><span class="espera">${host ? 'Toca un juego para entrar' : r.votes[me.pid] ? `Has propuesto ${MODES[r.votes[me.pid]].name}. ${nom(jefe)} elige y empieza` : `Toca el que te apetezca. ${nom(jefe)} elige y empieza`}</span></footer>`}</div>`;
 }
 
 // ---------- Dónde: el sitio a toda pantalla y a jugar ----------
@@ -183,10 +193,10 @@ function fase(ui, r, local) {
   const turno = M.turnos ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : [], cambia = (M.turnos ? turno.slice(0, 2) : gente).filter(m => !m.bot && m.want !== m.ch), con = m => `${nom(m)}${!m.bot && m.want !== m.ch ? ` (con ${CHARACTERS[m.ch].name})` : ''}`;
   const nota = r.doble === 'torneo' && id === 'lucha' ? `${r.members.length} cabros` : turno.length > 2 || turno.length && cambia.length ? `Pelean ${turno.slice(0, 2).map(con).join(' y ')}` : cambia.length ? cambia.map(m => `${nom(m)} jugará con ${CHARACTERS[m.ch].name}`).join(', ') : '';
   const resumen = id === 'chapas' ? CHAPA[forma(r)] : id === 'parchis' ? `${dos(r) ? 'Por parejas' : 'Cada uno por su cuenta'}. Gana quien antes meta ${r.meter === 4 ? 'todas sus' : dos(r) ? 'cuatro' : 'dos'} fichas en la barra` : id === 'barriles' ? { juntos: 'Todos juntos contra los malos', equipos: 'Por equipos: naranjas contra azules', todos: 'Individual: gana el último en pie' }[comoBarril(r)] : id === 'bronca' ? fi ? 'La fiesta' : REPARTE[forma(r)] : id === 'lucha' ? (r.doble === 'torneo' ? 'Torneo' : r.doble ? 'Por parejas' : 'Uno contra uno') : `Dificultad: ${NIVELES[r.dif].nombre.toLowerCase()}`;
-  return `<div class="sala fase m-${id}"><div class="vista">${dibujo(id, st.id)}</div><header class="cabeza">${atras('data-a="nofase"', 'Volver')}${letras(id)}${puntos}</header>
+  return `<div class="sala fase m-${id}"><div class="vista">${dibujo(id, st.id)}</div><header class="cabeza">${atras('data-a="nofase"', 'Volver')}${letras(id)}${puntos}</header>${invita(r, local)}
     <div class="cual">${fi ? '<b class="an">Tres pruebas seguidas</b>' : `${L.length > 1 ? `<button data-mapa="-1" data-foco="menos" aria-label="Anterior">${FLE(-1)}</button>` : ''}${L.length > 3 ? '<button class="todos" data-hoja="lugares" data-foco="todos" aria-haspopup="dialog">' : ''}<b class="an">${st.name}${M.etapas && estrellas(r.progress, st.id) ? `<small>${luces(estrellas(r.progress, st.id))}</small>` : ''}</b>${L.length > 3 ? `<span>${st.donde ? `${st.donde}. ` : ''}Ver los ${L.length} ${id === 'parchis' ? 'tableros' : 'sitios'}</span></button>` : ''}${L.length > 1 ? `<button data-mapa="1" data-foco="mas" aria-label="Siguiente">${FLE(1)}</button>` : ''}`}</div>
-    <p class="resumen">${resumen}${nota ? `. ${nota}` : ''}</p>
-    <footer class="bajo">${sin ? '<button class="btn pri gor" data-a="bot" data-foco="ok">Añadir un rival</button>' : `<button class="btn pri gor juega" data-a="empezar" data-foco="ok" ${faltan.length ? 'disabled' : ''}>${faltan.length ? `Esperando a ${nom(faltan[0])}` : 'Jugar'}</button>`}</footer></div>`;
+    <p class="resumen">${resumen}${nota ? `. ${nota}` : ''}${faltan.length ? `. ${faltan.map(nom).join(' y ')} aún elige cabro` : ''}</p>
+    <footer class="bajo">${sin ? '<button class="btn pri gor" data-a="bot" data-foco="ok">Añadir un rival</button>' : `<button class="btn pri gor juega" data-a="empezar" data-foco="ok">Jugar</button>`}</footer></div>`;
 }
 
 // ---------- Presentación antes de pelear ----------

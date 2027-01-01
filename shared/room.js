@@ -56,9 +56,10 @@ export class Room {
     const L = T.map(p => this.members.find(m => m.pid === p)); return [...L.filter(m => !m.bot && m.on), ...L.filter(m => m.bot), ...L.filter(m => !m.bot && !m.on)]; // quien se ha caído no pelea hasta que vuelva
   }
   pareja() { return this.fila().slice(0, 2); }
-  // Manda la modalidad más votada; en un empate decide el Host
+  // Manda lo que elija el Host; mientras no haya elegido, lo más votado
   count() {
-    const n = {}; for (const m of this.humans) { const v = this.votes[m.pid]; if (v) n[v] = (n[v] || 0) + (m.pid === this.host ? 1.5 : 1); }
+    if (this.votes[this.host]) { this.mode = this.votes[this.host]; return; }
+    const n = {}; for (const m of this.humans) { const v = this.votes[m.pid]; if (v) n[v] = (n[v] || 0) + 1; }
     const [best] = Object.entries(n).sort((a, b) => b[1] - a[1]); if (best) this.mode = best[0];
   }
   pending() { return this.humans.filter(m => m.on && !m.ready && m.pid !== this.host); }
@@ -168,8 +169,7 @@ export class Room {
         if (this.state === 'playing') return { error: 'Ya hay una partida en marcha.' };
         const M = MODES[this.mode], id = String(data ?? '');
         if (!M.stages.some(q => q.id === id)) return { error: 'Ese escenario no existe.' };
-        const wait = this.state === 'lobby' ? this.pending() : [];
-        if (wait.length) return { error: `Falta que se prepare ${wait.map(q => q.name).join(', ')}.` };
+        // Quien no ha acabado de elegir entra con el cabro que tenga puesto: nadie deja parado al resto
         const min = MODES[this.juega].minimo; if (min && this.size < min) return { error: `Para el torneo hacen falta ${min} cabros. Invita a alguien o añade a la máquina.` };
         if (M.versus && !M.solo && this.size < 2) return { error: 'Hace falta al menos un rival. Invita a alguien o añade a la máquina.' };
         if (!M.versus && !M.etapas && levelIndex(id) > this.progress.unlocked) return { error: 'Ese nivel sigue bloqueado.' };
@@ -194,8 +194,6 @@ export class Room {
       case 'step': {
         if (!isHost) return { error: 'Solo el Host puede avanzar.' };
         if (this.state !== 'lobby' || !['grupo', 'modo'].includes(data)) return { error: 'Ahora no se puede.' };
-        const wait = data === 'modo' ? this.pending() : [];
-        if (wait.length) return { error: `Falta que se prepare ${wait.map(q => q.name).join(', ')}.` };
         this.step = data; this.fit(); this.sync(); return { ok: true };
       }
       case 'vote': {
@@ -248,6 +246,7 @@ export class Room {
   start(id) {
     const M = MODES[this.mode];
     this.parada = null; for (const m of this.members) { m.elige = 0; m.esperado = 0; m.vuelve = false; m.oido = null; }
+    for (const m of this.humans) m.ready = true;
     this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = !MODES[this.juega].torneo && (M.versus || M.etapas) ? PRESENTA : 0; // el torneo ya presenta con su cuadro
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit(); this.cargan = new Set(this.esperaCarga ? this.humans.filter(m => m.on).map(m => m.pid) : []); this.desde = this.ticks;

@@ -28,7 +28,6 @@ test('partida completa por red: salas, permisos del Host, sincronización, recon
   assert.match((await guests[0].ask('start', '1-1')).error, /Host/);
   assert.match((await guests[0].ask('save')).error, /Host/);
   assert.match((await guests[0].ask('char', 0)).error, /cogido/);
-  assert.match((await host.ask('start', '1-1')).error, /Falta que se prepare Amigo 1/);
   for (const g of guests) assert.ok((await g.ask('ready', true)).ok);
   assert.match((await host.ask('start', '3-3')).error, /bloqueado/);
   assert.ok((await host.ask('start', '1-1')).ok);
@@ -92,19 +91,18 @@ test('lobby: se reúne el grupo, se prepara, vota la modalidad y vuelve junto', 
   assert.equal(r.step, 'grupo');
   assert.ok((await H('b', 'char', 11)).ok, 'con el grupo reunido se elige cualquiera');
   assert.match((await H('b', 'step', 'modo')).error, /Host/);
-  assert.match((await H('a', 'step', 'modo')).error, /B, C/);
   assert.ok((await H('b', 'vote', 'duelo')).error, 'aún no se vota');
   await H('b', 'ready', true); await H('c', 'ready', true);
   assert.ok((await H('a', 'step', 'modo')).ok);
-  await H('a', 'vote', 'arena'); await H('b', 'vote', 'duelo'); assert.equal(r.mode, 'arena', 'el empate lo decide el Host');
-  await H('c', 'vote', 'duelo'); assert.equal(r.mode, 'duelo');
+  await H('a', 'vote', 'arena'); await H('b', 'vote', 'duelo'); assert.equal(r.mode, 'arena');
+  await H('c', 'vote', 'duelo'); assert.equal(r.mode, 'arena', 'se juega a lo que elige el Host; lo demás son propuestas');
   for (const bad of ['toString', 5, null, {}]) assert.ok((await H('c', 'vote', bad)).error);
   // La aventura cambia al bloqueado y se lo devuelve al salir de ella
-  await H('b', 'vote', 'aventura'); await H('c', 'vote', 'aventura');
+  await H('a', 'vote', 'aventura');
   assert.equal(r.mode, 'aventura'); assert.ok(r.member('b').ch < 5); assert.equal(new Set(r.members.map(m => m.ch)).size, 3);
-  await H('a', 'bot', {}); await H('c', 'vote', 'arena'); assert.equal(r.mode, 'arena'); assert.equal(r.member('b').ch, 11); assert.equal(r.size, 4);
-  // Quien llega tarde tiene que prepararse, o el Host lo saca
-  r.join('d', 'D', 'd'); assert.match((await H('a', 'start', 'azotea')).error, /prepare D/);
+  await H('a', 'bot', {}); await H('a', 'vote', 'arena'); assert.equal(r.mode, 'arena'); assert.equal(r.member('b').ch, 11); assert.equal(r.size, 4);
+  // Quien llega tarde y no acaba de elegir no deja parado al resto; el Host lo puede sacar
+  r.join('d', 'D', 'd'); assert.equal(r.pending().length, 1);
   assert.ok((await H('b', 'kick', r.member('d').pid)).error); assert.ok((await H('a', 'kick', r.member('d').pid)).ok);
   assert.ok(got.some(([id, e]) => id === 'd' && e === 'fuera'));
   await H('b', 'say'); // recién creada la sala aún no ha pasado el margen entre frases
