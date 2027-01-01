@@ -113,6 +113,24 @@ export function finalEtapa(R, E, reloj, host) {
     botones: host ? `<button class="btn pri gor" data-k="${R.next ? 'sigue' : 'otra'}">${R.next ? 'Siguiente etapa' : 'Jugar otra vez'}</button><button class="btn" data-k="modalidad">${window.__ETAPA__ ? 'Elegir etapa' : 'Otro juego'}</button>${otras([R.next && ['otra', 'Repetir esta etapa'], !window.__ETAPA__ && ['guardar', 'Guardar partida'], !window.__ETAPA__ && ['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
   });
 }
+// Barrilazo: entre todos contra la bodega, o todos contra todos
+export function finalBarril(R, reloj, host) {
+  const g = R.rows.find(r => r.pid === R.winner), bien = R.logro, pj = g ? [g] : R.rows, L = R.rows.at(-1), cuerpo = (id, i) => `<img style="--i:${i}" src="${has(`sala/${id}.webp`) ? assets.url(`sala/${id}.webp`) : pose(id, 'win')}" alt="">`;
+  return marco({
+    color: !bien ? '#6a3a4a' : g ? COLOR[cid(g)] : '#c8601c', clase: 'coop', izq: `<h1>${R.todos ? g ? `Gana ${esc(nom(g))}` : 'Empate' : bien ? '¡Bodega limpia!' : 'Os han echado'}</h1><div class="panda de${pj.length}">${pj.map((r, i) => cuerpo(cid(r), i)).join('')}</div><div class="placa"><p>${R.todos ? `El último en pie, en ${reloj}` : bien ? `Tres rondas en ${reloj}` : `Habéis llegado a la ronda ${R.ronda + 1} de 3`}</p></div>`,
+    donde: 'La bodega', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: R.todos ? `${n1(r.wins, 'ronda', 'rondas')}, ${n1(r.cajas, 'caja', 'cajas')}` : `${n1(r.kills, 'tumbado', 'tumbados')}, ${n1(r.salva, 'rescate', 'rescates')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: R.todos && r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: R.todos ? `PAGA ${esc(nom(L)).toUpperCase()}` : bien ? 'INVITA LA CASA' : 'A FREGAR',
+    botones: host ? `<button class="btn pri gor" data-k="otra">${bien ? 'Jugar otra vez' : 'Intentarlo otra vez'}</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
+  });
+}
+// Cabrochís: quien gana, las fichas que metió cada uno y quien paga
+export function finalParchis(R, reloj, host) {
+  const g = R.rows.find(r => r.pid === R.winner), L = R.rows.at(-1);
+  return marco({
+    color: g ? COLOR[cid(g)] : '#7a4a9a', clase: 'coop', izq: `<h1>${g ? `Gana ${esc(nom(g))}` : 'Empate'}</h1><div class="panda de1">${g ? `<img src="${has(`sala/${cid(g)}-gana.webp`) ? assets.url(`sala/${cid(g)}-gana.webp`) : has(`sala/${cid(g)}.webp`) ? assets.url(`sala/${cid(g)}.webp`) : pose(cid(g), 'win')}" alt="">` : ''}</div><div class="placa"><p>${g?.metas > 1 ? `Sus dos fichas en la barra, en ${reloj}` : `La más adelantada al cerrar el bar, en ${reloj}`}</p></div>`,
+    donde: 'La mesa del bar', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(r.metas || 0, 'ficha', 'fichas')} en la barra, ${n1(r.kills || 0, 'comida', 'comidas')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: L && L !== g ? `PAGA ${esc(nom(L)).toUpperCase()}` : '',
+    botones: host ? `<button class="btn pri gor" data-k="otra">Revancha</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
+  });
+}
 const carga = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 // Foto de recuerdo: el mismo tique dibujado en un lienzo de 1080 x 1350
 export async function foto(R) {
@@ -131,4 +149,13 @@ export async function foto(R) {
   const f = new File([blob], 'los-cabros-la-cuenta.png', { type: 'image/png' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+// Chapazo: gana quien conserva vidas; paga la primera que salió de la mesa
+export function finalChapa(R, reloj, host) {
+  const g = R.rows.find(r => r.pid === R.winner), L = R.rows.at(-1), id = g && cid(g);
+  return marco({
+    color: g ? COLOR[id] : '#14708a', clase: 'coop', izq: `<h1>${g ? `Gana ${esc(nom(g))}` : 'Empate'}</h1><div class="panda de1">${g ? `<img style="--i:0" src="${has(`sala/${id}.webp`) ? assets.url(`sala/${id}.webp`) : pose(id, 'win')}" alt="">` : ''}</div><div class="placa"><p>La última portería en pie, en ${reloj}</p></div>`,
+    donde: 'La mesa de las chapas', filas: R.rows.map(r => ({ cara: cara(cid(r)), nombre: nom(r), txt: `${n1(r.kills, 'gol', 'goles')}, ${n1(r.golpes, 'golpe', 'golpes')}`, eu: `${r.paga} €`, color: COLOR[cid(r)], paga: r === L && r !== g })), total: R.rows.reduce((t, r) => t + r.paga, 0), sello: `PAGA ${esc(nom(L)).toUpperCase()}`,
+    botones: host ? `<button class="btn pri gor" data-k="otra">Jugar otra vez</button><button class="btn" data-k="modalidad">Otro juego</button>${otras([['lobby', 'Volver a la sala']])}` : '<span class="nota">El anfitrión decide qué viene ahora</span>',
+  });
 }
