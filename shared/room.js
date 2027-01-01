@@ -250,9 +250,9 @@ export class Room {
     this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = !MODES[this.juega].torneo && (M.versus || M.etapas) ? PRESENTA : 0; // el torneo ya presenta con su cuadro
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit(); this.cargan = new Set(this.esperaCarga ? this.humans.filter(m => m.on).map(m => m.pid) : []); this.desde = this.ticks;
-    this.sim = MODES[this.juega].make(id, this.mode === 'chapas' ? { eq: this.ladosChapa() } : this.mode === 'parchis' ? { meter: this.meter, pareja: this.duos && this.size === 4 } : this.mode === 'barriles' ? { modo: this.size > (this.barril === 'equipos' ? 2 : 1) ? this.barril : 'juntos' } : M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
+    this.sim = MODES[this.juega].make(id, this.mode === 'chapas' ? { eq: this.ladosChapa() } : this.mode === 'parchis' ? { meter: this.meter, pareja: this.duos && this.size === 4 } : ['barriles', 'burbujas'].includes(this.mode) ? { modo: this.size > (this.barril === 'equipos' ? 2 : 1) ? this.barril : 'juntos' } : M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
     this.eqs = this.mode === 'bronca' ? this.equipos() : null; if (this.eqs) this.sim.o.eq = this.eqs; if (this.fiesta) this.sim.o.fiesta = 1;
-    this.sim.nivel = Math.min(this.botLevel, M.niveles || 3); for (const m of M.turnos ? this.fila() : this.mode === 'barriles' ? [...this.members].sort((a, b) => !!a.bot - !!b.bot) : this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
+    this.sim.nivel = Math.min(this.botLevel, M.niveles || 3); for (const m of M.turnos ? this.fila() : ['barriles', 'burbujas'].includes(this.mode) ? [...this.members].sort((a, b) => !!a.bot - !!b.bot) : this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
     // La vida de los enemigos depende de cuántos sois
     if (!M.versus) for (const e of this.sim.enemies.splice(0)) this.sim.spawn(e.k, e.x, e.y);
     this.sync(); this.broadcast('level', { id: this.levelId, state: this.state, mode: this.juega, fiesta: this.fiesta });

@@ -12,13 +12,15 @@ import { ETAPAS, CABROS as ANDAN } from './aventura/motor.js';
 import { ANCHAS } from './aventura/etapas.js';
 import { BarrilSim } from './barriles/red.js';
 import { ETAPAS as BARRILES } from './barriles/motor.js';
+import { PompaSim } from './pompas/red.js';
+import { ETAPAS as POMPAS } from './pompas/motor.js';
 import { ChapaSim } from './chapas/red.js';
 import { CANCHAS } from './chapas/motor.js';
 import { ParchisSim } from './parchis/red.js';
 import { DuelSim, STAGES as DUELOS, stageLevel, think as duelThink } from './duel.js';
 
 // Los modos que se ofrecen en la sala. arena, duelo y aventura son las versiones antiguas: siguen aquí hasta que se retiren, pero no se enseñan.
-export const MENU = ['bronca', 'lucha', 'etapas', 'barriles', 'chapas', 'parchis'];
+export const MENU = ['bronca', 'lucha', 'etapas', 'barriles', 'burbujas', 'chapas', 'parchis'];
 // Escenarios del duelo. Uno nuevo: arte/escenarios/LEEME.md
 const LUGARES = [
   { id: 'bar', name: 'El bar de los jamones', donde: 'El barrio' }, { id: 'playa', name: 'El chiringuito al atardecer', donde: 'Barcelona' }, { id: 'feria', name: 'La feria de noche', donde: 'El barrio' },
@@ -43,6 +45,8 @@ export const MODES = {
   etapas: { id: 'etapas', name: 'Aventura', tag: 'Cooperativo por etapas', desc: 'Oleadas, plataformas y jefe final. Al ganar se suma un cabro.', versus: false, etapas: true, stages: [...ANCHAS, ...ETAPAS].map(e => ({ id: e.id, name: e.nombre })), make: (s, o) => new EtapaSim(s, o), pelean: ANDAN, rules: RULES.aventura },
   // Laberinto de casillas con barriles que explotan en cruz (shared/barriles). Entre todos contra los malos, o todos contra todos. solo: se puede jugar sin rival
   barriles: { id: 'barriles', name: 'Barrilazo', tag: 'Entre todos', desc: 'Un laberinto, barriles que explotan en cruz y una bodega llena de malos. De 1 a 5 cabros.', versus: true, solo: true, stages: Object.entries(BARRILES).map(([id, e]) => ({ id, name: e.name, donde: e.donde })), make: (s, o) => new BarrilSim(s, o), pelean: LUCHAN, niveles: 4, rules: RULES.arena },
+  // Plataformas en una pantalla: se encierra a los malos en pompas y se revientan (shared/pompas). Usa las mismas formas que Barrilazo (room.barril)
+  burbujas: { id: 'burbujas', name: 'Pompazo', tag: 'Entre todos', desc: 'Encierra a los malos en pompas y revienta todas las que puedas de golpe. De 1 a 5 cabros.', versus: true, solo: true, stages: Object.entries(POMPAS).map(([id, e]) => ({ id, name: e.name, donde: e.donde })), make: (s, o) => new PompaSim(s, o), pelean: LUCHAN, niveles: 4, rules: RULES.arena },
   // Mesa de aire con una portería por cabro: la forma de la mesa depende de cuántos quedan (shared/chapas)
   chapas: { id: 'chapas', name: 'Chapazo', tag: 'Cada uno por su cuenta o por equipos', desc: 'Una mesa de aire y una chapa que corre más a cada golpe. Dos, tres, cuatro o cinco lados, según cuántos seáis.', versus: true, stages: CANCHAS, make: (s, o) => new ChapaSim(s, o), pelean: LUCHAN, niveles: 4, rules: RULES.arena },
   // Ludo por turnos, con ataques y casillas de suerte (shared/parchis)
