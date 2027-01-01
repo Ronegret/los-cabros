@@ -31,7 +31,7 @@ export const ataque = c => ATAQUES[c] || A('cosa_botella', 'Botellazo', 'atras',
 // Con 4 o 5 cabros llueven más ataques: cada uno empuja una casilla menos
 export const fuerza = (n, c) => ataque(c).n - (n > 3 ? 1 : 0), cuenta = (n, c) => ataque(c).txt.replaceAll('{n}', fuerza(n, c));
 export const SUERTE = {
-  corre: { t: '¡Te invitan! Avanzas 4', obj: 'jarra_cerveza' }, otra: { t: '¡Otra ronda! Vuelves a tirar', obj: 'cosa_sorpresa' }, bocata: { t: 'Bocata: aguanta un golpe', obj: 'cosa_bocata' },
+  corre: { t: '¡Te invitan! Avanzas 4', obj: 'sammy_jarra' }, otra: { t: '¡Otra ronda! Vuelves a tirar', obj: 'cosa_sorpresa' }, bocata: { t: 'Bocata: aguanta un golpe', obj: 'cosa_bocata' },
   rayo: { t: '¡Ataque cargado!', obj: 'charles_lata' }, empuja: { t: '¡Los rivales, 2 atrás!', obj: 'cabro_campana' }, resbala: { t: '¡Cáscara! Retrocedes 3', obj: 'cosa_cascara' }, resaca: { t: 'Resaca: pierdes un turno', obj: 'cosa_botella' },
 };
 const MAZO = ['corre', 'corre', 'otra', 'otra', 'bocata', 'bocata', 'rayo', 'rayo', 'empuja', 'resbala', 'resbala', 'resaca'];

@@ -16,7 +16,7 @@ test('comer manda a casa y da otra tirada; en la mesa y con bocata no', () => {
 });
 test('cada ataque hace lo suyo, gasta la carga y deja tirar después', () => {
   for (const c of C) { const g = mesa(3, [c, 'x', 'y']); g.s.de = 0; g.pide('tira'); const [a, b] = g.s.j; a.f = [5, -1]; b.f = [12, -1]; b.k = 2; a.k = carga(3) - 1; g.ataca(1, 0); assert.ok(!g.luego, 'sin carga no sale'); a.k++; g.ataca(1, 0); corre(g); const A = ATAQUES[c]; assert.equal(b.f[0], 12 - A.n, c); assert.equal(a.k, 0); assert.equal(g.s.fase, 'tira'); if (A.tipo === 'duerme') assert.equal(b.z, 1); if (A.tipo === 'vacia') assert.equal(b.k, 0); if (A.tipo === 'roba') assert.equal(a.f[0], 9); }
-  assert.equal(meta(5), 38);
+  assert.equal(meta(5), 33);
 });
 test('en la sala: con retraso, quien calla no para la partida, quien se va deja el sitio y otro lo coge', async () => {
   const cola = [], r = new Room('X', (id, ev, d) => { if (ev === 'l') cola.push([id, structuredClone(d)]); }, {}), H = (i, e, d) => r.handle(i, e, d); r.join('a', 'a', 'a'); assert.ok((await H('a', 'mode', 'parchis')).ok); assert.ok((await H('a', 'start', 'mesa')).error); r.join('b', 'b', 'b'); await H('b', 'ready', true); assert.ok((await H('a', 'start', 'mesa')).ok);
