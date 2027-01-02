@@ -6,3 +6,7 @@
 /* De pie con cinco caben todos al lado de la pausa; los botones dejan ver el suelo que tapan */
 @media (orientation: portrait) and (max-width: 700px) { .pz .bz-gente { gap: 3px; } .pz .bz-gente > .es-tu b { display: none; } .pz .bz-gente > div { padding-right: 5px; gap: 4px; } }
 body[data-modo=burbujas] .tactil .b-golpe { opacity: .78; }
+.pz-pal { display: flex; gap: 2px; font-size: 17px !important; } .pz-pal u { text-decoration: none; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; border-radius: 50%; color: #ffffff66; background: #ffffff1c; } .pz-pal u.si { color: #fff; background: var(--c); } .pz .bz-medio small { font-size: .7em; opacity: .75; }
+@media (max-height: 460px), (orientation: portrait) and (max-width: 700px) { .pz-pal { font-size: 13px !important; } }
+@media (orientation: landscape) { .pz .bz-pista { top: auto; bottom: 5px; } }
+@media (max-aspect-ratio: 9/10) { body:has(.pz) .gira { top: calc(112px + var(--sa-t, 0px)); } }
