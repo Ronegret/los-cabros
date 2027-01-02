@@ -8,6 +8,8 @@ import { sfx, play } from '../audio.js';
 import { COLOR } from '../comun.js';
 import { ANIM } from '../lucha/anim.js';
 import { Marca } from './marca.js';
+import { puede, trae, falla } from '../tres/vista.js';
+import { Mesa3D } from './mesa3d.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches, num = c => parseInt(c.slice(1), 16), az = (a, b) => a + Math.random() * (b - a), TINTA = '#1c1016', ALTURA = 82, E = 1.5, EQUIPO = ['#ff7a1a', '#2f8cff'];
 const mezcla = (c, d, k) => { const a = num(c), b = num(d), f = s => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); return `rgb(${f(16)},${f(8)},${f(0)})`; };
@@ -24,20 +26,24 @@ export const TEMA = {
 
 export class ChapaScene extends Phaser.Scene {
   constructor() { super('chapas'); }
-  init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false }); }
+  init(d) { Object.assign(this, { net: d.net, pid: d.pid, levelId: d.level, ui: d.ui, room: d.room, ses: d.ses, lista: false, dead: false, d3: puede() }); } // d3: la mesa en tres dimensiones (mesa3d.js); si el aparato no puede, la plana de aquí
   preload() {
-    libera(this, 'chapas', this.levelId); if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
+    libera(this, 'chapas', this.levelId); if (this.d3) { for (const k of this.textures.getTextureKeys()) if (/^(l_|cz_)/.test(k)) this.textures.remove(k); return; } if (window.__ARCHIVOS__) this.load.imageLoadType = 'HTMLImageElement';
     const L = (k, f) => this.textures.exists(k) || this.load.image(k, assets.url(f)), quien = this.room().members.map(m => CHARACTERS[m.ch].id);
     for (const k of this.textures.getTextureKeys()) if (/^l_/.test(k) && !quien.some(id => k.startsWith(`l_${id}_`))) this.textures.remove(k);
     for (const id of quien) for (let h = 0; h < ANIM[id].hojas; h++) L(`l_${id}_${h}`, `lucha/${id}-${h}.webp`);
     if (this.textures.exists('cz_fondo')) this.textures.remove('cz_fondo'); L('cz_fondo', (TEMA[this.levelId] || TEMA.mesa).fondo); L('o_cosa_barril', 'poderes/obj/cosa_barril.webp'); for (const c of 'tabc') if (!this.textures.exists(`cz_expl_${c}`)) this.load.spritesheet(`cz_expl_${c}`, assets.url(`poderes/fx/expl_${c}.webp`), { frameWidth: 256, frameHeight: 256 });
   }
   create() {
-    Object.assign(this, { acc: 0, now: 0, v: new Map(), d: new Map(), clave: '', k: 0, tumbada: false, tiembla: 0, hudT: 1, mesa: null }); this.chapaTex();
-    this.fondo = this.add.image(0, 0, 'cz_fondo').setTint((TEMA[this.levelId] || TEMA.mesa).tinte).setDepth(-2); this.metas = this.add.graphics().setDepth(1); this.cosas = []; this.bajo = this.add.graphics().setDepth(2); this.brillo = this.add.graphics().setDepth(3);
+    Object.assign(this, { acc: 0, now: 0, v: new Map(), d: new Map(), clave: '', k: 0, tumbada: false, tiembla: 0, hudT: 1, mesa: null, m3: null }); this.chapaTex();
+    if (!this.d3) { this.fondo = this.add.image(0, 0, 'cz_fondo').setTint((TEMA[this.levelId] || TEMA.mesa).tinte).setDepth(-2); this.metas = this.add.graphics().setDepth(1); this.cosas = []; this.bajo = this.add.graphics().setDepth(2); this.brillo = this.add.graphics().setDepth(3); }
     input.pelea = false; input.bronca = false; input.barril = true; input.solo = ['golpe']; input.yo = { hondo: 1, ki: 0, tn: 0, stun: 0 }; play(['fiesta', 'arena']); this.boton(true); this.marca = new Marca(this.ui, this.pid);
     const enc = () => { this.clave = ''; }; this.scale.on('resize', enc);
-    this.events.once('shutdown', () => { this.scale.off('resize', enc); this.boton(false); this.marca.quita(); this.dead = true; this.lista = false; this.ses = null; input.solo = null; input.barril = false; this.v.clear(); this.d.clear(); }); window.__chapa = this; this.lista = true;
+    this.events.once('shutdown', () => { this.scale.off('resize', enc); this.boton(false); this.marca.quita(); this.m3?.quita(); this.m3 = null; this.dead = true; this.lista = false; this.ses = null; input.solo = null; input.barril = false; this.v.clear(); this.d.clear(); }); window.__chapa = this; if (this.d3) this.abre3d(); else this.lista = true;
+  }
+  async abre3d() { // baja three.js y monta la sala; si algo falla, se empieza otra vez con la mesa plana
+    const S = this.ses, plana = () => { if (this.dead || this.ses !== S) return; falla(); this.scene.restart({ net: this.net, pid: this.pid, level: this.levelId, ui: this.ui, room: this.room, ses: S }); };
+    try { await trae(); if (this.dead || this.ses !== S) return; const m = new Mesa3D(this); this.m3 = m; m.alFallar = plana; await m.prepara(this.room().members.map(q => CHARACTERS[q.ch].id)); if (this.m3 === m) this.lista = true; } catch (e) { console.warn('Chapazo en 3D', e); plana(); }
   }
   // En el móvil, el único botón es el empujón
   boton(on) { const b = document.querySelector('.tactil .b-golpe'); if (!b) return; if (on) { this.antes ??= b.innerHTML; b.innerHTML = '<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M4 12h12M2 20h14M4 28h12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="20" r="10" fill="currentColor"/></svg><span>Empujón</span>'; } else if (this.antes) { b.innerHTML = this.antes; this.antes = null; } }
@@ -56,7 +62,7 @@ export class ChapaScene extends Phaser.Scene {
   color(f) { return this.ses.s.eq ? EQUIPO[f.q] : COLOR[f.c]; }
   lado(s, k) { return s.eq ? EQUIPO[k] : COLOR[s.a.find(f => f.pid === s.l[k]).c]; }
   monta(s) {
-    const M = mesaDe(s); if (!M) return; const n = M.n, yo = Math.max(0, ladoDe(s, this.pid)), W = this.scale.width, H = this.scale.height, gente = s.eq ? 'eq' : s.l.join(), clave = `${gente}|${yo}|${W}x${H}`; if (clave === this.clave) return; const nueva = this.mesa && !this.clave.startsWith(`${gente}|`) && this.clave; this.clave = clave; this.M = M; this.k = yo; this.tumbada = n === 2 && W > H;
+    const M = mesaDe(s); if (!M) return; const n = M.n, yo = Math.max(0, ladoDe(s, this.pid)), W = this.scale.width, H = this.scale.height, gente = s.eq ? 'eq' : s.l.join(), clave = `${gente}|${yo}|${W}x${H}`; if (clave === this.clave) return; const nueva = (this.mesa || this.m3) && !this.clave.startsWith(`${gente}|`) && this.clave; this.clave = clave; this.M = M; this.k = yo; this.tumbada = n === 2 && W > H; if (this.m3) { for (const v of this.v.values()) v.ya = false; this.marca.el.classList.toggle('pico', n > 2); this.m3.monta(s, M, nueva); return; }
     for (const v of this.v.values()) v.ya = false; this.d.forEach(v => { v.im.destroy(); }); this.d.clear();
     const V = M.V.map(p => this.ve(...p)), xs = V.map(p => p[0]), ys = V.map(p => p[1]), m = 50, B = { x: Math.min(...xs) - m, y: Math.min(...ys) - m - 20 }; B.w = Math.max(...xs) + m - B.x; B.h = Math.max(...ys) + m + 8 - B.y;
     this.mesa?.destroy(); if (this.textures.exists('cz_mesa')) this.textures.remove('cz_mesa'); this.pintaMesa(s, M, V, B);
@@ -74,13 +80,17 @@ export class ChapaScene extends Phaser.Scene {
     g.save(); traza(V); g.lineWidth = 52; g.stroke(); g.restore(); // veta o brillo del marco
     V.forEach((p, i) => { const q = V[(i + 1) % V.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, r = Math.sign(ux * -p[1] - uy * -p[0]) || 1, nx = uy * r, ny = -ux * r, O = (d, h) => [p[0] + ux * d + nx * h, p[1] + uy * d + ny * h]; g.lineWidth = 1.6; g.strokeStyle = T.veta; for (const h of [11, 15, 19]) for (let d = az(0, 30); d < L;) { const k = az(20, 90); g.beginPath(); g.moveTo(...O(d, h)); g.lineTo(...O(Math.min(L, d + k), h)); g.stroke(); d += k + az(10, 50); } g.lineWidth = 2.4; g.strokeStyle = '#ffffff50'; g.beginPath(); g.moveTo(...O(0, 25)); g.lineTo(...O(L, 25)); g.stroke(); });
     V.forEach(([x, y]) => { const h = Math.hypot(x, y), a = x * (1 + 16 / h), b = y * (1 + 16 / h), q = g.createRadialGradient(a - 3, b - 3, 1, a, b, 8); q.addColorStop(0, '#fff8dc'); q.addColorStop(0.5, '#d8a840'); q.addColorStop(1, '#6a4210'); g.fillStyle = TINTA; g.beginPath(); g.arc(a, b, 9.5, 0, 7); g.fill(); g.fillStyle = q; g.beginPath(); g.arc(a, b, 7.5, 0, 7); g.fill(); });
-    borde(12, TINTA); g.save(); traza(V); g.clip(); g.fillStyle = T.base; g.fillRect(B.x, B.y, B.w, B.h); T.pinta(g, B, az);
+    borde(12, TINTA); g.save(); traza(V); g.clip(); this.pintaDentro(s, M, B, g, az);
+    g.shadowColor = '#000000c0'; g.shadowBlur = 20 * E; g.shadowOffsetY = 9 * E; traza(V); g.lineWidth = 12; g.strokeStyle = TINTA; g.stroke(); g.restore(); t.refresh(); // sombra del marco sobre el tablero
+  }
+  // El tablero sin marco: color de cada zona, agujeros del aire, rayas y sello
+  pintaDentro(s, M, B, g, az) {
+    const T = TEMA[s.e] || TEMA.mesa, n = M.n, traza = P => { g.beginPath(); P.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); }; g.fillStyle = T.base; g.fillRect(B.x, B.y, B.w, B.h); T.pinta(g, B, az);
     const lejos = 1200, rayo = k => { const a = (k + 0.5) * 2 * Math.PI / n; return [-Math.sin(a) * lejos, Math.cos(a) * lejos]; }; M.lados.forEach((_, k) => { const a = k * 2 * Math.PI / n, fx = -Math.sin(a), fy = Math.cos(a), P = [[0, 0], rayo(k - 1), [fx * lejos * 2, fy * lejos * 2], rayo(k)].map(p => this.ve(...p)), [ax, ay] = this.ve(fx * M.A, fy * M.A), q = g.createLinearGradient(0, 0, ax, ay), c = this.lado(s, k); traza(P); q.addColorStop(0, `${c}${T.zona[0]}`); q.addColorStop(1, `${c}${T.zona[1]}`); g.fillStyle = q; g.fill(); });
     for (let y = Math.ceil(B.y / 30) * 30; y < B.y + B.h; y += 30) for (let x = Math.ceil(B.x / 30) * 30; x < B.x + B.w; x += 30) { g.fillStyle = '#00000048'; g.beginPath(); g.arc(x, y, 2.3, 0, 7); g.fill(); g.fillStyle = '#ffffff2c'; g.beginPath(); g.arc(x, y + 1.6, 1.7, 0, 7); g.fill(); } // los agujeros del aire
     const rayas = (w, c, br) => { g.save(); if (br) { g.shadowColor = T.raya; g.shadowBlur = 14 * E; } g.strokeStyle = c; g.lineWidth = w; for (let k = 0; k < n; k++) { const [x, y] = this.ve(...rayo(k)), h = Math.hypot(x, y); g.beginPath(); g.moveTo(x / h * 72, y / h * 72); g.lineTo(x, y); g.stroke(); } g.beginPath(); g.arc(0, 0, 72, 0, 7); g.stroke(); if (s.e !== 'neones') for (const p of M.planos) { if (p.k === undefined) continue; const [x, y] = this.ve(p.x * M.A, p.y * M.A); g.beginPath(); g.arc(x, y, M.G, 0, 7); g.stroke(); } g.restore(); }; rayas(8, '#00000038'); rayas(5, T.raya, T.brilla);
-    if (s.e === 'isla') this.volcan(g); else { const c = this.textures.get('cz_chapa').getSourceImage(); g.globalAlpha = T.sello; g.drawImage(c, -52, -52, 104, 104); g.globalAlpha = 1; }
-    const q = g.createLinearGradient(B.x, B.y, B.x + B.w * 0.8, B.y + B.h); for (const [p, c] of [[0, '#ffffff00'], [0.28, '#ffffff00'], [0.281, '#ffffff16'], [0.4, '#ffffff16'], [0.401, '#ffffff00'], [0.44, '#ffffff00'], [0.441, '#ffffff10'], [0.47, '#ffffff10'], [0.471, '#ffffff00'], [1, '#ffffff00']]) q.addColorStop(p, c); g.fillStyle = q; g.fillRect(B.x, B.y, B.w, B.h); // el barniz
-    g.shadowColor = '#000000c0'; g.shadowBlur = 20 * E; g.shadowOffsetY = 9 * E; traza(V); g.lineWidth = 12; g.strokeStyle = TINTA; g.stroke(); g.restore(); t.refresh(); // sombra del marco sobre el tablero
+    if (s.e === 'isla') { if (!this.m3) this.volcan(g); } else { const c = this.textures.get('cz_chapa').getSourceImage(); g.globalAlpha = T.sello; g.drawImage(c, -52, -52, 104, 104); g.globalAlpha = 1; }
+    if (this.m3) return; const q = g.createLinearGradient(B.x, B.y, B.x + B.w * 0.8, B.y + B.h); for (const [p, c] of [[0, '#ffffff00'], [0.28, '#ffffff00'], [0.281, '#ffffff16'], [0.4, '#ffffff16'], [0.401, '#ffffff00'], [0.44, '#ffffff00'], [0.441, '#ffffff10'], [0.47, '#ffffff10'], [0.471, '#ffffff00'], [1, '#ffffff00']]) q.addColorStop(p, c); g.fillStyle = q; g.fillRect(B.x, B.y, B.w, B.h); // el barniz
   }
   volcan(g) { const roca = (r, c, e) => { g.beginPath(); for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, q = r + ((i * 7) % 5 - 2) * e; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fillStyle = c; g.fill(); }; roca(60, TINTA, 2); roca(55, '#6d4534', 2); roca(48, '#8f5c40', 2); roca(42, '#4a2a22', 1.5); const q = g.createRadialGradient(0, 0, 4, 0, 0, 37); q.addColorStop(0, '#fff3a0'); q.addColorStop(0.35, '#ffb62e'); q.addColorStop(0.75, '#f2541b'); q.addColorStop(1, '#a31d12'); roca(37, q, 1.2); }
   // Porterías: hueco oscuro con red y el larguero del color de su cabro
@@ -97,14 +107,16 @@ export class ChapaScene extends Phaser.Scene {
   update(_, ms) {
     const S = this.ses, dt = Math.min(0.05, ms / 1000); if (!S?.s || this.dead) return; this.now += dt; this.monta(S.s); if (!this.M) return; this.acc = Math.min(0.1, this.acc + dt * (S.prisa || 1));
     while (this.acc >= TIC) { this.acc -= TIC; if (this.ui.paused && this.net.local) continue; S.tic(input.active && !this.ui.paused ? (this.piloto ? this.piloto(S.s, this.pid) : this.botones()) : 0); }
-    const s = S.s; this.monta(s); this.bajo.clear(); this.brillo.clear(); this.porterias(s); this.chapas(s, dt); this.gente(s, dt); this.corrige = false;
-    const t = this.tiembla = Math.max(0, this.tiembla - dt * 30), q = calma ? 0 : t; this.cameras.main.centerOn(this.cx + az(-q, q), this.cy + az(-q, q)); if ((this.hudT += dt) > 0.1) { this.hudT = 0; this.ui.manos.ver(); this.marca.pinta(s, this.room()?.members || []); }
+    const s = S.s; this.monta(s); if (this.m3) { if (this.lista) this.m3.ve(s, dt); this.corrige = false; } else { this.bajo.clear(); this.brillo.clear(); this.porterias(s); this.chapas(s, dt); this.gente(s, dt); this.corrige = false;
+    const t = this.tiembla = Math.max(0, this.tiembla - dt * 30), q = calma ? 0 : t; this.cameras.main.centerOn(this.cx + az(-q, q), this.cy + az(-q, q)); } if ((this.hudT += dt) > 0.1) { this.hudT = 0; this.ui.manos.ver(); this.marca.pinta(s, this.room()?.members || []); }
   }
   // Lo pintado sigue al motor tic a tic. Si llega una corrección del servidor, el salto se reparte en unas décimas
   pos(v, o, dt) {
     const k = this.acc / TIC, [x, y] = this.ve(o.x + o.vx * k, o.y + o.vy * k); if (!v.ya) { v.ya = true; v.ex = v.ey = 0; } else { if (this.corrige) { const a = v.x + (v.mx || 0) - x, b = v.y + (v.my || 0) - y, h = Math.hypot(a, b); if (h > 3 && h < 170) { v.ex = a; v.ey = b; } else if (h >= 170) v.ex = v.ey = 0; } const q = Math.exp(-dt * 14); v.ex *= q; v.ey *= q; }
     const ax = v.x, ay = v.y; v.x = x + v.ex; v.y = y + v.ey; if (ax !== undefined) { v.mx = v.x - ax; v.my = v.y - ay; } return v;
   }
+  paso(c, fa) { const C = ANIM[c].clips.anda, P = C.ph, w = fa % 1; return P ? Math.max(0, P.findLastIndex(u => u <= w)) : Math.floor(w * C.f.length); }
+  quieto(c, i) { const C = ANIM[c].clips.reposo; return Math.floor(this.now / C.d * C.f.length + i) % C.f.length; }
   chapas(s, dt) {
     for (const [k, v] of this.d) if (!s.d.some(d => d.id === k)) { v.im.destroy(); this.d.delete(k); }
     for (const d of s.d) {
@@ -126,7 +138,7 @@ export class ChapaScene extends Phaser.Scene {
       v.tag.setPosition(v.x, y - ALTURA - 2).setDepth(2000).setVisible(['intro', 'cambia'].includes(s.fase) || s.fase === 'saca' && yo);
     }
   }
-  estalla(x, y, d, C = [0x5a2408, 0xe88c14, 0xffcd46, 0xfffaeb]) { 'tabc'.split('').forEach((c, i) => { const e = this.add.sprite(x, y, `cz_expl_${c}`, 0).setTint(C[i]).setDepth(1800 + i * 0.1).setScale(d / 256), o = { f: 0 }; this.tweens.add({ targets: o, f: 15, duration: 420, onUpdate: () => e.active && e.setFrame(Math.floor(o.f)), onComplete: () => e.destroy() }); }); }
+  estalla(x, y, d, C = [0x5a2408, 0xe88c14, 0xffcd46, 0xfffaeb]) { if (this.m3) { this.m3.salta(x, y, d, C); return; } 'tabc'.split('').forEach((c, i) => { const e = this.add.sprite(x, y, `cz_expl_${c}`, 0).setTint(C[i]).setDepth(1800 + i * 0.1).setScale(d / 256), o = { f: 0 }; this.tweens.add({ targets: o, f: 15, duration: 420, onUpdate: () => e.active && e.setFrame(Math.floor(o.f)), onComplete: () => e.destroy() }); }); }
   nombre(pid) { const m = this.room()?.members.find(q => q.pid === pid), f = this.ses.s.a.find(q => q.pid === pid); return (m && !m.bot && m.name !== 'Cabro' ? m.name : f ? CHARACTERS.find(c => c.id === f.c).name : '').toUpperCase(); }
   suceso(e) {
     if (!this.lista || this.dead || !this.M) return; const yo = e.p === this.pid, [x, y] = e.x === undefined ? [0, 0] : this.ve(e.x, e.y), u = e.v ? (e.v - V0) / (VMAX - V0) : 0;
@@ -134,12 +146,12 @@ export class ChapaScene extends Phaser.Scene {
       case 'ya': this.ui.big('¡CHAPAZO!', 900); sfx('campana', 1, 0.6); break;
       case 'saca': sfx('throw', 1.2, 0.4); break;
       case 'golpe': sfx('lata', 0.9 + u * 0.7, 0.45 + u * 0.3); if (e.e || u > 0.5) this.estalla(x, y, 60 + u * 60); if (u > 0.5) this.tiembla = Math.max(this.tiembla, u * 4); if (yo) vibra(18, 0.3 + u * 0.4); break;
-      case 'barril': { sfx('barril', 1.1 + u * 0.3, 0.45); const o = this.cosas.find(c => Math.hypot(c.px[0] - e.x, c.px[1] - e.y) < 2); if (o && !calma) { this.tweens.killTweensOf(o); this.tweens.add({ targets: o, scaleX: { from: o.talla * 1.22, to: o.talla }, scaleY: { from: o.talla * 0.84, to: o.talla }, duration: 260, ease: 'Back.out' }); } break; }
+      case 'barril': { sfx('barril', 1.1 + u * 0.3, 0.45); if (this.m3) { this.m3.tambor(e.x, e.y); break; } const o = this.cosas.find(c => Math.hypot(c.px[0] - e.x, c.px[1] - e.y) < 2); if (o && !calma) { this.tweens.killTweensOf(o); this.tweens.add({ targets: o, scaleX: { from: o.talla * 1.22, to: o.talla }, scaleY: { from: o.talla * 0.84, to: o.talla }, duration: 260, ease: 'Back.out' }); } break; }
       case 'volcan': sfx('boom', 1.3, 0.5); this.estalla(0, 0, 170, [0x6a1408, 0xe2401a, 0xffa02e, 0xfff0a0]); this.tiembla = 6; break;
       case 'pared': sfx('madera', 1.5, 0.12 + u * 0.15); break;
       case 'empuja': sfx('dash', 1.1, yo ? 0.4 : 0.15); break;
       case 'otra': this.ui.big('¡OTRA CHAPA!', 1000); sfx('redoble', 1, 0.5); break;
-      case 'gol': this.estalla(x, y, 230); this.tiembla = 10; sfx('boom', 1.1, 0.5); sfx('ovacion', 1.1, 0.4); if (yo) vibra(110, 0.8); this.ui.big(e.e != null ? e.e === ladoDe(this.ses.s, this.pid) ? '¡OS LA HAN COLADO!' : e.q === this.pid ? '¡GOLAZO!' : e.e ? 'GOL DE LOS NARANJAS' : 'GOL DE LOS AZULES' : yo ? '¡TE LA HAN COLADO!' : e.q === this.pid ? '¡GOLAZO!' : `GOL A ${this.nombre(e.p)}`, 1100); break;
+      case 'gol': this.m3?.gol(e.p, e.e); this.estalla(x, y, 230); this.tiembla = 10; sfx('boom', 1.1, 0.5); sfx('ovacion', 1.1, 0.4); if (yo) vibra(110, 0.8); this.ui.big(e.e != null ? e.e === ladoDe(this.ses.s, this.pid) ? '¡OS LA HAN COLADO!' : e.q === this.pid ? '¡GOLAZO!' : e.e ? 'GOL DE LOS NARANJAS' : 'GOL DE LOS AZULES' : yo ? '¡TE LA HAN COLADO!' : e.q === this.pid ? '¡GOLAZO!' : `GOL A ${this.nombre(e.p)}`, 1100); break;
       case 'fuera': sfx('ko', 1, 0.6); this.ui.big(yo ? '¡ESTÁS FUERA!' : `¡${this.nombre(e.p)}, FUERA!`, 1500); break;
       case 'gana': sfx('ovacion', 1, 0.8); this.ui.big(e.e != null ? e.e ? '¡GANAN LOS AZULES!' : '¡GANAN LOS NARANJAS!' : yo ? '¡GANAS TÚ!' : `GANA ${this.nombre(e.p)}`, 2200); break;
     }
