@@ -36,17 +36,23 @@ export function setupTactil(capa) {
     const k = Math.min(1, r / (Math.hypot(dx, dy) || 1)); knob.style.transform = `translate(${dx * k}px,${dy * k}px)`; mueve(d.ya = direcciones(dx, dy, 11, input.yo?.hondo, d.ya));
   };
   const pon = (x, y) => { const q = capa.getBoundingClientRect(); pad.style.left = `${x - q.left - pad.offsetWidth / 2}px`; pad.style.top = `${y - q.top - pad.offsetHeight / 2}px`; pad.style.bottom = 'auto'; };
-  const suelta = id => { const d = dedos.get(id); if (!d) return; dedos.delete(id); if (d.b) sube(d.b); if (d.p) { mueve(0); knob.style.transform = pad.style.left = pad.style.top = pad.style.bottom = ''; pad.classList.remove('on'); } };
+  // input.arrastre = { baja, mueve, sube }: sin palanca, el dedo arrastra directamente (Chapazo). Un toque corto, o tocar con otro dedo mientras, es el golpe
+  const lleva = () => [...dedos.values()].some(d => d.m), toque = () => { pulsa.baja(BTN.ATK); setTimeout(() => pulsa.sube(BTN.ATK), 60); vibra(8, 0.2); };
+  const agarra = (d, x, y) => { if (d.b) { sube(d.b); d.b = null; } d.m = 1; input.arrastre.baja(x, y); };
+  const suelta = (id, fin) => { const d = dedos.get(id); if (!d) return; dedos.delete(id); if (d.m) { input.arrastre?.sube(); if (fin && d.toca && fin - d.t < 220) toque(); } if (d.b) sube(d.b); if (d.p) { mueve(0); knob.style.transform = pad.style.left = pad.style.top = pad.style.bottom = ''; pad.classList.remove('on'); } };
   capa.addEventListener('pointerdown', e => {
     e.preventDefault(); if (e.pointerType === 'mouse' && e.button) return; mide(); try { capa.setPointerCapture(e.pointerId); } catch { /* el dedo ya no está */ }
+    if (input.arrastre) { const x = e.clientX, y = e.clientY, b = cerca(x, y, 8), d = { b, x, y, t: e.timeStamp, toca: !b }; dedos.set(e.pointerId, d); if (b) baja(b); else if (lleva()) toque(); else agarra(d, x, y); return; }
     const b = cerca(e.clientX, e.clientY, 20); if (b) { dedos.set(e.pointerId, { b }); baja(b); return; }
     if (e.clientX < innerWidth * 0.5 && ![...dedos.values()].some(d => d.p)) { const d = { p: 1, x: e.clientX, y: e.clientY }; dedos.set(e.pointerId, d); pad.classList.add('on'); pon(d.x, d.y); palanca(d, d.x, d.y); } else { dedos.set(e.pointerId, {}); if (facil() && e.clientX > innerWidth * 0.5) { if (ahora() - libre < 320) { gestos.burla(); libre = 0; } else libre = ahora(); } }
   });
   capa.addEventListener('pointermove', e => {
-    const d = dedos.get(e.pointerId); if (!d) return; if (d.p) { palanca(d, e.clientX, e.clientY); return; }
+    const d = dedos.get(e.pointerId); if (!d) return;
+    if (input.arrastre) { const x = e.clientX, y = e.clientY; if (Math.hypot(x - d.x, y - d.y) > 12) { d.toca = false; if (!d.m && !lleva()) { agarra(d, x, y); return; } } if (d.m) input.arrastre.mueve(x, y); return; }
+    if (d.p) { palanca(d, e.clientX, e.clientY); return; }
     const b = cerca(e.clientX, e.clientY, 4); if (!b || b === d.b) return; const a = d.b; d.b = b; if (a) sube(a); baja(b);
   });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) capa.addEventListener(ev, e => suelta(e.pointerId));
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) capa.addEventListener(ev, e => suelta(e.pointerId, ev === 'pointerup' && e.timeStamp));
   for (const ev of ['contextmenu', 'touchstart']) capa.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   const todo = () => { for (const id of [...dedos.keys()]) suelta(id); }; addEventListener('blur', todo); addEventListener('resize', todo);
   // Solo se enseñan los botones que ahora sirven para algo
@@ -55,7 +61,7 @@ export function setupTactil(capa) {
     const si = capa.classList.contains('si'), m = input.yo, k = poder(m, gestos.d);
     if (si && !jugando) { veces = store.get('dedo-peleas') || 0; store.set('dedo-peleas', veces + 1); if (veces < 2) PISTAS.forEach((t, i) => setTimeout(() => { if (jugando && !input.yo?.guia && !input.barril) pista.textContent = t; /* la aventura ya lleva sus consejos */ }, 1600 + i * 3600)); setTimeout(() => { pista.textContent = ''; }, 12400); } jugando = si;
     if (k !== cara) { cara = k; const [d, n] = CARA[k]; bp.innerHTML = `${DIBU[d]}<span>${n}</span>`; }
-    const c = ['tactil facil', si ? 'si' : '', input.mira ? 'mira' : '', m?.cine ? 'cine' : '', veces < 3 ? 'letras' : '', k === 'poder' ? '' : 'ambar', m?.co > 0 ? 'con-compa' : '', ...(input.solo ? ['golpe', 'salto', 'poder', 'compa'].filter(b => !input.solo.includes(b)).map(b => `sin-${b}`) : []), ajustes.botones].filter(Boolean).join(' '); if (capa.className !== c) capa.className = c;
+    const c = ['tactil facil', si ? 'si' : '', input.mira ? 'mira' : '', input.arrastre ? 'arrastra' : '', m?.cine ? 'cine' : '', veces < 3 ? 'letras' : '', k === 'poder' ? '' : 'ambar', m?.co > 0 ? 'con-compa' : '', ...(input.solo ? ['golpe', 'salto', 'poder', 'compa'].filter(b => !input.solo.includes(b)).map(b => `sin-${b}`) : []), ajustes.botones].filter(Boolean).join(' '); if (capa.className !== c) capa.className = c;
   };
   const col = capa.querySelector('.b-colega'), cuenta = col.querySelector('span'); let ultimo = ''; const ver = () => {
     if (facil()) { verFacil(); return; } if (cara) { cara = ''; bp.innerHTML = `${DIBU.poder}<span>Especial</span>`; }

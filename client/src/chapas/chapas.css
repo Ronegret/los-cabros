@@ -1,4 +1,5 @@
 /* Chapazo: reutiliza el marcador de Barrilazo (.bz) */
+.arrastra #palanca { display: none; } @media (orientation: portrait) { .tactil.arrastra .b-golpe { --x: 8; } [data-control=tactil] .cz .bz-pista { top: auto; bottom: calc(19vh - 50px); } } /* en Chapazo el mazo va con el dedo */
 .m-chapas { --m: #14708a; --r: #0c4e63; }
 .cz .bz-gente i svg { width: 14px; height: 13px; fill: #e2402b; margin-right: 2px; } .cz .bz-gente i svg.no { fill: #6a5560; }
 .cz .bz-medio b { min-width: 58px; text-align: right; } .cz .bz-medio b.ya { color: #ff8a5a; }

@@ -7,6 +7,7 @@ const AUSENTE = 90;
 export class ChapaSim extends BarrilSim {
   constructor(id, o = {}) { super(id, o); this.s = crea(o.semilla ?? 1 + Math.floor(Math.random() * 1e9), id, o.eq); }
   addPlayer(pid, ch, c, bot) { if (this.players.has(pid) || !entra(this.s, pid, c, this.o.eq ? this.o.eq[pid] ?? this.menos() : 0)) return; this.orden.push(pid); this.players.set(pid, { id: pid, ch, bot: !!bot, m: mente(pid * 13 + this.s.r % 97), mudo: 0, ack: 0, queue: [], ult: 0 }); }
+  get botones() { return 0x7fffffff; } // los de siempre y el sitio del dedo
   menos() { const n = q => this.s.a.filter(f => f.q === q).length; return n(1) < n(0) ? 1 : 0; }
   removePlayer(pid) { this.players.delete(pid); this.orden = this.orden.filter(p => p !== pid); const ev = []; quita(this.s, pid, ev); if (ev.length) this.sale.push([this.s.n, ev]); }
   step() {
