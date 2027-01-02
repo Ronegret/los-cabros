@@ -35,7 +35,8 @@ const TAPA = {
 
 export class Laberinto3D extends Vista {
   constructor(esc) {
-    const S = SITIO[esc.es]; super({ ...S, area: 18, reflejo: 0.4 }); Object.assign(this, { esc, S, g: null, clave: '', gente: new Map(), ene: new Map(), bar: [], pre: new Map(), obj: {}, cai: [], sinPuerta: 0, px: 0, kits: new Map() });
+    const S = SITIO[esc.es]; super({ ...S, area: 18, reflejo: 0.4 }); this.sol.shadow.mapSize.setScalar(1024); // en el portátil, el doble daba tirones y no se nota
+    Object.assign(this, { esc, S, g: null, clave: '', gente: new Map(), ene: new Map(), bar: [], pre: new Map(), obj: {}, cai: [], sinPuerta: 0, px: 0, kits: new Map() });
   }
   async prepara(ids) {
     const es = this.esc.es, B = k => foto(`barriles/${k}.webp`), R = rondas({ es }), malos = new Set([...R.flatMap(r => [...r.m, r.mas]), 'barra', 'ladron']);
