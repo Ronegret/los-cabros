@@ -1,4 +1,5 @@
 // Chapazo en 3D: la mesa de aire con su marco, porterías con red, la chapa de metal y los cabros de cómic subidos a su mazo. Las reglas y las posiciones las lleva escena.js; aquí solo se enseñan.
+import { conRuido } from '../tres/particulas3d.js';
 import { CHARACTERS } from '../../../shared/config.js';
 import { barriles, corre, RM, RC, RB, V0, VMAX, DESCANSO } from '../../../shared/chapas/motor.js';
 import { Vista, foto, lienzo, madera, barril, ponBarril, calma, az } from '../tres/vista.js';
@@ -48,7 +49,7 @@ export class Mesa3D extends Vista {
   }
   volcan(G) {
     const T = this.T, geo = new T.LatheGeometry([[1.55, 0], [1.3, 0.1], [1.12, 0.26], [1, 0.34], [0.92, 0.3], [0.8, 0.12]].map(p => new T.Vector2(...p)), 26), P = geo.attributes.position; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), k = 1 + Math.sin(a * 5) * 0.05 + Math.sin(a * 9 + 1) * 0.04; P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } geo.computeVertexNormals(); this.pon(geo, this.mat({ color: '#8a5540', roughness: 0.85, side: T.DoubleSide }), 0, 0, 0, G);
-    const [c, g] = lienzo(256), q = g.createRadialGradient(128, 128, 8, 128, 128, 128); q.addColorStop(0, '#fff6b0'); q.addColorStop(0.4, '#ffb62e'); q.addColorStop(0.8, '#f2541b'); q.addColorStop(1, '#a31d12'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); const l = this.pon(new T.CircleGeometry(0.98, 30), new T.MeshBasicMaterial({ map: this.tex(c) }), 0, 0.14, 0, G); l.rotation.x = -PI / 2; l.castShadow = false; this.lava = this.halo('#ff7a1a', 4.4, 0.6, G); this.lava.position.y = 0.36;
+    const [c, g] = lienzo(256), q = g.createRadialGradient(128, 128, 8, 128, 128, 128); q.addColorStop(0, '#fff6b0'); q.addColorStop(0.4, '#ffb62e'); q.addColorStop(0.8, '#f2541b'); q.addColorStop(1, '#a31d12'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); const l = this.pon(new T.CircleGeometry(0.98, 30), conRuido(this, new T.MeshBasicMaterial({ map: this.tex(c) }), 'float n = texture2D(ruido, vR.xz * 0.34 + uT * vec2(0.035, 0.02)).r, m = texture2D(ruido, vR.xz * 0.62 - uT * vec2(0.05, 0.03) + n * 0.12).g, k = smoothstep(0.15, 0.85, n * 0.55 + m * 0.6); diffuseColor.rgb = mix(vec3(0.16, 0.015, 0.01), mix(vec3(0.95, 0.16, 0.01), vec3(1.0, 0.82, 0.28), smoothstep(0.5, 0.95, k)), smoothstep(0.1, 0.5, k)) * (0.7 + 0.3 * diffuseColor.g);'), 0, 0.14, 0, G); l.rotation.x = -PI / 2; l.castShadow = false; this.lava = this.halo('#ff7a1a', 4.4, 0.6, G); this.lava.position.y = 0.36;
   }
   // ---------- La chapa y los mazos ----------
   chapa() {
@@ -65,7 +66,7 @@ export class Mesa3D extends Vista {
     const E = this.esc; if (!this.g) return;
     for (const q of this.met) { const o = corre(s, this.M), p = q.p, [x, z] = E.ve(p.x * this.M.A - p.y * o, p.y * this.M.A + p.x * o); q.g.position.set(x * K, 0, z * K); q.golpe = Math.max(0, q.golpe - dt); q.tubo.emissiveIntensity = (this.Q.brilla ? 0.9 : 0.25) + (q.golpe ? 1.2 * Math.abs(Math.sin(this.t * 18)) : 0); q.h.material.opacity = (this.Q.brilla ? 0.55 : 0.28) + (q.golpe ? 0.6 : 0); }
     for (const b of this.bar) if (b.t > 0) { b.t = Math.max(0, b.t - dt); const k = calma ? 0 : Math.sin(b.t * 40) * b.t * 0.5, r = RB * K / 0.42; b.o.scale.set(r * (1 + k), 1.7 * (1 - k), r * (1 + k)); }
-    if (this.lava) this.lava.material.opacity = 0.55 + Math.sin(this.t * 3) * 0.18;
+    if (this.lava) { this.lava.material.opacity = 0.55 + Math.sin(this.t * 3) * 0.18; if ((this.fuma = (this.fuma || 0) - dt) < 0) { this.fuma = 0.22; this.pt.brasa(0, 0.4, 0, 1, '#ff9a2e', 0.24); if (!calma && Math.random() < 0.5) this.pt.humo(0, 0.5, 0, 0.55, '#6e5a58', 1, 0.3); } }
     // Chapas
     for (const [k, v] of this.cha) if (!s.d.some(d => d.id === k)) { for (const o of [v.g, v.luz, v.cola]) this.e.remove(o); v.luz.material.dispose(); v.cola.material.dispose(); v.cola.dispose(); this.cha.delete(k); }
     for (const d of s.d) {

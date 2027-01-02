@@ -1,4 +1,5 @@
 // Barrilazo en pantalla: el laberinto visto desde arriba, con los cabros y los malos de cómic de siempre. Las reglas están en shared/barriles.
+import { Particulas, sombraSuave, sombraEn } from '../particulas.js';
 import { CHARACTERS } from '../../../shared/config.js';
 import { ANCHO, ALTO, MECHA, FUEGO, CAIDO, RESCATA, LIMITE, ETAPAS, TREN, rondas, tren, zona, RELOJ } from '../../../shared/barriles/motor.js';
 import { assets } from '../assets.js';
@@ -49,7 +50,7 @@ export class BarrilScene extends Phaser.Scene {
       this.suelo(); this.chorro = this.add.graphics().setDepth(3); this.somb = this.add.graphics().setDepth(2); this.encima = this.add.graphics().setDepth(900); } this.chs = [];
     input.pelea = false; input.bronca = false; input.barril = true; input.solo = ['golpe']; input.yo = { hondo: 1, ki: 0, tn: 0, stun: 0 }; play([`arena_${{ disco: 'club', nieve: 'glaciar' }[this.es] || this.es}`, 'arena']); this.boton(true); this.marca = new Marca(this.ui, this.pid);
     this.encuadra(); const enc = () => this.encuadra(true); this.scale.on('resize', enc);
-    this.events.once('shutdown', () => { this.scale.off('resize', enc); this.boton(false); this.marca.quita(); this.m3?.quita(); this.m3 = null; this.dead = true; this.lista = false; this.ses = null; input.solo = null; input.barril = false; for (const M of [this.v, this.m, this.b, this.po]) M.clear(); this.chs = []; }); window.__barril = this; if (this.d3) this.abre3d(); else this.lista = true;
+    this.events.once('shutdown', () => { this.pt = null; this.scale.off('resize', enc); this.boton(false); this.marca.quita(); this.m3?.quita(); this.m3 = null; this.dead = true; this.lista = false; this.ses = null; input.solo = null; input.barril = false; for (const M of [this.v, this.m, this.b, this.po]) M.clear(); this.chs = []; }); window.__barril = this; if (this.d3) this.abre3d(); else this.lista = true;
   }
   async abre3d() { // baja three.js y monta la pantalla; si algo falla, se sigue con la plana
     const S = this.ses, plana = () => { if (this.dead || this.ses !== S) return; falla(); this.scene.restart({ net: this.net, pid: this.pid, level: this.levelId, ui: this.ui, room: this.room, ses: S }); };
@@ -92,7 +93,7 @@ export class BarrilScene extends Phaser.Scene {
       const duro = s.g[i] === 3, fl = this.flejes[i]; if (duro && !fl) { const c = this.cajas[i], f = this.flejes[i] = this.add.image(c.x, c.y, 'bz_refuerzo').setOrigin(0.5, 1).setDepth(c.depth + 0.5).setAlpha(c.alpha); f.setScale(64 / f.width, 73 / f.height); if (c.alpha < 1) this.tweens.add({ targets: f, y: y * U + U - 1, alpha: 1, duration: calma ? 1 : 380, delay: calma ? 0 : x * 26 + y * 20, ease: 'Bounce.out' }); } else if (!duro && fl) { fl.destroy(); this.flejes[i] = null; } }
   }
   // Los pilares cambian de sitio en cada pantalla
-  pilar(s) { const n = s.g.map((v, i) => (v === 1 ? i : '')).join(); if (n === this.pls) return; this.pls = n; for (const o of this.pilares) o.destroy(); this.pilares = []; s.g.forEach((v, i) => { if (v !== 1) return; const x = (i % ANCHO) * U + U / 2, y = Math.floor(i / ANCHO) * U, o = this.add.image(x, y + U, `bz_pilar-${this.es}`).setOrigin(0.5, 1).setDepth(10 + y + U - 6); o.setScale(64 / o.width, 74 / o.height); this.pilares.push(this.add.ellipse(x + 3, y + 60, 70, 22, 0x0c0614, 0.42).setDepth(0.5), o); }); }
+  pilar(s) { const n = s.g.map((v, i) => (v === 1 ? i : '')).join(); if (n === this.pls) return; this.pls = n; for (const o of this.pilares) o.destroy(); this.pilares = []; s.g.forEach((v, i) => { if (v !== 1) return; const x = (i % ANCHO) * U + U / 2, y = Math.floor(i / ANCHO) * U, o = this.add.image(x, y + U, `bz_pilar-${this.es}`).setOrigin(0.5, 1).setDepth(10 + y + U - 6); o.setScale(64 / o.width, 74 / o.height); this.pilares.push(sombraSuave(this, x + 3, y + 60, 70, 22).setDepth(0.5), o); }); }
   // La trampilla de salida. Si ya no quedan malos y nadie la encuentra, su caja se mueve un poco
   salida(s, dt) {
     const P = s.pu, v = !!P?.v && s.fase !== 'intro'; if (!this.puerta) { this.puerta = this.add.image(0, 0, 'bz_salida0').setDepth(0.8); this.brillo = this.add.image(0, 0, 'fx_luz').setDepth(0.9).setTint(0x9dff7a).setBlendMode('ADD'); }
@@ -100,7 +101,7 @@ export class BarrilScene extends Phaser.Scene {
     if (v) { const o = this.puerta.setTexture(P.ab ? 'bz_salida1' : 'bz_salida0').setPosition(x, y - 5); o.setScale(64 / o.width, 74 / o.height); this.brillo.setPosition(x, y).setScale(0.7 + Math.sin(this.now * 5) * 0.08); if (P.ab) { const G = this.encima, a = y - 50 + Math.sin(this.now * 6) * 6; G.fillStyle(0x1c1016, 1).fillTriangle(x - 17, a - 15, x + 17, a - 15, x, a + 8); G.fillStyle(0x9dff7a, 1).fillTriangle(x - 11, a - 12, x + 11, a - 12, x, a + 3); } }
     this.sinPuerta = !v && !s.en.length && s.fase === 'juega' ? this.sinPuerta + dt : 0; if (c && s.fase === 'juega') { c.x = x + (this.sinPuerta > 12 && this.now % 1.6 < 0.4 ? Math.sin(this.now * 60) * 3 : 0); const f = this.flejes[P.c]; if (f) f.x = c.x; }
   }
-  estalla(x, y, d, C = BIRRA, prof = 800) { if (this.m3) { this.m3.salta(x, y, d, C); return; } this.luces?.onda(x, y, d * 0.7); 'tabc'.split('').forEach((c, i) => { if (C[i] === undefined) return; const e = this.add.sprite(x, y, `bz_expl_${c}`, 0).setTint(C[i]).setDepth(prof + i * 0.1).setScale(d / 256).setAngle(0); const o = { f: 0 }; this.tweens.add({ targets: o, f: 15, duration: 460, onUpdate: () => e.active && e.setFrame(Math.floor(o.f)), onComplete: () => e.destroy() }); }); }
+  estalla(x, y, d, C = BIRRA, prof = 800) { if (this.m3) { this.m3.salta(x, y, d, C); return; } this.luces?.onda(x, y, d * 0.7); (this.pt ??= new Particulas(this, 850)).estalla(x, y, d * 0.55, C, C === BIRRA || this.pompas); 'tabc'.split('').forEach((c, i) => { if (C[i] === undefined) return; const e = this.add.sprite(x, y, `bz_expl_${c}`, 0).setTint(C[i]).setDepth(prof + i * 0.1).setScale(d / 256).setAngle(0); const o = { f: 0 }; this.tweens.add({ targets: o, f: 15, duration: 460, onUpdate: () => e.active && e.setFrame(Math.floor(o.f)), onComplete: () => e.destroy() }); }); }
   // El chorro: una cruz de cerveza con espuma. Lo que se pinta es justo lo que moja
   fuego(s) {
     const G = this.chorro.clear(), H = [[28, 0], [23, 1], [12, 2]].map(([w, i]) => [w, MALA[this.es][i]]), v = Math.floor(this.now * 14) % 2; let n = 0;
@@ -125,7 +126,7 @@ export class BarrilScene extends Phaser.Scene {
       else if (v.mov > 0) { c = 'anda'; v.fa += paso / 96; const P = C(c).ph, w = v.fa % 1; n = P ? Math.max(0, P.findLastIndex(u => u <= w)) : Math.floor(w * C(c).f.length); } else n = Math.floor(this.now / C(c).d * C(c).f.length + f.i) % C(c).f.length;
       const a = C(c).f[n], k = (f.e === 'fuera' ? 76 : 88) / A.alto / v.q; v.im.setTexture(`l_${f.c}_${a[8]}`, c + n).setOrigin(a[4] / a[2], a[5] / a[3]).setScale(k * f.f, k).setPosition(v.x, y).setDepth(10 + y).setAlpha(f.e === 'fuera' ? Math.max(0, 1 - f.t / 50) : f.inv > 0 && f.e === 'pie' && Math.floor(this.now * 12) % 2 ? 0.45 : 1).setVisible(!(f.e === 'fuera' && f.t > 50));
       v.tag.setPosition(v.x, y - (tum ? 46 : 92)).setDepth(901).setVisible(v.im.visible && (yo ? s.fase === 'intro' || s.t < 240 : s.vs === 2 && s.fase === 'intro' || M.some(u => u.pid === f.pid && !u.bot))); if (!v.im.visible) { v.esc.setVisible(false); continue; }
-      Z.fillStyle(0x120a10, 0.4).fillEllipse(v.x, y, 46, 15); if (!tum) { Z.fillStyle(col, yo ? 0.95 : 0.6).fillEllipse(v.x, y, 46, 15); }
+      sombraEn(Z, v.x, y, 46, 15); if (!tum) { Z.fillStyle(col, yo ? 0.95 : 0.6).fillEllipse(v.x, y, 46, 15); }
       v.esc.setVisible(f.esc && !tum).setPosition(v.x + 24, y - 78 + Math.sin(this.now * 5) * 3).setDepth(899);
       if (f.e === 'caido') { const q = f.res / RESCATA, t = Math.max(0, 1 - f.t / CAIDO), cx = v.x, cy = y - 72; E.fillStyle(0x1c1016, 0.85).fillCircle(cx, cy, 19); E.lineStyle(6, q > 0 ? 0x6fe08a : 0xff6a4a, 1).beginPath().arc(cx, cy, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (q > 0 ? q : t)).strokePath(); E.fillStyle(0xffffff, 1).fillRect(cx - 2.5, cy - 8, 5, 16).fillRect(cx - 8, cy - 2.5, 16, 5); v.tag.setVisible(false); }
     }
@@ -145,7 +146,7 @@ export class BarrilScene extends Phaser.Scene {
       let v = this.m.get(e.id); if (!v) this.m.set(e.id, v = { fa: e.id * 0.3, im: this.add.image(0, 0, 'bz_malos') }); const ax = v.x, ay = v.y; this.sigueA(v, X(e.x), X(e.y), dt, 18); if (ax !== undefined) v.fa += Math.hypot(v.x - ax, v.y - ay) / (this.vuelta(e.k) * 1.7);
       const alto = s.g[Math.floor(e.y / 1000) * ANCHO + Math.floor(e.x / 1000)] >= 2; v.alza = (v.alza || 0) + ((alto ? 30 : 0) - (v.alza || 0)) * Math.min(1, dt * 12); const y = v.y + 22, D = this.cuadro(e, v.fa); // el que salta cajas va por encima
       this.ponCuadro(v.im, D, e.f).setPosition(v.x, y - v.alza).setDepth(10 + y - 0.5 + (v.alza > 4 ? 40 : 0)).setTint(e.ra ? 0xffa090 : 0xffffff).setAlpha(e.inv > 0 && Math.floor(this.now * 14) % 2 ? 0.5 : 1); // pintados mirando a la derecha
-      this.somb.fillStyle(0x120a10, 0.42).fillEllipse(v.x, y, 50, 15); if (e.mx > 1) { const G = this.encima, w = 64, h = e.hp / e.mx; G.fillStyle(0x1c1016, 1).fillRoundedRect(v.x - w / 2 - 3, y - (e.k === this.jefe ? 134 : 104), w + 6, 13, 6); G.fillStyle(0xe2402b, 1).fillRoundedRect(v.x - w / 2, y - (e.k === this.jefe ? 131 : 101), Math.max(8, w * h), 7, 3); }
+      sombraEn(this.somb, v.x, y, 50, 15); if (e.mx > 1) { const G = this.encima, w = 64, h = e.hp / e.mx; G.fillStyle(0x1c1016, 1).fillRoundedRect(v.x - w / 2 - 3, y - (e.k === this.jefe ? 134 : 104), w + 6, 13, 6); G.fillStyle(0xe2402b, 1).fillRoundedRect(v.x - w / 2, y - (e.k === this.jefe ? 131 : 101), Math.max(8, w * h), 7, 3); }
     }
   }
   barriles(s) {

@@ -1,4 +1,5 @@
 // Barrilazo en 3D: el laberinto con cajas, pilares, barriles y chorros de verdad, y los cabros y los malos de cómic de pie entre ellos. Las reglas y los avisos los lleva escena.js; aquí solo se enseña.
+import { conRuido } from '../tres/particulas3d.js';
 import { CHARACTERS } from '../../../shared/config.js';
 import { ANCHO, ALTO, MECHA, FUEGO, CAIDO, RESCATA, MALOS, TREN, tren, zona, rondas } from '../../../shared/barriles/motor.js';
 import { Vista, foto, lienzo, barril, ponBarril, calma, az } from '../tres/vista.js';
@@ -81,7 +82,7 @@ export class Laberinto3D extends Vista {
     this.pilares = this.tropa(this.cubo(1.94, PILAR, 1.94, cara(I.pilar, es === 'nieve' ? 110 : 100, es === 'disco' ? 14 : 0), TAPA[S.pilar], es === 'nieve' ? 0.2 : 0.09), N);
     { const fl = g => { g.drawImage(I.hierro, 0, 40, 256, 252, 0, 0, 256, 256); }, [geo, mat] = this.cubo(1.94, CAJA + 0.07, 1.94, fl, g => { for (const x of [34, 176]) { g.fillStyle = TINTA; g.fillRect(x, 0, 44, 256); g.fillStyle = '#8b96a1'; g.fillRect(x + 6, 0, 32, 256); g.fillStyle = '#c8d0d8'; for (const y of [40, 128, 216]) { g.beginPath(); g.arc(x + 22, y, 9, 0, 7); g.fill(); } } g.fillStyle = TINTA; g.fillRect(0, 106, 256, 44); g.fillStyle = '#a4aeb8'; g.fillRect(0, 112, 256, 32); }, 0.05); mat.alphaTest = 0.5; this.hierros = this.tropa([geo, mat], N); }
     // Chorro: tres capas, de la cerveza oscura a la espuma, más burbujas
-    const tubo = new T.CylinderGeometry(1, 1, C, 14, 1).rotateZ(PI / 2), bola = new T.SphereGeometry(1, 14, 10), luz = () => new T.MeshBasicMaterial({ color: '#ffffff' }); this.chorro = [0, 1, 2].map(() => [this.tropa([tubo, luz()], N, false), this.tropa([bola, luz()], N * 2, false)]); this.espuma = this.tropa([new T.SphereGeometry(1, 7, 6), luz()], 400, false);
+    const tubo = new T.CylinderGeometry(1, 1, C, 14, 1).rotateZ(PI / 2), bola = new T.SphereGeometry(1, 14, 10), luz = () => new T.MeshBasicMaterial({ color: '#ffffff' }), birra = () => conRuido(this, luz(), 'float n = texture2D(ruido, vR.xz * 0.21 + uT * vec2(0.5, 0.33)).r, m = texture2D(ruido, vR.zx * 0.37 - uT * vec2(0.42, 0.61)).g; diffuseColor.rgb *= 0.66 + 0.75 * n * m + 0.25 * smoothstep(0.55, 0.75, n); diffuseColor.rgb += smoothstep(0.62, 0.8, m) * 0.22;'); this.chorro = [0, 1, 2].map(() => [this.tropa([tubo, birra()], N, false), this.tropa([bola, birra()], N * 2, false)]); this.espuma = this.tropa([new T.SphereGeometry(1, 7, 6), luz()], 400, false);
     const pl = () => new T.PlaneGeometry(1, 1).rotateX(-PI / 2); this.marcas = this.tropa([pl(), new T.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthWrite: false })], N * 2, false); this.brasas = this.tropa([pl(), new T.MeshBasicMaterial({ map: this.luzTex, transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending })], N, false);
     // Trampilla: cerrada o abierta con su luz
     const P = this.puerta = new T.Group(), hoja = im => { const [c, g] = lienzo(256); g.drawImage(im, 12, 52, 232, 232, 0, 0, 256, 256); const o = this.pon(new T.BoxGeometry(1.8, 0.14, 1.8), [0, 0, 1, 0, 0, 0].map(t => (t ? this.lamb({ map: this.tex(c) }) : (this.acero ??= this.lamb({ color: '#8b96a1' })))), 0, 0.07, 0, P); return o; }; this.p0 = hoja(I.s0); this.p1 = hoja(I.s1);
@@ -170,7 +171,7 @@ export class Laberinto3D extends Vista {
       let v = this.bar.find(q => q.id === b.id); if (!v) { v = this.bar.find(q => !q.id) || this.nuevoBarril(); Object.assign(v, { id: b.id, gira: 0, alto: b.c ? 11 : 0, x: undefined, nace: 0 }); v.g.visible = v.m.visible = true; v.o.visible = !b.m; v.p.visible = !!b.m; }
       this.sigue1(v, X(b.x), Z(b.y), dt, 30); v.nace += dt; v.alto = Math.max(0, v.alto - dt * 26); const u = b.t / MECHA, prisa = u < 0.35, r = (1 + Math.sin(this.t * (prisa ? 30 : 11)) * (prisa ? 0.1 : 0.045)) * Math.min(1, 0.5 + v.nace * 5), rojo = prisa && Math.sin(this.t * 30) > 0 ? 0.55 : 0, h = b.m ? 1.1 : 1.52;
       v.mc.emissive.setRGB(rojo, rojo * 0.15, 0); v.mt.emissive.copy(v.mc.emissive); const rueda = b.d >= 0; v.g.rotation.set(0, 0, 0); if (rueda) { v.gira += dt * 12; const [dx, dz] = DIRS[b.d]; v.g.rotation.order = 'YXZ'; v.g.rotation.y = dx ? 0 : PI / 2; v.g.rotation.x = PI / 2; v.o.rotation.y = v.gira * (dx || -dz); v.g.position.set(v.x - (dz ? h / 2 : 0), 0.62, v.z - (dx ? h / 2 : 0)); } else { v.o.rotation.y = b.id; v.g.position.set(v.x, v.alto, v.z); }
-      v.g.scale.set(r, 2 - r, r); v.cabo.visible = v.chispa.visible = v.brillo.visible = !rueda; v.cabo.position.y = h + 0.16; v.chispa.position.y = v.brillo.position.y = h + 0.4; v.chispa.scale.setScalar(az(0.7, 1.3)); v.brillo.scale.setScalar(az(0.7, 1.1)); v.m.position.set(v.x + 0.1, 0.03, v.z + 0.1);
+      v.g.scale.set(r, 2 - r, r); v.cabo.visible = v.chispa.visible = v.brillo.visible = !rueda; v.cabo.position.y = h + 0.16; v.chispa.position.y = v.brillo.position.y = h + 0.4; v.chispa.scale.setScalar(az(0.7, 1.3)); v.brillo.scale.setScalar(az(0.7, 1.1)); if (!rueda && !v.alto && !calma && Math.random() < dt * (prisa ? 34 : 12)) this.pt.chispa(v.x, h + 0.4, v.z, 1, ['#ffd23e', '#ff8a2a'], 0.45, 0.17); v.m.position.set(v.x + 0.1, 0.03, v.z + 0.1);
     }
   }
   premios(s) {
@@ -188,7 +189,7 @@ export class Laberinto3D extends Vista {
   }
   // Lo que pide la escena, en sus medidas (64 por casilla)
   pos(x, y) { return [x * K - MX, y * K - MZ]; }
-  salta(x, y, d, L = BIRRA, alto = 0.5) { const [a, b] = this.pos(x, y); this.estalla(a, alto, b, L.map(c => (typeof c === 'number' ? hex(c) : c)), Math.round(d / 6), Math.max(0.5, Math.min(1.7, d / 110))); }
+  salta(x, y, d, L = BIRRA, alto = 0.5) { const [a, b] = this.pos(x, y); this.estalla(a, alto, b, L.map(c => (typeof c === 'number' ? hex(c) : c)), Math.round(d / 6), Math.max(0.5, Math.min(1.7, d / 110)), L === BIRRA); }
   letrero(x, y, t, c) { const [a, b] = this.pos(x, y); this.rotulo(t, Math.max(-MX + 3, Math.min(MX - 3, a)), 1.6, b, c, 0.95); }
   vuela(k, x, y, f) { if (!this.figs.has(`malo_${k}`)) return; const [a, b] = this.pos(x, y), m = this.cabro(`malo_${k}`), d = a < 0 ? 1 : -1; m.castShadow = false; this.anima(0.75, u => { const q = 1 - (1 - u) ** 2; this.planta(m, 'dano', 0, 1, f, a + d * q * 3, 0.4 + q * 6, b + 0.35, -d * u * 3.6); m.material.opacity = Math.max(0.36, 1 - u); }, () => this.echa({ im: m })); }
 }

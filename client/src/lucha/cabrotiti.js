@@ -1,6 +1,7 @@
 // CABROTITI: el remate de broma al ganar el combate, la cuenta atrás en jarra de cerveza y el baile. Solo dibuja; no decide nada.
 // a (gana) y b (pierde) son Vistas en modo suelto, como en los actos del súper. X es el Espectaculo.
 // o: { son(nombre, tono), sacude(k), foco(v|null, zoom), anima(segundos), nombre(id) }. Todas son opcionales.
+import { sombraSuave } from '../particulas.js';
 import { sfx } from '../audio.js';
 import { REMATES } from './nueve/index.js';
 const Phaser = window.Phaser, PI = Math.PI, INK = 0x240f08, az = (a, b) => a + Math.random() * (b - a), calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,7 +31,7 @@ export class Cabrotiti {
   guarda(i) { return i; }
   limpia() { this.para = true; this.cosas.forEach(i => i.active && i.destroy()); this.cosas = []; this.jarra?.fin(); this.dialogo?.destroy(); this.titulo?.destroy(); const b = this.b; if (b?.im.active) { b.k = this.k0; b.gris = 0; b.ang = 0; b.im.setVisible(true).clearTint(); b.som.setVisible(true); this.X.gris(false); if (this.X.ti) this.X.tinieblas(this.a, false); } this.b = null; }
   // Sombra de lo que se queda en el suelo
-  suelo(x, w) { const e = this.g.add.ellipse(x, 1, w, w * 0.17, 0x120a10, 0.42).setDepth(16.6); this.cosas.push(e); return e; }
+  suelo(x, w) { const e = sombraSuave(this.g, x, 1, w, w * 0.17).setDepth(16.6); this.cosas.push(e); return e; }
   bote(v) { v.sq = 0.16; }
   trozos(x, y, n) { for (let i = 0; i < n; i++) this.X.trozo('cosa_tabla', x + az(-20, 20), y - az(0, 30), 13); }
   moja(x, y, d, r, col = ORO) { const X = this.X, e = X.dibujo('salpica', x, y, col, 36).setScale(r / 100 * d, r / 100); e.list.forEach(s => s.setOrigin(0.42, 0.57)); e.last.once('animationcomplete', () => e.destroy()); }

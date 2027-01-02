@@ -1,4 +1,5 @@
 // La lucha en pantalla: cámara, impactos, súper, marcador y sonido. Las reglas y el online están en shared/lucha.
+import { sombraSuave } from '../particulas.js';
 import { brazos } from './brazos.js';
 import { libera } from '../memoria.js';
 import { CHARACTERS, KI_MAX } from '../../../shared/config.js';
@@ -240,7 +241,7 @@ export class LuchaScene extends Phaser.Scene {
     const hay = new Set(); let coger = 0;
     for (const p of s.cs) {
       hay.add(p.id); const T = COSAS[p.k], q = p.e === 1 || p.e === 4 ? 0 : k - 1; let o = this.cosas.get(p.id), x = p.x / 100 + p.vx / 100 * q, y = -(p.y / 100) + T.r - T.h / 2 - p.vy / 100 * q;
-      if (!o) { o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), k: 'o_cosa_' + p.k, som: this.add.ellipse(x, 1, T.h * 0.9, 9, 0x120a10, 0.4).setDepth(16.4), n: 0 }; o.alto = o.i.height; this.cosas.set(p.id, o); }
+      if (!o) { o = { i: this.X.obj('cosa_' + p.k, x, y, T.h), k: 'o_cosa_' + p.k, som: sombraSuave(this, x, 1, T.h * 0.9, 9, 0.4).setDepth(16.4), n: 0 }; o.alto = o.i.height; this.cosas.set(p.id, o); }
       const i = o.i; if (o.e !== p.e) { if (p.e === 4) { o.k = 'o_cosa_cascara'; o.h = 16; o.alto = this.textures.get(o.k).getSourceImage().height; } i.setTexture(o.k); o.e = p.e; o.t0 = this.now; } const h = o.h || T.h, esc = h / o.alto; // sin línea alrededor (lo pidió Rodrigo): lo que se coge brilla y bota; lo lanzado deja estela
       let d = 19, ang = 0, vis = true, sx = 1, G = 1; // G: lo que se coge crece un poco con la cámara lejos (móvil de pie)
       if (p.e === 0) { o.n += dt * (Math.abs(p.vx) + 40) * 0.02; ang = Math.sin(o.n * 6) * 0.25; }

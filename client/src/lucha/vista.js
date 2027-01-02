@@ -1,4 +1,5 @@
 // Un luchador en pantalla: convierte el estado del motor en el fotograma que toca. No guarda reglas.
+import { sombraSuave } from '../particulas.js';
 import { CABROS } from '../../../shared/lucha/golpes.js';
 import { meta } from '../../../shared/lucha/motor.js';
 import { baila } from './cabrotiti.js';
@@ -17,7 +18,7 @@ export class Vista {
   constructor(g, i, id) {
     this.g = g; this.i = i; this.id = id; const A = this.A = ANIM[id], T = [...Array(A.hojas)].map((_, h) => g.textures.get(`l_${id}_${h}`)), q = this.q = T[0].source[0].width / A.w;
     for (const c in A.clips) A.clips[c].f.forEach((f, n) => T[f[8]].has(c + n) || T[f[8]].add(c + n, 0, f[0] * q, f[1] * q, f[2] * q, f[3] * q));
-    this.k = 100 / A.alto / q; this.q = q; this.som = g.add.ellipse(0, 0, 64, 13, 0x120a10, 0.42).setDepth(16.5); this.im = g.add.image(0, 0, `l_${id}_${A.clips.reposo.f[0][8]}`, 'reposo0').setDepth(20 + i * 0.1);
+    this.k = 100 / A.alto / q; this.q = q; this.som = sombraSuave(g, 0, 0, 64, 13).setDepth(16.5); this.im = g.add.image(0, 0, `l_${id}_${A.clips.reposo.f[0][8]}`, 'reposo0').setDepth(20 + i * 0.1);
     this.a = { x: 0, y: 0 }; this.b = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.x = this.y = 0; this.face = i ? -1 : 1; this.paso = 0; this.t = i * 0.4; this.luz = 0; this.sq = 0; this.ang = 0; this.bajo = false; this.orden = null; this.giro = 1; this.bote = 0; this.fijo = 0;
   }
   // Fotograma n del clip c
