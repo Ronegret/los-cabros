@@ -57,7 +57,7 @@ export const CHAPAS_PER_SEED = 50;
 
 // jump/speed/hp/melee/range son multiplicadores. spec: ataque especial (tecla L); arma: aspecto del arma cuerpo a cuerpo.
 export const CHARACTERS = [
-  { id: "rodrigo", name: "Rodrigo", role: "El líder", arma: "Barril", speed: 1, jump: 1, hp: 115, melee: 1.2, range: 1, kiCost: 1,
+  { id: "rodrigo", name: "Rodd", role: "El líder", arma: "Barril", speed: 1, jump: 1, hp: 115, melee: 1.2, range: 1, kiCost: 1,
     spec: { k: "barril", ki: 30, call: "¡Barril va!", desc: "Lanza un barril que rueda y revienta" }, perk: "Pega un 20 % más fuerte",
     lines: ["¡Esta ronda la dirijo yo!", "Me brilla la calva y el futuro.", "¿Quién ha pedido la cuenta?", "¡Que corra el aire, cabros!"] },
   { id: "charles", name: "Charles", role: "El de la energética", arma: "Bate", speed: 0.92, jump: 0.97, hp: 145, melee: 1.1, range: 1, kiCost: 1, burger: 2,
@@ -72,13 +72,13 @@ export const CHARACTERS = [
   { id: "tono", name: "Toño", role: "El de ojos claros 8 claros", arma: "Botellín", speed: 1, jump: 1, hp: 100, melee: 1, range: 1.15, kiCost: 1,
     spec: { k: "molotov", ki: 30, call: "¡Fuego!", desc: "Botella que deja el suelo ardiendo" }, perk: "Hace más daño a distancia",
     lines: ["Tranqui, tío.", "¿Tienes fuego?", "Son verdes, según la luz.", "Yo controlo."] },
-  { id: "vegano", name: "El Vegano", role: "El de la U", arma: "Calabacín", speed: 1.1, jump: 1.05, hp: 90, melee: 0.95, range: 1, kiCost: 1,
+  { id: "vegano", name: "Javivega", role: "El de la U", arma: "Calabacín", speed: 1.1, jump: 1.05, hp: 90, melee: 0.95, range: 1, kiCost: 1,
     spec: { k: "batido", ki: 34, call: "¡Batido verde!", desc: "Se cura y cura a los amigos cercanos" }, perk: "El más rápido del grupo",
     lines: ["¡Vamos la U!", "¿Sabías que el tofu...?", "Pura clorofila.", "Esto no lleva huevo, ¿no?"] },
   { id: "carreno", name: "El Carreño", role: "El fiestero", arma: "Megáfono", speed: 1.02, jump: 1, hp: 105, melee: 1, range: 1.05, kiCost: 1, push: 1.25,
     spec: { k: "megafono", ki: 26, call: "¡¡TEMAZO!!", desc: "Un berrido que empuja y devuelve proyectiles" }, perk: "Manda más lejos que nadie",
     lines: ["¡¿DÓNDE ESTÁ ESA GENTE?!", "¡OTRA, OTRA!", "¡AQUÍ NO DUERME NADIE!", "¡SE VIENE!"] },
-  { id: "luis", name: "Luis", role: "El fiestero", arma: "Cóctel", speed: 1.05, jump: 1.06, hp: 95, melee: 1, range: 1, kiCost: 1, drunk: 0.5,
+  { id: "luis", name: "Luis Alfredo", role: "El fiestero", arma: "Cóctel", speed: 1.05, jump: 1.06, hp: 95, melee: 1, range: 1, kiCost: 1, drunk: 0.5,
     spec: { k: "confeti", ki: 28, call: "¡Fiestón!", desc: "Explosión de confeti a su alrededor" }, perk: "Los malos efectos del alcohol le duran la mitad",
     lines: ["¡Esto acaba de empezar!", "¿Otra? Otra.", "¡Sombrillita para todos!", "Yo invito... mañana."] },
   { id: "isa", name: "Isa", role: "El de los gatos", arma: "Gato", speed: 0.95, jump: 0.98, hp: 130, melee: 1.05, range: 1, kiCost: 1,

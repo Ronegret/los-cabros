@@ -1,7 +1,7 @@
 // El modo historia y Aguante en pantalla: las viñetas entre pelea y pelea, la presentación del rival y el final.
 import { CHARACTERS } from '../../../shared/config.js';
 import { MODES } from '../../../shared/modes.js';
-import { debe, PELEAS } from '../../../shared/lucha/historia.js';
+import { debe } from '../../../shared/lucha/historia.js';
 import { cuenta, cierra } from '../aventura/vinetas.js';
 import { presenta } from '../lobby.js';
 import { COLOR, esc } from '../comun.js';
@@ -9,7 +9,7 @@ import { assets, has } from '../assets.js';
 import { sfx } from '../audio.js';
 import { input } from '../input.js';
 import { store } from '../net.js';
-import { DICE, PARADA, DUENA } from './guion.js';
+import { DICE, PARADA, FINAL, DUENA } from './guion.js';
 
 const nom = id => CHARACTERS.find(c => c.id === id).name, D = c => `duelo/${c}`, eur = n => `${n.toLocaleString('es-ES', { useGrouping: 'always' })} €`;
 const JEFA = 'bosses/dolorosa', VS = 2300;
@@ -22,14 +22,15 @@ export const marca = () => store.get('aguante') || { n: 0 };
 
 // Las viñetas que tocan antes de la pelea t.i
 export function escenas(t) {
-  const yo = t.c, r = t.r, Y = DICE[yo], R = DICE[r], L = [], de = 'duelo';
-  if (t.paso === 'pierde') return [[de, t.l, `Esta la pagas tú. Ya debes ${eur(debe(t.i, t.pierde))}`, [[D(r), 'victoria:1', 70, 74, 1, t.jefe ? 'deuda' : ''], [D(yo), 'tirado', 30, 74]], [t.jefe ? 'Te conozco demasiado bien.' : '¿Otra ronda o te rindes?', 48, 0, 0]]];
+  const yo = t.c, r = t.r, Y = DICE[yo], R = DICE[r], L = [], de = 'duelo', n = t.de.length, hora = PARADA[t.i % PARADA.length];
+  if (t.paso === 'pierde') return [[de, t.l, `Esta la pagas tú. Ya debes ${eur(debe(t.i, t.pierde, n))}`, [[D(r), 'victoria:1', 70, 74, 1, t.jefe === 2 ? 'deuda' : ''], [D(yo), 'tirado', 30, 74]], [t.jefe === 2 ? 'Te conozco demasiado bien.' : '¿Otra ronda o te rindes?', 48, 0, 0]]];
   if (t.i === 0) L.push([de, 'bar', 'La última en el bar de siempre.', [[D('charles' === yo ? 'sammy' : 'charles'), 'trago:2', 22, 60], [D(yo), 'burla:2', 50, 70], [D('rodrigo' === yo ? 'isa' : 'rodrigo'), 'baile:1', 80, 62, 1]], ['¡La última y nos vamos!', 40, 4, 1]], ['torre', 'banco', 'Y llegó La Dolorosa con la cuenta.', [[JEFA, 'quieto', 72, 92]], ['8.888 €. Cada cabro que tumbes, un pico menos.', 32]], [de, 'bar', '', [[D(yo), 'reposo', 70, 88, 1]], [Y.quiere, 32]]);
-  else if (t.paso === 'gana') L.push([de, t.la, `Quedan ${eur(debe(t.i, t.pierde))}`, [[D(t.antes), 'tirado', 66, 78, 1], [D(yo), 'victoria:2', 26, 74]], [DICE[t.antes].cae, 60, 0, 0]]);
-  if (t.i === 4) L.push(['torre', 'hall', DUENA.media[0], [[JEFA, 'quieto', 72, 92]], [DUENA.media[1], 32]]);
-  if (t.jefe) L.push(['torre', 'atico', DUENA.jefe[0], [[JEFA, 'quieto', 72, 92]], [DUENA.jefe[1], 32]], [de, t.l, `${PARADA[t.l]} Y ahí está: tu deuda.`, [[D(yo), 'reposo', 25, 70], [D(yo), 'burla:3', 74, 92, 1, 'deuda']], ['Soy todo lo que no has pagado.', 30, 0, 1]]);
-  else if (t.rival) L.push([de, t.l, PARADA[t.l], [[D(r), 'burla:2', 72, 84, 1]], [R.pique, 32]], [de, t.l, '', [[D(yo), 'burla:2', 28, 84]], [Y.pique, 60]]);
-  else L.push([de, t.l, PARADA[t.l], [[D(yo), 'reposo', 24, 72], [D(r), 'burla:2', 74, 76, 1]], [R.reta, 40, 0, 1]]);
+  else if (t.paso === 'gana') L.push([de, t.la, `Quedan ${eur(debe(t.i, t.pierde, n))}`, [[D(t.antes), 'tirado', 66, 78, 1], [D(yo), 'victoria:2', 26, 74]], [DICE[t.antes].cae, 60, 0, 0]]);
+  if (t.i === 6) L.push(['torre', 'hall', DUENA.media[0], [[JEFA, 'quieto', 72, 92]], [DUENA.media[1], 32]]);
+  if (t.jefe === 2) L.push(['torre', 'atico', DUENA.deuda[0], [[JEFA, 'quieto', 72, 92]], [DUENA.deuda[1], 32]], [de, t.l, `${FINAL} Y ahí está: tu deuda.`, [[D(yo), 'reposo', 25, 70], [D(yo), 'burla:3', 74, 80, 1, 'deuda']], ['Soy todo lo que no has pagado.', 30, 0, 1]]);
+  else if (t.jefe) L.push(['torre', 'atico', DUENA.jefe[0], [[JEFA, 'quieto', 72, 92]], [DUENA.jefe[1], 32]], [de, t.l, `${FINAL} Rodd espera.`, [[D(yo), 'reposo', 25, 70], [D(r), 'burla:2', 74, 88, 1]], [R.reta, 40, 0, 1]], [de, t.l, '', [[D(yo), 'burla:2', 28, 84]], [yo === 'charles' ? Y.pique : Y.reta, 60]]);
+  else if (t.rival) L.push([de, t.l, hora, [[D(r), 'burla:2', 72, 84, 1]], [R.pique, 32]], [de, t.l, '', [[D(yo), 'burla:2', 28, 84]], [Y.pique, 60]]);
+  else L.push([de, t.l, hora, [[D(yo), 'reposo', 24, 72], [D(r), 'burla:2', 74, 76, 1]], [R.reta, 40, 0, 1]]);
   return L;
 }
 const ultimo = (id, pierde) => [
@@ -41,22 +42,22 @@ export class Relato {
   constructor(ui, red, sala) { this.ui = ui; this.red = red; this.sala = sala; this.visto = ''; }
   // t: estado del modo (shared/lucha/historia.js). pinta(): dice si la pelea ya está en pantalla
   async pon(t, r, yo) {
-    this.t = t; const H = t.tipo === 'historia', red = this.red, clave = `${t.j}${t.x}`; this.etiqueta(t);
+    this.t = t; const H = t.tipo === 'historia', red = this.red, clave = `${t.j}${t.x}`;
     if (H) { if (t.fin) guarda(t.c, { i: 0, hecho: Math.max(guardado()[t.c]?.hecho || 0, r.botLevel) }); else if (t.i || guardado()[t.c]) guarda(t.c, { i: t.i, n: r.botLevel }); }
     if (!t.x || t.fin || this.visto === clave) return; this.visto = clave; const vale = () => this.visto === clave && !this.cerrado && red.room?.state !== 'lobby';
     if (H) { const mal = t.paso === 'pierde'; await cuenta('', { L: escenas(t), botones: mal ? ['Otra ronda', 'Otra ronda'] : ['Saltar', 'A pelear'] }); } if (!vale()) return;
-    for (let n = 0; n < 300 && !this.lista?.(); n++) { await new Promise(s => setTimeout(s, 60)); if (!vale()) return; }
-    presenta(this.ui, this.sala(), 'historia', this.rotulo(t), VS, t.l); sfx('hyper'); let ms = VS; while (ms > 0) { await new Promise(s => setTimeout(s, 100)); if (!vale()) return; if (!this.ui.paused) ms -= 100; }
-    red.emit('in', 'S');
+    // La presentación tapa la pantalla hasta que la pelea está pintada debajo: nunca se ve el fondo vacío
+    const suelta = this.suelta = presenta(this.ui, this.sala(), 'historia', this.rotulo(t), VS, t.l, true), pausa = s => new Promise(q => setTimeout(q, s)); sfx('hyper'); let ms = VS;
+    for (let n = 0; n < 600 && (ms > 0 || !this.lista?.()); n++) { await pausa(100); if (!vale()) { suelta(); return; } if (!this.ui.paused) ms -= 100; }
+    red.emit('in', 'S'); for (let n = 0; n < 160 && !this.pintada?.(); n++) { await pausa(50); if (!vale()) break; } suelta();
   }
-  rotulo(t) { const l = MODES.lucha.stages.find(e => e.id === t.l).name; return t.tipo === 'historia' ? t.jefe ? `La última ronda. ${l}` : `Pelea ${t.i + 1} de ${PELEAS}. ${l}` : `Rival ${t.i + 1}. ${l}`; }
-  etiqueta(t) { const H = this.ui.hudEl; H.querySelector('.ronda-t')?.remove(); if (t.fin) return; const e = document.createElement('p'); e.className = 'ronda-t relato'; e.textContent = t.tipo === 'historia' ? `Pelea ${t.i + 1} de ${PELEAS}. Debes ${eur(debe(t.i, t.pierde))}` : `Aguante: ${t.i} ${t.i === 1 ? 'tumbado' : 'tumbados'}. Récord: ${marca().n}`; H.append(e); }
-  quita() { this.cerrado = true; cierra(); }
+  rotulo(t) { const l = MODES.lucha.stages.find(e => e.id === t.l).name; return t.tipo === 'historia' ? t.jefe ? `La última ronda. ${l}` : `Pelea ${t.i + 1} de ${t.de.length}. ${l}` : `Rival ${t.i + 1}. ${l}`; }
+  quita() { this.cerrado = true; this.suelta?.(); cierra(); }
 }
 export const desenlace = R => cuenta('', { L: ultimo(CHARACTERS[R.rows.find(q => q.pid === R.winner).ch].id, R.perdidas), botones: ['Saltar', 'Terminar'] });
 
 // La torre: a quién has tumbado ya y quién viene. Los que faltan salen en sombra
-export function torre(de, i) { return `<ol class="torre" aria-label="Peleas">${de.map((c, k) => { const jefe = k === de.length - 1; return `<li class="${k < i ? 'cae' : k === i ? 'toca' : 'falta'}${jefe ? ' deuda' : ''}" style="--c:${COLOR[c]}"><img src="${assets.url(`lucha/cara/${c}.webp`)}" alt="${k > i ? 'Rival por descubrir' : jefe ? 'Tu Deuda' : nom(c)}"></li>`; }).join('')}</ol>`; }
+export function torre(de, i, yo) { return `<ol class="torre" aria-label="Peleas">${de.map((c, k) => { const jefe = k === de.length - 1; return `<li class="${k < i ? 'cae' : k === i ? 'toca' : 'falta'}${jefe ? c === yo ? ' ultimo deuda' : ' ultimo' : ''}" style="--c:${COLOR[c]}"><img src="${assets.url(`lucha/cara/${c}.webp`)}" alt="${k > i ? 'Rival por descubrir' : jefe && c === yo ? 'Tu Deuda' : nom(c)}"></li>`; }).join('')}</ol>`; }
 
 // Final de los dos modos: el retrato, lo que has hecho y qué más se puede hacer
 export function finalRelato(R, marco) {

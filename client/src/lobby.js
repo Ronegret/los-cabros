@@ -8,7 +8,7 @@ import { CHARACTERS, MAX_PLAYERS } from '../../shared/config.js';
 import { MODES, MENU } from '../../shared/modes.js';
 import { LISTOS } from '../../shared/lucha/golpes.js';
 import { bandos } from '../../shared/lucha/red.js';
-import { camino, debe, PELEAS } from '../../shared/lucha/historia.js';
+import { camino, debe } from '../../shared/lucha/historia.js';
 import { llega, guardado, marca, torre, deCero } from './lucha/relato.js';
 import { LEVELS, levelIndex } from '../../shared/levels.js';
 import { assets, face, pose, titulo, has } from './assets.js';
@@ -213,7 +213,7 @@ function rivales(r, local) {
 
 // ---------- Dónde: el sitio a toda pantalla y a jugar ----------
 const FORMAS = {
-  historia: { n: 'Modo historia', t: 'Ocho peleas y un jefe final', who: [['rodrigo', '']], l: 'neones' },
+  historia: { n: 'Modo historia', t: 'Contra todos, y Rodd al final', who: [['rodrigo', '']], l: 'neones' },
   no: { n: 'Uno contra uno', t: 'Al mejor de tres', who: [['charles', ''], ['isa', '']], l: 'bar' },
   si: { n: 'Equipos', t: 'De dos o tres cabros', who: [['jano', ''], ['luis', ''], ['peter', '']], l: 'playa' },
   dos: { n: 'Dos contra dos', t: 'Cada jugador, un cabro', who: [['polonio', ''], ['sammy', ''], ['marcial', ''], ['luchin', '']], l: 'club' },
@@ -239,8 +239,8 @@ function fase(ui, r, local, me) {
     <footer class="bajo"><button class="btn pri gor juega" data-a="empezar" data-foco="ok">Empezar</button></footer></div>`;
   if (r.mode === 'lucha' && r.doble === 'historia' && LISTOS[CHARACTERS[me.ch].id]) {
     const id = CHARACTERS[me.ch].id, i = historiaVa(r, me), P = camino(id);
-    return `<div class="sala fase m-lucha historia"><div class="vista">${dibujo('lucha', P[i].l, [[id, '']])}</div><header class="cabeza">${atras('data-a="nofase"', 'Volver')}${letras('lucha')}${puntos}</header>${torre(P.map(q => q.c), i)}${mandos(r, me)}
-    <div class="cual"><b class="an">La cuenta de ${esc(CHARACTERS[me.ch].name)}</b></div><p class="resumen">${i ? `Vas por la pelea ${i + 1} de ${PELEAS}. Quedan ${debe(i).toLocaleString('es-ES', { useGrouping: 'always' })} €` : 'Debes 8.888 €. Túmbalos y debes menos'}</p>
+    return `<div class="sala fase m-lucha historia"><div class="vista">${dibujo('lucha', P[i].l, [[id, '']])}</div><header class="cabeza">${atras('data-a="nofase"', 'Volver')}${letras('lucha')}${puntos}</header>${torre(P.map(q => q.c), i, id)}${mandos(r, me)}
+    <div class="cual"><b class="an">La cuenta de ${esc(CHARACTERS[me.ch].name)}</b></div><p class="resumen">${i ? `Vas por la pelea ${i + 1} de ${P.length}. Quedan ${debe(i, 0, P.length).toLocaleString('es-ES', { useGrouping: 'always' })} €` : 'Debes 8.888 €. Túmbalos y debes menos'}</p>
     <footer class="bajo"><button class="btn pri gor juega" data-a="empezar" data-foco="ok">${i ? `Seguir en la pelea ${i + 1}` : 'Empezar'}</button></footer></div>`;
   }
   const M = MODES[r.mode], id = r.mode, gente = r.members.filter(m => !m.bot), faltan = gente.filter(m => m.on && !m.ready), L = lugares(r, id), st = L.find(q => q.id === ui.stage[id]) || L[M.versus || r.libre ? 0 : L.length - 1], sin = M.versus && !M.solo && r.members.length < 2, fi = id === 'bronca' && r.reparto === 'fiesta'; ui.stage[id] = st.id;
@@ -258,12 +258,13 @@ function fase(ui, r, local, me) {
 // El sitio al fondo y los rivales encima. Al acabar se abren y dejan ver la pelea. Igual para los tres modos.
 const EQUIPO = ['#ff8a1f', '#2f8fff'];
 const TIPO = { duelo: 'duelo', lucha: 'duelo', parejas: 'duelo', historia: 'duelo', etapas: 'etapa', aventura: 'etapa' };
-export function presenta(ui, r, mode, lugar, ms, id) {
+export function presenta(ui, r, mode, lugar, ms, id, fija) {
   const tipo = TIPO[mode] || 'arena', duel = tipo === 'duelo', T = r.turno?.length ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : r.members, D2 = duel && r.doble === 'dos' && T.length > 3 ? bandos(T) : null, L = D2 ? D2.map(l => l[0]) : duel ? T.slice(0, 2) : r.eqs && mode === 'bronca' ? [...r.members].sort((a, b) => r.eqs[a.pid] - r.eqs[b.pid]) : r.members, E = !duel && mode === 'bronca' && r.eqs, cola = duel && !D2 && mode !== 'historia' ? T.slice(2) : [], d = document.createElement('div');
   const lado = (m, i) => { const c = CHARACTERS[m.ch], f = `lucha/cara/${c.id}.webp`, grande = duel && LISTOS[c.id] && has(f);
     return `<div class="lado${m.mote ? ' deuda' : ''}" style="--k:${m.mote ? '#5b2a7a' : E ? EQUIPO[E[m.pid]] : col(m)};--i:${i}"><i class="vel"></i><img class="${grande ? 'busto' : 'cuerpo'}" src="${grande ? assets.url(f) : cuerpo(c.id)}" alt=""><div class="placa"><b class="an">${D2 ? D2[i].map(nom).join(' y ') : nom(m)}</b><small>${PELEA[c.id].nombres.especial}</small></div></div>`; };
   const t = titulo(duel ? 'vs' : tipo === 'arena' ? 'a-pelear' : 'aventura');
   d.className = `presenta v-${tipo} de${L.length}`; d.style.setProperty('--ms', `${ms}ms`); d.setAttribute('aria-hidden', 'true');
   d.innerHTML = `<div class="sitio" style="--f:url('${new URL(vista(mode, id), document.baseURI)}')"></div>${L.map(lado).join('')}<i class="fogonazo"></i><div class="golpe">${t ? `<img src="${t}" alt="">` : duel ? 'VS' : '¡A pelear!'}</div><p class="rotulo"><b class="an">${esc(lugar)}</b><span>${mode === 'parejas' ? D2 ? 'Dos contra dos, con relevos' : r.doble === 'tres' ? 'Equipos de tres, con relevos' : 'Equipos de dos, con relevos' : mode === 'historia' && r.doble === 'aguante' ? 'A un asalto' : duel ? 'Al mejor de 3' : mode === 'chapas' ? CHAPA[forma(r)] : mode === 'parchis' && dos(r) ? 'Por parejas' : E ? 'Naranjas contra azules' : enPompa(mode) ? BARRIL[comoBarril(r)] : tipo === 'arena' ? 'Todos contra todos' : 'Todos juntos'}${cola.length ? `. Después: ${cola.map(nom).join(', ')}` : ''}</span></p>`;
-  ui.hudEl.append(d); setTimeout(() => d.remove(), ms);
+  ui.hudEl.append(d); if (!fija) { setTimeout(() => d.remove(), ms); return null; }
+  const t0 = performance.now(); d.style.setProperty('--sale', '999s'); return () => { if (d.ido) return; d.ido = 1; d.style.setProperty('--sale', `${Math.round(performance.now() - t0)}ms`); setTimeout(() => d.remove(), 320); }; // fija: se queda hasta que quien la pide la suelta
 }
