@@ -5,7 +5,7 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #0f1b2e; overscroll-behavior: none; }
 body { font: 600 16px/1.35 'Barlow Semi Condensed', 'Arial Narrow', sans-serif; color: var(--tinta); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-#juego { position: fixed; inset: 0; } #juego canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+#juego { position: fixed; inset: 0; } #juego canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; } #juego .lienzo3d { position: absolute; inset: 0; } .en3d #juego canvas:not(.lienzo3d) { visibility: hidden; }
 #ui { position: fixed; inset: 0; pointer-events: none; } #ui > * { pointer-events: auto; }
 button, input { font: inherit; color: inherit; } button { cursor: pointer; }
 .cx { font-family: Anton, Impact, sans-serif; font-weight: 400; letter-spacing: .02em; line-height: 1.12; text-transform: uppercase; }

@@ -3,9 +3,9 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 const { startServer } = await import('../server/index.js'), { chromium } = createRequire(import.meta.url)('playwright');
 const dir = process.argv[2] || '/tmp/v', port = 4000 + Math.floor(Math.random() * 3000), U = `http://localhost:${port}/`, fallos = new Set(); await mkdir(dir, { recursive: true }); await startServer({ port, savesDir: '/tmp/ver-saves' });
-const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const abre = async (w, h, movil) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!movil, isMobile: !!movil }), p = await c.newPage(); p.on('pageerror', e => fallos.add(e.message)); p.on('console', m => { if (m.type() === 'error') fallos.add(m.text()); }); await p.addInitScript(() => { window.__PRUEBA__ = 1; }); return p; };
-const manda = (p, ev, d) => p.evaluate(([ev, d]) => window.__red.ask(ev, d), [ev, d]), juega = p => p.waitForFunction(() => window.__chapa?.ses?.s && window.__chapa.mesa, null, { timeout: 60000 });
+const manda = (p, ev, d) => p.evaluate(([ev, d]) => window.__red.ask(ev, d), [ev, d]), juega = p => p.waitForFunction(() => window.__chapa?.ses?.s && (window.__chapa.mesa || window.__chapa.m3?.g), null, { timeout: 60000 });
 const entra = async (p, botones, url = U) => { await p.goto(url); for (const t of botones) { await p.waitForSelector(t, { timeout: 20000, state: 'attached' }); await p.waitForTimeout(500); await p.evaluate(t => document.querySelector(t).click(), t); } await p.waitForFunction(() => window.__red?.ask, null, { timeout: 15000 }); await p.waitForTimeout(600); };
 const solo = async (w, h, movil, n, nom, sitio = 'mesa', forma) => {
   const p = await abre(w, h, movil); await entra(p, ['[data-a="jugar"]', '[data-k="solo"]']); await manda(p, 'step', 'modo'); await manda(p, 'mode', 'chapas'); await p.waitForTimeout(1800); await p.screenshot({ path: `${dir}/${nom}-modos.png` });
