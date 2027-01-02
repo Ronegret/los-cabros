@@ -32,7 +32,7 @@ let fuera = /[?&]plano\b/.test(location.search), puestas = new Set();
 export function luces(game) {
   if (!game.scene.isBooted) { game.events.once('ready', () => luces(game)); return; }
   if (game.renderer.type !== Phaser.WEBGL) return; for (const k in MODO) { const g = game.scene.getScene(k); if (!g) continue;
-    g.sys.events.on('create', () => { if (fuera) return; try { game.renderer.pipelines.postPipelineClasses.has('Luces') || game.renderer.pipelines.addPostPipeline('Luces', Luces); const c = g.cameras.main; c.setPostPipeline('Luces'); const p = [c.getPostPipeline('Luces')].flat()[0]; p.modo = MODO[k]; g.luces = p; puestas.add(g); } catch (e) { console.warn('Luces', e); fuera = true; } });
+    g.sys.events.on('create', () => { if (fuera || g.d3) return; try { game.renderer.pipelines.postPipelineClasses.has('Luces') || game.renderer.pipelines.addPostPipeline('Luces', Luces); const c = g.cameras.main; c.setPostPipeline('Luces'); const p = [c.getPostPipeline('Luces')].flat()[0]; p.modo = MODO[k]; g.luces = p; puestas.add(g); } catch (e) { console.warn('Luces', e); fuera = true; } });
     g.sys.events.on('shutdown', () => { g.luces = null; puestas.delete(g); });
   }
 }
