@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ChapaSim, SesionChapa } from '../shared/chapas/red.js';
-import { mesa, mesaDe, CANCHAS, VMAX, RC } from '../shared/chapas/motor.js';
+import { mesa, mesaDe, CANCHAS, VMAX, RC, RM, alSitio, sitio, enZona, aLado } from '../shared/chapas/motor.js';
 import { Room } from '../shared/room.js';
 import { BTN } from '../shared/config.js';
 
@@ -31,4 +31,16 @@ test('online con retraso: el navegador ve casi lo mismo que el servidor', async 
   const S = ['a', 'b'].map(id => new SesionChapa({ manda: d => envia.push([r.ticks + 6, id, d]), suceso() {} })), donde = new Map(); let mal = 0, mide = 0;
   for (let i = 0; i < 1500; i++) { r.tick(); while (cola[0]?.[0] <= r.ticks) { const [, id, d] = cola.shift(); S[id === 'a' ? 0 : 1].llega(d, r.member(id).pid); } while (envia[0]?.[0] <= r.ticks) { const [, id, d] = envia.shift(); H(id, 'in', d); } S.forEach((q, k) => q.tic([BTN.R, BTN.U, BTN.L, BTN.D][(Math.floor(i / 20) + k) % 4])); const k = S[0].s, v = r.sim.s; if (k) donde.set(k.n, [k.a[0].x, k.a[0].y, k.fase]); const t = donde.get(v.n); if (t && t[2] === 'juega' && v.fase === 'juega') { mide++; if (Math.abs(t[0] - v.a[0].x) + Math.abs(t[1] - v.a[0].y) > 12) mal++; } }
   console.log('separación', mal, mide); assert.ok(mide > 200 && mal < mide * 0.06);
+});
+test('con el dedo: el mazo va al sitio marcado, sin salir de su zona, en todas las mesas', () => {
+  for (const [x, y] of [[-512, 511], [0, 0], [123, -77]]) assert.deepEqual(sitio(alSitio(x, y)), [x, y]); assert.ok(alSitio(9999, 9999) > 0);
+  for (let n = 2; n < 6; n++) for (const e of ['mesa', 'glaciar']) {
+    const m = new ChapaSim(e, { semilla: 5 }); for (let k = 1; k <= n; k++) m.addPlayer(k, k, 'isa'); while (m.s.fase !== 'saca') m.step(); m.s.ft = -400; const M = mesaDe(m.s); let sec = 0;
+    for (const t of [[90, M.A * 0.8], [-90, M.A * 0.6], [0, M.A * 0.55], [-500, 500], [300, -400]]) { const q = enZona(M, n - 1, ...t), f = m.s.a[n - 1]; let pasos = 0; for (let i = 0; i < 70; i++) { m.input(n, [++sec, alSitio(...t)]); m.step(); const [x, y] = aLado(M, n - 1, f.x, f.y); if (Math.hypot(x - q[0], y - q[1]) > 12) pasos = i; } const [x, y] = aLado(M, n - 1, f.x, f.y); if (t[1] > 0 && t[0] > -400) { assert.ok(Math.hypot(x - q[0], y - q[1]) < (e === 'glaciar' ? 8 : 3), `${n} ${e} ${t} ${x} ${y}`); if (e === 'mesa') assert.ok(pasos < 24, `tarda ${pasos}`); } const fuera = Math.max(...M.planos.map(p => f.x * p.x + f.y * p.y - p.d + RM), RM - Math.min(y * M.cu[1] - x * M.cu[0], y * M.cu[1] + x * M.cu[0])); assert.ok(fuera < 1, `fuera de su zona ${n} ${e} ${t} ${fuera}`); }
+  }
+});
+test('con el dedo y retraso, el navegador y el servidor van a la par', () => {
+  const m = new ChapaSim('mesa', { semilla: 9 }), ida = [], vuelta = []; m.addPlayer(1, 1, 'isa'); m.addPlayer(2, 2, 'jano'); const S = new SesionChapa({ manda: d => ida.push([m.s.n + 5, d]), suceso() {} }); let mal = 0, mide = 0; const donde = new Map();
+  for (let i = 0; i < 1200; i++) { while (ida[0]?.[0] <= m.s.n) m.input(1, ida.shift()[1]); m.step(); if (i % 3 === 0) vuelta.push([m.s.n + 5, structuredClone(m.paquete())]); while (vuelta[0]?.[0] <= m.s.n) S.llega(vuelta.shift()[1], 1); S.tic(alSitio(Math.sin(i / 14) * 170, 340 + Math.cos(i / 9) * 90)); if (S.s) donde.set(S.s.n, [S.s.a[0].x, S.s.a[0].y]); const t = donde.get(m.s.n); if (t && m.s.fase === 'juega') { mide++; if (Math.hypot(t[0] - m.s.a[0].x, t[1] - m.s.a[0].y) > 12) mal++; } }
+  assert.ok(mide > 200 && mal < mide * 0.06, `${mal} de ${mide}`);
 });
