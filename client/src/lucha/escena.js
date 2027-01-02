@@ -17,7 +17,7 @@ import { Extras, TIROS, TRAGOS, REMATES, AVISA } from './nueve/index.js';
 import { Sonido, COSA } from './sonido.js';
 import { Escuela } from './escuela.js';
 import { Relevos, Aros } from './relevos.js';
-import { puedeAyuda, puedeRelevo, compa } from '../../../shared/lucha/parejas.js';
+import { puedeAyuda, puedeRelevo } from '../../../shared/lucha/parejas.js';
 import { Bar, ANCHO, temas, preload as cargaBar } from './bar.js';
 
 const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,6 +32,9 @@ export const RASTRO = { gancho: [-0.5, 90, 54, 30], pesazo: [0.35, 150, 66, 34],
 const AVISOS = [['¡PILLADO!', '#ff8a6a'], ['¡POR ABAJO!', '#8fdcff'], ['¡POR ARRIBA!', '#8fdcff'], ['¡AGARRE!', '#ffe08a'], ['¡ARRIBA!', '#8dff7a'], ['¡PARADA!', '#8fdcff'], ['¡SIGUE!', '#8dff7a'], ['¡QUITA!', '#ffe23a'], ['¡CONTRA!', '#8dff7a'], ['¡GUARDIA ROTA!', '#8fdcff'], ['¡NI SE INMUTA!', '#ffe08a'], ['¡DEVUELTO!', '#8dff7a'], ['¡RESBALÓN!', '#ffe23a'], ['¡ÉCHAME UNA MANO!', '#ffe08a'], ['¡RELEVO!', '#8dff7a'], ['¡AHORA YO!', '#8dff7a'], ['¡CAZADO!', '#ff8a6a']];
 // Cada especial deja su marca al dar fuerte, en los colores de quien pega: hacia delante, tajo; hacia arriba, columna; en picado, suelo rajado
 const FIRMA = { e: (X, x, y, f, c) => X.explota(x, y, 30, c), ea: (X, x, y, f, c) => X.arco(x, y, 0.2 * f, 120, f, c), eb: (X, x, y, f, c) => X.columna(x, 0, 150, 46, 320, c), eA: (X, x, y, f, c) => X.grieta(x, 0, 200, c) };
+
+// Todos los que salen en la pelea, con los que esperan
+const todos = s => [...s.a, ...(s.eq || []).flatMap(E => (E.z ? [E, E.z] : [E]))];
 
 export class LuchaScene extends Phaser.Scene {
   constructor(k = 'lucha') { super(k); }
@@ -67,20 +70,22 @@ export class LuchaScene extends Phaser.Scene {
     const S = this.ses; S.llega(m, this.pid); this.orden = m.o; if (!this.lista || !S.s) return; if (!this.v.length) this.monta(); if (!this.v.length) return; this.par?.toma(S.s, true); this.v.forEach((v, i) => v.toma(S.s.a[i], true));
   }
   // Los cabros de la sala, con sus compañeros si es por parejas
-  quienes() { const r = this.room?.(), l = (r?.members || []).map(m => CHARACTERS[m.ch]?.id).filter(id => ANIM[id]); for (const f of this.ses?.s ? [...this.ses.s.a, ...this.ses.s.eq || []] : []) l.push(f.c); return [...new Set(this.mode === 'parejas' ? l.flatMap(id => [id, compa(id)]) : l)]; }
+  quienes() { const r = this.room?.(), l = (r?.members || []).map(m => CHARACTERS[m.ch]?.id).filter(id => ANIM[id]); for (const f of this.ses?.s ? todos(this.ses.s) : []) l.push(f.c); for (const m of r?.members || []) if (this.mode === 'parejas' && m.eq) l.push(...m.eq); return [...new Set(l)].filter(id => ANIM[id]); }
+  // 2 contra 2: de qué lado espera quien juega mientras pelea su compañero; -1 si no es el caso
+  banda(S) { if (S.lado >= 0 || !S.s?.eq || this.room?.()?.doble !== 'dos') return -1; const m = this.room().members.find(q => q.pid === this.pid), id = m && CHARACTERS[m.ch].id; return S.s.eq.findIndex(E => E.c === id); }
   // Si aparece alguien que no estaba en la sala al cargar, se trae su hoja antes de montar la pelea
   faltan() {
     if (this.trae) return true;
-    const l = [...this.ses.s.a, ...this.ses.s.eq || []].map(f => f.c).filter(id => !this.textures.exists(`l_${id}_0`)); if (!l.length) return false;
+    const l = todos(this.ses.s).map(f => f.c).filter(id => !this.textures.exists(`l_${id}_0`)); if (!l.length) return false;
     if (!this.trae) { this.trae = true; for (const id of l) { this.hojas(id); if (!this.textures.exists(`r_${id}`)) this.load.image(`r_${id}`, assets.url(`lucha/cara/${id}.webp`)); } this.load.once('complete', () => { this.trae = false; }); this.load.start(); } return true;
   }
-  monta() { if (this.faltan()) return; this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); const igual = this.ses.s.a[0].c === this.ses.s.a[1].c; if (!this.ses.s.eq && igual) this.v[1].frio = this.v[1].gemelo = 1; this.aros = this.ses.s.eq || igual ? new Aros(this) : null; this.par = this.ses.s.eq ? new Relevos(this, this.ses.s) : null; this.X.colores(this.ses.s.a[0].c); if ([...this.ses.s.a, ...this.ses.s.eq || []].some(f => f.c === 'tono')) this.X.creaNiebla(); this.extra = new Extras(this); if (this.net.escuela && !this.escuela) this.escuela = new Escuela(this); }
+  monta() { if (this.faltan()) return; this.v = this.ses.s.a.map((f, i) => { const v = new Vista(this, i, f.c); v.salta(f); return v; }); const igual = this.ses.s.a[0].c === this.ses.s.a[1].c; if (!this.ses.s.eq && igual) this.v[1].frio = this.v[1].gemelo = 1; this.aros = this.ses.s.eq || igual ? new Aros(this) : null; this.par = this.ses.s.eq ? new Relevos(this, this.ses.s) : null; this.X.colores(this.ses.s.a[0].c); if (this.mode === 'historia' && this.room?.()?.members.some(m => m.mote)) this.v[1].deuda = 1; if (todos(this.ses.s).some(f => f.c === 'tono')) this.X.creaNiebla(); this.extra = new Extras(this); if (this.net.escuela && !this.escuela) this.escuela = new Escuela(this); }
   update(_, ms) {
     const dt = Math.min(0.05, ms / 1000), S = this.ses; this.now += dt; if (!S?.s || !this.orden) return; if (!this.v.length) this.monta(); if (!this.v.length) return;
     const quieto = !!(this.ui.paused && this.net.local); if (quieto !== this.quieto) this.para(quieto); if (quieto) { this.acc = 0; this.son.paso(S.s, dt, this.bar.animo, false, true); return; }
     this.acc = Math.min(0.1, this.acc + ms / 1000 * (S.prisa || 1));
     while (this.acc >= TIC) {
-      this.acc -= TIC; this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; this.parado = !S.tic(b); if (!this.parado) { this.par?.toma(S.s); this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
+      this.acc -= TIC; this.mando(S); const b = input.active && !this.ui.paused ? readButtons() : 0; if (S.lado < 0) { const c = b & 1024; if (c && !this.ultC && this.banda(S) >= 0) this.net.emit('in', 'C'); this.ultC = c; } this.parado = !S.tic(b); if (!this.parado) { this.par?.toma(S.s); this.v.forEach((v, i) => { const f = S.s.a[i], salto = Math.abs(f.x / 100 - v.b.x) > 60; if (salto) v.salta(f); else v.toma(f); }); this.mira(S.s); }
     }
     const k = this.parado ? 1 : this.acc / TIC, s = S.s; this.v.forEach((v, i) => v.dibuja(s, s.a[i], s.a[1 - i], k, dt)); this.par?.dibuja(s, k, dt); this.aros?.dibuja(s); if (this.v[0].im.depth) this.capas(s);
     if (s.fase !== 'ko') for (const v of this.v) v.fijo = 0; this.extra?.paso(s); this.remate(s); this.dibujaTiros(s, k, dt); this.dibujaCosas(s, k, dt); this.camara(s, dt); this.son.paso(s, dt, this.bar.animo, this.cine && !this.cine.ya, this.ui.paused); this.escuela?.paso(s); if (this.cine) this.cine.paso(dt); if ((this.hudT += dt) > 0.05) { this.hudT = 0; this.marcador(s); }
@@ -90,7 +95,7 @@ export class LuchaScene extends Phaser.Scene {
   // El que pega va delante
   capas(s) { const q = s.a.findIndex(f => f.e === 'golpe'); if (q >= 0) this.v.forEach((v, i) => v.im.setDepth(i === q ? 20.5 : 20)); }
   // Lo que los controles necesitan saber del muñeco propio para el súper y el trago de un botón
-  mando(S) { const f = S.lado >= 0 ? S.s.a[S.lado] : null; input.yo = f && { ki: f.ki / 100, tn: f.tn, cine: (this.cineT = S.s.pausa > 0 && S.s.a.some(z => z.e === 'golpe' && z.m === 'super') ? performance.now() + 700 : this.cineT || 0) > performance.now(), gr: f.y === 0 && f.e !== 'golpe', stun: S.s.fase !== 'lucha' || S.s.pausa || S.s.acto || (ocupado(f) && !(f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, guia: this.escuela ? 1 : 0, aire: f.y > 0, f: f.f, ob: f.ob, da: f.e === 'golpe' && f.co === 1 && f.y === 0, corre: f.e === 'anda' && !!(f.b & (f.f > 0 ? 2 : 1)) && Math.abs(S.s.a[1 - S.lado].x - f.x) > 22000, cab: f.c, rem: S.s.fase === 'remate' && S.s.gana === S.lado && !S.s.acto, co: S.s.eq ? (puedeAyuda(S.s, S.lado) ? 1 : 0) + (puedeRelevo(S.s, S.lado) ? 2 : 0) : -1, fx: [0, 0, 0, 0, 0, 0] }; }
+  mando(S) { const L = S.lado >= 0 ? S.lado : this.banda(S), f = L >= 0 ? S.s.a[L] : null; input.yo = f && { ki: f.ki / 100, tn: f.tn, cine: (this.cineT = S.s.pausa > 0 && S.s.a.some(z => z.e === 'golpe' && z.m === 'super') ? performance.now() + 700 : this.cineT || 0) > performance.now(), gr: f.y === 0 && f.e !== 'golpe', stun: S.s.fase !== 'lucha' || S.s.pausa || S.s.acto || (ocupado(f) && !(f.e === 'golpe' && f.co)) ? 1 : 0, anc: 0, dash: 0, chg: 0, sd: 0, can: 0, pb: f.pb, guia: this.escuela ? 1 : 0, aire: f.y > 0, f: f.f, ob: f.ob, da: f.e === 'golpe' && f.co === 1 && f.y === 0, corre: f.e === 'anda' && !!(f.b & (f.f > 0 ? 2 : 1)) && Math.abs(S.s.a[1 - L].x - f.x) > 22000, cab: f.c, rem: S.s.fase === 'remate' && S.s.gana === S.lado && !S.s.acto, co: S.s.eq ? (puedeAyuda(S.s, L) ? 1 : 0) + (S.lado >= 0 && puedeRelevo(S.s, L) ? 2 : 0) : -1, fx: [0, 0, 0, 0, 0, 0] }; }
   // Rastros que dependen del momento exacto del golpe
   mira(s) {
     s.a.forEach((f, i) => { const v = this.v[i], g = f.e === 'golpe' && CABROS[f.c].golpes[f.m];
@@ -282,6 +287,6 @@ export class LuchaScene extends Phaser.Scene {
   // ---------- Marcador ----------
   marcador(s) {
     const [a, b] = this.orden, p = s.a.map((f, i) => ({ id: this.orden[i], hp: f.hp, mx: CABROS[f.c].vida, s: 0, m: { 13: f.ki / 100 * KI_MAX / 100 }, u: { sub: f.hp > 0 ? f.rojo : 0, wins: f.vic, tr: f.rap > 0 ? Math.ceil(f.rap / 60) : 0 } }));
-    this.ui.hud({ p, v: { a, b, m: meta(s), eq: s.eq && s.eq.map((E, i) => ({ c: E.c, f: s.a[i].c, hp: E.hp, rojo: E.rojo, mx: CABROS[E.c].vida, ay: puedeAyuda(s, i), re: puedeRelevo(s, i) })), fijo: 1, t: s.reloj / 60, phase: s.fase === 'intro' ? 'cd' : 'pelea' } }, input.yo, this.pid);
+    this.ui.hud({ p, v: { a, b, m: meta(s), eq: s.eq && s.eq.map((E, i) => ({ c: E.c, f: s.a[i].c, hp: E.hp, rojo: E.rojo, mx: CABROS[E.c].vida, ay: puedeAyuda(s, i), re: puedeRelevo(s, i), z: E.z && { c: E.z.c, hp: E.z.hp, mx: CABROS[E.z.c].vida } })), fijo: 1, t: s.reloj / 60, phase: s.fase === 'intro' ? 'cd' : 'pelea' } }, input.yo, this.pid);
   }
 }

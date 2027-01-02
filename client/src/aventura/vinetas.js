@@ -5,6 +5,8 @@ import { assets, has } from '../assets.js';
 import { sfx } from '../audio.js';
 import { esc } from '../comun.js';
 import { MUNDOS } from './mundos.js';
+import { ANIM } from '../lucha/anim.js';
+import { input } from '../input.js';
 
 // Viñeta: [mundo, casa del fondo, narración, figuras, bocadillo]. Figura: [quién, postura, sitio en %, tamaño en %, girado]. Bocadillo: [texto, sitio en %, arriba en %, qué figura habla]; coloca() lo pone donde no tape la cara y apunta a quien habla
 const J = k => `bosses/${k}`, C = k => `characters/${k}`;
@@ -35,8 +37,13 @@ const SALA = { rodrigo: { hurt: 'rodrigo-golpe' }, charles: {} }, bueno = f => S
 const ruta = (f, p) => { const b = bueno(f); if (b) return assets.url(`sala/${SALA[b][p] || b}.webp`); for (const q of [p, 'win', 'idle']) if (has(`${f}/${q}.webp`)) return assets.url(`${f}/${q}.webp`); return assets.url(`${f}/idle.webp`); };
 // Fondos pintados de una pieza (aventura/vineta-<nombre>.webp). Las casas sin lámina propia usan la del sitio más parecido
 const PINTADA = { bar: 'bar', portal: 'plaza', plaza: 'plaza', camara: 'camara', nave: 'nave', fabrica: 'nave', terraza: 'terraza', casetas: 'casetas', escenario: 'escenario', churreria: 'churreria', tiro: 'churreria', cocheras: 'cocheras', boca: 'boca', atico: 'atico', hall: 'hall', banco: 'hall', tejas: 'tejas' };
-const fondo = (m, casa) => PINTADA[casa] ? `<img class="vi-pintada ${PINTADA[casa]}" src="${assets.url(`aventura/vineta-${PINTADA[casa]}.webp`)}" alt="">` : `<img class="vi-casa" src="${assets.url(`aventura/casa_${casa}.webp`)}" alt=""><i class="vi-suelo" style="background:#${MUNDOS[m].calle.toString(16).padStart(6, '0')}"></i>`;
-const html = ([m, casa, voz, F, B, clase = '', sello], i) => `<figure class="vi ${clase}" style="--i:${i};background-image:url(${assets.url(MUNDOS[m].cielo)})">${fondo(m, casa)}${F.map(([f, p, x, h, g, s = '', y = 0]) => `<img class="vi-f ${s}" src="${ruta(f, p)}" alt="" style="left:${x}%;height:${bueno(f) ? h * 0.86 : /^bosses/.test(f) ? h * 1.07 : h}%;bottom:${(bueno(f) ? 5 : /^bosses/.test(f) ? 3 - h * 0.07 : 3) + y}%;--g:${g ? -1 : 1}">`).join('')}${voz ? `<figcaption>${esc(voz)}</figcaption>` : ''}${B ? `<p class="vi-b${B[2] ? ' alto' : ''}" style="left:${B[1]}%${B[2] ? `;top:${B[2]}%` : ''}">${esc(B[0])}</p>` : ''}${sello ? `<b class="vi-s cx">${sello}</b>` : ''}</figure>`;
+const DUELO = casa => `sala/lugar-${casa}.webp`;
+// Figura sacada de los dibujos de la pelea: «duelo/<cabro>» con el nombre del clip, y el fotograma detrás de dos puntos
+const recorte = (f, p) => { const id = f.slice(6), A = ANIM[id], [c, n = 0] = p.split(':'); return [id, A, (A.clips[c] || A.clips.reposo).f[+n] || A.clips.reposo.f[0]]; };
+function corta(c) { const [id, A, f] = recorte(c.dataset.f, c.dataset.p), hd = input.control !== 'tactil' && has(`lucha/${A.de || id}-hd-${f[8]}.webp`), i = new Image(); i.onload = () => { const q = i.width / A.w; c.width = Math.round(f[2] * q); c.height = Math.round(f[3] * q); c.getContext('2d').drawImage(i, f[0] * q, f[1] * q, f[2] * q, f[3] * q, 0, 0, c.width, c.height); }; i.src = assets.url(`lucha/${A.de || id}${hd ? '-hd' : ''}-${f[8]}.webp`); }
+const figura = (f, p, x, h, g, s, y) => { const [, A, r] = recorte(f, p); return `<canvas class="vi-f ${s}" data-f="${f}" data-p="${p}" width="${r[2]}" height="${r[3]}" style="left:${x}%;height:${h * r[3] / A.alto}%;bottom:${3 + y}%;--g:${g ? -1 : 1}"></canvas>`; };
+const fondo = (m, casa) => m === 'duelo' ? `<img class="vi-pintada duelo" src="${assets.url(DUELO(casa))}" alt="">` : PINTADA[casa] ? `<img class="vi-pintada ${PINTADA[casa]}" src="${assets.url(`aventura/vineta-${PINTADA[casa]}.webp`)}" alt="">` : `<img class="vi-casa" src="${assets.url(`aventura/casa_${casa}.webp`)}" alt=""><i class="vi-suelo" style="background:#${MUNDOS[m].calle.toString(16).padStart(6, '0')}"></i>`;
+const html = ([m, casa, voz, F, B, clase = '', sello], i) => `<figure class="vi ${clase}" style="--i:${i};background-image:url(${m === 'duelo' ? '' : assets.url(MUNDOS[m].cielo)})">${fondo(m, casa)}${F.map(([f, p, x, h, g, s = '', y = 0]) => f.startsWith('duelo/') ? figura(f, p, x, h, g, s, y) : `<img class="vi-f ${s}" src="${ruta(f, p)}" alt="" style="left:${x}%;height:${bueno(f) ? h * 0.86 : /^bosses/.test(f) ? h * 1.07 : h}%;bottom:${(bueno(f) ? 5 : /^bosses/.test(f) ? 3 - h * 0.07 : 3) + y}%;--g:${g ? -1 : 1}">`).join('')}${voz ? `<figcaption>${esc(voz)}</figcaption>` : ''}${B ? `<p class="vi-b${B[2] ? ' alto' : ''}" style="left:${B[1]}%${B[2] ? `;top:${B[2]}%` : ''}">${esc(B[0])}</p>` : ''}${sello ? `<b class="vi-s cx">${sello}</b>` : ''}</figure>`;
 // El bocadillo, al lado de quien habla si cabe; si no, encima de su cabeza, y entonces quien habla se encoge lo justo
 async function coloca(v, b, h) {
   const F = [...v.querySelectorAll('.vi-f')], f = F[h] || F[0]; if (!b || !f) return; await Promise.all(F.map(q => q.decode?.().catch(() => 0))); if (!v.isConnected) return;
@@ -53,13 +60,13 @@ async function coloca(v, b, h) {
 let abierta = null;
 export const cierra = () => abierta?.();
 // Enseña las viñetas de una en una. Un toque, Golpe o Intro pasan a la siguiente. Se cumple al cerrarlas
-export function cuenta(id, { pr = { etapas: {} }, sec = false } = {}) {
-  cierra(); const L = paneles(id, pr, sec), el = document.createElement('div'), calma = matchMedia('(prefers-reduced-motion: reduce)').matches; el.className = `vinetas n${L.length}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La historia');
-  el.innerHTML = `<div class="vi-hoja">${L.map(html).join('')}</div><button class="btn vi-ya">Saltar</button>`; document.body.append(el);
+export function cuenta(id, { pr = { etapas: {} }, sec = false, L: dadas, botones = ['Saltar', 'Seguir'] } = {}) {
+  cierra(); const L = dadas || paneles(id, pr, sec), el = document.createElement('div'), calma = matchMedia('(prefers-reduced-motion: reduce)').matches; el.className = `vinetas n${L.length}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La historia');
+  el.innerHTML = `<div class="vi-hoja">${L.map(html).join('')}</div><button class="btn vi-ya">${botones[0]}</button>`; document.body.append(el); el.querySelectorAll('canvas').forEach(corta);
   return new Promise(ok => {
     const V = [...el.querySelectorAll('.vi')], ya = el.querySelector('.vi-ya'); let n = 0, reloj = 0, raf = 0, antes = true; const pon = i => coloca(V[i], V[i].querySelector('.vi-b'), L[i][4]?.[3] || 0), gira = () => { for (let i = 0; i < n; i++) pon(i); };
     const fuera = () => { if (abierta !== fuera) return; abierta = null; clearTimeout(reloj); cancelAnimationFrame(raf); removeEventListener('keydown', tecla, true); removeEventListener('resize', gira); el.classList.add('se-va'); setTimeout(() => el.remove(), calma ? 0 : 220); ok(); };
-    const pasa = () => { clearTimeout(reloj); if (n >= V.length) { fuera(); return; } const v = V[n++]; v.classList.add('on'); pon(n - 1); sfx('swing', 0.9 + n * 0.08, 0.35); if (el.scrollHeight > el.clientHeight + 4) v.scrollIntoView({ behavior: calma ? 'auto' : 'smooth', block: 'center' }); if (n < V.length) reloj = setTimeout(pasa, 2100); else { ya.textContent = 'Seguir'; ya.classList.add('pri'); } };
+    const pasa = () => { clearTimeout(reloj); if (n >= V.length) { fuera(); return; } const v = V[n++]; v.classList.add('on'); pon(n - 1); sfx('swing', 0.9 + n * 0.08, 0.35); if (el.scrollHeight > el.clientHeight + 4) v.scrollIntoView({ behavior: calma ? 'auto' : 'smooth', block: 'center' }); if (n < V.length) reloj = setTimeout(pasa, 2100); else { ya.textContent = botones[1]; ya.classList.add('pri'); } };
     const tecla = e => { if (['Enter', 'Space', 'KeyJ', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) (e.code === 'Escape' ? fuera : pasa)(); } };
     const mando = () => { const b = [...(navigator.getGamepads?.() || [])].some(g => g?.buttons.slice(0, 4).some(q => q.pressed)); if (b && !antes) pasa(); antes = b; if (abierta === fuera) raf = requestAnimationFrame(mando); };
     abierta = fuera; addEventListener('resize', gira); addEventListener('keydown', tecla, true); el.addEventListener('click', e => (e.target === ya ? fuera() : pasa())); mando(); pasa();

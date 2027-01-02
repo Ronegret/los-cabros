@@ -63,6 +63,7 @@
 .vi-pintada { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 68%; filter: brightness(.88); } .vi-pintada.bar { object-position: 50% 52%; filter: brightness(1.3); } .vi-pintada:is(.plaza, .boca, .cocheras, .tejas) { filter: brightness(1.15); }
 .vi-f { position: absolute; max-width: none; transform-origin: 50% 100%; translate: -50% 0; transform: scaleX(var(--g)); filter: drop-shadow(0 4px 0 #1c0d1066); } .vi-f.sombra { filter: brightness(0) opacity(.75); }
 .vi figcaption { position: absolute; left: 0; top: 0; max-width: 80%; padding: .3em .7em; background: #ffcd46; color: #1c0d10; border: solid #1c0d10; border-width: 0 3px 3px 0; font: 700 clamp(14px, 6.4cqh, 21px)/1.2 'Barlow Semi Condensed', sans-serif; }
+.vi-b { position: absolute; top: 22%; margin: 0; translate: -50% 0; width: max-content; max-width: 78%; padding: .35em .8em; background: #fff6e2; color: #1c0d10; border: 3px solid #1c0d10; border-radius: 1.1em; text-align: center; font: 700 clamp(15px, 7.6cqh, 25px)/1.15 'Barlow Semi Condensed', sans-serif; } .vi-b::after { content: ''; position: absolute; left: var(--cola, 50%); top: calc(100% - 2px); width: 18px; height: 16px; background: #fff6e2; clip-path: polygon(0 0, 100% 0, var(--hacia, 50% 100%)); } .vi-b:not(.puesto) { visibility: hidden; }
 @media (min-aspect-ratio: 1/1) { .vi:has(.alto) figcaption { max-width: 60%; } .vi-b.alto { left: auto !important; right: 2%; translate: none; max-width: 36%; } }
 .vi.on .vi-b { animation: vi-b .3s .35s backwards cubic-bezier(.2, 1.6, .5, 1); } @keyframes vi-b { from { opacity: 0; transform: scale(.4); } }
 .vi-s { position: absolute; left: 50%; top: 27%; translate: -50% -50%; rotate: -5deg; padding: .1em .4em; white-space: nowrap; font-size: clamp(24px, 9cqw, 62px); color: #ffcd46; background: #b3223a; border: 4px solid #1c0d10; font-weight: 400; } .vi-ya { min-height: 46px; }
@@ -104,3 +105,5 @@
 @media (max-aspect-ratio: 9/10) { [data-modo=etapas] .big { top: 42%; } }
 @media (min-aspect-ratio: 9/10) { .etapa::before { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--e) * 9); background: linear-gradient(#140a18d9, #140a1899 55%, #140a1800); z-index: -1; pointer-events: none; } }
 @media (max-aspect-ratio: 9/10) { body:has(.gira) [data-modo=etapas] .big, [data-modo=etapas]:has(.gira) .big { top: 30%; } }
+/* Viñetas del modo historia del duelo: fondo del sitio y figuras recortadas de los dibujos de la pelea */
+.vi-pintada.duelo { object-position: 50% 62%; filter: none; scale: 1.05; } .vi-f.deuda { filter: brightness(.45) saturate(.6) hue-rotate(250deg); } .vinetas.n1 .vi:is(.vi) { grid-column: 1 / -1; }

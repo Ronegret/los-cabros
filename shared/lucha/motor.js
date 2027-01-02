@@ -19,13 +19,13 @@ const ent = Math.trunc, c2 = v => Math.round(v * 100), lim = (v, a, b) => (v < a
 const ESCALA = [100, 100, 100, 88, 76, 66, 57, 49, 42, 36, 31, 27, 24, 21, 19, 17, 15];
 const LIBRE = new Set(['quieto', 'anda', 'cubre', 'gira']);
 
-export const nuevo = (i, c) => ({ i, c, x: i ? INICIO : -INICIO, y: 0, vx: 0, vy: 0, f: i ? -1 : 1, e: 'quieto', t: 0, m: null, hp: CABROS[c].vida, rojo: CABROS[c].vida, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, gi: 0, co: 0, cx: 0, cd: 0, mu: 0, su: 0, la: 0, inv: 0, arm: 0, ar: 0, tn: CABROS[c].tragos || 1, du: 0, rap: 0, dob: 0, sin: 0, vic: 0, max: 0, dt: 0, emp: 0, ob: 0, pa: 0, pc: 0, en: 0, mr: 0, hc: 0, bC: 0, bR: 0, kd: 0, ...campos() });
+export const nuevo = (i, c) => ({ i, c, x: i ? INICIO : -INICIO, y: 0, vx: 0, vy: 0, f: i ? -1 : 1, e: 'quieto', t: 0, m: null, hp: CABROS[c].vida, rojo: CABROS[c].vida, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, gi: 0, co: 0, cx: 0, cd: 0, mu: 0, su: 0, la: 0, inv: 0, arm: 0, ar: 0, tn: CABROS[c].tragos || 1, du: 0, rap: 0, dob: 0, sin: 0, vic: 0, max: 0, dt: 0, emp: 0, ob: 0, pa: 0, pc: 0, en: 0, mr: 0, hc: 0, bC: 0, bR: 0, kd: 0, ag: 100, ...campos() });
 // duo: los dos compañeros, si se pelea por parejas (una sola ronda, hasta que caigan los dos)
 export const meta = s => (s.eq || s.corta ? 1 : RONDAS);
 export function crea(c0, c1, sem = 1, duo = null, corta = 0, pl = 0) { return { corta, pl, pi: 0, baja: null, eq: duo && duo.map(banca), ay: duo && [null, null], sem: (sem | 0) || 1, prox: RITMO.primero, cs: [], hecho: 0, n: 0, fase: 'intro', ft: 0, reloj: duo ? TIEMPO_PAREJA : TIEMPO, ronda: 1, gana: -1, pausa: 0, lenta: 0, acto: null, a: [nuevo(0, c0), nuevo(1, c1)], pr: [], pid: 1 }; }
 export const copia = s => ({ ...s, acto: s.acto && { ...s.acto }, baja: s.baja && { ...s.baja }, a: [{ ...s.a[0] }, { ...s.a[1] }], pr: s.pr.map(p => ({ ...p })), cs: s.cs.map(p => ({ ...p })), eq: s.eq && s.eq.map(p => ({ ...p })), ay: s.ay && s.ay.map(p => p && { ...p }) });
 // Huella del estado para comprobar que servidor y navegador siguen iguales
-export function huella(s) { let h = 7; const m = v => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; m(s.reloj); m(s.ronda); m(s.pausa); for (const f of s.a) for (const k of ['x', 'y', 'vx', 'vy', 'hp', 'ki', 't', 'hs', 'st', 'cx', 'gu']) m(f[k]); for (const p of s.pr) { m(p.x); m(p.y); } for (const p of s.cs) { m(p.x); m(p.y); m(p.e); } if (s.eq) for (const i of [0, 1]) { m(s.eq[i].hp); m(s.eq[i].rc); m(s.eq[i].ac); m(s.ay[i]?.x); m(s.ay[i]?.y); } m(s.pi); m(s.baja?.t); m(s.sem); return h; }
+export function huella(s) { let h = 7; const m = v => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; m(s.reloj); m(s.ronda); m(s.pausa); for (const f of s.a) for (const k of ['x', 'y', 'vx', 'vy', 'hp', 'ki', 't', 'hs', 'st', 'cx', 'gu']) m(f[k]); for (const p of s.pr) { m(p.x); m(p.y); } for (const p of s.cs) { m(p.x); m(p.y); m(p.e); } if (s.eq) for (const i of [0, 1]) { m(s.eq[i].hp); m(s.eq[i].z?.hp); m(s.eq[i].rc); m(s.eq[i].ac); m(s.ay[i]?.x); m(s.ay[i]?.y); } m(s.pi); m(s.baja?.t); m(s.sem); return h; }
 
 const viva = s => s.fase === 'lucha' || s.fase === 'remate'; // en el remate solo se mueve quien ha ganado
 const cab = f => CABROS[f.c]; export const gol = f => cab(f).golpes[f.m];
@@ -65,10 +65,10 @@ export function paso(s, b0, b1, ev = []) {
 
 const desploma = f => { f.e = 'vuela'; f.t = 0; f.m = null; f.ar = f.du = 0; f.hs = 4; f.y = Math.max(1, f.y); f.vy = c2(6); f.vx = -c2(4) * f.f; f.su = f.mu = 2; };
 const cae0 = (s, f) => f.hp <= 0 && !(s.eq && s.eq[f.i].hp > 0); // sin compañero que entre
-function acaba(s, g, ev) { s.fase = 'ko'; s.ft = 0; s.gana = g; if (g >= 0) { s.a[g].vic++; if (s.a[g].hp === cab(s.a[g]).vida && (!s.eq || s.eq[g].hp === CABROS[s.eq[g].c].vida)) ev.push({ t: 'perfecto', p: g }); } }
+function acaba(s, g, ev) { s.fase = 'ko'; s.ft = 0; s.gana = g; if (g >= 0) { s.a[g].vic++; if (s.a[g].hp === cab(s.a[g]).vida && (!s.eq || s.eq[g].hp === CABROS[s.eq[g].c].vida && (!s.eq[g].z || s.eq[g].z.hp === CABROS[s.eq[g].z.c].vida))) ev.push({ t: 'perfecto', p: g }); } }
 function otra(s, ev) {
   const g = s.a.findIndex(f => f.vic >= meta(s)); if (g >= 0 || s.eq || s.ronda >= 5) { s.fase = 'fin'; s.ft = 0; s.gana = g >= 0 ? g : s.a[0].vic === s.a[1].vic ? -1 : s.a[0].vic > s.a[1].vic ? 0 : 1; ev.push({ t: 'fin', p: s.gana }); return; }
-  s.a = s.a.map(f => ({ ...nuevo(f.i, f.c), ki: ent(f.ki / 2), vic: f.vic, max: f.max, dt: f.dt, pb: f.pb, b: f.b })); s.pr = []; s.ronda++; s.fase = 'intro'; s.ft = 0; s.reloj = TIEMPO; s.gana = -1; s.lenta = 0; s.cs = []; s.prox = RITMO.primero;
+  s.a = s.a.map(f => ({ ...nuevo(f.i, f.c), ki: ent(f.ki / 2), vic: f.vic, max: f.max, dt: f.dt, pb: f.pb, b: f.b, ag: f.ag })); s.pr = []; s.ronda++; s.fase = 'intro'; s.ft = 0; s.reloj = TIEMPO; s.gana = -1; s.lenta = 0; s.cs = []; s.prox = RITMO.primero;
 }
 
 // Cada pulsación nueva se recuerda BUF tics (también durante el parón): si sale un poco antes de tiempo, no se pierde
@@ -301,7 +301,7 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
   if (h.agarre) f.f = d;
   ev.push({ t: 'da', p: f.i, q: r.i, x, y, d: q, g: h.peso, n: r.cx, f: d, c: contra, a: h.agarre ? 1 : 0, l: h.lanza ? 1 : 0, u: muere ? 1 : 0, v: abre }); despues(s, f, r, h, d, ev); return 1;
 }
-function resta(r, q) { r.hp = Math.max(0, r.hp - q); r.rojo = Math.max(r.hp, r.rojo - ent(q * 0.4)); }
+function resta(r, q) { if (r.ag !== 100) q = Math.max(1, ent(q * 100 / r.ag)); r.hp = Math.max(0, r.hp - q); r.rojo = Math.max(r.hp, r.rojo - ent(q * 0.4)); }
 // Contra la pared retrocede el que pega
 function empuja(f, r, v, d, tiro) { const pared = Math.abs(r.x) > MURO - 2600 && Math.sign(r.x) === d; if (pared && !tiro) { f.vx = -c2(v) * d; f.emp = 0; f.x -= c2(Math.min(12, v * 2.4)) * d; r.vx = 0; } else r.vx = c2(v) * d; }
 

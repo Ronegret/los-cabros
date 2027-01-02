@@ -11,7 +11,7 @@ export class Aros {
 export class Relevos {
   constructor(g, s) {
     this.g = g; this.sale = []; this.ay = [null, null];
-    this.todos = s.a.map((f, i) => { const o = { [f.c]: g.v[i] }, E = s.eq[i]; if (!o[E.c]) { o[E.c] = new Vista(g, i, E.c); } for (const v of Object.values(o)) { v.frio = i === 1; v.gemelo = 1; this.ve(v, v === g.v[i]); } return o; });
+    this.todos = s.a.map((f, i) => { const o = { [f.c]: g.v[i] }, E = s.eq[i]; for (const c of [E.c, E.z?.c]) if (c && !o[c]) o[c] = new Vista(g, i, c); for (const v of Object.values(o)) { v.frio = i === 1; v.gemelo = 1; this.ve(v, v === g.v[i]); } return o; });
   }
   ve(v, si) { v.im.setVisible(si); v.som.setVisible(si); if (!si) { v.va = 0; v.ant?.setVisible(false); v.luz = 0; } v.fuera = !si; }
   libre(v) { this.sale = this.sale.filter(o => o.v !== v); v.im.setAlpha(1); this.ve(v, true); v.orden = null; v.ang = 0; v.suelto = false; }
