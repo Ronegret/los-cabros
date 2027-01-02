@@ -21,7 +21,7 @@ const PLANOS = [
 const BAR = [['polonio', 150, 0, 'trago0 trago1 mareo1'], ['luchin', 335, 0, 'trago0 trago2 mareo1'], ['jano', 520, 0, 'trago0 trago1 mareo1'], ['migue', 710, 0, 'trago3 trago1 mareo1'], ['tono', 890, 0, 'trago1 trago2 danobajo0'], ['vegano', 1075, 0, 'trago0 trago1 mareo1'], ['marcial', 1265, 0, 'trago0 trago2 llora0'], ['peter', 1450, 0, 'trago0 trago1 mareo1'],
   ['carreno', 185, 1, 'trago0 trago1 mareo0'], ['isa', 410, 1, 'trago0 trago1 mareo1'], ['rodrigo', 650, 1, 'trago0 trago1 mareo0'], ['charles', 950, 1, 'trago1 trago2 mareo0'], ['sammy', 1190, 1, 'burla0 cabezazo0 derrama1'], ['luis', 1415, 1, 'trago1 trago2 trago3']];
 // Todos al final: quién, dos dibujos, sitio [x, y, tamaño] en apaisado, girado
-const TODOS = [['vegano', 'salto2 baile2', [-660, -250, .92]], ['polonio', 'salto0 victoria3', [-455, -205, .95], 0], ['luis', 'tira0 victoria2', [500, -240, .95], 1], ['peter', 'salto2 victoria1', [700, -250, .9], 1],
+const TODOS = [['vegano', 'salto2 baile2', [-660, -250, .92]], ['polonio', 'salto0 victoria3', [-455, -205, .95], 0], ['luis', 'tira0 victoria2', [500, -240, .95], 0], ['peter', 'salto2 victoria1', [700, -250, .9], 1],
   ['migue', 'baile2 victoria3', [-255, -130, 1.02]], ['jano', 'tira0 victoria0', [320, -175, 1.0], 1], ['carreno', 'victoria2 victoria1', [-645, -20, 1.08], 0], ['sammy', 'azucar1 salto0', [655, -10, 1.08], 1],
   ['tono', 'burla3 golpeup1', [20, -175, 1.05], 0], ['isa', 'victoria2 victoria1', [-420, 40, 1.16]], ['charles', 'victoria1 victoria2', [195, 62, 1.3], 1], ['rodrigo', 'victoria0 victoria2', [-175, 66, 1.3], 0],
   ['luchin', 'podcast0 burla3', [15, 95, 1.12], 0], ['marcial', 'victoria0 burla2', [435, 75, 1.16], 1]];
