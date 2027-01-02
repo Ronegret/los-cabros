@@ -14,11 +14,13 @@ void main() { vec2 p = outTexCoord; p -= empuja(p, onda0) + empuja(p, onda1); ve
   c = mix(c, c * vec3(0.52, 0.46, 0.66), e * esquina * 1.6); gl_FragColor = vec4(c, b.a); }`;
 
 class Luces extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
-  constructor(game) { const q = { scale: 0.25, autoResize: true }; super({ game, name: 'Luces', renderTarget: [{ scale: 1, autoResize: true }, q, { ...q }], shaders: [{ name: 'claro', fragShader: CLARO }, { name: 'borra', fragShader: BORRA }, { name: 'junta', fragShader: JUNTA }] }); this.modo = MODO.bronca; this.ondas = []; }
+  constructor(game) { const q = { width: game.renderer.width >> 2 || 1, height: game.renderer.height >> 2 || 1 }; super({ game, name: 'Luces', renderTarget: [{ scale: 1, autoResize: true }, q, { ...q }], shaders: [{ name: 'claro', fragShader: CLARO }, { name: 'borra', fragShader: BORRA }, { name: 'junta', fragShader: JUNTA }] }); this.modo = MODO.bronca; this.ondas = []; }
+  // El resplandor va a un cuarto de tamaño. Phaser, al cambiar la ventana, lo pondría entero y costaría un tercio del fotograma
+  onResize(w, h) { for (const q of (this.renderTargets || []).slice(1)) { q.autoResize = true; q.resize(w >> 2 || 1, h >> 2 || 1); q.autoResize = false; } }
   onDraw(rt) {
     const [A, B, C] = this.shaders, [, q1, q2] = this.renderTargets, [fuerza, corte, esquina] = this.modo, W = q1.width, H = q1.height, gl = this.gl, t = performance.now();
     this.set2f('paso', 1 / rt.width, 1 / rt.height, A); this.set1f('corte', corte, A); this.bindAndDraw(rt, q1, true, true, A);
-    for (const k of [1, 2.4, 4.6]) { this.set2f('paso', k / W, 0, B); this.bindAndDraw(q1, q2, true, true, B); this.set2f('paso', 0, k / H, B); this.bindAndDraw(q2, q1, true, true, B); }
+    for (const k of [1, 2.2]) { this.set2f('paso', k / W, 0, B); this.bindAndDraw(q1, q2, true, true, B); this.set2f('paso', 0, k / H, B); this.bindAndDraw(q2, q1, true, true, B); }
     this.ondas = this.ondas.filter(o => t - o.t < o.d); const cam = this.gameObject, V = cam?.worldView; for (let i = 0; i < 2; i++) { const o = this.ondas[i]; if (!o || !V?.width) { this.set4f(`onda${i}`, 0, 0, 0, 0, C); continue; } const u = (t - o.t) / o.d; this.set4f(`onda${i}`, (o.x - V.x) / V.width, 1 - (o.y - V.y) / V.height, (0.03 + u * 1.5 * o.r) / V.height * 1, 0.016 * (1 - u) * (1 - u) * o.k, C); }
     this.set1f('fuerza', fuerza, C); this.set1f('esquina', esquina, C); this.set1f('ancho', rt.width / rt.height, C); this.set1i('luz', 1, C); this.bind(C); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, q1.texture.webGLTexture); this.bindAndDraw(rt, undefined, true, true, C); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
   }
@@ -30,7 +32,7 @@ let fuera = /[?&]plano\b/.test(location.search), puestas = new Set();
 export function luces(game) {
   if (!game.scene.isBooted) { game.events.once('ready', () => luces(game)); return; }
   if (game.renderer.type !== Phaser.WEBGL) return; for (const k in MODO) { const g = game.scene.getScene(k); if (!g) continue;
-    g.sys.events.on('create', () => { if (fuera) return; try { game.renderer.pipelines.postPipelineClasses.has('Luces') || game.renderer.pipelines.addPostPipeline('Luces', Luces); const c = g.cameras.main; c.setPostPipeline('Luces'); const p = [c.getPostPipeline('Luces')].flat()[0]; p.modo = MODO[k]; g.luces = p; puestas.add(g); } catch (e) { console.warn('Luces', e); fuera = true; } });
+    g.sys.events.on('create', () => { if (fuera || g.d3) return; try { game.renderer.pipelines.postPipelineClasses.has('Luces') || game.renderer.pipelines.addPostPipeline('Luces', Luces); const c = g.cameras.main; c.setPostPipeline('Luces'); const p = [c.getPostPipeline('Luces')].flat()[0]; p.modo = MODO[k]; g.luces = p; puestas.add(g); } catch (e) { console.warn('Luces', e); fuera = true; } });
     g.sys.events.on('shutdown', () => { g.luces = null; puestas.delete(g); });
   }
 }
