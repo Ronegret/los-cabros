@@ -32,6 +32,11 @@ export class Vista {
   tex(c, rep) { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy()); if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } return t; }
   mat(o) { return new T.MeshStandardMaterial({ roughness: 0.5, ...o }); }
   pon(geo, mat, x = 0, y = 0, z = 0, en = this.e) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; en.add(m); return m; }
+  // Suelo que llena la pantalla: un dibujo repetido que se apaga hacia los lados. Sin luz calculada a propósito: en una gráfica floja costaba tanto como todo lo demás junto
+  piso(c, veces, y, tinte, fondo, R = 32) {
+    const T = this.T, geo = new T.PlaneGeometry(120, 120, 40, 40), P = geo.attributes.position, C = new Float32Array(P.count * 3), a = new T.Color(tinte), b = new T.Color(fondo), q = new T.Color(), [d, g] = lienzo(1); g.drawImage(c, 0, 0, 1, 1); const m = new T.Color(`rgb(${[...g.getImageData(0, 0, 1, 1).data].slice(0, 3).join()})`); b.r = Math.min(2, b.r / m.r); b.g = Math.min(2, b.g / m.g); b.b = Math.min(2, b.b / m.b);
+    for (let i = 0; i < P.count; i++) { const u = Math.min(1, Math.max(0, (Math.hypot(P.getX(i), P.getY(i)) - 5) / (R - 5))); q.copy(a).lerp(b, u * u * (3 - 2 * u)); C.set([q.r, q.g, q.b], i * 3); } geo.setAttribute('color', new T.BufferAttribute(C, 3)); const t = this.tex(c, [veces, veces]); t.anisotropy = 4; const s = new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, vertexColors: true })); s.rotation.x = -PI / 2; s.position.y = y; this.e.add(s); return s;
+  }
   mancha(w, h = w, en = this.e) { const m = new T.Mesh(this.plano, this.manchaMat); m.rotation.x = -PI / 2; m.scale.set(w, h, 1); en.add(m); return m; }
   halo(c, w, al = 1, en = this.e) { const m = new T.Mesh(this.plano, new T.MeshBasicMaterial({ map: this.luzTex, color: css(c), transparent: true, opacity: al, depthWrite: false, blending: T.AdditiveBlending })); m.rotation.x = -PI / 2; m.scale.set(w, w, 1); en.add(m); return m; }
   // Un dibujo de pie, siempre de cara a quien mira

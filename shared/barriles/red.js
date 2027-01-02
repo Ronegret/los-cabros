@@ -6,7 +6,7 @@ const BOTONES = 1023, AUSENTE = 90, ESPERA = 60;
 // Las casillas viajan en una cadena: ocupan la cuarta parte
 const empaca = s => ({ ...copia(s), g: s.g.join('') }), desempaca = s => ({ ...s, g: [...s.g].map(Number) });
 export class BarrilSim {
-  constructor(id, o = {}) { Object.assign(this, { id, o, players: new Map(), orden: [], done: false, nivel: 2, sale: [], s: crea(o.semilla ?? 1 + Math.floor(Math.random() * 1e9), { todos: 1, equipos: 2 }[o.modo] || (o.todos ? 1 : 0), id) }); }
+  constructor(id, o = {}) { Object.assign(this, { id, o, players: new Map(), orden: [], done: false, nivel: 2, sale: [], s: crea(o.semilla ?? 1 + Math.floor(Math.random() * 1e9), { todos: 1, equipos: 2 }[o.modo] || (o.todos ? 1 : 0), id, o.ro) }); }
   get reglas() { return { entra, mente, piensa, paso, empaca }; } // Pompazo usa la misma sala con las suyas (shared/pompas/red.js)
   get time() { return this.s.n / 60; }
   addPlayer(pid, ch, c, bot) { if (this.players.has(pid) || !this.reglas.entra(this.s, pid, c)) return; this.orden.push(pid); this.players.set(pid, { id: pid, ch, bot: !!bot, m: this.reglas.mente(pid * 13 + this.s.r % 97), mudo: 0, ack: 0, queue: [], ult: 0 }); }
