@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PompaSim, SesionPompa } from '../shared/pompas/red.js';
-import { ORDEN, ETAPAS } from '../shared/pompas/motor.js';
+import { ORDEN, ETAPAS, TOTAL, JEFE, FURIA, COBRA, PALABRA, numero, crea, entra, paso } from '../shared/pompas/motor.js';
 import { Room } from '../shared/room.js';
 import { BTN } from '../shared/config.js';
 
@@ -9,6 +9,10 @@ const juega = (n, modo, semilla, es = 'santiago', nivel = 2) => { const m = new 
 for (const es of ORDEN) test(`Pompazo, ${ETAPAS[es].name}: acaba en las tres formas`, () => {
   for (let i = 1; i <= 5; i++) { const m = juega(i, 'juntos', i * 77, es), n = Math.max(2, i), t = juega(n, 'todos', i * 13, es), q = juega(Math.max(3, i), 'equipos', i * 17, es), R = q.result(); assert.ok(m.done && t.done && q.done); assert.ok(t.result().winner); assert.ok(R.extra.eq >= 0 && R.rows[0].eq === R.extra.eq); }
 });
+const para = () => { const s = crea(5, 0, 'santiago'); entra(s, 1, 0, 'rodrigo'); const m = { s, step: () => paso(s, { 1: 0 }, []) }; while (s.fase !== 'juega') m.step(); return m; };
+test('Pompazo: treinta pantallas seguidas y un jefe cada seis', () => { assert.equal(TOTAL, 30); assert.equal(numero({ es: 'club', ro: 0 }), 7); for (const e of ORDEN) assert.equal(ETAPAS[e].pan.length, JEFE + 1); });
+test('Pompazo: si tardas llega la que persigue, y se va al perder una vida', () => { const m = para(), f = m.s.a[0]; for (let i = 0; i < FURIA + COBRA + 5; i++) { f.inv = 99; m.step(); } assert.equal(m.s.fa.length, 1); f.inv = 0; for (let i = 0; i < 1800 && m.s.fa.length; i++) { f.inv = Math.min(f.inv, 1); m.step(); } assert.equal(m.s.fa.length, 0); assert.equal(f.ko, 1); for (let i = 0; i < 900; i++) m.step(); assert.ok(m.s.vi < 3); });
+test('Pompazo: las seis letras dan una vida', () => { const m = para(), f = m.s.a[0], v = m.s.vi; m.s.pal = (1 << PALABRA.length) - 2; f.inv = 99; m.s.bu.push({ id: 990, p: 1, k: 'letra', l: 0, x: f.x, y: f.y - 2000, vx: 0, vy: 0, t: 900, s: 0, n: 20, q: [], m: 0, mp: 0, mn: 0 }); for (let i = 0; i < 90 && m.s.vi === v; i++) { f.inv = 99; m.step(); } assert.equal(m.s.vi, v + 1); assert.equal(m.s.pal, 0); });
 test('Pompazo: la misma semilla da la misma partida', () => assert.deepEqual(juega(4, 'juntos', 9, 'isla').s, juega(4, 'juntos', 9, 'isla').s));
 test('Pompazo en la sala: a solas se puede, y el navegador ve lo mismo que el servidor con retraso', async () => {
   const cola = [], envia = [], r = new Room('P', (id, ev, d) => { if (ev === 'l') cola.push([r.ticks + 6, id, structuredClone(d)]); }, {}); r.join('a', 'a', 'a'); const H = (i, e, d) => r.handle(i, e, d);
