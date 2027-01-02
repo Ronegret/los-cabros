@@ -19,7 +19,7 @@ export class Fluidez {
     const media = this.media = this.t / this.n; this.t = this.n = 0;
     if (media <= LENTO) { this.malos = 0; return; }
     if (++this.malos < (this.i ? 1 : 3)) return;
-    if (!this.leve && this.alAligerar?.()) { this.leve = true; this.espera = 500; this.malos = 0; return; } // antes que perder nitidez, menos capas de fondo
+    if (this.alAligerar?.()) { this.espera = 500; this.malos = 0; return; } // antes que perder nitidez, menos capas de fondo
     if (this.fija) return;
     if (!this.i) this.ini = media;
     if (this.i < this.pasos.length - 1) this.pon(this.i + 1);
