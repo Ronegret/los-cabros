@@ -23,7 +23,7 @@ const nombre = m => m.bot || m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name
 
 export class Room {
   constructor(code, send, store) {
-    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', reparto: 'todos', barril: 'juntos', chapa: 'todos', meter: 2, duos: false, botLevel: 1, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false, enRed: false, parada: null });
+    Object.assign(this, { code, send, store, members: [], host: null, state: 'lobby', sim: null, ticks: 0, levelId: null, saveCode: null, savedAt: null, dirty: false, nextPid: 1, result: null, mode: 'bronca', reparto: 'todos', barril: 'juntos', chapa: 'todos', meter: 2, duos: false, plazas: 0, huecos: true, botLevel: 1, dif: 'normal', wins: {}, step: 'grupo', votes: {}, wait: 0, turno: [], cargan: new Set(), duena: null, esperaCarga: false, enRed: false, parada: null });
     this.progress = { unlocked: 0, weapons: [0, 1], totals: newStats(), clears: {}, etapas: {} };
   }
   // De los libres, primero los que ya se juegan en todos los modos y luego los de la aventura
@@ -66,7 +66,7 @@ export class Room {
   broadcast(ev, data) { for (const m of this.members) if (m.on && !m.bot) this.send(m.id, ev, data); }
 
   join(id, name, token) {
-    if (this.size >= MAX_PLAYERS) {
+    if (this.size >= (this.state === 'lobby' && this.cupo && this.members.some(m => m.bot) ? this.cupo : MAX_PLAYERS)) {
       const O = this.sim?.orden || []; let b = this.members.findIndex(m => m.bot && !O.includes(m.pid)); if (b < 0) b = this.members.findIndex(m => m.bot); // una persona tiene prioridad sobre la máquina, mejor sobre una que no esté peleando
       if (b < 0) return { error: 'La sala está llena (máximo 5).' };
       this.sim?.removePlayer(this.members[b].pid); this.members.splice(b, 1);
@@ -83,6 +83,11 @@ export class Room {
   }
   // Como echar una moneda: con el cabro elegido (o uno libre, si no se decide a tiempo), a la partida que ya está en marcha
   // Chapazo por equipos: alternos, o las personas juntas contra la máquina, que también completa su equipo. Con dos no hay equipos que hacer
+  // Sitios elegidos para este juego; 0 si no se ha elegido o el juego no lo pregunta
+  get cupo() { return MODES[this.mode].versus && !MODES[this.mode].turnos ? this.plazas : 0; }
+  maquina() { const used = this.members.map(q => q.ch), free = this.mejores(this.chars().filter(c => !used.includes(c))), ch = free[Math.floor(Math.random() * free.length)] ?? this.freeChar(), pid = this.nextPid++; this.members.push({ id: `cpu${pid}`, pid, name: CHARACTERS[ch].name, ch, bot: true, on: true, left: 0 }); }
+  // Pone o quita máquinas para que haya justo los jugadores elegidos
+  llena() { const n = this.cupo; if (!n || !this.humans.length) return; const quiere = this.huecos ? Math.max(n, this.humans.length) : this.humans.length; while (this.size > quiere && this.members.some(m => m.bot)) this.members.splice(this.members.findLastIndex(m => m.bot), 1); while (this.size < quiere) this.maquina(); }
   ladosChapa() { if (this.chapa === 'todos' || this.size < 3) return null; const M = this.members, maq = this.chapa === 'maquina' && M.some(m => m.bot) && M.some(m => !m.bot), L = [...M].sort((a, b) => !!a.bot - !!b.bot); const N = [0, 0]; return Object.fromEntries(L.map(m => { const q = maq && !m.bot ? 0 : N[0] < N[1] ? 0 : N[1] < N[0] || maq ? 1 : 0; N[q]++; return [m.pid, q]; })); }
   mete(m, ch) { const L = this.chars(), libre = c => !this.members.some(q => q !== m && !q.elige && q.ch === c); m.elige = 0; m.ch = libre(ch) ? ch : L.find(libre) ?? this.freeChar(); m.want = m.ch; this.sim.addPlayer(m.pid, m.ch, CHARACTERS[m.ch].id); this.sync(); this.ponAlDia(m); }
   // Quien entra o vuelve con la partida empezada: dónde está y quién es
@@ -116,7 +121,7 @@ export class Room {
       this.duena = this.host; this.saveCode = null; // el código de guardado es del Host que se va: el nuevo creará el suyo
     }
     if (!this.humans.length) this.members.length = 0;
-    if (this.state === 'lobby') { this.count(); this.fit(); }
+    if (this.state === 'lobby') { this.count(); this.llena(); this.fit(); }
     // Si se va alguien antes de que empiece la pelea, se vuelve a montar con los que quedan
     if (this.state === 'playing' && MODES[this.mode].versus && this.sim.paquete && !this.sim.s && this.size) { if (this.size > 1) { this.start(this.levelId); return; } this.aSala(); }
     this.sync();
@@ -124,7 +129,7 @@ export class Room {
 
   sync() {
     this.broadcast('room', {
-      code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: MODES[this.mode].turnos ? CHARACTERS.map((_, i) => i) : this.chars(), libre: !!this.libre, doble: this.doble, reparto: this.reparto, barril: this.barril, chapa: this.chapa, meter: this.meter, duos: this.duos, eqs: this.eqs, botLevel: this.botLevel, dif: this.dif, wins: this.wins, step: this.step, votes: this.votes, wait: Math.ceil(this.wait / TICK * 1000), cargan: [...this.cargan], turno: this.fila().map(m => m.pid),
+      code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: MODES[this.mode].turnos ? CHARACTERS.map((_, i) => i) : this.chars(), libre: !!this.libre, doble: this.doble, reparto: this.reparto, barril: this.barril, chapa: this.chapa, meter: this.meter, duos: this.duos, plazas: this.plazas, huecos: this.huecos, eqs: this.eqs, botLevel: this.botLevel, dif: this.dif, wins: this.wins, step: this.step, votes: this.votes, wait: Math.ceil(this.wait / TICK * 1000), cargan: [...this.cargan], turno: this.fila().map(m => m.pid),
       members: this.members.map(m => ({ pid: m.pid, name: nombre(m), ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, elige: Math.ceil((m.elige || 0) / TICK), ready: !!m.bot || m.pid === this.host || !!m.ready, mira: m.mira ?? null })),
     });
   }
@@ -182,6 +187,10 @@ export class Room {
       case 'chapa': { if (!isHost || !['todos', 'equipos', 'maquina'].includes(data)) return { error: 'Solo el Host elige cómo se juega.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.chapa = data; this.sync(); return { ok: true }; }
       case 'barril': { if (!isHost || !['juntos', 'todos', 'equipos'].includes(data)) return { error: 'Solo el Host elige cómo se juega.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.barril = data; this.sync(); return { ok: true }; }
       case 'meter': { if (!isHost || ![2, 4].includes(data)) return { error: 'Solo el Host elige cómo se juega.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.meter = data; this.sync(); return { ok: true }; }
+      case 'plazas': { // { n: cuántos jugáis, maquina: si los sitios libres los lleva la máquina }
+        if (!isHost) return { error: 'Solo el Host elige cuántos jugáis.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; const n = Number(data?.n); if (!Number.isInteger(n) || n < 2 || n > MAX_PLAYERS) return { error: 'Podéis jugar de 2 a 5.' };
+        if (n < this.humans.length) return { error: `Ya sois ${this.humans.length}.` }; this.plazas = n; this.huecos = data.maquina !== false; this.llena(); this.fit(); this.sync(); return { ok: true };
+      }
       case 'duos': { if (!isHost) return { error: 'Solo el Host elige cómo se juega.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.duos = data === true; this.sync(); return { ok: true }; }
       case 'mode': {
         if (!isHost) return { error: 'Solo el Host cambia el modo.' };
@@ -209,11 +218,10 @@ export class Room {
         if (!isHost) return { error: 'Solo el Host añade rivales.' };
         if (this.state !== 'lobby') return { error: 'Ahora no se puede.' };
         if (data?.level) this.botLevel = Math.max(1, Math.min(MODES[this.mode].niveles || 3, Math.floor(Number(data.level)) || 2));
-        else if (data?.del) this.members = this.members.filter(q => !(q.bot && q.pid === data.del));
+        else if (data?.del) { this.members = this.members.filter(q => !(q.bot && q.pid === data.del)); if (this.plazas) this.plazas = Math.max(2, this.size); }
         else {
           if (this.size >= MAX_PLAYERS) return { error: 'Ya sois cinco.' };
-          const used = this.members.map(q => q.ch), free = this.mejores(this.chars().filter(c => !used.includes(c))), ch = free[Math.floor(Math.random() * free.length)] ?? this.freeChar(), pid = this.nextPid++;
-          this.members.push({ id: `cpu${pid}`, pid, name: CHARACTERS[ch].name, ch, bot: true, on: true, left: 0 });
+          this.maquina(); if (this.plazas) { this.plazas = Math.max(this.plazas, this.size); this.huecos = true; }
         }
         this.sync(); return { ok: true };
       }
