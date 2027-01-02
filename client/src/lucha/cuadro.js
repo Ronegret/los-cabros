@@ -15,7 +15,7 @@ export class Cuadro {
   constructor(ui) { this.ui = ui; this.nombres = {}; }
   // t: estado del torneo (shared/lucha/torneo.js)
   pon(t, r, yo) {
-    this.t = t; for (const m of r.members) this.nombres[m.pid] = rotula(r.members, m.pid); const nom = p => this.nombres[p] || 'Se ha ido', P = t.p, cur = P[t.j]; this.quita(); this.etiqueta(t.x ? '' : cur, nom, yo); if (!t.x || !cur) return;
+    this.t = t; for (const m of r.members) this.nombres[m.pid] = rotula(r.members, m.pid); const nom = p => this.nombres[p] || 'Se ha ido', P = t.p, cur = P[t.j]; if (t.x || !cur) this.quita(); else this.espera(); this.etiqueta(t.x ? '' : cur, nom, yo); if (!t.x || !cur) return;
     const persona = p => typeof p === 'number', turnos = P.map((m, i) => (m.a === yo || m.b === yo ? i : -1)).filter(i => i >= 0), miro = !turnos.includes(t.j), cae = P.some(m => m.h && m.g !== yo && (m.a === yo || m.b === yo)), toca = P.findIndex((m, i) => i > t.j && (m.a === yo || m.b === yo));
     const rival = cur.a === yo ? cur.b : cur.a, frase = !miro ? `Te toca. Vas contra ${nom(rival)}` : cae ? 'Ya te ha tocado pagar. Ahora, a mirar' : toca > 0 ? `Miras esta pelea. Después te toca a ti, en la ${P[toca].n.toLowerCase()}` : `Miras: ${nom(cur.a)} contra ${nom(cur.b)}`;
     const quien = (p, m) => { const ok = persona(p), c = ok ? t.c[p] : null, f = m.h && m.g === p, k = m.h && m.g !== p; return `<div class="q${f ? ' gana' : ''}${k ? ' cae' : ''}${p === yo && nom(p) !== 'Tú' ? ' eres' : ''}" style="--c:${c ? COLOR[c] : '#5a4a52'}">${c ? `<img src="${assets.url(`lucha/cara/${c}.webp`)}" alt="">` : '<i></i>'}<span>${ok ? esc(nom(p)) : p ? `Quien gane la ${P[p.de].n.toLowerCase()}${P.filter(z => z.n === P[p.de].n).length > 1 ? ` ${P.slice(0, p.de + 1).filter(z => z.n === P[p.de].n).length}` : ''}` : 'Nadie'}</span>${f ? '<b>✓</b>' : ''}</div>`; };
@@ -26,5 +26,7 @@ export class Cuadro {
   }
   // Quien mira tiene abajo una línea que dice qué se juega
   etiqueta(m, nom, yo) { const H = this.ui.hudEl; H.querySelector('.ronda-t')?.remove(); if (!m) return; input.mira = m.a !== yo && m.b !== yo; if (!input.mira) return; const e = document.createElement('p'); e.className = 'ronda-t'; e.textContent = `${m.n}: miras a ${nom(m.a)} y ${nom(m.b)}`; H.append(e); }
+  // El cuadro no se va hasta que la pelea está pintada debajo
+  espera() { const e = this.el, t0 = Date.now(), f = () => { if (this.el !== e) return; if (this.pintada?.() || Date.now() - t0 > 11000) this.quita(); else setTimeout(f, 60); }; if (e) f(); }
   quita() { clearInterval(this.reloj); const e = this.el; this.el = null; if (e) { e.classList.add('sale'); setTimeout(() => e.remove(), 260); } }
 }

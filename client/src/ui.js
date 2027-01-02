@@ -44,7 +44,11 @@ export class UI {
   lobby(r, pid, local) { lobby(this, r, pid, local); }
   phrase(d) { frase(this, d.pid, d.s); }
   mira(d) { mira(this, d); }
-  present(mode, lugar, id) { if (this.r?.wait > 300) { presenta(this, this.r, mode, lugar, this.r.wait, id); sfx('hyper'); } }
+  // Se queda puesta hasta que la partida está pintada debajo (pintada). Si la carga se alarga mucho, deja ver el aviso de espera, que tiene salida
+  present(mode, lugar, id, pintada) {
+    if (!(this.r?.wait > 300)) return; const ms = this.r.wait, suelta = presenta(this, this.r, mode, lugar, ms, id, true), t0 = performance.now(), H = this.hudEl; sfx('hyper');
+    const mira = () => { const t = performance.now() - t0; if (t > 11000 || t > ms - 300 && (document.querySelector('.vinetas') || !H.querySelector('.esperando') && pintada())) suelta(); else setTimeout(mira, 60); }; setTimeout(mira, 120);
+  }
 
   // Mientras alguien carga: a quién se espera. on: true al empezar, false cuando ya se mueve; sin nada, repasa la lista
   espera(on, para) {

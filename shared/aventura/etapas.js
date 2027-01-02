@@ -129,7 +129,7 @@ export const ETAPAS = [
     .punto(7040).i('semilla', 7090).i('burger', 7140).cartel(7060, 'batidora').jefe('batidora', 7220, 7950)
     .casa(['taquilla', 20], ['tombola', 520], ['churreria', 1090], ['tiro', 1950], ['noria', 2590], ['tombola', 3290], ['bruja', 4150], ['taquilla', 5530], ['churreria', 6000], ['tiro', 6530], ['escenario', 7585])
     .cosa('poste', 260, 1040, 1700, 1940, 3270, 3930, 4870, 5520, 6380, 7120).cosa('globos', 430, 2520, 4160, 6420).cosa('caballito', 1420, 3620, 5880).cosa('vallaf', 1500, 4700, 7030),
-  new Obra('metro', 'El último metro', 'A Luis lo han pillado sin billete, y encima invitaba a chupitos. El Revisor lo tiene en cocheras.', 8130)
+  new Obra('metro', 'El último metro', 'A Luis Alfredo lo han pillado sin billete, y encima invitaba a chupitos. El Revisor lo tiene en cocheras.', 8130)
     .es({ mundo: 'metro', musica: 'duelo', libera: 'luis', fin: '¡Fin de trayecto!', limpia: '¡VÍA LIBRE!', hoyo: '¡A LA VÍA!' })
     .tira(['taburete', 520], ['botella', 860], ['barril', 1260], ['platano', 1560], ['vino', 2120], ['sorpresa', 2420, 206], ['barril', 3560], ['jamon', 3900], ['taburete', 4040], ['botella', 5340], ['barril', 5480], ['vino', 5900], ['bocata', 6440], ['taburete', 7120])
     .calle([-400, 1720], [1860, 4160], [5240, 8700])
@@ -238,7 +238,7 @@ export const ANCHAS = [
     .es({ mundo: 'feria2', de: 'feria', musica: 'arena', libera: 'sammy', fin: '¡Se acabó la fiesta!', limpia: '¡FERIA LIMPIA!', hoyo: '¡AL FOSO!' })
     .cosa('poste', 265, 1345, 2425, 3505, 4585, 5665).cosa('globos', 1885, 4045).cosa('caballito', 2945),
   // El metro: el andén arriba y la vía abajo, con el tren pasando por en medio de la pelea
-  new Obra('metro2', 'El metro, a lo ancho', 'Andén arriba y vía abajo. El Revisor le ha puesto a Luis una multa que no se acaba.', 6640).ancha()
+  new Obra('metro2', 'El metro, a lo ancho', 'Andén arriba y vía abajo. El Revisor le ha puesto a Luis Alfredo una multa que no se acaba.', 6640).ancha()
     .calle([-1600, 8400])
     .tira(['botella', 540, 30], ['barril', 980, 20], ['taburete', 1540, 60], ['vino', 2060, 30], ['platano', 2620, 60], ['sorpresa', 3240, 20], ['barril', 3640, 60], ['vaso', 4140, 20], ['cohete', 4660, 60], ['jamon', 5020, 30], ['barril', 5520, 20], ['botella', 5600, 66])
     .ch(420, 40, 5).ch(560, 110, 6).e('maleta', [800, 40], [880, 70]).e('barril', [940, 12]).i('burger', 980, 20).cartel(560, 'convoy').cartel(1080, 'doradas').cruza('expreso', 900, 420, 260)

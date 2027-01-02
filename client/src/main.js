@@ -19,7 +19,7 @@ import { SesionParchis } from '../../shared/parchis/red.js';
 import { UI } from './ui.js';
 import { Online, Local, store } from './net.js';
 import { Amigos } from './amigos.js';
-import { MODES } from '../../shared/modes.js';
+import { esLucha, MODES } from '../../shared/modes.js';
 import { loadManifest, assets, has } from './assets.js';
 import { ANIM } from './lucha/anim.js';
 import { CHARACTERS } from '../../shared/config.js';
@@ -87,7 +87,7 @@ function wire(n) {
   n.on('room', r => { const was = room?.state, jefe = room?.host, antes = room?.members || []; room = r; if (!pid) return; ui.ficha(r, pid); if (was === 'playing' && r.state === was) for (const m of r.members) if (!m.bot && !m.elige && m.pid !== pid && antes.every(q => q.pid !== m.pid || q.elige)) ui.note(`${m.name} entra a jugar`, 1); if (r.state === 'lobby') { result = null; if (was !== 'lobby' || inGame()) { if (inGame()) scene('menu'); } play('select'); ui.lobby(r, pid, n.local); adelanta(r); } else { ui.r = r; ui.espera(); if (jefe !== r.host && result && ui.view === 'result') ui.result(result, pid); } const m = game.scene.getScene('menu'), me = r.members.find(q => q.pid === pid); if (m && me) { m.pick = me.ch; m.chosen = true; } });
   n.on('level', l => {
     if (l.pid) pid = l.pid; // al entrar con la partida empezada llega antes que la respuesta de la sala
-    result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); cuadro?.quita(); cuadro = MODES[l.mode].torneo ? new Cuadro(ui) : MODES[l.mode].relato ? new Relato(ui, n, () => room) : null; if (cuadro) { cuadro.modo = l.mode; cuadro.lista = () => ses?.escena?.lista && ses.escena.ses === ses; } if (!cuadro) ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id); fluidez.nueva();
+    result = null; despierta(true); ui.r = room; ui.pid = pid; ui.game(true, l.mode); cuadro?.quita(); cuadro = MODES[l.mode].torneo ? new Cuadro(ui) : MODES[l.mode].relato ? new Relato(ui, n, () => room) : null; if (cuadro) { cuadro.modo = l.mode; cuadro.lista = () => ses?.escena?.lista && ses.escena.ses === ses; cuadro.pintada = () => cuadro?.lista?.() && ses.s && ses.escena.v.length > 0; } if (!cuadro) ui.present(l.mode, MODES[l.mode].versus || MODES[l.mode].etapas ? MODES[l.mode].stages.find(q => q.id === l.id).name : '', l.id, () => { const g = ses?.escena; return !ses || !!g && g.lista && g.ses === ses && (!esLucha(l.mode) || g.v.length > 0); }); fluidez.nueva();
     input.fiesta = l.fiesta || 0; const g = pelea(n, l);
     // La historia se cuenta una vez, antes de la primera etapa, con la pantalla ya cargada. Si alguien se queda leyendo, la partida empieza igual pasado el tiempo de espera
     let historia = l.mode === 'etapas' && l.id === 'barrio' && !l.pid && !room?.progress?.etapas?.barrio && contado !== (room?.code || 1);

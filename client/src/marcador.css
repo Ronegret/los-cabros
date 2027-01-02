@@ -276,6 +276,4 @@ body:has(.prueba:not([hidden])) .gira{visibility:hidden}
 /* El tercero del equipo, pequeño detrás del que espera */
 .banca .ter{position:absolute;top:calc(var(--u)*2.5);width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%}.banca.i .ter{left:calc(var(--u)*13.4)}.banca.d .ter{right:calc(var(--u)*13.4)}.banca .ter img{width:100%;height:100%;left:0;right:0}.banca .ter i{position:absolute;left:0;right:0;bottom:calc(var(--u)*-.5);height:calc(var(--u)*.6);background:#FFB31F;outline:calc(var(--u)*.14) solid #240F08;transform-origin:0 0;z-index:2}.banca .ter.fuera{filter:grayscale(1) brightness(.6)}
 @media(max-aspect-ratio:9/10){.banca .ter{top:12px;width:22px;height:22px}.banca.i .ter{left:calc(28px + 19vw)}.banca.d .ter{right:calc(28px + 19vw)}.banca .ter i{height:4px;bottom:-3px}}
-.ronda-t.relato{bottom:auto;top:calc(var(--sa-t) + clamp(66px,13.8vh,132px));font-size:max(14px,calc(var(--u)*1.5))}.final.relato .tique img{object-position:50% 0}
-@media(max-aspect-ratio:9/10){.ronda-t.relato{top:calc(var(--sa-t) + 138px)}}
 .duelista.deuda .cara{filter:brightness(.45) saturate(.6) hue-rotate(250deg)}
