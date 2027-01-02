@@ -1,6 +1,6 @@
 // Chapazo en pantalla: la mesa de aire vista desde arriba. Cada persona ve su portería abajo (a la izquierda si son dos y la pantalla es ancha). Las reglas están en shared/chapas.
 import { CHARACTERS, BTN } from '../../../shared/config.js';
-import { mesaDe, ladoDe, barriles, corre, aLado, RM, RC, RB, V0, VMAX, DESCANSO } from '../../../shared/chapas/motor.js';
+import { mesaDe, ladoDe, barriles, corre, aLado, RM, RC, RB, V0, VMAX, DESCANSO, alSitio, enZona } from '../../../shared/chapas/motor.js';
 import { assets } from '../assets.js';
 import { libera } from '../memoria.js';
 import { input, readButtons, vibra } from '../input.js';
@@ -11,7 +11,7 @@ import { Marca } from './marca.js';
 import { puede, trae, falla } from '../tres/vista.js';
 import { Mesa3D } from './mesa3d.js';
 
-const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches, num = c => parseInt(c.slice(1), 16), az = (a, b) => a + Math.random() * (b - a), TINTA = '#1c1016', ALTURA = 82, E = 1.5, EQUIPO = ['#ff7a1a', '#2f8cff'];
+const Phaser = window.Phaser, TIC = 1 / 60, calma = matchMedia('(prefers-reduced-motion: reduce)').matches, num = c => parseInt(c.slice(1), 16), az = (a, b) => a + Math.random() * (b - a), TINTA = '#1c1016', ALTURA = 82, E = 1.5, GANA = 1.35, EQUIPO = ['#ff7a1a', '#2f8cff'];
 const mezcla = (c, d, k) => { const a = num(c), b = num(d), f = s => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); return `rgb(${f(16)},${f(8)},${f(0)})`; };
 
 // Cada cancha: fondo, marco [claro, medio, canto], tablero y cuánto tiñe cada zona (dos cifras de opacidad: en el centro y junto a la portería)
@@ -37,9 +37,9 @@ export class ChapaScene extends Phaser.Scene {
   create() {
     Object.assign(this, { acc: 0, now: 0, v: new Map(), d: new Map(), clave: '', k: 0, tumbada: false, tiembla: 0, hudT: 1, mesa: null, m3: null }); this.chapaTex();
     if (!this.d3) { this.fondo = this.add.image(0, 0, 'cz_fondo').setTint((TEMA[this.levelId] || TEMA.mesa).tinte).setDepth(-2); this.metas = this.add.graphics().setDepth(1); this.cosas = []; this.bajo = this.add.graphics().setDepth(2); this.brillo = this.add.graphics().setDepth(3); }
-    input.pelea = false; input.bronca = false; input.barril = true; input.solo = ['golpe']; input.yo = { hondo: 1, ki: 0, tn: 0, stun: 0 }; play(['fiesta', 'arena']); this.boton(true); this.marca = new Marca(this.ui, this.pid);
+    input.pelea = false; input.bronca = false; input.barril = true; input.solo = ['golpe']; this.dedo = null; input.arrastre = { baja: (x, y) => this.agarra(x, y), mueve: (x, y) => this.arrastra(x, y), sube: () => { this.dedo = null; } }; input.yo = { hondo: 1, ki: 0, tn: 0, stun: 0 }; play(['fiesta', 'arena']); this.boton(true); this.marca = new Marca(this.ui, this.pid);
     const enc = () => { this.clave = ''; }; this.scale.on('resize', enc);
-    this.events.once('shutdown', () => { this.scale.off('resize', enc); this.boton(false); this.marca.quita(); this.m3?.quita(); this.m3 = null; this.dead = true; this.lista = false; this.ses = null; input.solo = null; input.barril = false; this.v.clear(); this.d.clear(); }); window.__chapa = this; if (this.d3) this.abre3d(); else this.lista = true;
+    this.events.once('shutdown', () => { this.scale.off('resize', enc); this.boton(false); this.marca.quita(); this.m3?.quita(); this.m3 = null; this.dead = true; this.lista = false; this.ses = null; input.solo = input.arrastre = this.dedo = null; input.barril = false; this.v.clear(); this.d.clear(); }); window.__chapa = this; if (this.d3) this.abre3d(); else this.lista = true;
   }
   async abre3d() { // baja three.js y monta la sala; si algo falla, se empieza otra vez con la mesa plana
     const S = this.ses, plana = () => { if (this.dead || this.ses !== S) return; falla(); this.scene.restart({ net: this.net, pid: this.pid, level: this.levelId, ui: this.ui, room: this.room, ses: S }); };
@@ -68,7 +68,7 @@ export class ChapaScene extends Phaser.Scene {
     this.mesa?.destroy(); if (this.textures.exists('cz_mesa')) this.textures.remove('cz_mesa'); this.pintaMesa(s, M, V, B);
     this.mesa = this.add.image(B.x, B.y, 'cz_mesa').setOrigin(0).setScale(1 / E).setDepth(0); if (nueva && !calma) this.cameras.main.flash(260, 255, 246, 226);
     for (const o of this.cosas || []) o.destroy(); this.cosas = barriles(s).map(p => { const [x, y] = this.ve(...p), o = this.add.image(x, y + RB * 0.75, 'o_cosa_barril').setOrigin(0.5, 0.93).setDepth(610 + y + RB * 0.75); o.setScale(RB * 2.25 / (o.width * 0.84)); o.talla = o.scale; o.px = p; return o; });
-    const C = this.cameras.main, d = W / innerWidth, ancha = W > H, pie = ancha ? 0 : 0.27 * H, cab = (ancha ? innerHeight < 460 ? 34 : 54 : 96) * d, z = Math.min(W / B.w, (H - cab - pie) / B.h); C.setZoom(z); this.cx = B.x + B.w / 2; this.cy = B.y + B.h / 2 + (pie - cab) / 2 / z; C.centerOn(this.cx, this.cy); C.setBackgroundColor(TINTA);
+    const C = this.cameras.main, d = W / innerWidth, ancha = W > H, pie = ancha ? 0 : 0.19 * H, cab = (ancha ? innerHeight < 460 ? 34 : 54 : 96) * d, z = Math.min(W / B.w, (H - cab - pie) / B.h); C.setZoom(z); this.cx = B.x + B.w / 2; this.cy = B.y + B.h / 2 + (pie - cab) / 2 / z; C.centerOn(this.cx, this.cy); C.setBackgroundColor(TINTA);
     this.marca.el.classList.toggle('pico', n > 2); this.fondo.setPosition(this.cx, this.cy).setScale(Math.max(W / z / this.fondo.width, H / z / this.fondo.height) * 1.05);
   }
   // La mesa entera en una sola imagen: marco con volumen, tablero de cada cancha, zonas y rayas. Las porterías van aparte porque pueden moverse
@@ -103,7 +103,14 @@ export class ChapaScene extends Phaser.Scene {
   }
   // ---------- Partida ----------
   llega(m) { this.corrige = true; this.ses.llega(m, this.pid); }
-  botones() { const b = readButtons(); if (!this.tumbada) return b; return b & ~15 | (b & BTN.R ? BTN.U : 0) | (b & BTN.L ? BTN.D : 0) | (b & BTN.U ? BTN.L : 0) | (b & BTN.D ? BTN.R : 0); }
+  // ---------- Con el dedo: el mazo se mueve lo mismo que el dedo (algo más), se ponga donde se ponga, así la mano no lo tapa ----------
+  mio() { const s = this.ses?.s, k = s && this.M && s.l.includes(this.pid) ? ladoDe(s, this.pid) : -1; if (k < 0) return null; const f = s.a.find(q => q.pid === this.pid); return aLado(this.M, k, f.x, f.y); }
+  agarra(x, y) { this.dedo = { x, y, t: this.mio(), clave: this.clave, e: this.pixeles() }; }
+  // Píxeles de pantalla por unidad de mesa, a lo ancho y a lo alto, en mi zona
+  pixeles() { const m = this.m3; if (!m?.cam || !this.M) { const z = this.cameras.main.zoom * innerWidth / this.scale.width; return [z, z]; } const [x, y] = this.tumbada ? [-this.M.A * 0.6, 0] : [0, this.M.A * 0.6], p = (a, b) => { const v = new m.T.Vector3(a / 40, 0.3, b / 40).project(m.cam); return [v.x * innerWidth / 2, v.y * innerHeight / 2]; }; return [Math.abs(p(x + 40, y)[0] - p(x - 40, y)[0]) / 80, Math.abs(p(x, y + 40)[1] - p(x, y - 40)[1]) / 80]; }
+  arrastra(x, y) { const d = this.dedo; if (!d) return; const a = (x - d.x) / d.e[0] * GANA, b = (y - d.y) / d.e[1] * GANA; d.x = x; d.y = y; if (!d.t || d.clave !== this.clave) return; const [u, w] = this.tumbada ? [b, -a] : [a, b]; d.t = enZona(this.M, this.k, d.t[0] + u, d.t[1] + w); }
+  botones() { const b = this.teclas() & 1023, d = this.dedo; if (!d) return b; if (!d.t || d.clave !== this.clave || this.ses.s.fase === 'intro') { d.t = this.mio(); d.clave = this.clave; d.e = this.pixeles(); } return d.t ? b & ~15 | alSitio(...d.t) : b; }
+  teclas() { const b = readButtons(); if (!this.tumbada) return b; return b & ~15 | (b & BTN.R ? BTN.U : 0) | (b & BTN.L ? BTN.D : 0) | (b & BTN.U ? BTN.L : 0) | (b & BTN.D ? BTN.R : 0); }
   update(_, ms) {
     const S = this.ses, dt = Math.min(0.05, ms / 1000); if (!S?.s || this.dead) return; this.now += dt; this.monta(S.s); if (!this.M) return; this.acc = Math.min(0.1, this.acc + dt * (S.prisa || 1));
     while (this.acc >= TIC) { this.acc -= TIC; if (this.ui.paused && this.net.local) continue; S.tic(input.active && !this.ui.paused ? (this.piloto ? this.piloto(S.s, this.pid) : this.botones()) : 0); }

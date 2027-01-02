@@ -7,6 +7,8 @@ export const RM = 38, RC = 23, V0 = 5, VMAX = 17, SUBE = 1.08, VIDAS = { 2: 5, 3
 export const CANCHAS = [{ id: 'mesa', name: 'La calle de siempre', donde: 'Mesa limpia' }, { id: 'bar', name: 'El bar de los jamones', donde: 'La chapa rebota en los barriles' }, { id: 'glaciar', name: 'El glaciar', donde: 'Los mazos patinan' }, { id: 'neones', name: 'El callejón de los neones', donde: 'Las porterías se mueven' }, { id: 'isla', name: 'La isla del volcán', donde: 'El volcán escupe la chapa' }];
 export const RB = 30, CRATER = 40;
 const SUELTA = BTN.ATK | BTN.PATADA | BTN.JUMP | BTN.SPEC, MEDIDA = { 2: [500, 240], 3: [235, 270], 4: [315, 230], 5: [335, 200] }, r2 = v => Math.round(v * 100) / 100, { PI } = Math;
+// Con el dedo no viajan direcciones, sino el sitio al que va el mazo, visto desde su portería: el bit DEDO y diez bits para x y otros diez para y
+export const DEDO = 1024, alSitio = (x, y) => { const q = v => Math.max(0, Math.min(1023, Math.round(v) + 512)); return DEDO | q(x) << 11 | q(y) << 21; }, sitio = b => [(b >> 11 & 1023) - 512, (b >> 21 & 1023) - 512];
 const gira = (x, y, c, s) => [x * c - y * s, x * s + y * c];
 
 // La mesa de n lados: lados[k] es el del jugador k (el 0, abajo). planos: lo que cierra la mesa, { x, y, d } hacia fuera; k si lleva portería
@@ -54,10 +56,12 @@ const limita = (f, M, k) => { // cada mazo, en su trozo de mesa
   for (let i = 0; i < 3; i++) { for (const g of [1, -1]) { const d = y * C[1] - x * g * C[0]; if (d < H) { x -= g * C[0] * (H - d); y += C[1] * (H - d); } } const [a, b] = aMesa(M, k, x, y); let wx = a, wy = b; for (const p of M.planos) { const d = wx * p.x + wy * p.y - (p.d - RM); if (d > 0) { wx -= p.x * d; wy -= p.y * d; } } [x, y] = aLado(M, k, wx, wy); }
   [f.x, f.y] = aMesa(M, k, x, y);
 };
+// El punto de su zona más cercano a x, y (vistos desde su portería)
+export const enZona = (M, k, x, y) => { const [a, b] = aMesa(M, k, x, y), f = { x: a, y: b }; for (let i = 0; i < 4; i++) limita(f, M, k); return aLado(M, k, f.x, f.y); };
 function mueve(s, f, k, M, b, ev) {
-  let x = (b & BTN.R ? 1 : 0) - (b & BTN.L ? 1 : 0), y = (b & BTN.D ? 1 : 0) - (b & BTN.U ? 1 : 0); if (x && y) { x *= 0.7071; y *= 0.7071; } const [dx, dy] = aMesa(M, k, x, y), nuevo = b & SUELTA & ~f.pb; f.pb = b; if (f.cd) f.cd--;
+  let x = (b & BTN.R ? 1 : 0) - (b & BTN.L ? 1 : 0), y = (b & BTN.D ? 1 : 0) - (b & BTN.U ? 1 : 0); if (x && y) { x *= 0.7071; y *= 0.7071; } let [dx, dy] = aMesa(M, k, x, y), lejos = 0; if (b & DEDO) { const [a, c] = aMesa(M, k, ...sitio(b)); dx = a - f.x; dy = c - f.y; lejos = Math.hypot(dx, dy); if (lejos > 6) { dx /= lejos; dy /= lejos; } else dx = dy = 0; } const nuevo = b & SUELTA & ~f.pb; f.pb = b; if (f.cd) f.cd--;
   if (nuevo && !f.cd) { let m = 200, ex = dx, ey = dy; for (const d of s.d) { const a = d.x - f.x, c = d.y - f.y, h = Math.hypot(a, c); if (h < m && h > 1) { m = h; ex = a / h; ey = c / h; } } if (!ex && !ey) [ex, ey] = aMesa(M, k, 0, -1); Object.assign(f, { em: EMPUJE, cd: DESCANSO, ex, ey }); ev.push({ t: 'empuja', p: f.pid, x: f.x, y: f.y }); }
-  if (f.em) { f.em--; f.vx = f.ex * 14; f.vy = f.ey * 14; } else { const g = s.e === 'glaciar' ? x || y ? 0.09 : 0.03 : 0.3, t = s.e === 'glaciar' ? 8.6 : 7.6; f.vx += (dx * t - f.vx) * g; f.vy += (dy * t - f.vy) * g; }
+  if (f.em) { f.em--; f.vx = f.ex * 14; f.vy = f.ey * 14; } else if (b & DEDO) { const hielo = s.e === 'glaciar', v = Math.min(12, lejos * (hielo ? 0.14 : 0.55)), g = hielo ? 0.2 : 0.7; f.vx += (dx * v - f.vx) * g; f.vy += (dy * v - f.vy) * g; } else { const g = s.e === 'glaciar' ? x || y ? 0.09 : 0.03 : 0.3, t = s.e === 'glaciar' ? 8.6 : 7.6; f.vx += (dx * t - f.vx) * g; f.vy += (dy * t - f.vy) * g; }
   const ax = f.x, ay = f.y; f.x += f.vx; f.y += f.vy; aparta(s, f); if (s.eq) for (const o of suyos(s, f.q)) { const a = f.x - o.x, b = f.y - o.y, h = Math.hypot(a, b) || 1, m = RM * 2 - h; if (o !== f && m > 0) { f.x += a / h * m; f.y += b / h * m; } } limita(f, M, k); f.vx = r2(f.x - ax); f.vy = r2(f.y - ay); f.x = r2(f.x); f.y = r2(f.y);
 }
 const rapidez = d => { const h = Math.hypot(d.vx, d.vy) || 1; d.vx = d.vx / h * d.v; d.vy = d.vy / h * d.v; };

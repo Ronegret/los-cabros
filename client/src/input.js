@@ -7,7 +7,7 @@ import { Gestos } from './gestos.js';
 const KEYS = { KeyA: BTN.L, ArrowLeft: BTN.L, KeyD: BTN.R, ArrowRight: BTN.R, KeyW: BTN.U, ArrowUp: BTN.U, KeyS: BTN.D, ArrowDown: BTN.D, Space: BTN.JUMP, KeyJ: BTN.ATK, KeyX: BTN.ATK, KeyK: BTN.DASH, KeyU: BTN.COLEGA, KeyH: BTN.ATK | BTN.PATADA, KeyE: BTN.COMPA, KeyQ: BTN.COMPA, KeyL: BTN.SPEC, KeyC: BTN.SPEC, ShiftLeft: BTN.DASH, ShiftRight: BTN.DASH };
 const PIDE = { KeyI: 'super', KeyV: 'super', KeyO: 'trago', KeyB: 'trago' };
 // yo: el muñeco propio tal y como lo predice el cliente. control: con qué se está jugando ahora mismo
-export const input = { btn: 0, tap: 0, weapon: 1, active: false, onSay: null, onPause: null, onSinKi: null, weapons: [0, 1], yo: null, control: 'teclado' };
+export const input = { btn: 0, tap: 0, weapon: 1, active: false, arrastre: null, onSay: null, onPause: null, onSinKi: null, weapons: [0, 1], yo: null, control: 'teclado' };
 const dedo = { btn: 0 }, abajo = new Set(); let mouse = 0, mando = 0, antes = null, lado = 0, suelta = 0, pide = null;
 const typing = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '');
 
