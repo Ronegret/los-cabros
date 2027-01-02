@@ -34,7 +34,7 @@ async function fondo(raiz, directo) {
   const reloj = vista ? 0 : setTimeout(antes, 8000);
   if (vista) acaba(); else { raiz.classList.add('en-intro'); addEventListener('keydown', tecla, true); raiz.addEventListener('pointerdown', antes); raiz.addEventListener('click', () => { if (api && !listo) salta(); }); }
   try {
-    const q = await intro(c, f => R('a/' + f), { quieto, desde: vista ? T.logo : 0, alBoton: acaba, alFin: () => raiz.classList.add('ya'), sonar: (n, v) => raiz.isConnected && !listo && sfx(n, 1, v) });
+    const q = await intro(c, f => R('a/' + f), { quieto, botones: () => { const m = raiz.querySelector('.menu'); return m?.offsetHeight ? m.offsetTop : 0; }, desde: vista ? T.logo : 0, alBoton: acaba, alFin: () => raiz.classList.add('ya'), sonar: (n, v) => raiz.isConnected && !listo && sfx(n, 1, v) });
     if (!q) return; if (!raiz.isConnected) { q.fin(); return; } api = q; if (listo && !vista) api.salta(); /* llegó tarde: sigue el dibujo quieto hasta que se pueda pintar el final */ else { raiz.classList.add('ya'); if (!vista) play('arena_azotea'); }
     new MutationObserver((_, o) => { if (!raiz.isConnected) { q.fin(); removeEventListener('keydown', tecla, true); o.disconnect(); } }).observe(raiz.parentNode, { childList: true });
   } catch { acaba(); }
