@@ -167,14 +167,14 @@ export class Room {
       case 'start': {
         if (!isHost) return { error: 'Solo el Host puede empezar.' };
         if (this.state === 'playing') return { error: 'Ya hay una partida en marcha.' };
-        const M = MODES[this.mode], id = String(data ?? '');
+        const M = MODES[this.mode], [id, desde] = String(data ?? '').split(':'); // «bodega:4»: Barrilazo sigue por esa pantalla
         if (!M.stages.some(q => q.id === id)) return { error: 'Ese escenario no existe.' };
         // Quien no ha acabado de elegir entra con el cabro que tenga puesto: nadie deja parado al resto
         const min = MODES[this.juega].minimo; if (min && this.size < min) return { error: `Para el torneo hacen falta ${min} cabros. Invita a alguien o añade a la máquina.` };
         if (M.versus && !M.solo && this.size < 2) return { error: 'Hace falta al menos un rival. Invita a alguien o añade a la máquina.' };
         if (!M.versus && !M.etapas && levelIndex(id) > this.progress.unlocked) return { error: 'Ese nivel sigue bloqueado.' };
         if (M.etapas && !this.libre && !abiertas(this.progress).includes(id)) return { error: 'Primero hay que superar la etapa anterior.' };
-        this.start(id); return { ok: true };
+        this.start(id, +desde || 0); return { ok: true };
       }
       case 'dif': { if (!isHost || typeof data !== 'string' || !Object.hasOwn(NIVELES, data)) return { error: 'Solo el Host cambia la dificultad.' }; this.dif = data; this.sync(); return { ok: true }; }
       case 'doble': { if (!isHost) return { error: 'Solo el Host cambia el duelo.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.doble = data === 'torneo' ? data : data === true; this.fit(); this.sync(); return { ok: true }; }
@@ -243,14 +243,14 @@ export class Room {
   // El duelo por parejas es el mismo cartel de la sala con otra forma de jugarlo
   get fiesta() { return this.mode === 'bronca' && this.reparto === 'fiesta' ? 1 : 0; } // las tres pruebas de la arena en vez de la pelea
   get juega() { return this.mode === 'lucha' && this.doble ? (this.doble === 'torneo' ? 'torneo' : 'parejas') : this.mode; }
-  start(id) {
+  start(id, ro = 0) {
     const M = MODES[this.mode];
     this.parada = null; for (const m of this.members) { m.elige = 0; m.esperado = 0; m.vuelve = false; m.oido = null; }
     for (const m of this.humans) m.ready = true;
     this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = !MODES[this.juega].torneo && (M.versus || M.etapas) ? PRESENTA : 0; // el torneo ya presenta con su cuadro
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit(); this.cargan = new Set(this.esperaCarga ? this.humans.filter(m => m.on).map(m => m.pid) : []); this.desde = this.ticks;
-    this.sim = MODES[this.juega].make(id, this.mode === 'chapas' ? { eq: this.ladosChapa() } : this.mode === 'parchis' ? { meter: this.meter, pareja: this.duos && this.size === 4 } : ['barriles', 'burbujas'].includes(this.mode) ? { modo: this.size > (this.barril === 'equipos' ? 2 : 1) ? this.barril : 'juntos' } : M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
+    this.sim = MODES[this.juega].make(id, this.mode === 'chapas' ? { eq: this.ladosChapa() } : this.mode === 'parchis' ? { meter: this.meter, pareja: this.duos && this.size === 4 } : ['barriles', 'burbujas'].includes(this.mode) ? { modo: this.size > (this.barril === 'equipos' ? 2 : 1) ? this.barril : 'juntos', ro } : M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
     this.eqs = this.mode === 'bronca' ? this.equipos() : null; if (this.eqs) this.sim.o.eq = this.eqs; if (this.fiesta) this.sim.o.fiesta = 1;
     this.sim.nivel = Math.min(this.botLevel, M.niveles || 3); for (const m of M.turnos ? this.fila() : ['barriles', 'burbujas'].includes(this.mode) ? [...this.members].sort((a, b) => !!a.bot - !!b.bot) : this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
     // La vida de los enemigos depende de cuántos sois

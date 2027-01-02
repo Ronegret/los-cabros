@@ -11,6 +11,7 @@ import { LEVELS, levelIndex } from '../../shared/levels.js';
 import { assets, face, pose, titulo, has } from './assets.js';
 import { sfx, sound, toggleSound } from './audio.js';
 import { COLOR, esc, I } from './comun.js';
+import { store } from './net.js';
 import { elige, celebra, toque, refresca, hueco as eligiendo } from './elige.js';
 
 const CARTEL = {
@@ -83,7 +84,7 @@ export function lobby(ui, r, pid, local) {
     else if (a === 'cabro') { cierra(); ui.rivales = false; ui.para = null; ui.alLado = false; if (host) { ui.eligiendo = true; ui.act('step', 'grupo'); } else { ui.eligiendo = true; ui.act('ready', false); } }
     else if (a === 'listo') ui.act('ready', !me.ready); else if (a === 'grupo') ui.act('step', 'grupo'); else if (a === 'modo') { ui.rivales = false; ui.act('step', 'modo'); }
     else if (a === 'aprender') { cierra(); ui.act('aprender', ui.stage.lucha); }
-    else if (a === 'empezar') ui.act('empezar', ui.stage[r.mode]); else if (a === 'sonido') { toggleSound(); abre(ui.hoja); } else if (a) { cierra(); ui.act(a); }
+    else if (a === 'empezar') ui.act('empezar', ui.stage[r.mode] + (vaPor(ui, r) ? `:${vaPor(ui, r)}` : '')); else if (a === 'decero') { store.set(`bz-${ui.stage.barriles}`, 0); cierra(); otra(); } else if (a === 'sonido') { toggleSound(); abre(ui.hoja); } else if (a) { cierra(); ui.act(a); }
   }
   ui.scr.onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) toca(b); };
   if (!ui.crece) { // el cartel que señalas con el ratón, las flechas o el mando se abre y los demás se encogen
@@ -130,6 +131,8 @@ const CHAPA = { todos: 'Cada uno por su cuenta', equipos: 'Por equipos', maquina
 const NIVEL = ['Fácil', 'Normal', 'Difícil', 'Imposible'];
 const dos = r => !!r.duos && r.members.length === 4; // parejas de Cabrochís
 const repartos = r => Object.keys(REPARTE).filter(k => k === 'todos' || k === 'fiesta' || r.members.length > 2 && (k !== 'maquina' || r.members.some(m => m.bot)));
+// Por qué pantalla va el mundo de Barrilazo elegido: el botón de jugar sigue por ahí
+const vaPor = (ui, r) => (r.mode === 'barriles' && comoBarril(r) === 'juntos' && store.get(`bz-${ui.stage.barriles}`)) || 0;
 const enPompa = m => m === 'barriles' || m === 'burbujas'; // comparten las tres formas de jugar
 const BARRIL = { juntos: 'Todos juntos', equipos: 'Por equipos', todos: 'Individual' }, comoBarril = r => (r.members.length > (r.barril === 'equipos' ? 2 : 1) ? r.barril : 'juntos');
 const forma = r => r.mode === 'chapas' ? r.members.length > 2 ? r.chapa : 'todos' : enPompa(r.mode) ? r.barril : (r.mode === 'bronca' ? REPARTE[r.reparto] && repartos(r).includes(r.reparto) ? r.reparto : 'todos' : r.mode === 'lucha' ? (r.doble === 'torneo' ? r.doble : r.doble ? 'si' : 'no') : r.dif);
@@ -141,6 +144,7 @@ function hoja(ui, r, me, host, local, toca) {
     if (ui.fase && host) {
       if (r.mode === 'bronca') h += `<h3>Cómo se juega</h3>${repartos(r).map(k => fila(`data-reparto="${k}"`, REPARTE[k], forma(r) === k)).join('')}`;
       if (enPompa(r.mode)) h += grupo4('Cómo se juega', Object.entries(BARRIL).map(([k, t]) => fila(`data-barril="${k}"`, t, r.barril === k)));
+      if (vaPor(ui, r)) h += fila('data-a="decero"', 'Empezar este mundo desde el principio');
       if (r.mode === 'parchis') h += grupo4('Cómo se juega', [fila('data-pareja="no"', 'Cada uno por su cuenta', !dos(r)), fila('data-pareja="si"', 'Por parejas', dos(r))]) + grupo4('Duración', [fila('data-meter="2"', 'Rápida: dos fichas', r.meter !== 4), fila('data-meter="4"', 'Completa: las cuatro', r.meter === 4)]);
       if (r.mode === 'chapas') h += grupo4('Cómo se juega', Object.entries(CHAPA).map(([k, t]) => fila(`data-chapa="${k}"`, t, forma(r) === k)));
       if (r.mode === 'lucha') h += grupo4('Cómo se juega', [fila('data-doble="no"', '1 contra 1', !r.doble), fila('data-doble="si"', 'Por parejas', r.doble === true), fila('data-doble="torneo"', 'Torneo', r.doble === 'torneo')]);
@@ -194,11 +198,11 @@ function fase(ui, r, local) {
   const M = MODES[r.mode], id = r.mode, gente = r.members.filter(m => !m.bot), faltan = gente.filter(m => m.on && !m.ready), L = lugares(r, id), st = L.find(q => q.id === ui.stage[id]) || L[M.versus || r.libre ? 0 : L.length - 1], sin = M.versus && !M.solo && r.members.length < 2, fi = id === 'bronca' && r.reparto === 'fiesta'; ui.stage[id] = st.id;
   const turno = M.turnos ? r.turno.map(p => r.members.find(m => m.pid === p)).filter(Boolean) : [], cambia = (M.turnos ? turno.slice(0, 2) : gente).filter(m => !m.bot && m.want !== m.ch), con = m => `${nom(m)}${!m.bot && m.want !== m.ch ? ` (con ${CHARACTERS[m.ch].name})` : ''}`;
   const nota = r.doble === 'torneo' && id === 'lucha' ? `${r.members.length} cabros` : turno.length > 2 || turno.length && cambia.length ? `Pelean ${turno.slice(0, 2).map(con).join(' y ')}` : cambia.length ? cambia.map(m => `${nom(m)} jugará con ${CHARACTERS[m.ch].name}`).join(', ') : '';
-  const resumen = id === 'chapas' ? CHAPA[forma(r)] : id === 'parchis' ? `${dos(r) ? 'Por parejas' : 'Cada uno por su cuenta'}. Gana quien antes meta ${r.meter === 4 ? 'todas sus' : dos(r) ? 'cuatro' : 'dos'} fichas en la barra` : enPompa(id) ? { juntos: 'Todos juntos contra los malos', equipos: 'Por equipos: naranjas contra azules', todos: id === 'burbujas' ? 'Individual: gana quien más encierre' : 'Individual: gana el último en pie' }[comoBarril(r)] : id === 'bronca' ? fi ? 'La fiesta' : REPARTE[forma(r)] : id === 'lucha' ? (r.doble === 'torneo' ? 'Torneo' : r.doble ? 'Por parejas' : 'Uno contra uno') : `Dificultad: ${NIVELES[r.dif].nombre.toLowerCase()}`;
+  const resumen = id === 'chapas' ? CHAPA[forma(r)] : id === 'parchis' ? `${dos(r) ? 'Por parejas' : 'Cada uno por su cuenta'}. Gana quien antes meta ${r.meter === 4 ? 'todas sus' : dos(r) ? 'cuatro' : 'dos'} fichas en la barra` : enPompa(id) ? { juntos: id === 'burbujas' ? 'Todos juntos contra los malos' : 'Ocho pantallas: echad a los malos y buscad la salida', equipos: 'Por equipos: naranjas contra azules', todos: id === 'burbujas' ? 'Individual: gana quien más encierre' : 'Individual: gana el último en pie' }[comoBarril(r)] : id === 'bronca' ? fi ? 'La fiesta' : REPARTE[forma(r)] : id === 'lucha' ? (r.doble === 'torneo' ? 'Torneo' : r.doble ? 'Por parejas' : 'Uno contra uno') : `Dificultad: ${NIVELES[r.dif].nombre.toLowerCase()}`;
   return `<div class="sala fase m-${id}"><div class="vista">${dibujo(id, st.id)}</div><header class="cabeza">${atras('data-a="nofase"', 'Volver')}${letras(id)}${puntos}</header>${invita(r, local)}
     <div class="cual">${fi ? '<b class="an">Tres pruebas seguidas</b>' : `${L.length > 1 ? `<button data-mapa="-1" data-foco="menos" aria-label="Anterior">${FLE(-1)}</button>` : ''}${L.length > 3 ? '<button class="todos" data-hoja="lugares" data-foco="todos" aria-haspopup="dialog">' : ''}<b class="an">${st.name}${M.etapas && estrellas(r.progress, st.id) ? `<small>${luces(estrellas(r.progress, st.id))}</small>` : ''}</b>${L.length > 3 ? `<span>${st.donde ? `${st.donde}. ` : ''}Ver los ${L.length} ${id === 'parchis' ? 'tableros' : 'sitios'}</span></button>` : ''}${L.length > 1 ? `<button data-mapa="1" data-foco="mas" aria-label="Siguiente">${FLE(1)}</button>` : ''}`}</div>
     <p class="resumen">${resumen}${nota ? `. ${nota}` : ''}${faltan.length ? `. ${faltan.map(nom).join(' y ')} aún elige cabro` : ''}</p>
-    <footer class="bajo">${sin ? '<button class="btn pri gor" data-a="bot" data-foco="ok">Añadir un rival</button>' : `<button class="btn pri gor juega" data-a="empezar" data-foco="ok">Jugar</button>`}</footer></div>`;
+    <footer class="bajo">${sin ? '<button class="btn pri gor" data-a="bot" data-foco="ok">Añadir un rival</button>' : `<button class="btn pri gor juega" data-a="empezar" data-foco="ok">${vaPor(ui, r) ? `Seguir en la pantalla ${vaPor(ui, r) + 1}` : 'Jugar'}</button>`}</footer></div>`;
 }
 
 // ---------- Presentación antes de pelear ----------
