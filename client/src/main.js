@@ -12,6 +12,7 @@ import { PompaScene } from './pompas/escena.js';
 import { SesionPompa } from '../../shared/pompas/red.js';
 import { SesionBarril } from '../../shared/barriles/red.js';
 import { luces, sinLuces } from './luces.js';
+import { menosParticulas } from './particulas.js';
 import { ChapaScene } from './chapas/escena.js';
 import { SesionChapa } from '../../shared/chapas/red.js';
 import { ParchisScene } from './parchis/escena.js';
@@ -51,7 +52,7 @@ const resize = () => {
   const a = dpr(), g = game.scene.getScene('juego'), l = PELEAS.slice(1).filter(k => game.scene.isActive(k)).map(k => game.scene.getScene(k))[0]; fluidez.pantalla(window.devicePixelRatio || 1); if (g?.zoomNow) g.zoomNow *= dpr() / a; if (l?.cam) l.cam.z *= dpr() / a;
   game.scale.setZoom(1 / dpr()); game.scale.resize(Math.round(innerWidth * dpr()), Math.round(innerHeight * dpr())); Object.assign(game.canvas.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
 };
-fluidez.alAligerar = () => sinLuces() || game.scene.isActive('lucha') && !!game.scene.getScene('lucha').bar?.aligera();
+fluidez.alAligerar = () => (menosParticulas(), sinLuces()) || game.scene.isActive('lucha') && !!game.scene.getScene('lucha').bar?.aligera();
 fluidez.alCambiar = k => { resize(); const g = game.scene.getScene('juego'); if (g?.zoomNow) g.zoomNow *= k; }; game.events.on('poststep', (_, ms) => { if (PELEAS.some(k => game.scene.isActive(k)) && !document.hidden) fluidez.mide(ms); }); window.__fluidez = fluidez;
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passive: true });

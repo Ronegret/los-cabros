@@ -1,4 +1,5 @@
 // El barrio: cielo, casas, acera, plataformas y mobiliario. Se monta a partir de la etapa (shared/aventura/etapas.js) con los dibujos de arte/aventura.py.
+import { sombraSuave } from '../particulas.js';
 import { MOMENTO, Doradas } from './momentos.js';
 import { assets } from '../assets.js';
 import { prensa, zona } from '../../../shared/aventura/motor.js';
@@ -99,7 +100,7 @@ export class Mundo {
   libera(x) { // sale de la jaula y cae de un salto junto a la pandilla
     const g = this.g, P = this.preso, pie = this.E.hondo ? 62 : 0; if (!this.jaula || this.libre) return; this.libre = 1; if (this.M.celda === 'hielo') { g.tweens.add({ targets: this.jaula, x: this.jx + 3, duration: 40, yoyo: true, repeat: 4, onComplete: () => { this.jaula.setVisible(false); g.rompe('esquirla', this.jx, -60, 22); g.X.explota(this.jx, -60, 70, [0x7fc0de, 0xdff5ff, 0xffffff]); } }); } else g.tweens.add({ targets: this.jaula, y: -460, angle: 14, duration: 800, ease: 'Quad.in' });
     g.time.delayedCall(420, () => {
-      if (!P.scene) return; x = Math.min(x, this.jx + 40); const x0 = P.x, k = { v: 0 }, d = 500 + Math.min(700, Math.abs(x - x0) * 1.6); const D = this.E.hondo ? capa(pie * 100) + 0.02 : 17, som = g.add.ellipse(x0, pie, 60, 12, 0x120a10, 0.42).setDepth(D - 0.01).setAlpha(0); P.setTexture(`p_${this.E.libera}_win`).setDepth(D).setAngle(0).setScale(-100 / 440, 100 / 440);
+      if (!P.scene) return; x = Math.min(x, this.jx + 40); const x0 = P.x, k = { v: 0 }, d = 500 + Math.min(700, Math.abs(x - x0) * 1.6); const D = this.E.hondo ? capa(pie * 100) + 0.02 : 17, som = sombraSuave(g, x0, pie, 60, 12).setDepth(D - 0.01).setAlpha(0); P.setTexture(`p_${this.E.libera}_win`).setDepth(D).setAngle(0).setScale(-100 / 440, 100 / 440);
       g.tweens.add({ targets: k, v: 1, duration: d, onUpdate: () => { P.setPosition(x0 + (x - x0) * k.v, this.py * (1 - k.v) + pie * k.v - Math.sin(k.v * Math.PI) * 110); som.setPosition(P.x, pie + 1).setAlpha(k.v); }, onComplete: () => g.tweens.add({ targets: P, y: pie - 26, duration: 260, yoyo: true, repeat: -1, ease: 'Quad.out' }) });
     });
   }

@@ -1,6 +1,7 @@
 // Lo común de los modos en 3D (three.js): lienzo, luz, sombras, cabros de cómic recortados en la escena, chispas y calidad que baja sola. Cada modo pone encima su escenario.
 import { assets } from '../assets.js';
 import { ANIM } from '../lucha/anim.js';
+import { Nube, conRuido, texRuido } from './particulas3d.js';
 
 export const calma = matchMedia('(prefers-reduced-motion: reduce)').matches, az = (a, b) => a + Math.random() * (b - a), PI = Math.PI, TINTA = '#1c1016';
 export const foto = f => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = assets.url(f); });
@@ -24,8 +25,9 @@ export class Vista {
     const r = this.r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }), E = this.e = new T.Scene(), tactil = matchMedia('(pointer: coarse)').matches; this.T = T; this.movil = tactil; this.t = 0; this.fx = []; this.trozos = []; this.figs = new Map(); this.sacude = 0; this.nivel = 0; this.med = [0, 0, -2, 0]; // tiempo, cuántos, espera y segundos malos
     this.tope = Math.min(devicePixelRatio || 1, tactil ? 1.5 : 1.75); r.setPixelRatio(this.tope); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.domElement.className = 'lienzo3d'; document.getElementById('juego').append(r.domElement); document.body.classList.add('en3d'); r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (this.r) this.alFallar?.(); });
     E.background = new T.Color(op.fondo || '#120a14'); const pm = new T.PMREMGenerator(r); E.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture; E.environmentIntensity = op.reflejo ?? 0.35; pm.dispose(); this.cam = new T.PerspectiveCamera(28, 1, 1, 300);
-    E.add(new T.HemisphereLight(op.cielo || '#fff4e0', op.suelo || '#5a3a4a', op.ambiente ?? 0.6)); const s = this.sol = new T.DirectionalLight(op.sol || '#fff0d8', op.fuerza ?? 2.1); s.castShadow = true; s.shadow.mapSize.setScalar(tactil ? 1024 : 2048); s.shadow.radius = 3; s.shadow.bias = -0.0006; s.shadow.normalBias = 0.03; E.add(s); this.alumbra(op.area || 14);
+    E.add(new T.HemisphereLight(op.cielo || '#fff4e0', op.suelo || '#5a3a4a', op.ambiente ?? 0.6)); const s = this.sol = new T.DirectionalLight(op.sol || '#fff0d8', op.fuerza ?? 2.1); s.castShadow = true; s.shadow.mapSize.setScalar(tactil ? 1024 : 2048); s.shadow.radius = op.blanda ?? 5; s.shadow.bias = -0.0006; s.shadow.normalBias = 0.03; E.add(s); this.alumbra(op.area || 14);
     const [c, g] = lienzo(64), q = g.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, '#fff'); q.addColorStop(0.35, '#ffffff88'); q.addColorStop(1, '#fff0'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); this.luzTex = this.tex(c); this.plano = new T.PlaneGeometry(1, 1); this.manchaMat = new T.MeshBasicMaterial({ map: this.luzTex, color: '#0a0408', transparent: true, opacity: 0.5, depthWrite: false });
+    this.uT = { value: 0 }; this.ruidoTex = texRuido(this); this.pt = new Nube(this);
     this.conf = new T.InstancedMesh(new T.SphereGeometry(0.5, 7, 5), new T.MeshStandardMaterial({ roughness: 0.4 }), 260); this.conf.frustumCulled = false; this.conf.count = 0; E.add(this.conf); this.mudo = new T.Object3D(); this.col = new T.Color();
   }
   alumbra(R, x = 0, z = 0) { const s = this.sol, C = s.shadow.camera; s.position.set(x - R * 0.6, R * 1.5, z + R * 0.45); s.target.position.set(x, 0, z); if (!s.target.parent) this.e.add(s.target); Object.assign(C, { left: -R, right: R, top: R, bottom: -R, near: 1, far: R * 3.4 }); C.updateProjectionMatrix(); }
@@ -33,9 +35,10 @@ export class Vista {
   mat(o) { return new T.MeshStandardMaterial({ roughness: 0.5, ...o }); }
   pon(geo, mat, x = 0, y = 0, z = 0, en = this.e) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; en.add(m); return m; }
   // Suelo que llena la pantalla: un dibujo repetido que se apaga hacia los lados. Sin luz calculada a propósito: en una gráfica floja costaba tanto como todo lo demás junto
+  // El ruido que lleva encima son sombras de nubes y humo que pasan despacio
   piso(c, veces, y, tinte, fondo, R = 32) {
     const T = this.T, geo = new T.PlaneGeometry(120, 120, 40, 40), P = geo.attributes.position, C = new Float32Array(P.count * 3), a = new T.Color(tinte), b = new T.Color(fondo), q = new T.Color(), [d, g] = lienzo(1); g.drawImage(c, 0, 0, 1, 1); const m = new T.Color(`rgb(${[...g.getImageData(0, 0, 1, 1).data].slice(0, 3).join()})`); b.r = Math.min(2, b.r / m.r); b.g = Math.min(2, b.g / m.g); b.b = Math.min(2, b.b / m.b);
-    for (let i = 0; i < P.count; i++) { const u = Math.min(1, Math.max(0, (Math.hypot(P.getX(i), P.getY(i)) - 5) / (R - 5))); q.copy(a).lerp(b, u * u * (3 - 2 * u)); C.set([q.r, q.g, q.b], i * 3); } geo.setAttribute('color', new T.BufferAttribute(C, 3)); const t = this.tex(c, [veces, veces]); t.anisotropy = 4; const s = new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, vertexColors: true })); s.rotation.x = -PI / 2; s.position.y = y; this.e.add(s); return s;
+    for (let i = 0; i < P.count; i++) { const u = Math.min(1, Math.max(0, (Math.hypot(P.getX(i), P.getY(i)) - 5) / (R - 5))); q.copy(a).lerp(b, u * u * (3 - 2 * u)); C.set([q.r, q.g, q.b], i * 3); } geo.setAttribute('color', new T.BufferAttribute(C, 3)); const t = this.tex(c, [veces, veces]); t.anisotropy = 4; const s = new T.Mesh(geo, conRuido(this, new T.MeshBasicMaterial({ map: t, vertexColors: true }), 'diffuseColor.rgb *= 0.74 + 0.95 * texture2D(ruido, vR.xz * 0.031 + uT * vec2(0.008, 0.003)).r * texture2D(ruido, vR.xz * 0.047 - uT * vec2(0.006, -0.005)).g;')); s.rotation.x = -PI / 2; s.position.y = y; this.e.add(s); return s;
   }
   mancha(w, h = w, en = this.e) { const m = new T.Mesh(this.plano, this.manchaMat); m.rotation.x = -PI / 2; m.scale.set(w, h, 1); en.add(m); return m; }
   halo(c, w, al = 1, en = this.e) { const m = new T.Mesh(this.plano, new T.MeshBasicMaterial({ map: this.luzTex, color: css(c), transparent: true, opacity: al, depthWrite: false, blending: T.AdditiveBlending })); m.rotation.x = -PI / 2; m.scale.set(w, w, 1); en.add(m); return m; }
@@ -53,7 +56,8 @@ export class Vista {
   // ---------- Efectos ----------
   anima(d, f, fin) { this.fx.push({ t: 0, d, f, fin }); }
   fuera(o) { o.parent?.remove(o); o.traverse(q => { if (q.geometry && q.geometry !== this.plano && !q.isSprite) q.geometry.dispose(); for (const m of [q.material].flat()) if (m && m !== this.manchaMat) { if (m.map && m.map !== this.luzTex && !q.userData.F) m.map.dispose(); m.dispose(); } }); }
-  estalla(x, y, z, C, n = 20, f = 1) {
+  estalla(x, y, z, C, n = 20, f = 1, liquido) {
+    const k = calma ? 0.3 : 1, P = this.pt, V = C.map(css), viva = V.slice(-2); P.humo(x, y, z, 0.55 + f * 0.55, liquido ? '#fff2da' : '#b9aab2', Math.round((2 + 2.5 * f) * k), 0.55); P.chispa(x, y, z, Math.round((4 + 6 * f) * k), viva, 0.8 + f * 0.5); if (liquido) P.gota(x, y, z, Math.round(9 * f * k), V, 0.6 + f * 0.5); else P.brasa(x, y, z, Math.round(5 * f * k), viva[0]);
     if (calma) n = Math.min(n, 5); for (let i = 0; i < n && this.trozos.length < 260; i++) { const a = az(0, 7), v = az(1.5, 5) * f; this.trozos.push({ p: [x, y, z], v: [Math.cos(a) * v, az(2, 7) * f, Math.sin(a) * v], e: az(0.1, 0.26) * Math.sqrt(f), t: az(0.4, 0.9) * Math.max(1, f), c: css(C[i % C.length]) }); }
     const h = this.halo(C[Math.min(1, C.length - 1)], 1, 1), g = new T.Mesh(this.aroG ??= new T.RingGeometry(0.42, 0.5, 40), new T.MeshBasicMaterial({ color: css(C.at(-1)), transparent: true, depthWrite: false })); g.rotation.x = -PI / 2; g.userData.fijo = 1; this.e.add(g); h.position.set(x, y + 0.06, z); g.position.set(x, y + 0.07, z); const R = 1.6 + f * 1.6;
     this.anima(0.34, u => { h.scale.setScalar(R * (1.2 + u)); h.material.opacity = 1 - u; g.scale.setScalar(R * (0.3 + u * 1.5)); g.material.opacity = 1 - u; }, () => { for (const o of [h, g]) { this.e.remove(o); o.material.dispose(); } });
@@ -68,13 +72,13 @@ export class Vista {
   mide(dt) {
     const m = this.med; if (document.hidden || dt > 0.4) return; if (m[2] < 0) { m[2] += dt; return; } m[0] += dt; if (++m[1], m[0] < 1) return; const fps = m[1] / m[0]; this.fps = fps; m[0] = m[1] = 0; if (fps > 46) { m[3] = 0; return; } if (++m[3] < 2 || window.__PRUEBA__) return; m[3] = 0; m[2] = -1; this.baja();
   }
-  baja() { const n = ++this.nivel, r = this.r; if (n === 1) r.setPixelRatio(Math.min(this.tope, this.tope * 0.75)); else if (n === 2) { this.sol.castShadow = false; } else if (n === 3) r.setPixelRatio(this.tope * 0.55); else if (this.fps < 28) { this.alFallar?.(); return; } r.setSize(this.W, this.H, false); }
+  baja() { const n = ++this.nivel, r = this.r; this.pt.parte = n === 1 ? 0.6 : 0.3; if (n === 1) r.setPixelRatio(Math.min(this.tope, this.tope * 0.75)); else if (n === 2) { this.sol.castShadow = false; } else if (n === 3) r.setPixelRatio(this.tope * 0.55); else if (this.fps < 28) { this.alFallar?.(); return; } r.setSize(this.W, this.H, false); }
   pinta(dt) {
-    if (!this.r) return; this.t += dt; for (const f of [...this.fx]) { f.t += dt; const u = Math.min(1, f.t / f.d); f.f(u); if (u === 1) { this.fx.splice(this.fx.indexOf(f), 1); f.fin?.(); } }
+    if (!this.r) return; this.t += dt; this.uT.value = calma ? 0 : this.t % 1000; this.pt.paso(dt); for (const f of [...this.fx]) { f.t += dt; const u = Math.min(1, f.t / f.d); f.f(u); if (u === 1) { this.fx.splice(this.fx.indexOf(f), 1); f.fin?.(); } }
     if (this.trozos.length || this.conf.count) { const M = this.mudo; this.trozos = this.trozos.filter(q => (q.t -= dt) > 0); this.conf.count = this.trozos.length; this.trozos.forEach((q, i) => { q.v[1] -= 16 * dt; for (let a = 0; a < 3; a++) q.p[a] += q.v[a] * dt; if (q.p[1] < 0.08) { q.p[1] = 0.08; q.v = q.v.map(v => v * 0.5); } M.position.set(...q.p); M.scale.setScalar(q.e * Math.min(1, q.t * 5)); M.updateMatrix(); this.conf.setMatrixAt(i, M.matrix); this.conf.setColorAt(i, this.col.set(q.c)); }); this.conf.instanceMatrix.needsUpdate = true; if (this.conf.instanceColor) this.conf.instanceColor.needsUpdate = true; }
     this.sacude = Math.max(0, this.sacude - dt * 3); const g = calma ? 0 : this.sacude * 0.25; if (this.base) this.cam.position.set(this.base.x + az(-g, g), this.base.y, this.base.z + az(-g, g)); this.r.render(this.e, this.cam); const n = performance.now(); if (this.ya) this.mide((n - this.ya) / 1000); this.ya = n;
   }
-  quita() { const r = this.r; if (!r) return; this.r = null; document.body.classList.remove('en3d'); this.e.traverse(o => { o.geometry?.dispose?.(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose?.(); } }); this.e.environment?.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); }
+  quita() { const r = this.r; if (!r) return; this.r = null; document.body.classList.remove('en3d'); this.e.traverse(o => { o.geometry?.dispose?.(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose?.(); } }); this.e.environment?.dispose(); this.ruidoTex.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); }
 }
 
 // ---------- Piezas que comparten varios modos ----------

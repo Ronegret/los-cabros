@@ -1,4 +1,5 @@
 // Pompazo en pantalla: una sola pantalla con plataformas. Cabros y malos salen como en Barrilazo (client/src/barriles/escena.js). Las reglas están en shared/pompas.
+import { sombraEn } from '../particulas.js';
 import { BTN, CHARACTERS } from '../../../shared/config.js';
 import { W, H, P, ETAPAS, ORDEN, JEFE, PALABRA, COMIDA, numero, tablas, viento, radio } from '../../../shared/pompas/motor.js';
 import { assets } from '../assets.js';
@@ -45,7 +46,7 @@ export class PompaScene extends BarrilScene {
     this.recorta(); this.traida = null; this.co = new Map(); piezas(this); this.fondo = this.add.image(W / 2, H / 2, `pz_f_${this.es}`).setDepth(-5); this.velo = this.add.graphics().setDepth(-4); this.aire = this.add.graphics().setDepth(1); this.somb = this.add.graphics().setDepth(4); this.encima = this.add.graphics().setDepth(900);
     input.pelea = false; input.bronca = false; input.barril = true; input.solo = ['golpe', 'salto']; input.yo = { ki: 0, tn: 0, stun: 0 }; play([SUENA[this.es], 'fiesta', 'arena']); this.boton(true); this.marca = new Marca(this.ui, this.pid);
     this.encuadra(); const enc = () => this.encuadra(true); this.scale.on('resize', enc);
-    this.events.once('shutdown', () => { this.scale.off('resize', enc); this.boton(false); this.marca.quita(); this.dead = true; this.lista = false; this.ses = null; input.solo = null; input.barril = false; for (const M of [this.co, this.v, this.m, this.b, this.po, this.pr]) M.clear(); this.tab = []; }); window.__pompa = this; this.lista = true;
+    this.events.once('shutdown', () => { this.pt = null; this.scale.off('resize', enc); this.boton(false); this.marca.quita(); this.dead = true; this.lista = false; this.ses = null; input.solo = null; input.barril = false; for (const M of [this.co, this.v, this.m, this.b, this.po, this.pr]) M.clear(); this.tab = []; }); window.__pompa = this; this.lista = true;
   }
   boton(on) { const b = document.querySelector('.tactil .b-golpe'); if (!b) return; if (on) { this.antes ??= b.innerHTML; b.innerHTML = '<i class="pz-bot"></i><span>Pompa</span>'; } else if (this.antes) { b.innerHTML = this.antes; this.antes = null; } }
   encuadra(ya) {
@@ -71,7 +72,7 @@ export class PompaScene extends BarrilScene {
     const G = this.aire.clear(), v = viento(s); if (v) { G.lineStyle(3, 0xffffff, 0.34); for (let i = 0; i < 16; i++) { const x = ((i * 173 + v * this.now * (330 + i % 4 * 60)) % (W + 200) + W + 200) % (W + 200) - 100, y = 40 + i * 97 % 540; G.beginPath().moveTo(x, y).lineTo(x - v * (50 + i % 3 * 26), y + 3).strokePath(); } }
     if (s.zo?.x) { const on = Math.floor(s.zo.t / 7) % 2; for (const x of s.zo.x) { G.fillStyle(0xff4a1a, on ? 0.3 : 0.16).fillRect(x / P - 28, -40, 56, H + 40); G.fillStyle(0xffe08a, 0.95).fillTriangle(x / P - 17, 14, x / P + 17, 14, x / P, 40); } }
   }
-  sombra(x, y, w) { const T = this.ses.s && tablas(this.ses.s).find(([t, a, b]) => t / P >= y - 3 && x > a / P && x < b / P); if (T) { const d = T[0] / P - y; if (d < 200) this.somb.fillStyle(0x120a10, 0.4 * (1 - d / 220)).fillEllipse(x, T[0] / P + 3, w * (1 - d / 400), 9); } }
+  sombra(x, y, w) { const T = this.ses.s && tablas(this.ses.s).find(([t, a, b]) => t / P >= y - 3 && x > a / P && x < b / P); if (T) { const d = T[0] / P - y; if (d < 200) sombraEn(this.somb, x, T[0] / P + 3, w * (1 - d / 400), 9, 0.42 * (1 - d / 220)); } }
   // Con qué colores va cada cabro
   tono(s, pid) { const f = s.a.find(q => q.pid === pid); return f ? num(s.vs === 2 ? LADOS[f.eq] : COLOR[f.c]) : 0xbfe8ff; }
   va(o, x, y, dt, k) { if (o.x === undefined || Math.hypot(x - o.x, y - o.y) > 130) { o.x = x; o.y = y; } else { const q = Math.min(1, dt * k); o.x += (x - o.x) * q; o.y += (y - o.y) * q; } }

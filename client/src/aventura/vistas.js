@@ -1,4 +1,5 @@
 // Quién se ve en la aventura: cabros (con todos sus dibujos o con sus poses sueltas), enemigos y jefe. Solo dibuja; las reglas están en shared/aventura.
+import { sombraSuave } from '../particulas.js';
 import { alza } from '../../../shared/aventura/decorado.js';
 import { CABROS, ENEMIGOS, debajo } from '../../../shared/aventura/motor.js';
 import { ESCOTE, LENGUA, lenguaAlta } from '../../../shared/aventura/metro-torre.js';
@@ -14,7 +15,7 @@ export const POSES = ['idle', 'run1', 'run2', 'jump', 'attack', 'special', 'hurt
 // Dónde cae el cuerpo de cada jefe en su dibujo (de 700), en el orden de JEFE: así no salta de lado al cambiar de postura
 const EJE = { promesas: [340, 343, 340, 315, 332, 360, 350, 350], frigotron: [360, 343, 350, 305, 287, 385, 332, 350], gordzilla: [395, 385, 420, 332, 350, 367, 385, 350], batidora: [315, 343, 315, 315, 350, 350, 350, 350], revisor: [395, 385, 402, 367, 367, 350, 385, 350], dolorosa: [367, 350, 367, 298, 325, 350, 360, 330] };
 export const dibujado = id => !!ANIM[id];
-export function sombra(g) { return g.add.ellipse(0, 0, 60, 12, 0x120a10, 0.42).setDepth(16); }
+export function sombra(g) { return sombraSuave(g, 0, 0, 60, 12).setDepth(16); }
 // En la calle ancha todo lo que pisa el suelo se ordena por su línea: quien está más cerca de la pantalla tapa a los de atrás
 export const pie = (g, x, S) => (g.E.altos ? S - alza(g.E, Math.round(x * 100), Math.round(S * 100), g.ses?.s?.rj) / 100 : S); // dónde se ve el suelo: más alto encima de una tarima
 export const capa = ho => 17 + ho / 2640;

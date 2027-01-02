@@ -1,11 +1,14 @@
 // Luz de cine para los modos dibujados con Phaser: lo que brilla desprende luz, las esquinas se apagan un poco y las explosiones empujan el aire.
 // Va en la cámara de cada modo, sin tocar sus dibujos. Si el aparato no llega, fluidez.js lo quita antes de perder nitidez.
+import { loseta } from './ruido.js';
 const Phaser = window.Phaser, calma = matchMedia('(prefers-reduced-motion: reduce)').matches, CAB = '#define SHADER_NAME LUCES\nprecision mediump float; uniform sampler2D uMainSampler; varying vec2 outTexCoord;';
 // Cada modo: cuánta luz desprende, desde qué claridad y cuánto se apagan las esquinas
-const MODO = { lucha: [1.05, 0.55, 0.4], bronca: [1.7, 0.52, 0.36], etapa: [1.6, 0.55, 0.34], burbujas: [0.95, 0.66, 0.34], barriles: [1, 0.66, 0.24] };
-const CLARO = `${CAB} uniform vec2 paso; uniform float corte;
+// y la bruma: cuánta hay, de qué color y si se queda a ras de suelo (1) o llena el local (0)
+const MODO = { lucha: [1.05, 0.55, 0.4, 0.2, [1, 0.78, 0.55], 0.35], bronca: [1.7, 0.52, 0.36, 0.2, [0.75, 0.82, 1], 0.9], etapa: [1.6, 0.55, 0.34, 0.17, [1, 0.88, 0.72], 0.9], burbujas: [0.95, 0.66, 0.34, 0.2, [0.7, 0.85, 1], 0.6], barriles: [1, 0.66, 0.24, 0.16, [1, 0.8, 0.6], 0] };
+const CLARO = `${CAB} uniform vec2 paso; uniform float corte; uniform sampler2D ruido; uniform vec4 b0; uniform vec4 b1; uniform vec4 bruma;
 void main() { vec3 c = vec3(0.0); for (int i = 0; i < 4; i++) { vec2 d = vec2(i < 2 ? -1.0 : 1.0, (i == 0 || i == 2) ? -1.0 : 1.0); c += texture2D(uMainSampler, outTexCoord + d * paso).rgb; } c *= 0.25;
-  float m = max(c.r, max(c.g, c.b)), n = min(c.r, min(c.g, c.b)), color = m - n; gl_FragColor = vec4(c * smoothstep(corte, 1.0, m) * (0.15 + 1.1 * color), 1.0); }`; // lo blanco (camisetas, dientes, zapatillas) brilla mucho menos que el fuego o el neón
+  float m = max(c.r, max(c.g, c.b)), n = min(c.r, min(c.g, c.b)), color = m - n; float h = mix(1.0, smoothstep(0.75, 0.05, outTexCoord.y), bruma.w), b = texture2D(ruido, b0.xy + outTexCoord * b0.zw).r * texture2D(ruido, b1.xy + outTexCoord * b1.zw).g;
+  gl_FragColor = vec4(c * smoothstep(corte, 1.0, m) * (0.15 + 1.1 * color) + bruma.rgb * smoothstep(0.1, 0.62, b) * h, 1.0); }`; // lo blanco (camisetas, dientes, zapatillas) brilla mucho menos que el fuego o el neón
 const BORRA = `${CAB} uniform vec2 paso;
 void main() { vec3 c = texture2D(uMainSampler, outTexCoord).rgb * 0.227; c += (texture2D(uMainSampler, outTexCoord + paso * 1.385).rgb + texture2D(uMainSampler, outTexCoord - paso * 1.385).rgb) * 0.316; c += (texture2D(uMainSampler, outTexCoord + paso * 3.231).rgb + texture2D(uMainSampler, outTexCoord - paso * 3.231).rgb) * 0.0705; gl_FragColor = vec4(c, 1.0); }`;
 const JUNTA = `${CAB} uniform sampler2D luz; uniform float fuerza; uniform float esquina; uniform float ancho; uniform vec4 onda0; uniform vec4 onda1;
@@ -18,8 +21,11 @@ class Luces extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
   // El resplandor va a un cuarto de tamaño. Phaser, al cambiar la ventana, lo pondría entero y costaría un tercio del fotograma
   onResize(w, h) { for (const q of (this.renderTargets || []).slice(1)) { q.autoResize = true; q.resize(w >> 2 || 1, h >> 2 || 1); q.autoResize = false; } }
   onDraw(rt) {
-    const [A, B, C] = this.shaders, [, q1, q2] = this.renderTargets, [fuerza, corte, esquina] = this.modo, W = q1.width, H = q1.height, gl = this.gl, t = performance.now();
-    this.set2f('paso', 1 / rt.width, 1 / rt.height, A); this.set1f('corte', corte, A); this.bindAndDraw(rt, q1, true, true, A);
+    const [A, B, C] = this.shaders, [, q1, q2] = this.renderTargets, [fuerza, corte, esquina, nie, tono, ras] = this.modo, W = q1.width, H = q1.height, gl = this.gl, t = performance.now();
+    this.set2f('paso', 1 / rt.width, 1 / rt.height, A); this.set1f('corte', corte, A); const V0 = this.gameObject?.worldView, s = calma ? 0 : t / 1000, fr = v => v - Math.floor(v), N = this.ruido ??= (this.game.textures.exists('ruido') ? this.game.textures.get('ruido') : this.game.textures.addCanvas('ruido', loseta())).source[0].glTexture;
+    // Ruido anclado al escenario, en dos capas que van cada una por su lado: la bruma se arremolina y no se pega a la cámara. Sale en el cuarto de tamaño, así que casi no cuesta
+    for (const [k, L, vx, vy] of [['b0', 1500, 0.011, 0.004], ['b1', 1050, -0.016, 0.007]]) { const w = V0?.width || 1280, h = V0?.height || 720; this.set4f(k, fr((V0?.x || 0) / L + s * vx), fr(-((V0?.y || 0) + h) / L * 1.6 - s * vy), w / L, h / L * 1.6, A); }
+    const f = nie / fuerza; this.set4f('bruma', tono[0] * f, tono[1] * f, tono[2] * f, ras, A); this.set1i('ruido', 1, A); this.bind(A); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, N.webGLTexture || N); gl.activeTexture(gl.TEXTURE0); this.bindAndDraw(rt, q1, true, true, A);
     for (const k of [1, 2.2]) { this.set2f('paso', k / W, 0, B); this.bindAndDraw(q1, q2, true, true, B); this.set2f('paso', 0, k / H, B); this.bindAndDraw(q2, q1, true, true, B); }
     this.ondas = this.ondas.filter(o => t - o.t < o.d); const cam = this.gameObject, V = cam?.worldView; for (let i = 0; i < 2; i++) { const o = this.ondas[i]; if (!o || !V?.width) { this.set4f(`onda${i}`, 0, 0, 0, 0, C); continue; } const u = (t - o.t) / o.d; this.set4f(`onda${i}`, (o.x - V.x) / V.width, 1 - (o.y - V.y) / V.height, (0.03 + u * 1.5 * o.r) / V.height * 1, 0.016 * (1 - u) * (1 - u) * o.k, C); }
     this.set1f('fuerza', fuerza, C); this.set1f('esquina', esquina, C); this.set1f('ancho', rt.width / rt.height, C); this.set1i('luz', 1, C); this.bind(C); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, q1.texture.webGLTexture); this.bindAndDraw(rt, undefined, true, true, C); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);

@@ -1,4 +1,5 @@
 // Lo que se ve de los momentos propios de las etapas a lo ancho y de sus chapas doradas. Las reglas, en shared/aventura/momentos.js.
+import { sombraSuave } from '../particulas.js';
 import { TABLERO, encendidas, casilla, orilla, marea, MAREA, REMOLQUE, PLACAS, placas, vistas, metemano, CABLE, BAFLES, balon, ORILLA, MANIVELA } from '../../../shared/aventura/momentos.js';
 import { cosa, capa } from './vistas.js';
 
@@ -28,7 +29,7 @@ export const MOMENTO = {
     pinta(g, R, s, on, t) { const roban = on && metemano(s, R.z).length > 0; R.f.setVisible(on).setY(-128 + Math.sin(t * (roban ? 16 : 6)) * 6).setTint(roban ? 0xff8a6a : 0xffffff); R.c.forEach((o, i) => o.setAngle(roban ? Math.sin(t * 34 + i * 2) * 2.5 : 0)); },
   },
   gol: { // la portería, pegada a la pared, y el balón, que rueda y da botecitos al chutar
-    monta(g, R) { const x = R.z.reto.x; R.i = g.add.image(x, 8, 'av_m_porteria').setOrigin(0.5, 1).setScale(0.52).setDepth(-9); R.f = cosa(g, 'flecha', x, 0, 23, 2).setAngle(90); R.o = g.add.ellipse(0, 0, 34, 10, 0x120a10, 0.42).setDepth(SUELO + 0.2); R.b = g.add.image(0, 0, 'av_m_pelota').setScale(0.56); R.m = cosa(g, 'flecha', 0, 0, 23, 1.3).setAngle(90); },
+    monta(g, R) { const x = R.z.reto.x; R.i = g.add.image(x, 8, 'av_m_porteria').setOrigin(0.5, 1).setScale(0.52).setDepth(-9); R.f = cosa(g, 'flecha', x, 0, 23, 2).setAngle(90); R.o = sombraSuave(g, 0, 0, 34, 10).setDepth(SUELO + 0.2); R.b = g.add.image(0, 0, 'av_m_pelota').setScale(0.56); R.m = cosa(g, 'flecha', 0, 0, 23, 1.3).setAngle(90); },
     pinta(g, R, s, on, t) { const B = on && balon(s); R.f.setVisible(on).setY(-152 + Math.sin(t * 7) * 6); for (const k of ['o', 'b', 'm']) R[k].setVisible(!!B); if (!B) { R.x = undefined; return; } const X = B.x / 100, Y = B.ho / 100; if (R.x === undefined || Math.abs(R.x - X) > 90) { R.x = X; R.y = Y; } const d = X - R.x; R.x += d * 0.6; R.y += (Y - R.y) * 0.6; const alto = B.vy > 0 ? Math.abs(Math.sin(t * 13)) * 16 : 0; R.o.setPosition(R.x, R.y); R.b.setPosition(R.x, R.y - 17 - alto).setDepth(capa(B.ho) + 0.03); R.b.rotation += d * 0.6 / 17; R.m.setPosition(R.x, R.y - 58 + Math.sin(t * 7) * 4); },
   },
   agua: { // las flechas señalan el borde del muelle
@@ -56,7 +57,7 @@ function sello(g) {
 }
 // Las doradas: el doble que una moneda, sin girar y con un halo blanco que late, para que no parezcan otra moneda. La que está dentro de algo suelta un destello de vez en cuando
 export class Doradas {
-  constructor(g, E) { sello(g); this.g = g; this.E = E; this.L = E.oros.map(q => ({ q, h: g.add.image(q.x, 0, 'e_luz').setBlendMode('ADD').setScale(0.9).setAlpha(0.7).setDepth(capa(q.y * 100) + 0.04), o: g.add.ellipse(q.x, q.y, 34, 9, TINTA, 0.4).setDepth(SUELO), i: g.add.image(q.x, 0, 'av_dorada').setScale(0.42).setDepth(capa(q.y * 100) + 0.05), t: 0 })); }
+  constructor(g, E) { sello(g); this.g = g; this.E = E; this.L = E.oros.map(q => ({ q, h: g.add.image(q.x, 0, 'e_luz').setBlendMode('ADD').setScale(0.9).setAlpha(0.7).setDepth(capa(q.y * 100) + 0.04), o: sombraSuave(g, q.x, q.y, 34, 9).setDepth(SUELO), i: g.add.image(q.x, 0, 'av_dorada').setScale(0.42).setDepth(capa(q.y * 100) + 0.05), t: 0 })); }
   paso(s, dt, t, x, w) {
     vistas(s, this.E).forEach((q, i) => { const o = this.L[i], ve = q.ve, y = q.y - (q.alto || 34) + Math.sin(t * 3 + i) * 3; for (const k of ['h', 'o', 'i']) o[k].setVisible(ve); if (ve) { const u = Math.sin(t * 5) * 0.5 + 0.5; o.i.setY(y).setScale(0.42 + u * 0.03); o.h.setY(y).setScale(0.8 + u * 0.35).setAlpha(0.55 + u * 0.4); return; }
       if (q.k === 'barril' && !(s.oro & 1 << i) && Math.abs(q.x - x) < w / 2 && (o.t -= dt) < 0) { o.t = 1.7; this.g.X.destello(q.x + 8, q.y - 44, 70, [0xe07a0c, ORO, 0xfff6c8]); this.g.X.estrella(q.x + 8, q.y - 44, 26, [0xe07a0c, ORO, 0xffffff]); } });
