@@ -3,9 +3,11 @@
 // s.eq[i].z: el tercero del equipo, si sois tres { c, hp, rojo, tn }. No se toca nunca por dentro: se cambia entero, porque el estado se copia solo un nivel.
 // Toque corto del botón de compañero: ayuda. Mantenerlo: relevo.
 import { CABROS, LISTOS, tiroDe } from './golpes.js';
-import { nuevo, suelta, mueve, pega, golpe, gol, cuerpo, caja, cruza, MURO } from './motor.js';
+import { nuevo, suelta, mueve, pega, golpe, gol, cuerpo, caja, cruza, flojo, MURO } from './motor.js';
 
-export const TIEMPO_PAREJA = 99 * 60, MANTIENE = 13; // tics apretado para que cuente como relevo
+// Un minuto y 39 por cabro de cada equipo: con menos, casi todas las peleas de tres acababan por tiempo
+export const tiempoEquipo = duo => 99 * 60 * (1 + [duo[0]].flat().length);
+export const MANTIENE = 13; // tics apretado para que cuente como relevo
 export const ESPERA = { relevo: 240, ayuda: 270, herida: 480 };
 const ent = Math.trunc, lim = (v, a, b) => (v < a ? a : v > b ? b : v), DANO_AYUDA = 60;
 // El equipo de un cabro cuando nadie lo ha elegido: n compañeros
@@ -68,7 +70,7 @@ function vete(A, como, d) { A.fuera = como; A.v = 0; A.e = como > 1 ? 'vuela' : 
 export function caza(s, f, g, ev) {
   const A = s.ay[1 - f.i]; if (!A || A.fuera || A.hs > 0 || f.ayu) return;
   for (const h of g.gs) if (!h.agarre && !h.super && f.t >= h.t && f.t < h.t + h.a && cruza(caja(f, h.caja), cuerpo(A))) {
-    const E = s.eq[A.i], q = ent(h.d * 0.7); E.hp = Math.max(1, E.hp - q); E.rojo = Math.max(E.hp, E.rojo - ent(q / 2)); f.dt += q; A.hs = 7; f.hs = 4; vete(A, 2, A.x >= f.x ? 1 : -1); ev.push({ t: 'cazado', p: A.i, q: f.i, x: A.x, y: A.y + 5000, g: h.peso }); return;
+    const E = s.eq[A.i], q = flojo(s, f, h.d * 0.7); E.hp = Math.max(1, E.hp - q); E.rojo = Math.max(E.hp, E.rojo - ent(q / 2)); f.dt += q; A.hs = 7; f.hs = 4; vete(A, 2, A.x >= f.x ? 1 : -1); ev.push({ t: 'cazado', p: A.i, q: f.i, x: A.x, y: A.y + 5000, g: h.peso }); return;
   }
 }
 export const flojea = h => ({ ...h, d: ent(h.d * DANO_AYUDA / 100) });

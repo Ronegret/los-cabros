@@ -1,0 +1,8 @@
+// Cuánto duran las peleas de equipos de dos y de tres, máquina contra máquina: node scripts/equilibrio-equipos.mjs [límite en segundos, para probar otro]
+import { fork } from 'node:child_process';
+import { crea, paso } from '../shared/lucha/motor.js';
+import { mente, piensa } from '../shared/lucha/cpu.js';
+import { CABROS } from '../shared/lucha/golpes.js';
+const ids = Object.keys(CABROS), TL = +process.argv[2];
+if (process.send) process.on('message', ([n, L]) => { const D = [], W = Object.fromEntries(ids.map(k => [k, [0, 0]])); let to = 0; for (let j = 0; j < 42; j++) { let x = j * 7919 + 3; const P = []; while (P.length < 2 * (n + 1)) { x = Math.imul(x, 1103515245) + 12345 & 0x7fffffff; const k = ids[(x >>> 8) % 14]; if (!P.includes(k)) P.push(k); } const A = P.slice(0, n + 1), B = P.slice(n + 1), s = crea(A[0], B[0], j * 31 + 7, [n > 1 ? A.slice(1) : A[1], n > 1 ? B.slice(1) : B[1]]); if (TL) s.reloj = TL * 60; const m = [mente(j + 1), mente(j + 77)]; let t0 = 0; while (s.fase !== 'fin' && s.n < 90000) { for (const e of paso(s, piensa(s, 0, m[0], L), piensa(s, 1, m[1], L))) { if (e.t === 'ya') t0 = s.n; if (e.t === 'tiempo') to++; } if (s.fase === 'ko' && t0) { D.push((s.n - t0) / 60); t0 = 0; } } } D.sort((a, b) => a - b); process.send(`equipos de ${n + 1}, nivel ${L}: mediana ${D[D.length >> 1].toFixed(0)} s, 90 % ${D[Math.floor(D.length * .9)].toFixed(0)} s, por tiempo ${Math.round(to / D.length * 100)} %`); });
+else for (const q of [[1, 1], [1, 3], [2, 1], [2, 3]]) { const p = fork(new URL(import.meta.url).pathname, process.argv.slice(2)); p.on('message', t => { console.log(t); p.disconnect(); }); p.send(q); }

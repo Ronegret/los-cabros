@@ -2,7 +2,7 @@
 // La pantalla se crea una vez y luego solo se cambia lo que toca, para que la animación no se corte cuando llega algo de la sala.
 // La apariencia está en lobby.css; las figuras las saca arte/figuras.py.
 import { CHARACTERS } from '../../shared/config.js';
-import { CABROS, LISTOS } from '../../shared/lucha/golpes.js';
+import { CABROS, LISTOS, pegada } from '../../shared/lucha/golpes.js';
 import { PELEA } from '../../shared/pelea/index.js';
 import { INICIALES } from '../../shared/aventura/cabros.js';
 import { jugables } from '../../shared/aventura/sala.js';
@@ -16,9 +16,8 @@ const TINTA = '#17101f', PAPEL = '#fff4dc', FRASE = { rodrigo: 'Pesa, puño y pe
 const SUENA = { rodrigo: 'metal', charles: 'lata', migue: 'campana', polonio: 'check', tono: 'drink', vegano: 'eat', carreno: 'flash', luis: 'cristal', isa: 'uh', jano: 'bounce', peter: 'water', sammy: 'drink', marcial: 'campana', luchin: 'uh' };
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches, id = i => CHARACTERS[i].id;
 
-// Barras de 1 a 5, sacadas de los datos de verdad del duelo
-const pega = c => ['g1', 'g2', 'g3'].reduce((s, g) => s + (c.golpes[g]?.gs || []).reduce((q, h) => q + (h.d || 0), 0), 0);
-const BARRAS = [['Vida', c => c.vida], ['Fuerza', pega], ['Rapidez', c => c.corre]].map(([n, f]) => { const V = Object.fromEntries(Object.entries(CABROS).map(([k, c]) => [k, f(c)])), a = Math.min(...Object.values(V)), b = Math.max(...Object.values(V)); return [n, k => 1 + Math.round((V[k] - a) / (b - a || 1) * 4)]; });
+// Barras de 1 a 5, sacadas de los datos de verdad del duelo. El 3 es la media de los catorce, para que una diferencia pequeña se vea pequeña
+const BARRAS = [['Vida', c => c.vida, 14], ['Fuerza', pegada, 9], ['Rapidez', c => c.corre, 13]].map(([n, f, x]) => { const V = Object.values(CABROS).map(f), m = V.reduce((a, b) => a + b, 0) / V.length; return [n, k => Math.max(1, Math.min(5, Math.round(3 + (f(CABROS[k]) / m - 1) * x)))]; });
 
 // 'si': se juega en todo. 'aventura': solo en la aventura. 'pronto': todavía no se puede elegir
 export const estado = (r, i) => (!r.chars.includes(i) ? 'pronto' : LISTOS[id(i)] ? 'si' : INICIALES.includes(id(i)) || jugables(r.progress, r.members.length).includes(i) ? 'aventura' : 'pronto');

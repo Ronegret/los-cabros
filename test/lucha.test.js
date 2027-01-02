@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { crea, paso, copia, huella } from '../shared/lucha/motor.js';
 import { LuchaSim, Sesion } from '../shared/lucha/red.js';
 import { mente, piensa } from '../shared/lucha/cpu.js';
-import { CABROS } from '../shared/lucha/golpes.js';
+import { CABROS, pegada } from '../shared/lucha/golpes.js';
 import { BTN } from '../shared/config.js';
 import { Room } from '../shared/room.js';
 import { COSAS } from '../shared/cosas.js';
@@ -45,7 +45,7 @@ test('puño y patada a la vez, aunque uno llegue un pelo tarde: cabeza, dos pies
   const s = lista('rodrigo', 'charles', 400); run(s, 60, i => (i < 3 ? BTN.R | BTN.ATK | BTN.PATADA : 0)); assert.equal(s.a[0].e, 'tirado');
 });
 test('la lata sale después de beber y cuando no tiene la pesa', () => { const s = lista('rodrigo', 'charles', 200); run(s, 70, i => (i < 3 ? BTN.D | BTN.SPEC : i > 24 && i < 28 ? BTN.SPEC : 0)); assert.ok(son(s, 'tira').some(e => e.k === 'lata')); assert.equal(son(s, 'da').length, 1); s.a[0].sin = 1; run(s, 40, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'golpe').at(-1).k, 'lata'); });
-test('súper: foto fija, acto con daño y todos libres al acabar', () => { const s = lista(); s.a[0].ki = 10000; run(s, 400, i => (i < 3 ? BTN.U | BTN.SPEC : 0)); assert.equal(son(s, 'acto').length, 1); assert.equal(son(s, 'finacto').length, 1); assert.ok(s.a[1].hp <= CABROS.charles.vida - 300); assert.equal(s.a[0].e, 'quieto'); });
+test('súper: foto fija, acto con daño y todos libres al acabar', () => { const s = lista(); s.a[0].ki = 10000; run(s, 400, i => (i < 3 ? BTN.U | BTN.SPEC : 0)); assert.equal(son(s, 'acto').length, 1); assert.equal(son(s, 'finacto').length, 1); assert.ok(s.a[1].hp <= CABROS.charles.vida - 160); assert.equal(s.a[0].e, 'quieto'); });
 test('la pesa sale, golpea, se queda en el suelo y se recoge', () => { const s = lista('rodrigo', 'charles', 220); run(s, 70, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'da').length, 1); assert.equal(s.a[0].sin, 1); run(s, 300); assert.equal(s.a[0].sin, 0); });
 test('ningún golpe se queda sin dibujo y todos acaban', () => { for (const c in CABROS) for (const [k, g] of Object.entries(CABROS[c].golpes)) { assert.ok(g.clip, k); const s = lista(c, 'rodrigo', 300); Object.assign(s.a[0], { e: 'golpe', m: k, t: 0, y: g.aire ? 9000 : 0 }); run(s, 160); assert.notEqual(s.a[0].e, 'golpe', `${c} ${k}`); } });
 test('cuarenta combates de la máquina: siempre acaban y nadie queda bloqueado', () => {
@@ -94,7 +94,12 @@ test('Toño: su calada deja humo que frena al rival y no a él', () => {
 });
 test('Toño: sus juguetes salen los tres, el coche va por abajo y los bloques los pisa cualquiera', () => {
   const k = new Set(); for (let q = 1; q < 20; q++) { const s = crea('tono', 'charles', q * 977); s.fase = 'lucha'; run(Object.assign(s, { log: [] }), 40, i => (i < 3 ? BTN.SPEC : 0)); son(s, 'tira').forEach(e => k.add(e.k)); } assert.deepEqual([...k].sort(), ['bloques', 'coche', 'patito']);
-  for (const quien of [0, 1]) { const s = lista('tono', 'charles', 400); s.pr.push({ id: 99, p: 0, c: 'tono', m: 'e', v: 2, k: 'bloques', x: s.a[quien].x, y: 1400, vx: 0, vy: 0, t: 0, on: 0, q: 1, u: 0 }); run(s, 80); assert.equal(son(s, 'pisa').length, 1); assert.equal(son(s, 'pisa')[0].p, quien); assert.ok(CABROS[s.a[quien].c].vida - s.a[quien].hp >= (quien ? 40 : 20)); }
+  for (const quien of [0, 1]) { const s = lista('tono', 'charles', 400); s.pr.push({ id: 99, p: 0, c: 'tono', m: 'e', v: 2, k: 'bloques', x: s.a[quien].x, y: 1400, vx: 0, vy: 0, t: 0, on: 0, q: 1, u: 0 }); run(s, 80); assert.equal(son(s, 'pisa').length, 1); assert.equal(son(s, 'pisa')[0].p, quien); assert.ok(CABROS[s.a[quien].c].vida - s.a[quien].hp >= (quien ? 22 : 11)); }
   const s = lista('tono', 'charles', 300); s.a[0].tn = 1; run(s, 45, i => (i < 3 ? BTN.D | BTN.SPEC : 0)); run(s, 30, i => (i < 3 ? BTN.SPEC : 0)); assert.equal(son(s, 'tira').length, 2, 'con el botellín, de dos en dos');
 });
 test('los catorce cabros con dibujos propios se pueden elegir', () => { for (const c of ['rodrigo', 'charles', 'tono', 'carreno', 'isa', 'migue', 'luis', 'vegano', 'sammy', 'jano', 'polonio', 'peter', 'marcial', 'luchin']) assert.ok(MODES.lucha.pelean[c], c); });
+test('los catorce van parejos: vida, pegada y fuerza sin que nadie se dispare, y ningún combo normal tumba de una vez', () => {
+  const C = Object.values(CABROS), med = f => C.reduce((a, c) => a + f(c), 0) / C.length, v = med(c => c.vida), p = med(pegada);
+  for (const [k, c] of Object.entries(CABROS)) { assert.ok(Math.abs(c.vida / v - 1) < 0.08, k); assert.ok(Math.abs(pegada(c) / p - 1) < (k === 'vegano' ? 0.25 : 0.15), k); } // Javivega pega menos porque corre más que nadie
+});
+test('los equipos tienen más tiempo cuanta más gente llevan', () => { const r = d => crea('rodrigo', 'charles', 1, d).reloj; assert.ok(r(null) < r(['isa', 'jano']) && r(['isa', 'jano']) < r([['isa', 'luis'], ['jano', 'peter']])); });

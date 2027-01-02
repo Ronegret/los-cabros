@@ -2,15 +2,15 @@
 // Por eso guarda posiciones y velocidades enteras (centésimas de px), no usa azar, reloj ni funciones trigonométricas, y el estado se copia entero.
 // Sirve para rebobinar: ver red.js. Alturas (y) positivas hacia arriba, con el suelo en 0.
 import { BTN } from '../config.js';
-import { CABROS, ACTO_DANO, tiroDe } from './golpes.js';
+import { CABROS, ACTO_DANO, IMPACTO, tiroDe } from './golpes.js';
 import { ACTOS, CABROTITI } from '../super.js';
 import { campos, mando, empieza, cambia, veloz, brinco, cadaTic, cursa, traga, ajusta, alcanza, antes, despues, vive } from './propios.js';
-import { turnos, ayudas, caza, flojea, vidas, banca, MANTIENE, TIEMPO_PAREJA } from './parejas.js';
+import { turnos, ayudas, caza, flojea, vidas, banca, MANTIENE, tiempoEquipo } from './parejas.js';
 import { borde, cae as cayendo } from './plantas.js';
 import { COSAS, PREMIOS, RITMO, dado, cualCae } from '../cosas.js';
 
 export const MURO = 62000, SEPARA = 56000, INICIO = 11000; // paredes, distancia máxima entre los dos y salida
-export const RONDAS = 2, TIEMPO = 80 * 60;
+export const RONDAS = 2, TIEMPO = 99 * 60;
 export const REMATE = 330; // tics para hacer el CABROTITI
 const GRAV = 56, BUF = 9, KI = 10000, GUARDIA = 100, FOTO = 42;
 // Parón de cada impacto: lo justo para notar el golpe sin que la pelea parezca atascada
@@ -22,7 +22,7 @@ const LIBRE = new Set(['quieto', 'anda', 'cubre', 'gira']);
 export const nuevo = (i, c) => ({ i, c, x: i ? INICIO : -INICIO, y: 0, vx: 0, vy: 0, f: i ? -1 : 1, e: 'quieto', t: 0, m: null, hp: CABROS[c].vida, rojo: CABROS[c].vida, ki: 0, gu: GUARDIA, hs: 0, st: 0, bA: 0, bE: 0, bD: 0, bJ: 0, bB: 0, bK: 0, pb: 0, b: 0, sa: 0, da: 0, gi: 0, co: 0, cx: 0, cd: 0, mu: 0, su: 0, la: 0, inv: 0, arm: 0, ar: 0, tn: CABROS[c].tragos || 1, du: 0, rap: 0, dob: 0, sin: 0, vic: 0, max: 0, dt: 0, emp: 0, ob: 0, pa: 0, pc: 0, en: 0, mr: 0, hc: 0, bC: 0, bR: 0, kd: 0, ag: 100, ...campos() });
 // duo: los dos compañeros, si se pelea por parejas (una sola ronda, hasta que caigan los dos)
 export const meta = s => (s.eq || s.corta ? 1 : RONDAS);
-export function crea(c0, c1, sem = 1, duo = null, corta = 0, pl = 0) { return { corta, pl, pi: 0, baja: null, eq: duo && duo.map(banca), ay: duo && [null, null], sem: (sem | 0) || 1, prox: RITMO.primero, cs: [], hecho: 0, n: 0, fase: 'intro', ft: 0, reloj: duo ? TIEMPO_PAREJA : TIEMPO, ronda: 1, gana: -1, pausa: 0, lenta: 0, acto: null, a: [nuevo(0, c0), nuevo(1, c1)], pr: [], pid: 1 }; }
+export function crea(c0, c1, sem = 1, duo = null, corta = 0, pl = 0) { return { corta, pl, pi: 0, baja: null, eq: duo && duo.map(banca), ay: duo && [null, null], sem: (sem | 0) || 1, prox: RITMO.primero, cs: [], hecho: 0, n: 0, fase: 'intro', ft: 0, reloj: duo ? tiempoEquipo(duo) : TIEMPO, ronda: 1, gana: -1, pausa: 0, lenta: 0, acto: null, a: [nuevo(0, c0), nuevo(1, c1)], pr: [], pid: 1 }; }
 export const copia = s => ({ ...s, acto: s.acto && { ...s.acto }, baja: s.baja && { ...s.baja }, a: [{ ...s.a[0] }, { ...s.a[1] }], pr: s.pr.map(p => ({ ...p })), cs: s.cs.map(p => ({ ...p })), eq: s.eq && s.eq.map(p => ({ ...p })), ay: s.ay && s.ay.map(p => p && { ...p }) });
 // Huella del estado para comprobar que servidor y navegador siguen iguales
 export function huella(s) { let h = 7; const m = v => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; m(s.reloj); m(s.ronda); m(s.pausa); for (const f of s.a) for (const k of ['x', 'y', 'vx', 'vy', 'hp', 'ki', 't', 'hs', 'st', 'cx', 'gu']) m(f[k]); for (const p of s.pr) { m(p.x); m(p.y); } for (const p of s.cs) { m(p.x); m(p.y); m(p.e); } if (s.eq) for (const i of [0, 1]) { m(s.eq[i].hp); m(s.eq[i].z?.hp); m(s.eq[i].rc); m(s.eq[i].ac); m(s.ay[i]?.x); m(s.ay[i]?.y); } m(s.pi); m(s.baja?.t); m(s.sem); return h; }
@@ -278,7 +278,7 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
     if (r.e === 'golpe' && r.m === 'agarre' || r.bA > 5) { for (const q of s.a) { entra(q, 'dano'); q.st = 16; q.vx = -c2(6) * (q === f ? d : -d); q.hs = 5; } ev.push({ t: 'suelta', x, y }); return 2; }
   } else if (libre && !h.trampa && para(r, h)) {
     r.f = -d; const P = Math.max(3, paron(h.p) - 2); r.e = 'guarda'; r.t = 0; r.m = null; r.st = h.cu; r.hs = P; if (!tiro) f.hs = P; empuja(f, r, h.em * 1.15, d, tiro); r.vy = aire ? 150 : 0; r.gu -= h.g || 0;
-    if (h.ch) { const q = h.super ? 60 : Math.max(4, ent(h.d / 9)); r.hp = Math.max(1, r.hp - q); r.rojo = Math.max(r.hp, r.rojo - ent(q / 2)); }
+    if (h.ch) { const q = Math.max(2, flojo(s, f, h.super ? 60 : Math.max(4, h.d / 9))); r.hp = Math.max(1, r.hp - q); r.rojo = Math.max(r.hp, r.rojo - ent(q / 2)); }
     f.ki = Math.min(KI, f.ki + 120); r.ki = Math.min(KI, r.ki + 160);
     if (r.gu <= 0) { r.gu = 0; if (!aire) { entra(r, 'mareo'); r.st = 62; } ev.push({ t: 'rota', p: r.i, x, y }); }
     ev.push({ t: 'cubre', p: f.i, q: r.i, x, y, g: h.peso, f: d }); if (h.super) ev.push({ t: 'falla', p: f.i, c: 1 }); return 2;
@@ -286,9 +286,10 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
   if (h.super) { // acierta: empieza el acto
     if (r.y > 0) { r.y = 0; r.vy = 0; } s.acto = { p: f.i, t: 0, n: 0 }; if (s.eq) s.ay = [null, null]; for (const q of s.a) { q.hs = 0; q.vx = q.vy = 0; q.y = 0; } r.cx++; f.cd = r.cx; entra(r, 'preso'); f.co = 1; s.pr = s.pr.filter(p => p.p === f.i && p.q); ev.push({ t: 'acto', p: f.i, q: r.i, n: r.cx - 1 }); return 1;
   }
-  if (r.ar > 0 || (r.du && r.e === 'golpe')) { if (r.ar > 0) r.ar--; else r.du = 0; resta(r, ent(h.d * 0.6)); r.hs = f.hs = paron(h.p); ev.push({ t: 'aguanta', p: r.i, x, y }); return 1; }
+  if (r.ar > 0 || (r.du && r.e === 'golpe')) { if (r.ar > 0) r.ar--; else r.du = 0; resta(s, r, f, ent(h.d * 0.6)); r.hs = f.hs = paron(h.p); ev.push({ t: 'aguanta', p: r.i, x, y }); return 1; }
   const contra = r.e === 'golpe' && !r.co ? 1 : 0, abre = libre && !aire && cubierto(r) ? (h.bajo ? 1 : 2) : 0;
-  r.cx++; r.cd = 0; f.cd = r.cx; f.max = Math.max(f.max, r.cx); const k = ESCALA[Math.min(ESCALA.length - 1, r.cx - 1)], q = Math.max(1, ent(h.d * k * (contra ? 120 : 100) / 10000 / 1)); resta(r, q); f.dt += q;
+  r.cx++; r.cd = 0; f.cd = r.cx; f.max = Math.max(f.max, r.cx); const k = ESCALA[Math.min(ESCALA.length - 1, r.cx - 1)];
+  let q = Math.max(1, ent(h.d * k * (contra ? 120 : 100) / 10000)); q = resta(s, r, f, q); f.dt += q;
   const gan = Math.max(40, ent(h.d * 11 * k / 100)); f.ki = Math.min(KI, f.ki + gan); r.ki = Math.min(KI, r.ki + ent(h.d * 6));
   const muere = r.hp <= 0, P = paron(h.p, contra ? 2 : 0, muere); r.hs = P; if (!tiro) f.hs = P; r.f = -d;
   const pesa = 1 / cab(r).peso, sale = h.vy || aire || muere || r.cx >= TOPE; r.m = null; r.t = 0; r.ar = 0;
@@ -301,7 +302,9 @@ export function golpea(s, f, r, h, x, y, ev, tiro) {
   if (h.agarre) f.f = d;
   ev.push({ t: 'da', p: f.i, q: r.i, x, y, d: q, g: h.peso, n: r.cx, f: d, c: contra, a: h.agarre ? 1 : 0, l: h.lanza ? 1 : 0, u: muere ? 1 : 0, v: abre }); despues(s, f, r, h, d, ev); return 1;
 }
-function resta(r, q) { if (r.ag !== 100) q = Math.max(1, ent(q * 100 / r.ag)); r.hp = Math.max(0, r.hp - q); r.rojo = Math.max(r.hp, r.rojo - ent(q * 0.4)); }
+// Lo que quita de verdad un golpe de f: el impacto general del duelo y la fuerza de cada cabro. Devuelve lo que ha restado
+export const flojo = (s, f, q) => ent(q * IMPACTO[s.eq ? s.eq[0].z ? 2 : 1 : 0] * cab(f).fuerza / 10000);
+function resta(s, r, f, q) { q = Math.max(1, flojo(s, f, q)); if (r.ag !== 100) q = Math.max(1, ent(q * 100 / r.ag)); r.hp = Math.max(0, r.hp - q); r.rojo = Math.max(r.hp, r.rojo - ent(q * 0.4)); return q; }
 // Contra la pared retrocede el que pega
 function empuja(f, r, v, d, tiro) { const pared = Math.abs(r.x) > MURO - 2600 && Math.sign(r.x) === d; if (pared && !tiro) { f.vx = -c2(v) * d; f.emp = 0; f.x -= c2(Math.min(12, v * 2.4)) * d; r.vx = 0; } else r.vx = c2(v) * d; }
 
@@ -316,7 +319,7 @@ function acto(s, ev) {
   }
   const A = s.acto, f = s.a[A.p], r = s.a[1 - A.p], T = ACTOS[f.c]; A.t++;
   while (A.n < T.length && A.t >= Math.round(T[A.n] * 0.06)) {
-    const u = A.n === T.length - 1, q = u ? ACTO_DANO / 2 : ent(ACTO_DANO / 2 / (T.length - 1)), k = Math.max(45, ESCALA[Math.min(16, Math.max(0, r.cx - T.length))]); resta(r, ent(q * k / 100)); f.dt += ent(q * k / 100); r.cx++; f.max = Math.max(f.max, r.cx); A.n++;
+    const u = A.n === T.length - 1, q = u ? ACTO_DANO / 2 : ent(ACTO_DANO / 2 / (T.length - 1)), k = Math.max(45, ESCALA[Math.min(16, Math.max(0, r.cx - T.length))]); f.dt += resta(s, r, f, ent(q * k / 100)); r.cx++; f.max = Math.max(f.max, r.cx); A.n++;
     if (u) { s.acto = null; f.m = null; f.f = lado(f, r); f.x = lim(r.x - f.f * 7000, -MURO, MURO); entra(f, 'aterriza'); f.st = 24; r.e = 'vuela'; r.t = 0; r.y = 1; r.vy = c2(9.5); r.vx = c2(6.5) * f.f; r.su = 2; r.mu = 2; r.f = -f.f; r.hs = 8; ev.push({ t: 'finacto', p: f.i, q: r.i, u: r.hp <= 0 ? 1 : 0 }); return; }
   }
 }

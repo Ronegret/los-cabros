@@ -32,7 +32,7 @@ test('Polonio: la vuelta de salsa agarra al que se cubre y cambia de lado; el cu
 test('Polonio: las ventanas dejan los mandos al revés un segundo', () => { const s = lista('polonio', 'charles', 200); run(s, 50, E); assert.equal(son(s, 'reves').length, 1); while (s.a[1].e !== 'quieto') paso(s, 0, 0); s.a[1].rv = 60; const x = s.a[1].x; run(s, 15, 0, BTN.R); assert.ok(s.a[1].x < x); run(s, 60); assert.equal(s.a[1].rv, 0); });
 test('El Vegano: la lechuga corta al ir y al volver, y la berenjena crece al cargar', () => {
   const s = lista('vegano', 'charles', 170); run(s, 90, E); assert.equal(son(s, 'da').length, 2); assert.equal(s.pr.length, 0);
-  const g = n => { const t = lista('vegano', 'charles', 125); run(t, 90, pulsa(BTN.R | BTN.SPEC, n)); return t; }; assert.ok(falta(g(60)) > 100, `${falta(g(60))}`); const c = lista('vegano', 'charles', 60); run(c, 30, EA); assert.ok(falta(c) < 90);
+  const g = n => { const t = lista('vegano', 'charles', 125); run(t, 90, pulsa(BTN.R | BTN.SPEC, n)); return t; }; assert.ok(falta(g(60)) > 55, `${falta(g(60))}`); const c = lista('vegano', 'charles', 60); run(c, 30, EA); assert.ok(falta(c) < 50);
 });
 test('El Vegano: el batido cura', () => { const s = lista('vegano', 'charles', 300); s.a[0].hp = s.a[0].rojo = 400; run(s, 45, TRAGO); assert.ok(s.a[0].hp >= 400 + Math.trunc(CABROS.vegano.vida * 0.15)); });
 test('El Carreño: electrodos que descargan al soltar, y otra vez desde lejos si siguen puestos', () => {
@@ -42,7 +42,7 @@ test('El Carreño: electrodos que descargan al soltar, y otra vez desde lejos si
 test('El Carreño: el selfi para a quien no se cubre, no dos veces seguidas', () => {
   const s = lista('carreno', 'charles', 200); run(s, 24, E); assert.equal(s.a[1].e, 'mareo'); run(s, 60); run(s, 24, E); assert.equal(son(s, 'parado').length, 1); const t = lista('carreno', 'charles', 200); run(t, 30, E, BTN.R); assert.equal(son(t, 'parado').length, 0);
 });
-test('Luis: su pose devuelve el golpe, y si nadie pega se queda vendido', () => { const s = lista('charles', 'luis'); run(s, 60, pulsa(BTN.ATK), pulsa(BTN.L | BTN.SPEC)); assert.equal(son(s, 'esquiva').length, 1); assert.equal(s.a[1].hp, CABROS.luis.vida); assert.ok(s.a[0].hp < CABROS.charles.vida - 90); });
+test('Luis: su pose devuelve el golpe, y si nadie pega se queda vendido', () => { const s = lista('charles', 'luis'); run(s, 60, pulsa(BTN.ATK), pulsa(BTN.L | BTN.SPEC)); assert.equal(son(s, 'esquiva').length, 1); assert.equal(s.a[1].hp, CABROS.luis.vida); assert.ok(s.a[0].hp < CABROS.charles.vida - 52); });
 test('Luis: hasta tres chupitos, y se le pasan', () => { const s = lista('luis', 'charles', 400), f = s.a[0]; for (let i = 0; i < 5; i++) run(s, 45, E); assert.equal(f.c1 + f.c2 + f.c3, 3); run(s, 500); assert.equal(f.c1 + f.c2 + f.c3, 0); assert.equal(f.tn, 3); });
 test('Isa: el escudo aguanta de frente mientras carga y luego embiste', () => { const s = lista('isa', 'charles', 60); run(s, 90, pulsa(BTN.R | BTN.SPEC, 34), pulsa(BTN.ATK)); assert.ok(son(s, 'escudo').length >= 1); assert.equal(s.a[0].hp, CABROS.isa.vida); assert.ok(son(s, 'da').some(e => e.p === 0)); });
 test('Isa: salen los tres gatos, algunos pasan de todo y el gordo corta el paso hasta que le dan tres veces', () => {

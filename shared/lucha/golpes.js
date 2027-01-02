@@ -109,6 +109,17 @@ const COMUN = {
 };
 for (const c of Object.values(CABROS)) c.golpes = { ...COMUN, ...c.golpes };
 // Los que ya se pueden elegir. Los provisionales solo salen con PROV=1 (servidor) o window.__PROV__ (navegador)
+// Reparto medido para que los catorce ganen parecido: [vida, fuerza en tanto por ciento]. Se comprueba con scripts/equilibrio.mjs; un cabro nuevo entra con [1000, 100]
+const REPARTO = {
+  rodrigo: [985, 94], charles: [1000, 97], tono: [990, 95], migue: [985, 96], polonio: [985, 93], vegano: [935, 95], carreno: [1060, 104],
+  luis: [990, 101], isa: [1010, 101], jano: [1040, 103], peter: [1030, 99], sammy: [1030, 103], marcial: [1030, 106], luchin: [1015, 102],
+};
+for (const [k, c] of Object.entries(CABROS)) [c.vida, c.fuerza] = REPARTO[k] || [1000, 100];
+// Lo que pega de media con toda su lista de golpes, para la ficha
+const suma = g => { const t = g?.tiro, T = t ? t.varios || [t] : []; return (g?.gs || []).reduce((q, h) => q + (h.d || 0), 0) + T.reduce((q, v) => q + (v.d || 0), 0) / (T.length || 1) * (g?.saca?.length || 1); };
+export const pegada = c => { const L = ['g1', 'g2', 'g3', 'p2', 'p3', 'lanza', 'agarre', 'pies', 'mano2', 'e', 'ea', 'eb', 'eA'].map(k => suma(c.golpes[k])).filter(Boolean); return L.reduce((a, b) => a + b, 0) / L.length * c.fuerza / 100; };
 export const LISTOS = Object.fromEntries(Object.entries(CABROS).filter(([, c]) => !c.prov || globalThis.__PROV__ || globalThis.process?.env?.PROV));
 export const tiroDe = p => { const T = CABROS[p.c].golpes[p.m].tiro; return T.varios ? T.varios[p.v] : T; };
+// Parte del daño de la ficha que quita cada golpe del duelo, en tanto por ciento: cuanto más bajo, más dura la pelea. Uno contra uno, equipos de dos y equipos de tres (con más vida que tumbar, pegan algo más)
+export const IMPACTO = [60, 78, 88];
 export const ACTO_DANO = 330; // daño del acto del súper: la mitad repartida y la otra mitad en el remate
