@@ -57,7 +57,7 @@ export class Vista {
     const T = f.hs > 0 && ['dano', 'vuela', 'guarda'].includes(f.e) && !this.suelto ? (Math.floor(this.t * 60) % 2 ? 1 : -1) * Math.min(3.2, 1 + f.hs * 0.22) : 0, K = this.k;
     const M = mueve(this, f, f.e === 'golpe' ? CABROS[f.c]?.golpes?.[f.m] : null, this.face, dt);
     this.im.setPosition(this.x + T + M.x, this.y - this.bote + M.y).setScale(K * this.face * this.giro * (1 + this.sq) * M.sx, K * (1 - this.sq) * M.sy).setRotation(this.ang + M.a);
-    if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : this.frio && this.gemelo ? 0xb4c4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
+    if (this.luz > 0) { this.luz -= dt; this.im.setTintFill(0xffffff); this.tin = 1; } else { const c = f.rap > 0 && Math.floor(this.t * 12) % 2 ? 0xc8e4ff : this.deuda ? 0x8a4fae : this.frio && this.gemelo ? 0xb4c4ff : 0xffffff; if (this.tin !== c) { this.tin = c; this.im.clearTint(); if (c !== 0xffffff) this.im.setTint(c); } }
     if (this.va > 0) { this.va -= dt * 7.5; if (this.va > 0 && !this.suelto) this.ant.setAlpha(this.va); else { this.va = 0; this.ant.setVisible(false); } }
     const h = Math.min(1, -this.y / 260); this.som.setPosition(this.x, 1).setScale((f.e === 'tirado' ? 1.5 : 1) * (1 - h * 0.5), 1 - h * 0.5).setAlpha(1 - h * 0.6);
   }

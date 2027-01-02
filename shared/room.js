@@ -6,6 +6,7 @@ import { MODES } from './modes.js';
 import { jugables, apunta, lee, abiertas, siguiente } from './aventura/sala.js';
 import { NIVELES } from './aventura/dificultad.js';
 import { LISTOS } from './lucha/golpes.js';
+import { equipo } from './lucha/parejas.js';
 import { INICIALES } from './aventura/cabros.js';
 
 const PRESENTA = Math.round(2.6 * TICK); // presentación antes de una pelea
@@ -16,10 +17,12 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').
 
 // Sala transport-agnóstica: el servidor la usa con Socket.io y el modo solitario la ejecuta en el propio navegador.
 // send(memberId, evento, datos) entrega; store.save(code|null, data) guarda y devuelve el código de partida.
+// Formas del duelo: uno contra uno, equipos de dos o tres cabros por jugador, dos contra dos, torneo y, para uno solo, historia y Aguante
+export const DUELOS = [false, true, 'tres', 'dos', 'torneo', 'historia', 'aguante'], SOLOS = ['historia', 'aguante'];
 export const REPARTO = ['todos', 'azar', 'maquina', 'fiesta']; // arena: todos contra todos, equipos al azar o personas contra la máquina
 // Quien no puso nombre y la máquina se llaman como el cabro que llevan ahora, aunque lo cambien
 const ELIGE = 20 * TICK; // lo que tiene para elegir cabro quien entra con la aventura empezada
-const nombre = m => m.bot || m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name;
+const nombre = m => m.mote || (m.bot || m.name === 'Cabro' ? CHARACTERS[m.ch].name : m.name);
 
 export class Room {
   constructor(code, send, store) {
@@ -125,7 +128,7 @@ export class Room {
   sync() {
     this.broadcast('room', {
       code: this.code, host: this.host, state: this.state, level: this.levelId, progress: this.progress, savedAt: this.savedAt, dirty: this.dirty, mode: this.mode, chars: MODES[this.mode].turnos ? CHARACTERS.map((_, i) => i) : this.chars(), libre: !!this.libre, doble: this.doble, reparto: this.reparto, barril: this.barril, chapa: this.chapa, meter: this.meter, duos: this.duos, eqs: this.eqs, botLevel: this.botLevel, dif: this.dif, wins: this.wins, step: this.step, votes: this.votes, wait: Math.ceil(this.wait / TICK * 1000), cargan: [...this.cargan], turno: this.fila().map(m => m.pid),
-      members: this.members.map(m => ({ pid: m.pid, name: nombre(m), ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, elige: Math.ceil((m.elige || 0) / TICK), ready: !!m.bot || m.pid === this.host || !!m.ready, mira: m.mira ?? null })),
+      members: this.members.map(m => ({ pid: m.pid, name: nombre(m), ch: m.ch, want: m.want ?? m.ch, on: m.on, bot: !!m.bot, mote: m.mote, eq: this.mode === 'lucha' && [true, 'tres'].includes(this.doble) && LISTOS[CHARACTERS[m.ch].id] ? equipo(CHARACTERS[m.ch].id, this.doble === 'tres' ? 2 : 1, m.eq) : undefined, elige: Math.ceil((m.elige || 0) / TICK), ready: !!m.bot || m.pid === this.host || !!m.ready, mira: m.mira ?? null })),
     });
   }
 
@@ -171,13 +174,17 @@ export class Room {
         if (!M.stages.some(q => q.id === id)) return { error: 'Ese escenario no existe.' };
         // Quien no ha acabado de elegir entra con el cabro que tenga puesto: nadie deja parado al resto
         const min = MODES[this.juega].minimo; if (min && this.size < min) return { error: `Para el torneo hacen falta ${min} cabros. Invita a alguien o añade a la máquina.` };
+        if (this.mode === 'lucha' && this.doble === 'dos' && this.size < 4) return { error: 'Para el dos contra dos hacen falta cuatro. Invita a alguien o añade a la máquina.' };
+        if (this.mode === 'lucha' && SOLOS.includes(this.doble) && this.humans.length > 1) return { error: 'Ese modo es para uno solo. Elige otro para jugar juntos.' };
         if (M.versus && !M.solo && this.size < 2) return { error: 'Hace falta al menos un rival. Invita a alguien o añade a la máquina.' };
         if (!M.versus && !M.etapas && levelIndex(id) > this.progress.unlocked) return { error: 'Ese nivel sigue bloqueado.' };
         if (M.etapas && !this.libre && !abiertas(this.progress).includes(id)) return { error: 'Primero hay que superar la etapa anterior.' };
         this.start(id, +desde || 0); return { ok: true };
       }
       case 'dif': { if (!isHost || typeof data !== 'string' || !Object.hasOwn(NIVELES, data)) return { error: 'Solo el Host cambia la dificultad.' }; this.dif = data; this.sync(); return { ok: true }; }
-      case 'doble': { if (!isHost) return { error: 'Solo el Host cambia el duelo.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.doble = data === 'torneo' ? data : data === true; this.fit(); this.sync(); return { ok: true }; }
+      case 'doble': { if (!isHost) return { error: 'Solo el Host cambia el duelo.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; if (SOLOS.includes(data) && this.humans.length > 1) return { error: 'Ese modo es para uno solo.' }; this.doble = DUELOS.includes(data) ? data : false; this.fit(); this.sync(); return { ok: true }; }
+      // Los compañeros de cada uno cuando se pelea por equipos
+      case 'equipo': { const q = data?.pid && isHost ? this.members.find(z => z.bot && z.pid === data.pid) : m; if (this.state !== 'lobby' || !q || !Array.isArray(data?.eq)) return { error: 'Ahora no se puede.' }; q.eq = [...new Set(data.eq.filter(c => typeof c === 'string' && Object.hasOwn(LISTOS, c)))].slice(0, 2); this.sync(); return { ok: true }; }
       case 'reparto': { if (!isHost || !REPARTO.includes(data)) return { error: 'Solo el Host elige los equipos.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.reparto = data; this.sync(); return { ok: true }; }
       case 'chapa': { if (!isHost || !['todos', 'equipos', 'maquina'].includes(data)) return { error: 'Solo el Host elige cómo se juega.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.chapa = data; this.sync(); return { ok: true }; }
       case 'barril': { if (!isHost || !['juntos', 'todos', 'equipos'].includes(data)) return { error: 'Solo el Host elige cómo se juega.' }; if (this.state !== 'lobby') return { error: 'Ahora no se puede.' }; this.barril = data; this.sync(); return { ok: true }; }
@@ -237,26 +244,29 @@ export class Room {
 
   // De vuelta a la sala. Para cambiar de modo no hace falta volver a prepararse
   aSala(modo) {
-    this.sim = this.parada = null; this.state = 'lobby'; this.step = modo ? 'modo' : 'grupo'; this.votes = {}; this.wait = 0; this.levelId = null; this.result = null; this.cargan.clear(); for (const m of this.members) m.elige = 0;
+    this.sim = this.parada = null; this.state = 'lobby'; this.step = modo ? 'modo' : 'grupo'; this.votes = {}; this.wait = 0; this.levelId = null; this.result = null; this.cargan.clear(); for (const m of this.members) { m.elige = 0; delete m.mote; }
     if (!modo) for (const q of this.humans) q.ready = false; this.fit();
   }
   // El duelo por parejas es el mismo cartel de la sala con otra forma de jugarlo
   get fiesta() { return this.mode === 'bronca' && this.reparto === 'fiesta' ? 1 : 0; } // las tres pruebas de la arena en vez de la pelea
-  get juega() { return this.mode === 'lucha' && this.doble ? (this.doble === 'torneo' ? 'torneo' : 'parejas') : this.mode; }
+  get juega() { return this.mode === 'lucha' && this.doble ? (this.doble === 'torneo' ? 'torneo' : SOLOS.includes(this.doble) ? 'historia' : 'parejas') : this.mode; }
   start(id, ro = 0) {
     const M = MODES[this.mode];
     this.parada = null; for (const m of this.members) { m.elige = 0; m.esperado = 0; m.vuelve = false; m.oido = null; }
     for (const m of this.humans) m.ready = true;
-    this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = !MODES[this.juega].torneo && (M.versus || M.etapas) ? PRESENTA : 0; // el torneo ya presenta con su cuadro
+    this.levelId = id; this.state = 'playing'; this.result = null; this.step = 'modo'; this.wait = !MODES[this.juega].torneo && !MODES[this.juega].relato && (M.versus || M.etapas) ? PRESENTA : 0; // el torneo ya presenta con su cuadro
     if (!M.versus && !M.etapas) this.members = this.members.filter(m => !m.bot); // la aventura es solo para personas
     this.fit(); this.cargan = new Set(this.esperaCarga ? this.humans.filter(m => m.on).map(m => m.pid) : []); this.desde = this.ticks;
-    this.sim = MODES[this.juega].make(id, this.mode === 'chapas' ? { eq: this.ladosChapa() } : this.mode === 'parchis' ? { meter: this.meter, pareja: this.duos && this.size === 4 } : ['barriles', 'burbujas'].includes(this.mode) ? { modo: this.size > (this.barril === 'equipos' ? 2 : 1) ? this.barril : 'juntos', ro } : M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
+    this.sim = MODES[this.juega].make(id, this.mode === 'chapas' ? { eq: this.ladosChapa() } : this.mode === 'parchis' ? { meter: this.meter, pareja: this.duos && this.size === 4 } : ['barriles', 'burbujas'].includes(this.mode) ? { modo: this.size > (this.barril === 'equipos' ? 2 : 1) ? this.barril : 'juntos', ro } : this.mode === 'lucha' ? { tipo: this.doble, desde: ro, parejas: this.juega !== 'parejas' ? 0 : this.doble === 'tres' ? 2 : 1, dos: this.doble === 'dos' } : M.versus ? {} : { weapons: this.progress.weapons, dif: this.dif });
     this.eqs = this.mode === 'bronca' ? this.equipos() : null; if (this.eqs) this.sim.o.eq = this.eqs; if (this.fiesta) this.sim.o.fiesta = 1;
     this.sim.nivel = Math.min(this.botLevel, M.niveles || 3); for (const m of M.turnos ? this.fila() : ['barriles', 'burbujas'].includes(this.mode) ? [...this.members].sort((a, b) => !!a.bot - !!b.bot) : this.members) this.sim.addPlayer(m.pid, m.ch, M.pelean && CHARACTERS[m.ch].id, m.bot);
+    if (this.mode === 'lucha') for (const m of this.members) { const p = this.sim.players.get(m.pid); if (p) p.eq = m.eq; } this.encara();
     // La vida de los enemigos depende de cuántos sois
     if (!M.versus) for (const e of this.sim.enemies.splice(0)) this.sim.spawn(e.k, e.x, e.y);
     this.sync(); this.broadcast('level', { id: this.levelId, state: this.state, mode: this.juega, fiesta: this.fiesta });
   }
+  // Modo historia y Aguante: la máquina cambia de cabro y de sitio en cada pelea
+  encara() { const q = this.sim.rival, b = q && this.members.find(m => m.pid === q.pid); if (!b || this.sim.done || b.ch === q.ch && b.mote === q.mote && this.levelId === this.sim.sitio) return; b.ch = q.ch; b.mote = q.mote; this.levelId = this.sim.sitio; this.sync(); }
   // Equipos de la arena: { pid: 0 o 1 }, o nada si es todos contra todos. Con menos de tres no hay equipos
   equipos() {
     const L = this.members, hay = L.some(m => m.bot) && L.some(m => !m.bot); if (this.reparto === 'todos' || this.fiesta || L.length < 3 || this.reparto === 'maquina' && !hay) return null;
@@ -299,7 +309,7 @@ export class Room {
     if (this.cargan.size) { if (this.ticks - this.desde < CARGA && this.humans.some(m => m.on && this.cargan.has(m.pid))) return; this.cargan.clear(); this.sync(); }
     if (this.enRed && this.sim.enPelea && this.falta()) return;
     this.think();
-    this.sim.step();
+    this.sim.step(); this.encara();
     if (this.sim.paquete) { if (this.ticks % 2 === 0 || this.sim.done) { const m = this.sim.paquete(); if (m) this.broadcast('l', m); } }
     else if (this.ticks % SNAP_EVERY === 0) this.broadcast('s', this.sim.snapshot());
     if (this.sim.done) this.finish();
@@ -320,7 +330,7 @@ export class Room {
     const r = this.sim.result(), row = m => r.rows.find(q => q.pid === m.pid) || newStats();
     const rows = this.members.map(m => ({ ...newStats(), ...row(m), pid: m.pid, name: nombre(m), ch: m.ch, bot: !!m.bot })).sort((a, b) => (b.pid === r.winner) - (a.pid === r.winner) || (a.pos ?? 9) - (b.pos ?? 9) || (b.wins ?? 0) - (a.wins ?? 0) || (b.rounds ?? 0) - (a.rounds ?? 0) || a.paga - b.paga);
     for (const p of r.extra?.ganan || [r.winner]) if (p) this.wins[p] = (this.wins[p] || 0) + 1;
-    let sigue; if (MODES[this.mode].turnos && this.juega !== 'torneo') { const dos = this.sim.orden, pierden = dos.filter(p => p !== r.winner); this.turno = [...(r.winner && dos.includes(r.winner) ? [r.winner] : []), ...this.turno.filter(p => !dos.includes(p)), ...pierden]; if (this.size > 2) sigue = this.pareja().map(nombre); } // quien gana se queda
+    let sigue; if (MODES[this.mode].turnos && !['torneo', 'historia'].includes(this.juega) && this.doble !== 'dos') { const dos = this.sim.orden, pierden = dos.filter(p => p !== r.winner); this.turno = [...(r.winner && dos.includes(r.winner) ? [r.winner] : []), ...this.turno.filter(p => !dos.includes(p)), ...pierden]; if (this.size > 2) sigue = this.pareja().map(nombre); } // quien gana se queda
     this.state = 'result'; this.result = { mode: this.juega, level: this.levelId, time: Math.round(this.sim.time), winner: r.winner, paga: rows.length > 1 ? (rows.filter(q => q.pos).at(-1) || rows.at(-1)).pid : null, rows, awards: awards(rows, true), next: null, sigue, ...r.extra };
     this.sync(); this.broadcast('result', this.result);
   }

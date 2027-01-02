@@ -3,22 +3,33 @@
 import { crea, paso, copia, huella } from './motor.js';
 import { LISTOS, CABROS } from './golpes.js';
 import { bajan } from './plantas.js';
-import { compa } from './parejas.js';
+import { equipo } from './parejas.js';
+import { BTN } from '../config.js';
 import { mente, piensa } from './cpu.js';
 
 const ADELANTO = 4, GUARDA = 240, LEJOS = 60; // tics que piensa por delante la máquina, historial y predicción máxima
 export const BOTONES = 2047;
+
+// Los dos equipos del 2 contra 2: una o dos personas van juntas contra la máquina; con tres o cuatro, se reparten
+export function bandos(P) { const H = P.filter(p => !p.bot), B = P.filter(p => p.bot); return H.length > 2 ? [[H[0], H[2]], [H[1], H[3] || B[0]]] : H.length === 2 ? [[...H], B.slice(0, 2)] : [[H[0] || B[2], B[0]], [B[1], H[0] ? B[2] : B[3]]]; }
 
 // ---------- Servidor (o navegador, si se juega solo) ----------
 export class LuchaSim {
   constructor(lugar, o = {}) { this.lugar = lugar; this.players = new Map(); this.orden = []; this.o = o; this.s = null; this.cola = [new Map(), new Map()]; this.ult = [0, 0]; this.mudo = [0, 0]; this.sale = []; this.pide = true; this.done = false; this.nivel = 2; this.events = []; }
   get time() { return this.s ? this.s.n / 60 : 0; }
   addPlayer(pid, ch, id, bot) { const p = { id: pid, ch, bot: !!bot, ack: 0, queue: [], stats: {}, c: id }; this.players.set(pid, p); if (this.orden.length < 2 && !this.s && LISTOS[id]) this.orden.push(pid); this.pide = true; return p; }
-  removePlayer(pid) { const i = this.orden.indexOf(pid); this.players.delete(pid); if (i >= 0 && this.s && !this.done) { this.ida = 1 - i; this.done = true; } else if (i >= 0 && !this.s) { this.orden.splice(i, 1); const q = [...this.players.keys()].find(k => !this.orden.includes(k) && LISTOS[this.players.get(k).c]); if (q) this.orden.push(q); } }
-  empieza() { const [a, b] = this.orden.map(k => this.players.get(k)); this.s = crea(a.c, b.c, (this.o.semilla ?? Math.floor(Math.random() * 1e9)) + 1, this.o.parejas ? [a, b].map(p => compa(p.c)) : null, this.o.corta ? 1 : 0, bajan(this.lugar)); this.m = [mente(this.o.semilla ?? 7 + a.id * 31), mente((this.o.semilla ?? 7) * 5 + b.id * 17)]; for (const [i, p] of [a, b].entries()) if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); }
+  removePlayer(pid) { if (this.lados && this.s) { const p = this.players.get(pid); if (p) p.bot = true; return; } /* en 2 contra 2, la máquina sigue con el cabro de quien se va */ const i = this.orden.indexOf(pid); this.players.delete(pid); if (i >= 0 && this.s && !this.done) { this.ida = 1 - i; this.done = true; } else if (i >= 0 && !this.s) { this.orden.splice(i, 1); const q = [...this.players.keys()].find(k => !this.orden.includes(k) && LISTOS[this.players.get(k).c]); if (q) this.orden.push(q); } }
+  empieza() { if (this.o.dos) this.reparte(); const [a, b] = this.orden.map(k => this.players.get(k)), n = this.o.parejas; this.s = crea(a.c, b.c, (this.o.semilla ?? Math.floor(Math.random() * 1e9)) + 1, this.o.dos ? this.lados.map(L => L[1].c) : n ? [a, b].map(p => equipo(p.c, n, p.eq)) : null, this.o.corta ? 1 : 0, bajan(this.lugar)); for (const i of [0, 1]) { const f = this.s.a[i]; if (this.o.ag) f.ag = this.o.ag[i]; if (this.o.vida?.[i]) f.hp = f.rojo = Math.min(f.hp, this.o.vida[i]); if (this.o.ki) f.ki = this.o.ki[i]; } this.m = [mente(this.o.semilla ?? 7 + a.id * 31), mente((this.o.semilla ?? 7) * 5 + b.id * 17)]; for (const [i, p] of [a, b].entries()) if (p.bot) for (let n = 1; n <= ADELANTO; n++) this.cola[i].set(n, 0); }
+  // 2 contra 2: cada lado son dos jugadores con su cabro. Manda en el lado quien está peleando; quien espera puede pedir entrar a ayudar con el botón de compañero
+  reparte() {
+    const L = bandos([...this.players.values()]);
+    for (const [i, l] of L.entries()) for (const k of [0, 1]) l[k] ??= { id: `x${i}${k}`, ch: 0, c: Object.keys(LISTOS)[i * 2 + k], bot: true };
+    for (const l of L) if (l[0].c === l[1].c) { const o = Object.keys(LISTOS).find(k => k !== l[0].c); l[1].c = o; } this.lados = L; this.orden = L.map(l => l[0].id); this.echa = [0, 0];
+  }
+  turna() { for (const i of [0, 1]) { const q = this.lados[i].find(p => p.c === this.s.a[i].c); if (!q || q.id === this.orden[i]) continue; this.orden = this.orden.map((p, j) => (j === i ? q.id : p)); this.cola[i].clear(); this.ult[i] = this.mudo[i] = 0; } }
   // d: [tic del primero, botones, botones...] o 'E' para pedir el estado entero
   input(pid, d) {
-    if (d === 'E') { this.pide = true; return; } const i = this.orden.indexOf(pid); if (i < 0 || !Array.isArray(d) || !this.s || this.players.get(pid).bot) return;
+    if (d === 'E') { this.pide = true; return; } if (d === 'C') { if (this.lados && !this.orden.includes(pid)) { const l = this.lados.findIndex(L => L.some(p => p.id === pid)); if (l >= 0 && this.echa[l] < -20) this.echa[l] = 3; } return; } const i = this.orden.indexOf(pid); if (i < 0 || !Array.isArray(d) || !this.s || this.players.get(pid).bot) return;
     const n0 = d[0]; if (!Number.isInteger(n0)) return; for (let k = 1; k < Math.min(d.length, 24); k++) { const n = n0 + k - 1, b = d[k]; if (Number.isInteger(b) && n > this.s.n && n < this.s.n + 90 && !this.cola[i].has(n)) this.cola[i].set(n, b & BOTONES); }
   }
   // Quiénes están peleando ahora mismo, y soltar todo lo pulsado al parar o reanudar la pelea
@@ -27,7 +38,8 @@ export class LuchaSim {
   step() {
     if (!this.s) { if (this.orden.length < 2) return; this.empieza(); } const s = this.s, n = s.n + 1; if (this.guia && s.pl) { s.pl = 0; this.pide = true; } // en el entrenamiento no se cambia de planta
     const b = [0, 1].map(i => { const v = this.cola[i].get(n); this.cola[i].delete(n); if (v !== undefined) { this.mudo[i] = 0; return this.ult[i] = v; } if (++this.mudo[i] > 30) this.ult[i] = 0; return this.ult[i]; }); // medio segundo sin noticias: suelta los botones
-    paso(s, b[0], b[1]); this.sale.push(b[0], b[1]);
+    if (this.echa) for (const i of [0, 1]) if (--this.echa[i] >= 0) b[i] |= BTN.COMPA;
+    paso(s, b[0], b[1]); this.sale.push(b[0], b[1]); if (this.lados) this.turna();
     for (const i of [0, 1]) if (this.players.get(this.orden[i])?.bot) this.cola[i].set(s.n + ADELANTO, this.guia ? this.guia.boton(s, i) : piensa(s, i, this.m[i], this.nivel)); if (this.guia?.tras(s)) this.pide = true; // en el entrenamiento manda la lección
     if (s.fase === 'fin' && s.ft > 230) this.done = true;
   }
@@ -38,8 +50,13 @@ export class LuchaSim {
     m.h = huella(s); if (this.pide) { m.e = copia(s); this.pide = false; } return m;
   }
   result() {
-    const s = this.s, g = this.ida ?? (s ? s.gana : -1), fila = (pid, i) => { const f = s?.a[i], p = this.players.get(pid); return { pid, ch: p?.ch, ...(s?.eq ? { acaba: f.c } : null), pos: i === g ? 1 : 2, wins: i === g ? 1 : 0, rounds: f?.vic || 0, dmg: f ? Math.round(f.dt / 10) : 0, maxCombo: f?.max || 0, drinks: f ? (CABROS[f.c].tragos || 1) - f.tn : 0, paga: s ? Math.round(s.a[1 - i].dt / 10) : 0, deaths: s ? s.a[1 - i].vic : 0 }; };
+    if (this.lados) return this.result2(); const s = this.s, g = this.ida ?? (s ? s.gana : -1), fila = (pid, i) => { const f = s?.a[i], p = this.players.get(pid); return { pid, ch: p?.ch, ...(s?.eq ? { acaba: f.c } : null), pos: i === g ? 1 : 2, wins: i === g ? 1 : 0, rounds: f?.vic || 0, dmg: f ? Math.round(f.dt / 10) : 0, maxCombo: f?.max || 0, drinks: f ? (CABROS[f.c].tragos || 1) - f.tn : 0, paga: s ? Math.round(s.a[1 - i].dt / 10) : 0, deaths: s ? s.a[1 - i].vic : 0 }; };
     return { winner: g >= 0 ? this.orden[g] : null, rows: this.orden.map(fila) };
+  }
+  // Los cuatro del 2 contra 2: gana el equipo entero y lo demás se reparte a medias
+  result2() {
+    const s = this.s, g = s.gana, rows = this.lados.flatMap((L, i) => L.map(p => { const f = s.a[i], r = s.a[1 - i]; return { pid: p.id, ch: p.ch, eq: i, pos: i === g ? 1 : 2, wins: i === g ? 1 : 0, rounds: f.vic, dmg: Math.round(f.dt / 20), maxCombo: f.max, drinks: 0, paga: Math.round(r.dt / 20), deaths: r.vic }; }));
+    return { winner: g >= 0 ? this.lados[g][0].id : null, rows, extra: { ganan: g >= 0 ? this.lados[g].map(p => p.id) : [] } };
   }
 }
 

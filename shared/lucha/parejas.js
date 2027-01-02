@@ -1,5 +1,6 @@
 // Duelo por parejas: cada jugador lleva dos cabros. Uno pelea y el otro espera, entra a ayudar o le da el relevo. Todo sigue siendo determinista.
 // s.eq[i]: el que espera { c, hp, rojo, tn trago, rc y ac: tics hasta el próximo relevo y la próxima ayuda }. s.ay[i]: el que ha entrado a ayudar, o null.
+// s.eq[i].z: el tercero del equipo, si sois tres { c, hp, rojo, tn }. No se toca nunca por dentro: se cambia entero, porque el estado se copia solo un nivel.
 // Toque corto del botón de compañero: ayuda. Mantenerlo: relevo.
 import { CABROS, LISTOS, tiroDe } from './golpes.js';
 import { nuevo, suelta, mueve, pega, golpe, gol, cuerpo, caja, cruza, MURO } from './motor.js';
@@ -7,9 +8,13 @@ import { nuevo, suelta, mueve, pega, golpe, gol, cuerpo, caja, cruza, MURO } fro
 export const TIEMPO_PAREJA = 99 * 60, MANTIENE = 13; // tics apretado para que cuente como relevo
 export const ESPERA = { relevo: 240, ayuda: 270, herida: 480 };
 const ent = Math.trunc, lim = (v, a, b) => (v < a ? a : v > b ? b : v), DANO_AYUDA = 60;
+// El equipo de un cabro cuando nadie lo ha elegido: n compañeros
+export const equipo = (c, n = 1, pide = []) => { const L = [...new Set([...pide, compa(c), ...Object.keys(LISTOS)])].filter(k => k !== c && LISTOS[k]); return L.slice(0, n); };
 const AMIGO = { rodrigo: 'charles', charles: 'rodrigo', tono: 'rodrigo' };
 export const compa = c => (LISTOS[AMIGO[c]] ? AMIGO[c] : Object.keys(LISTOS).find(k => k !== c) || c);
-export const banca = c => ({ c, hp: CABROS[c].vida, rojo: CABROS[c].vida, tn: CABROS[c].tragos || 1, rc: 0, ac: 0 });
+const entero = c => ({ c, hp: CABROS[c].vida, rojo: CABROS[c].vida, tn: CABROS[c].tragos || 1 });
+// Un compañero o una lista de dos
+export const banca = c => { const [a, b] = [c].flat(); return { ...entero(a), rc: 0, ac: 0, z: b ? entero(b) : null }; };
 const LIBRE = new Set(['quieto', 'anda', 'cubre', 'gira', 'dash', 'corre']), MAL = new Set(['dano', 'vuela', 'tirado', 'levanta', 'preso', 'mareo', 'guarda']);
 
 // Qué se puede pedir ahora mismo. Lo usan también el marcador y la máquina
@@ -20,7 +25,7 @@ export const puedeAyuda = (s, i) => !!s.eq && s.fase === 'lucha' && !s.acto && s
 export function turnos(s, ev) {
   for (const i of [0, 1]) {
     const f = s.a[i], E = s.eq[i]; if (E.rc > 0) E.rc--; if (E.ac > 0 && !s.ay[i]) E.ac--;
-    if (E.hp > 0 && E.hp < E.rojo && s.n % 5 === 0) E.hp++;
+    if (E.hp > 0 && E.hp < E.rojo && s.n % 5 === 0) E.hp++; if (E.z && E.z.hp > 0 && E.z.hp < E.z.rojo && s.n % 5 === 0) E.z = { ...E.z, hp: E.z.hp + 1 };
     if (s.fase !== 'lucha') continue;
     if (f.hp <= 0) { // ha caído: si queda compañero, entra él
       if (E.hp <= 0) continue; if (!f.kd) { f.kd = 1; s.lenta = 24; ev.push({ t: 'caido', p: i, x: f.x, y: f.y }); }
@@ -39,8 +44,9 @@ export function turnos(s, ev) {
 function entraOtro(s, i, caido, ev) {
   const f = s.a[i], E = s.eq[i], r = s.a[1 - i]; if (f.ob) suelta(s, f); s.pr = s.pr.filter(p => !(p.p === i && tiroDe(p).queda)); // la pesa se va con su dueño
   const d = r.x === f.x ? f.f : r.x > f.x ? 1 : -1, x = lim(caido ? r.x - d * 26000 : f.x - d * 5500, -MURO, MURO);
-  const n = { ...nuevo(i, E.c), hp: E.hp, rojo: E.rojo, tn: E.tn, ki: f.ki, vic: f.vic, max: f.max, dt: f.dt, pb: f.pb, b: f.b, hc: 99, cd: f.cd, f: d, x, y: caido ? 16000 : 6000, vx: d * (caido ? 300 : 950), vy: -200, e: 'salto', inv: caido ? 45 : 8 };
-  s.eq[i] = { c: f.c, hp: Math.max(0, f.hp), rojo: Math.max(0, f.rojo), tn: f.tn, rc: ESPERA.relevo, ac: Math.max(E.ac, 120) }; s.a[i] = n; r.cd = 0;
+  const n = { ...nuevo(i, E.c), hp: E.hp, rojo: E.rojo, tn: E.tn, ki: f.ki, vic: f.vic, max: f.max, dt: f.dt, pb: f.pb, b: f.b, ag: f.ag, hc: 99, cd: f.cd, f: d, x, y: caido ? 16000 : 6000, vx: d * (caido ? 300 : 950), vy: -200, e: 'salto', inv: caido ? 45 : 8 };
+  const va = { c: f.c, hp: Math.max(0, f.hp), rojo: Math.max(0, f.rojo), tn: f.tn }, sale = E.z && E.z.hp > 0 ? [E.z, va] : [va, E.z]; // van rotando, y los caídos al final
+  s.eq[i] = { ...sale[0], rc: ESPERA.relevo, ac: Math.max(E.ac, 120), z: sale[1] || null }; s.a[i] = n; r.cd = 0;
   ev.push({ t: 'relevo', p: i, k: n.c, u: caido, x: f.x, y: f.y }); if (!caido) golpe(s, n, 'k1', ev);
 }
 
@@ -66,4 +72,4 @@ export function caza(s, f, g, ev) {
   }
 }
 export const flojea = h => ({ ...h, d: ent(h.d * DANO_AYUDA / 100) });
-export const vidas = (s, i) => ent(s.a[i].hp * 1000 / CABROS[s.a[i].c].vida) + (s.eq ? ent(s.eq[i].hp * 1000 / CABROS[s.eq[i].c].vida) : 0);
+export const vidas = (s, i) => ent(s.a[i].hp * 1000 / CABROS[s.a[i].c].vida) + (s.eq ? ent(s.eq[i].hp * 1000 / CABROS[s.eq[i].c].vida) + (s.eq[i].z ? ent(s.eq[i].z.hp * 1000 / CABROS[s.eq[i].z.c].vida) : 0) : 0);

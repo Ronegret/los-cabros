@@ -12,7 +12,7 @@ const cara = id => { const f = [`lucha/busto/${id}.webp`, `lucha/cara/${id}.webp
 // En la arena nueva, el retrato de cómic de quien ya lo tiene
 const dibujada = id => { const f = input.bronca && ['busto', 'cara'].map(q => `lucha/${q}/${id}.webp`).find(has); return f && assets.url(f); };
 const cid = m => input.bronca && input.trajes?.get(m.pid)?.id || CHARACTERS[m.ch].id;
-const mote = m => input.bronca && input.trajes?.get(m.pid)?.nom || (m.bot ? CHARACTERS[m.ch].name : m.name), tono = m => input.bronca && input.trajes?.get(m.pid)?.col || COLOR[cid(m)];
+const mote = m => input.bronca && input.trajes?.get(m.pid)?.nom || m.mote || (m.bot ? CHARACTERS[m.ch].name : m.name), tono = m => input.bronca && input.trajes?.get(m.pid)?.col || COLOR[cid(m)];
 const eq = m => input.bronca && input.equipos?.get(m.pid), EQ = ['#ff8a1f', '#2f8fff'], EQN = ['NARANJA', 'AZUL'];
 const chapas = (n, t) => Array.from({ length: t }, (_, i) => `<span class="chapa${i < n ? '' : ' no'}"></span>`).join('');
 const txt = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
@@ -35,8 +35,8 @@ export function pintaArena(ui, mk, s, clock) {
   }
 }
 export function marcaDuelo(who, s, pid) {
-  const B = d => (s.v?.eq ? `<div class="banca ${d}"><img alt=""><span class="vaso"><i class="pierde"></i><i class="birra"></i></span><em></em></div>` : '');
-  const L = (id, d) => { const q = who(id); return q ? `<div class="jarra ${d}" data-j="${id}"><div class="asa"></div><div class="vaso"><i class="pierde"></i><i class="birra"></i><span class="espuma"></span></div></div><div class="duelista ${d}" data-l="${id}" data-ch="${q.ch}" style="--c:${COLOR[cid(q)]}"><img class="cara" src="${has(`lucha/cara/${cid(q)}.webp`) ? assets.url(`lucha/cara/${cid(q)}.webp`) : cara(cid(q))}" alt=""><span class="n">${esc(q.bot ? CHARACTERS[q.ch].name : q.name)}</span><span class="rondas"></span><span class="trg"></span></div><div class="kid ${d}${id === pid ? ' mia' : ''}" data-k2="${id}" style="--c:${COLOR[cid(q)]}"><i></i><em>SÚPER</em></div>` : ''; };
+  const B = d => (s.v?.eq ? `<div class="banca ${d}"><img alt=""><span class="vaso"><i class="pierde"></i><i class="birra"></i></span><em></em>${s.v.eq[0].z || s.v.eq[1].z ? '<span class="ter"><img alt=""><i></i></span>' : ''}</div>` : '');
+  const L = (id, d) => { const q = who(id); return q ? `<div class="jarra ${d}" data-j="${id}"><div class="asa"></div><div class="vaso"><i class="pierde"></i><i class="birra"></i><span class="espuma"></span></div></div><div class="duelista ${d}${q.mote ? ' deuda' : ''}" data-l="${id}" data-ch="${q.ch}" style="--c:${COLOR[cid(q)]}"><img class="cara" src="${has(`lucha/cara/${cid(q)}.webp`) ? assets.url(`lucha/cara/${cid(q)}.webp`) : cara(cid(q))}" alt=""><span class="n">${esc(nom(q))}</span><span class="rondas"></span><span class="trg"></span></div><div class="kid ${d}${id === pid ? ' mia' : ''}" data-k2="${id}" style="--c:${COLOR[cid(q)]}"><i></i><em>SÚPER</em></div>` : ''; };
   return `<div class="mk duelo${s.v?.eq ? ' par' : ''}">${B('i')}${B('d')}${L(s.v?.a, 'i')}${L(s.v?.b, 'd')}<div class="posa"></div>${MIO}</div>`;
 }
 export function pintaDuelo(mk, s) {
@@ -55,7 +55,7 @@ const retrato = c => (has(`lucha/cara/${c}.webp`) ? assets.url(`lucha/cara/${c}.
 function pintaBanca(mk, E, i) {
   const el = mk.querySelectorAll('.banca')[i], d = mk.querySelectorAll('.duelista')[i], k = mk.querySelectorAll('.kid')[i]; if (!el || !d) return;
   if (el.c !== E.c) { el.c = E.c; el.firstChild.src = retrato(E.c); d.querySelector('.cara').src = retrato(E.f); const n = CHARACTERS.findIndex(c => c.id === E.f); d.dataset.ch = n; for (const q of [d, k]) q?.style.setProperty('--c', COLOR[E.f]); el.style.setProperty('--c', COLOR[E.c]); txt(d.querySelector('.n'), CHARACTERS[n].name); }
-  x(el.querySelector('.pierde'), (E.hp > 0 ? E.rojo : 0) / E.mx); x(el.querySelector('.birra'), E.hp / E.mx); el.classList.toggle('fuera', E.hp <= 0); el.classList.toggle('lista', E.ay || E.re); txt(el.lastChild, E.hp <= 0 ? 'FUERA' : E.ay ? 'LISTO' : '');
+  x(el.querySelector('.pierde'), (E.hp > 0 ? E.rojo : 0) / E.mx); x(el.querySelector('.birra'), E.hp / E.mx); el.classList.toggle('fuera', E.hp <= 0); el.classList.toggle('lista', E.ay || E.re); const T = el.querySelector('.ter'); if (T && E.z) { if (T.c !== E.z.c) { T.c = E.z.c; T.firstChild.src = retrato(E.z.c); } x(T.lastChild, E.z.hp / E.z.mx); T.classList.toggle('fuera', E.z.hp <= 0); } txt(el.querySelector('em'), E.hp <= 0 ? 'FUERA' : E.ay ? 'LISTO' : '');
 }
 const trago = (el, m, p) => txt(el, p.u.tr > 0 && m ? `${CABROS[cid(m)].pelea?.trago.nombre || ''} ${p.u.tr}` : '');
 // Lo que solo le importa a quien juega: su trago disponible, el súper y los efectos del alcohol
@@ -70,7 +70,7 @@ export function pintaMio(mk, m, me, P) {
 
 // ---------- Final ----------
 const gano = (modo, c) => (modo === 'bronca' && has(`lucha/busto/${c}.webp`) ? assets.url(`lucha/busto/${c}.webp`) : (esLucha(modo) || modo === 'bronca') && has(`lucha/cara/${c}-gana.webp`) ? assets.url(`lucha/cara/${c}-gana.webp`) : pose(c, 'win'));
-const nom = m => (input.bronca && m.bot && input.trajes?.get(m.pid)?.nom || (m.bot ? CHARACTERS[m.ch].name : m.name)), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const nom = m => (input.bronca && m.bot && input.trajes?.get(m.pid)?.nom || m.mote || (m.bot ? CHARACTERS[m.ch].name : m.name)), n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const linea = m => { const t = CABROS[cid(m)].pelea?.trago; return `${t && m.drinks ? n1(Math.round(m.drinks), ...(t.cuenta || ['trago', 'tragos'])) : n1(Math.round(m.drinks || 0), 'trago', 'tragos')}, ${n1(Math.round(m.deaths || 0), 'caída', 'caídas')}`; };
 function datos(R) {
   const lugar = R.rows[0]?.fiesta ? 'La fiesta' : MODES[R.mode].stages.find(q => q.id === R.level)?.name || '', min = Math.max(1, Math.round(R.time / 60)), filas = [...R.rows].reverse(), gana = R.rows.find(q => q.pid === R.winner), paga = R.rows.find(q => q.pid === R.paga);
